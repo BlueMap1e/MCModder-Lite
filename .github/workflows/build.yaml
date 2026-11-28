@@ -1,13 +1,15 @@
 name: Build
 
-# 触发语义（2026-11-21 设计，理由在案）：
-# - push 只在触碰代码/构建相关路径时触发——本仓库的 smoke 是真站端到端测试，失败
-#   是非确定性的（数据中心 IP 会被 mcmod.cn 限流/断连），每次 push 必跑会让
-#   docs/注释类提交也撞限流，产生纯假红（2026-11-20 三连红实证：三 attempt 失败点
-#   互不相同且全在导航/等待层，与代码零因果）。真回归的拦截由 verify + build
-#   （确定性、快）承担。
-# - schedule 每周跑一次全量 smoke：站点兼容性监控哨（本仓库无单元测试，smoke 是
-#   唯一的自动化行为验证；它的正确频率 = 站点改版频率，不是提交频率）。
+# 触发语义（2026-11-21 设计；2026-11-28 用户裁定精简）：
+# - push 只触发 build（verify + vue-tsc + vite：确定性、零假红、约 2 分钟），且仅在
+#   触碰代码/构建相关路径时运行（docs-only 提交完全不跑 CI）。行为回归不在这层拦：
+#   双 smoke 在 push 层历史上只产出假红（数据中心 IP 被限流/安全验证，2026-11-20
+#   三连红实证：三 attempt 失败点互不相同、与代码零因果）或「未测即绿」（SKIPPED
+#   语义），从未拦截过真回归。
+# - 双 smoke 保留于 schedule / workflow_dispatch：周一哨兵盯站点兼容性（正确频率
+#   = 站点改版频率，不是提交频率）+ 手动全量。SKIPPED 语义见各 job 注释。
+# - 发版（[release] main push）只等 build；行为验证 = 用户发版前本地
+#   `npm run check`（本地家宽环境比 CI 数据中心 IP 更接近真实使用）。
 # - workflow_dispatch 手动全量（Actions 页面可点），不发版。
 on:
   push:
@@ -60,8 +62,10 @@ jobs:
     # 站点对数据中心来源可能弹「安全验证」，此时 smoke 按 SKIPPED 退出（不判失败），
     # 详见 scripts/smoke-public.mjs。编辑页 E2E 依赖登录态，仍留在本地 harness。
     # ubuntu-latest 已滚到 26.04，Playwright 1.60 尚不支持其系统依赖安装，故钉在 24.04
+    # 2026-11-28：只在 schedule / workflow_dispatch 运行（哨兵/手动），不阻塞 push 与发版
     runs-on: ubuntu-24.04
     needs: build
+    if: github.event_name != 'push'
     steps:
       - uses: actions/checkout@v5
 
@@ -88,9 +92,11 @@ jobs:
   smoke-security:
     # XSS 回归：把 payload 作为页面文本注入后再跑脚本，断言不生成标签、不执行。
     # 与公共页 smoke 同样按 SKIPPED 处理站点人机验证（见 scripts/security-smoke.mjs），
-    # 真实断言失败才会让 job 变红，因此可以进 CI 并作为发版前置。
+    # 真实断言失败才会让 job 变红。
+    # 2026-11-28：只在 schedule / workflow_dispatch 运行（哨兵/手动），不再是发版前置
     runs-on: ubuntu-24.04
     needs: build
+    if: github.event_name != 'push'
     steps:
       - uses: actions/checkout@v5
 
@@ -116,9 +122,10 @@ jobs:
         run: node scripts/security-smoke.mjs
   release:
     runs-on: ubuntu-latest
-    needs: [build, smoke-public, smoke-security]
+    needs: [build]
     # 只在 main 的 push 上发版：schedule/workflow_dispatch 触发的监控哨 run 不发版
-    #（head_commit 为 null，条件显式排除）；任意分支的 [release] 提交都不该创建 release / 打 tag
+    #（head_commit 为 null，条件显式排除）；任意分支的 [release] 提交都不该创建 release / 打 tag。
+    # 2026-11-28 用户裁定：不再等双 smoke——行为验证由用户发版前本地 npm run check 承担。
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release]')
     permissions:
       contents: write

@@ -289,12 +289,14 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   (the section title must match `package.json` exactly); the release job extracts that
   section into the GitHub release notes — a mismatched title means empty notes.
 - CI (`.github/workflows/build.yaml`): push triggers only when code/build paths change
-  (docs-only pushes skip CI entirely). A weekly cron (Mon 05:00 UTC+8) runs both smokes as
-  a site-compatibility sentry, and `workflow_dispatch` allows manual full runs. Publishing is
-  restricted to `main` **push events** and waits for build + both smokes; the tag is created
-  at the pushed commit (`--target`), and `release.cjs` refuses to publish unless the first
-  `## [...]` heading in `CHANGELOG.md` equals `package.json`'s version. `npm run pack`
-  enforces the same check.
+  (docs-only pushes skip CI entirely) and runs **build only** (verify + vue-tsc + vite —
+  deterministic, zero false red). Both smokes run only as the weekly cron sentry
+  (Mon 05:00 UTC+8) and via manual `workflow_dispatch`. Publishing is restricted to `main`
+  **push events** and waits for build only — behavioral verification happens pre-release
+  via local `npm run check` (2026-11-28 ruling: smokes never caught a real regression,
+  only false reds). The tag is created at the pushed commit (`--target`), and
+  `release.cjs` refuses to publish unless the first `## [...]` heading in `CHANGELOG.md`
+  equals `package.json`'s version. `npm run pack` enforces the same check.
 - The literal `[release]` anywhere in a push's head commit message triggers the release job.
   Later commits touching a released version avoid that literal — `release.cjs` skips when
   the tag already exists, but keeping it out of messages keeps CI history clean.
