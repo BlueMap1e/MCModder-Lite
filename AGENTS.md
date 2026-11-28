@@ -243,7 +243,7 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
 - **Self-contained feature modules** -> own top-level `src/<name>/` directory with
   its own storage, decision logic and a `__logic-test.cjs` runnable with plain node.
   Host-DOM rewriting / host-element restyling breaks that contract — the coupling is what
-  killed TabEditInit (PROJECT-HISTORY §四). Cross-domain data goes through GM storage —
+  killed TabEditInit (PROJECT-HISTORY 2026-11-21). Cross-domain data goes through GM storage —
   IndexedDB is origin-isolated. (Exemplar: `src/background/`.)
 - **Vue components** -> not an SPA: mount ad hoc into host DOM nodes with
   `createApp(Component, { parent: mcmodder })`; components take a `parent: Mcmodder` prop.
