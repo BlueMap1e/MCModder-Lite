@@ -1172,4 +1172,90 @@ export class Utils {
       } as Class,
     };
   }
+
+  /** 触发浏览器下载，保存文本内容或 Blob 为文件 */
+  static saveFile(fileName: string, content: string | Blob) {
+    const blob = content instanceof Blob ? content : new Blob([content]);
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = fileName;
+    link.click();
+    // 立刻 revoke 会让部分浏览器拿不到内容，等一拍再释放
+    setTimeout(() => URL.revokeObjectURL(link.href), 0);
+  }
+
+  /** 将含 Minecraft 格式化代码（`§`）的字符串渲染为带样式的 HTML，并把 `%s` 占位符标为 `<code>` */
+  static getFormattedCodeDecoratedHTML = (str: string) => {
+    const res = $("<span>");
+    if (str.indexOf("\u00a7") >= 0) {
+      let i = 0,
+        color = -1,
+        bold = false,
+        italic = false,
+        obfuscated = false,
+        underline = false,
+        strikethrough = false;
+      const length = str.length;
+      while (i < length) {
+        const span = $("<span>");
+        while (str.charAt(i) === "\u00a7") {
+          const char2 = str.charAt(i + 1);
+          const char2Code = str.charCodeAt(i + 1);
+          let isCodeValid = false;
+          if ((char2Code >= 48 && char2Code <= 57) || (char2Code >= 97 && char2Code <= 102)) {
+            color = char2Code <= 57 ? char2Code - 48 : char2Code - 87;
+            bold = italic = obfuscated = underline = strikethrough = false;
+            isCodeValid = true;
+          } else if (char2 === "k") isCodeValid = obfuscated = true;
+          else if (char2 === "l") isCodeValid = bold = true;
+          else if (char2 === "m") isCodeValid = strikethrough = true;
+          else if (char2 === "n") isCodeValid = underline = true;
+          else if (char2 === "o") isCodeValid = italic = true;
+          else if (char2 === "r") {
+            isCodeValid = true;
+            color = -1;
+            bold = italic = obfuscated = underline = strikethrough = false;
+          }
+
+          span.removeAttr("class");
+          if (color >= 0)
+            span.addClass(`mcmodder-format-color`).addClass(`mcmodder-format-color-${color}`);
+          if (obfuscated) span.addClass(`mcmodder-format-obfuscated`);
+          if (bold) span.addClass(`mcmodder-format-bold`);
+          if (strikethrough) span.addClass(`mcmodder-format-strikethrough`);
+          if (underline) span.addClass(`mcmodder-format-underline`);
+          if (italic) span.addClass(`mcmodder-format-italic`);
+
+          if (isCodeValid) {
+            $(`<span>`)
+              .attr("class", span.attr("class"))
+              .addClass("mcmodder-format-formatter")
+              .text(str.slice(i, i + 2))
+              .appendTo(res);
+            i += 2;
+          } else {
+            break;
+          }
+        }
+
+        let substr = "";
+        do {
+          substr += str.charAt(i++);
+        } while (str.charAt(i) != "\u00a7" && i < length);
+        span.text(substr).appendTo(res);
+      }
+    } else $("<span>").text(str).appendTo(res);
+
+    res.find("span").each((_, c) => {
+      const content = c.innerHTML;
+      const matched = content.match(/%\d*\.{0,1}\d*s/g);
+      let result = content;
+      if (matched) {
+        matched.forEach((e) => (result = result.replaceAll(e, `<code>${e}</code>`)));
+        c.innerHTML = result;
+      }
+    });
+
+    return res.prop("outerHTML");
+  };
 }

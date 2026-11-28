@@ -112,6 +112,8 @@ interface AppStorage {
   mcmodderLogger?: string;
   mcmodderJsonStorage?: Record<string, ItemList>;
   mcmodderRecipeJsonStorage?: Record<string, RecipeList>;
+  /** 合成表 JSON 管理的 GUI 槽位绑定表：游戏配方类型 ID → 百科 GUI 资料的数字 ID */
+  guiBound?: RecipeJsonFrameGuiBound[];
   latestEditTime?: Record<string, number>;
   latestComment?: Record<string, number>;
   classNameIDMap?: Record<string, string>;
@@ -575,6 +577,27 @@ interface Item {
   content?: string;
 }
 type ItemList = Item[];
+
+/** 合成表配方的槽位内容：单物品 ID 字符串，或同一槽位可接受多物品时的 ID 数组 */
+type RecipeIngredient = string | string[];
+/** 合成表配方的一行数据（槽位映射 + GUI 绑定）；序列化形态与上游 jsonframe 逐字节一致 */
+interface Recipe {
+  in_id?: Record<string, RecipeIngredient>;
+  out_id?: Record<string, RecipeIngredient>;
+  in_num?: Record<string, number>;
+  out_num?: Record<string, number>;
+  in_chance?: Record<string, number>;
+  out_chance?: Record<string, number>;
+  power_num?: Record<string, string>;
+  /** 配方所属 GUI 的数字 ID（站点服务器模板标识） */
+  gui_id: string;
+}
+/** 拆解后的简单配方：输入/输出槽位只允许单物品（多物品槽拆成多条简单配方后上传） */
+interface SimpleRecipe extends Recipe {
+  in_id?: Record<string, string>;
+  out_id?: Record<string, string>;
+}
+type RecipeList = Recipe[];
 
 interface UnpurifiedItem extends Item {
   /** 对应原 maxStackSize */
@@ -1728,6 +1751,12 @@ interface ItemJsonFrameApplication {
   size: string;
   info: string;
   op: string;
+}
+
+/** 合成表 GUI 绑定条目：游戏配方类型 ID ↔ 百科 GUI 资料的数字 ID */
+interface RecipeJsonFrameGuiBound {
+  guiID: string;
+  mcmodID: number;
 }
 
 type JsonStorage<T extends TableAcceptable> = Record<string, T[]>;

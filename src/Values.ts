@@ -129,6 +129,34 @@ export class Values {
     replyParam: "mcmodder-comment-reply",
   } as const;
 
+  // ─── JSON 导入辅助 ───
+  /** 资料收纳帖：批量添加资料 JSON 的官方集散地（物品线的导入源之一） */
+  static readonly URL_JSON_POST = "https://bbs.mcmod.cn/forum.php?mod=viewthread&tid=1281";
+  /** JSON 导入辅助允许从抓取数据写入的物品字段白名单 */
+  static readonly importableKeys: (keyof Item)[] = [
+    "name",
+    "englishName",
+    "registerName",
+    "metadata",
+    "OredictList",
+    "type",
+    "maxStackSize",
+    "maxDurability",
+    "smallIcon",
+    "largeIcon",
+  ];
+  /** 合成表 JSON 管理的默认 GUI 槽位绑定（原版常见合成界面 → 百科 GUI 资料）；消费端随合成表数据层落地 */
+  static readonly defaultGuiBound: RecipeJsonFrameGuiBound[] = [
+    { guiID: "minecraft:crafting", mcmodID: 1 },
+    { guiID: "minecraft:smelting", mcmodID: 2 },
+    { guiID: "minecraft:blasting", mcmodID: 797 },
+    { guiID: "minecraft:smoking", mcmodID: 923 },
+    { guiID: "minecraft:campfire_smoking", mcmodID: 1083 },
+    { guiID: "minecraft:stonecutting", mcmodID: 421 },
+    { guiID: "minecraft:smithing", mcmodID: 1222 }, // TODO 1.19- 使用 ID=404 的 GUI
+    { guiID: "minecraft:brewing", mcmodID: 282 },
+  ];
+
   static readonly assets = {
     sprite: "https://i.mcmod.cn/editor/upload/20241019/1729313235_179043_fNWH.png",
     mcmod: {
