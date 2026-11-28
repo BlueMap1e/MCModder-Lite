@@ -84,10 +84,9 @@ function ok(cond: unknown, name: string, detail = ""): asserts cond {
   ok(errors.length === 1, "畸形：首错只报一次（上游「要不然卡死了」语义）");
 }
 
-// ── 4. round-trip：字段级守恒（白名单字段往返保值）+ OredictList 间距累积瑕疵钉住 ──
-// 注意：上游 convertToImportableFormat 的 replaceAll(",", ", ") **不幂等**——已带
-// 空格的列表每导出一次多叠一层空格。这是上游逐字行为（功能等效口径下如实保留，
-// 归一化属偏离需另案裁定），因此 round-trip 断言为「字段级守恒」而非字节幂等。
+// ── 4. round-trip：OredictList 归一化后字节级幂等（有意偏离上游，2026-11-28 用户裁定）──
+// 上游 replaceAll(",", ", ") 不幂等（每次导出多叠一层空格）；Lite 改 split/trim/join
+// 归一化，重复导出字节稳定，且能把历史已叠坏的多空格在下次导出时修复。
 {
   const ndjson = [
     '{"id":841172,"classID":11534,"name":" ME网络元件 ","englishName":"ME Cell","registerName":"ae2:cell",' +
@@ -101,7 +100,7 @@ function ok(cond: unknown, name: string, detail = ""): asserts cond {
   ok(!("extraKey" in out) && !("id" in out) && !("classID" in out), "导出投影：白名单外字段剥除");
   ok(
     items1[0].OredictList === "c:cells,ae2:cell" && out.OredictList === "c:cells, ae2:cell",
-    "导出投影：OredictList 逗号后补空格",
+    "导出投影：OredictList 归一化为逗号 + 单空格",
   );
   ok(
     export1.includes('"smallIcon":"AAAA"') && export1.includes('"largeIcon":"BBBB"'),
@@ -113,22 +112,22 @@ function ok(cond: unknown, name: string, detail = ""): asserts cond {
     "互逆闭环：再解析时前缀回补",
   );
   ok(export1.endsWith("\r\n") && !export1.includes("\n\n"), "导出序列化：CRLF NDJSON 形态");
-  // 字段级守恒：除 OredictList（已知间距瑕疵）外，白名单字段往返保值
-  const norm = (v: unknown) => (v === undefined ? "" : v);
-  for (const key of Values.importableKeys) {
-    if (key === "OredictList") continue;
-    ok(
-      JSON.stringify(norm(items2[0][key])) === JSON.stringify(norm(items1[0][key])),
-      `round-trip 守恒：${key}`,
-      `${JSON.stringify(items1[0][key])} → ${JSON.stringify(items2[0][key])}`,
-    );
-  }
-  // 上游同款瑕疵钉住：重复导出累积空格（fix 属偏离上游，需另案裁定）
+  // 字节级幂等：导出 → 解析 → 再导出，逐字节一致
+  const export2 = exportItemsNdjson(items2);
+  ok(
+    export1 === export2,
+    "round-trip：导出字节级幂等",
+    `${JSON.stringify(export1)} vs ${JSON.stringify(export2)}`,
+  );
+  // 历史叠坏数据修复：已带双空格的列表，下次导出回归单空格
+  const repaired = convertToImportableFormat({ name: "x", OredictList: "c:a,  c:b" }).OredictList;
+  ok(repaired === "c:a, c:b", "归一化：历史双空格在下次导出时修复", repaired);
+  // 幂等：已归一化的列表重复转换不再变化
   const twice = convertToImportableFormat({
     name: "x",
     OredictList: convertToImportableFormat({ name: "x", OredictList: "c:a,c:b" }).OredictList,
   }).OredictList;
-  ok(twice === "c:a,  c:b", "上游同款瑕疵钉住：重复导出 OredictList 空格累积", twice);
+  ok(twice === "c:a, c:b", "归一化幂等：重复导出不再变化", twice);
 }
 
 // ── 5. NaN 与空值落空串（上游 convertToImportableFormat 数值分支）──
@@ -229,24 +228,11 @@ if (!existsSync(CORPUS)) {
       }
       const export1 = exportItemsNdjson(r.result ?? []);
       const items2 = parseItemText(export1).result ?? [];
-      // 字段级往返守恒（OredictList 除外：上游间距累积瑕疵，见第 4 节钉住）；
-      // null/undefined 在导出投影中契约成 ""（上游行为），比较时同折
+      const export2 = exportItemsNdjson(items2);
+      // 字节级往返幂等（OredictList 归一化后成立，见第 4 节）；首轮导出相对原始
+      // 语料的合法变化：白名单投影、旧格式迁移、图标补前缀、OredictList 归一化
       ok(items2.length === (r.result?.length ?? 0), `${group}/${file}: round-trip 行数守恒`);
-      const norm = (v: unknown) => (v === undefined || v === null ? "" : v);
-      for (let idx = 0; idx < Math.min(items2.length, r.result?.length ?? 0); idx++) {
-        for (const key of Values.importableKeys) {
-          if (key === "OredictList") continue;
-          if (
-            JSON.stringify(norm(items2[idx][key])) !==
-            JSON.stringify(norm((r.result ?? [])[idx][key]))
-          ) {
-            throw new Error(
-              `FAIL ${group}/${file}: round-trip 字段失恒 #${idx} ${key}: ` +
-                `${JSON.stringify((r.result ?? [])[idx][key])} → ${JSON.stringify(items2[idx][key])}`,
-            );
-          }
-        }
-      }
+      ok(export1 === export2, `${group}/${file}: round-trip 字节级幂等`);
       passed++;
     }
   }

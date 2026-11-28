@@ -118,8 +118,14 @@ export function parseItemText(text: string, onError?: (err: unknown) => void): P
  * 导出投影（上游 ItemJsonFrame.convertToImportableFormat）：
  * - 只保留 `Values.importableKeys` 白名单字段；
  * - `undefined` / `null` / `NaN` 一律落为空字符串；
- * - `OredictList` 逗号后补空格；图标字段剥掉 Base64 前缀（与解析侧的补前缀互逆，
- *   导出文件因此保持游戏导出工具可再读取的裸 Base64 形态）。
+ * - `OredictList` 归一化为「逗号 + 单空格」分隔；图标字段剥掉 Base64 前缀（与解析
+ *   侧的补前缀互逆，导出文件因此保持游戏导出工具可再读取的裸 Base64 形态）。
+ *
+ * **有意偏离上游**（2026-11-28 用户裁定）：上游对 `OredictList` 做
+ * `replaceAll(",", ", ")`，不幂等——已带空格的列表每导出一次多叠一层空格
+ * （`"c:a, c:b"` → `"c:a,  c:b"` → …）。本模块改为 split/trim/join 归一化，
+ * 幂等，且能把历史已叠坏的多空格在下次导出时修复。对账时注意：导出字节在
+ * 本字段与上游不同。
  */
 export function convertToImportableFormat(data: Partial<Item>): Item {
   const entry: Record<string, unknown> = {};
@@ -129,7 +135,12 @@ export function convertToImportableFormat(data: Partial<Item>): Item {
       raw === undefined || raw === null || (typeof raw === "number" && isNaN(raw)) ? "" : raw;
     switch (key) {
       case "OredictList":
-        entry[key] = typeof value === "string" ? value.replaceAll(",", ", ") : String(value);
+        entry[key] = value
+          .toString()
+          .split(",")
+          .map((piece) => piece.trim())
+          .filter(Boolean)
+          .join(", ");
         break;
       case "smallIcon":
       case "largeIcon":
