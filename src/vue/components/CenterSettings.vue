@@ -144,7 +144,6 @@ import { Values } from "../../Values";
 import { TableUtils } from "../../table/Table.ts";
 import ConfigInteractor from "./config/ConfigInteractor.vue";
 import ConfigResourceInteractor from "./config/ConfigResourceInteractor.vue";
-import { Utils } from "../../Utils.ts";
 import ConfigResourceFileListInteractor from "./config/ConfigResourceFileListInteractor.vue";
 import type { ConfigMatchRanges } from "../../types/props";
 import type {
@@ -360,38 +359,6 @@ const configResourceInteractorProps: ConfigResourceInteractorProps<
     Record<string, number[]>,
     ClassRelation
   >,
-  {
-    parent: props.parent,
-    id: "rankData",
-    name: "已保存的贡献榜数据",
-    columnOptions: {
-      date: ["日期", TableUtils.DISPLAYRULE_DATE_SEC_ZH],
-      byteTop1: [
-        "字数榜首",
-        (rawData: string) => {
-          const data = rawData.split(",") as unknown as [number, number, number]; // [userID, bytes, ratio]
-          // 排行数据可经配置导入进入：三段值全部 Number 强转（非法值 → NaN 文本，
-          // 不会拼出可解析的 HTML），uid 再过 getCenterURL 白名单
-          const uid = Number(data[0]) || 0;
-          return `<a target="_blank" href="${Utils.getCenterURL(uid)}">${Number(data[0]).toLocaleString()}</a>
-          (${Number(data[1]).toLocaleString()} 字节, ${(Number(data[2]) * 100).toFixed(1)}%)`;
-        },
-      ],
-      totalEdited: ["前 60 名总编辑字数", (data: number) => `${data.toLocaleString()} 字节`],
-      size: ["数据大小", TableUtils.DISPLAYRULE_SIZE],
-    },
-    dataParser: (key, item) => {
-      let list = JSON.parse(item as string) as RankStorage,
-        sum = 0;
-      list.forEach((user) => (sum += user.value));
-      return {
-        date: Number(key),
-        byteTop1: [list[0].user, list[0].value, list[0].value / sum].join(","),
-        totalEdited: sum,
-        size: (item as string).length,
-      };
-    },
-  } satisfies ConfigResourceInteractorProps<"rankData", Record<string, string>, RankDisplay>,
 ] as const;
 
 const configResourceFileListInteractorProps = [

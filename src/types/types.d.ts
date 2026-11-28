@@ -121,7 +121,6 @@ interface AppStorage {
   modExpansions_v2?: Record<string, number[]>;
   modDependences_v2?: Record<string, number[]>;
   scheduleRequestList?: ScheduleRequestList;
-  rankData?: Record<string, /* { user: number, value: number }[] */ string>;
   classData?: Record<string, string>;
   inputList?: Record<string, InputSimplifiedSuggestion[]>;
   assistantViewed?: Record<string, (number | [id: number, refund: number])[]>;
@@ -1699,19 +1698,6 @@ type JsDiffResultList = JsDiffResult[];
 interface ClassRelation {
   id: number;
   children: number[];
-}
-
-interface RankUserStorage {
-  user: number;
-  value: number;
-}
-type RankStorage = RankUserStorage[];
-
-interface RankDisplay {
-  date: number;
-  byteTop1: string;
-  totalEdited: number;
-  size: number;
 }
 
 interface FileDisplay {
