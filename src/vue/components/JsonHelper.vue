@@ -1,0 +1,372 @@
+<template>
+  <div class="mcmodder-jf">
+    <fieldset>
+      <legend>物品 JSON 管理</legend>
+      <div class="bd-callout mcmodder-jf-note">
+        数据保存在浏览器本地（IndexedDB 或脚本存储，可在设置面板「JSON 管理」节切换），
+        导入与导出不会向站点发送任何数据。
+      </div>
+      <div class="mcmodder-jf-bar">
+        <DropdownMenuInput
+          title="打开文件"
+          :value="activeFileIndex"
+          :range="fileRange"
+          :on-successful-change="onFileChange"
+        />
+        <label class="btn btn-default btn-sm mcmodder-jf-import">
+          从本地导入JSON
+          <input
+            type="file"
+            accept="application/json"
+            style="display: none"
+            @change="onImportFile"
+          />
+        </label>
+        <button class="btn btn-default btn-sm" type="button" @click="onNewFile">新建文件</button>
+        <button
+          class="btn btn-primary btn-sm"
+          type="button"
+          :disabled="!activeFileName"
+          @click="onSave"
+        >
+          保存修改
+        </button>
+        <button
+          class="btn btn-default btn-sm"
+          type="button"
+          :disabled="!activeFileName || !!table?.unsaved"
+          @click="onRename"
+        >
+          重命名
+        </button>
+        <button
+          class="btn btn-default btn-sm"
+          type="button"
+          :disabled="!activeFileName"
+          @click="onExport"
+        >
+          导出当前文件
+        </button>
+        <button
+          class="btn btn-danger btn-sm"
+          type="button"
+          :disabled="!activeFileName"
+          @click="onDelete"
+        >
+          删除当前文件
+        </button>
+      </div>
+      <div v-if="statusText" class="mcmodder-jf-status" :class="{ danger: statusIsError }">
+        {{ statusText }}
+      </div>
+      <div v-if="!activeFileName" class="mcmodder-jf-empty">
+        未打开任何 JSON 文件。从上方工具栏导入、新建，或选择一个已存储的文件。
+      </div>
+      <div class="mcmodder-jf-table-wrap">
+        <GenericTable
+          ref="table"
+          :parent="parent"
+          :attr="{ id: 'mcmodder-jf-table' }"
+          :column-options="columnOptions"
+          :edit-configs="editConfigs"
+        />
+      </div>
+    </fieldset>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, onMounted, ref, useTemplateRef, watch } from "vue";
+import { Mcmodder } from "../../Mcmodder";
+import { Utils } from "../../Utils.ts";
+import { Values } from "../../Values.ts";
+import {
+  exportItemsNdjson,
+  getUniqueRegulatedFileName,
+  importFromText,
+  parseItemText,
+} from "../../jsonframe/JsonFrameData.ts";
+import { ItemIDBRepository } from "../../jsonframe/repository/ItemIDBRepository.ts";
+import { ItemGMStorageRepository } from "../../jsonframe/repository/ItemGMStorageRepository.ts";
+import DropdownMenuInput from "./input/DropdownMenuInput.vue";
+import GenericTable from "./table/GenericTable.vue";
+import { TableUtils } from "../../table/Table.ts";
+import type { AppRepository } from "../../jsonframe/repository/AppRepository.ts";
+
+const props = defineProps<{ parent: Mcmodder }>();
+
+const table = useTemplateRef("table");
+const selectionList = ref<string[]>([]);
+const activeFileIndex = ref(0);
+const statusText = ref("");
+const statusIsError = ref(false);
+
+// 存储方式（上游 itemRepository 同构）：IndexedDB 为主容器（图标 Base64 会撑爆
+// GM 配额），脚本存储为兼容回退；键缺省回落 IndexedDB（本规格默认，见设置节）。
+const repo: AppRepository<Item> = props.parent.configRepository.getSettings("itemRepository")
+  ? new ItemIDBRepository()
+  : new ItemGMStorageRepository(props.parent.configRepository);
+
+const activeFileName = computed({
+  get() {
+    if (activeFileIndex.value < 1) return "";
+    return selectionList.value[activeFileIndex.value - 1];
+  },
+  set(newValue: string) {
+    if (activeFileIndex.value < 1) return;
+    selectionList.value[activeFileIndex.value - 1] = newValue;
+  },
+});
+const fileRange = computed(() => {
+  return Object.fromEntries([
+    [0, "选择一个JSON文件"],
+    ...selectionList.value.map((filename, index) => [index + 1, filename]),
+  ]) as Record<number, string>;
+});
+
+function setStatus(message: string, error = false) {
+  statusText.value = message;
+  statusIsError.value = error;
+}
+
+async function refreshSelection() {
+  selectionList.value = (await repo.listFilename()).filter(Boolean);
+}
+
+onMounted(async () => {
+  await repo.init();
+  await refreshSelection();
+});
+
+watch(activeFileName, async (name) => {
+  if (!name) {
+    table.value!.empty();
+    return;
+  }
+  table.value!.setAllData((await repo.read(name)) ?? []);
+});
+
+function onFileChange(info: { isok: boolean; final?: number }) {
+  if (info.isok) activeFileIndex.value = info.final!;
+}
+
+/** 从本地导入：文件文本交数据面（NDJSON 逐行解析 + 白名单纯化 + 唯一文件名落盘） */
+async function onImportFile(e: Event) {
+  const input = e.target as HTMLInputElement;
+  const file = input?.files?.[0];
+  if (!file) return;
+  const text = await file.text();
+  const r = await importFromText<Item>(repo, text, file.name, {
+    purifyKeys: Values.importableKeys as string[],
+    parse: (t) => parseItemText(t, (err) => console.error("JSON 行解析失败（首条）：", err)),
+    notify: (m) => setStatus(m),
+  });
+  await refreshSelection();
+  if (r.savedAs) {
+    activeFileIndex.value = selectionList.value.indexOf(r.savedAs) + 1;
+    if (r.fail > 0) {
+      setStatus(
+        `已读取并保存为 ${r.savedAs}：${r.success} 行解析成功，${r.fail} 行解析失败——失败行已跳过，详情见控制台。`,
+        true,
+      );
+    }
+  } else {
+    setStatus(
+      "导入失败：文件不是有效的 NDJSON（每行一个 JSON 对象）。已放弃导入，存储未受影响；详情见控制台。",
+      true,
+    );
+  }
+  input.value = "";
+}
+
+async function onNewFile() {
+  const name = getUniqueRegulatedFileName("Unnamed.json", selectionList.value);
+  await repo.createFile(name);
+  await refreshSelection();
+  activeFileIndex.value = selectionList.value.indexOf(name) + 1;
+  setStatus(`已创建 ${name}。`);
+}
+
+async function onSave() {
+  const name = activeFileName.value;
+  if (!name) return;
+  if (!table.value!.unsaved) {
+    setStatus("当前没有需要保存的改动。");
+    return;
+  }
+  table.value!.saveAll();
+  const rows = table.value!.getAllData();
+  await repo.write(name, rows);
+  setStatus(`已保存 ${name}（${rows.length} 行）。`);
+}
+
+function onRename() {
+  const name = activeFileName.value;
+  if (!name || table.value!.unsaved) return;
+  void swal.fire({
+    title: "重命名当前文件",
+    html: `将 <b>${Utils.escapeHTML(name)}</b> 重命名为 <input class="form-control" id="mcmodder-jf-rename-input">`,
+    showCancelButton: true,
+    preConfirm: async () => {
+      const raw = ($("#mcmodder-jf-rename-input").val() as string)?.trim() ?? "";
+      if (!raw) return;
+      const rest = selectionList.value.filter((f) => f !== name);
+      const newName = getUniqueRegulatedFileName(raw, rest);
+      if (newName === name) return;
+      const data = await repo.read(name);
+      await repo.deleteFile(name);
+      await repo.write(newName, data);
+      activeFileName.value = newName;
+      await refreshSelection();
+      setStatus(`已重命名 ${name} → ${newName}。`);
+    },
+  });
+}
+
+function onExport() {
+  const name = activeFileName.value;
+  if (!name) return;
+  const rows = table.value!.getAllData();
+  Utils.saveFile(name, exportItemsNdjson(rows));
+  setStatus(`已导出 ${name}（${rows.length} 行）到浏览器下载。`);
+}
+
+function onDelete() {
+  const name = activeFileName.value;
+  if (!name) return;
+  const rowCount = table.value!.getAllData().length;
+  void swal
+    .fire({
+      title: "删除确认",
+      text: `将删除本地存储的 ${name}（${rowCount} 行），此操作不可逆。`,
+      showCancelButton: true,
+      confirmButtonText: "删除",
+      cancelButtonText: "取消",
+      confirmButtonColor: "var(--mcmodder-color-danger, #d9534f)",
+    })
+    .then(async (res: { value: boolean }) => {
+      if (!res.value) return;
+      await repo.deleteFile(name);
+      activeFileIndex.value = 0;
+      await refreshSelection();
+      setStatus(`已删除 ${name}。`);
+    });
+}
+
+// ── 表格列与行内编辑（M0 列集：爬取专属列 itemType/branch/relation 不在内）──
+const columnOptions: ColumnOptionsInitializer<Item> = {
+  smallIcon: ["图标", TableUtils.DISPLAYRULE_IMAGE_BASE64],
+  name: ["主要名称", Utils.getFormattedCodeDecoratedHTML],
+  englishName: ["次要名称", Utils.getFormattedCodeDecoratedHTML],
+  registerName: ["注册名", TableUtils.DISPLAYRULE_MONOSPACE],
+  type: "种类",
+  metadata: ["元数据", TableUtils.DISPLAYRULE_NUMBER],
+  maxStackSize: ["最大堆叠", TableUtils.DISPLAYRULE_NUMBER],
+  maxDurability: ["最大耐久", TableUtils.DISPLAYRULE_NUMBER],
+  OredictList: ["矿物词典", oredictBadges],
+};
+
+/** 矿物词典徽标：仅识别方括号包裹的旧形态（"c:a,c:b" 直出文本，上游同款） */
+function oredictBadges(data: string | undefined) {
+  if (!data || data.charAt(0) !== "[") return data ?? null;
+  return data
+    .slice(1, -1)
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+    .map(
+      (entry) =>
+        `<a class="mcmodder-jf-oredict mcmodder-monospace" target="_blank" href="${Utils.getOredictURL(entry)}">${Utils.escapeHTML(entry)}</a>`,
+    )
+    .join("");
+}
+
+const editConfigs: EditOptionsInitializer<Item> = {
+  id: { type: "number" },
+  itemType: { type: "number", optional: true },
+  classID: { type: "number" },
+  classAbbr: null,
+  className: null,
+  classEname: null,
+  registerName: { type: "text", optional: true },
+  metadata: { type: "number", optional: true },
+  smallIcon: { type: "text", optional: true },
+  largeIcon: { type: "text", optional: true },
+  name: { type: "text" },
+  englishName: { type: "text", optional: true },
+  creativeTabName: { type: "text", optional: true },
+  branch: null,
+  type: { type: "text", optional: true },
+  jumpTo: null,
+  jumpParent: null,
+  generalTo: null,
+  generalParent: null,
+  generalNum: null,
+  OredictList: { type: "text", optional: true },
+  harvestTools: null,
+  maxStackSize: { type: "number", optional: true },
+  maxDurability: { type: "number", optional: true },
+  content: null,
+};
+</script>
+
+<style lang="css">
+/* 布局类零配色：mcmodder-jf-* 只承载间距/对齐/宽度；颜色继承站点词汇与 base.css
+   夜间表（规格 §5.3）。表格行观感逐字继承 VersionHelper 的 #mcmodder-version-menu
+   段，实例 id 换为本表。 */
+.mcmodder-jf-table-wrap {
+  overflow-x: auto;
+}
+.mcmodder-jf-table-wrap table {
+  min-width: 980px;
+}
+/* 中文表头（元数据/最大堆叠/最大耐久）列窄时不允许逐字竖排 */
+#mcmodder-jf-table thead th {
+  white-space: nowrap;
+}
+#mcmodder-jf-table tr:not(.mcmodder-table-empty) {
+  background-color: transparent;
+}
+#mcmodder-jf-table tbody td {
+  padding: 6px 8px;
+  line-height: 1.55;
+  border-bottom: 1px solid var(--mcmodder-color-background-dark3);
+}
+#mcmodder-jf-table tbody tr:hover > td {
+  background-color: var(--mcmodder-color-primary-transparent1);
+}
+.mcmodder-jf-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.mcmodder-jf-note {
+  font-size: 13px;
+  opacity: 0.85;
+  margin-bottom: 8px;
+}
+.mcmodder-jf-status {
+  padding: 4px 8px;
+  margin: 4px 0;
+  font-size: 13px;
+  opacity: 0.9;
+}
+.mcmodder-jf-status.danger {
+  color: var(--mcmodder-color-danger, #d9534f);
+  opacity: 1;
+}
+.mcmodder-jf-empty {
+  padding: 18px 8px;
+  text-align: center;
+  color: var(--mcmodder-color-background-dark2, #888);
+}
+.mcmodder-jf-disabled {
+  padding: 24px;
+  text-align: center;
+}
+.mcmodder-jf-oredict {
+  margin-right: 4px;
+}
+</style>

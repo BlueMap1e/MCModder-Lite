@@ -134,6 +134,8 @@ interface Settings {
   inputSuggestions: boolean;
   mcmodderUISkin: boolean;
   diffComparator: boolean;
+  /** JSON 导入辅助页总开关（「JSON 管理」节） */
+  enableJsonHelper: boolean;
   /** 差异页对比器结果区折叠状态（内部键，无面板条目）：true = 只留统计条 */
   diffComparatorCollapsed: boolean;
   sandboxSidebarRemoval: boolean;

@@ -25,6 +25,9 @@ export class Values {
     settings: function () {
       GM_openInTab("https://center.mcmod.cn/#/setting/", { active: true });
     },
+    jsonHelper: function () {
+      GM_openInTab(`${Values.hostname}/mcmodder/jsonhelper/`, { active: true });
+    },
     exportLogs: function () {
       const content =
         (GM_getValue("mcmodderSettings") ?? "") +

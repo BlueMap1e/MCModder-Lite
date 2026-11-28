@@ -11,6 +11,7 @@ import { Init } from "../init/Init";
 import { ItemEditorInit } from "../init/ItemEditorInit";
 import { ItemListInit } from "../init/ItemListInit";
 import { ItemPageInit } from "../init/ItemPageInit";
+import { JsonHelperInit } from "../init/JsonHelperInit";
 import { ModlistInit } from "../init/ModlistInit";
 import { OredictPageInit } from "../init/OredictPageInit";
 import { PlayServerPageInit } from "../init/PlayServerPageInit";
@@ -30,6 +31,7 @@ export class InitLoader {
   static run(parent: Mcmodder, list: Init[]) {
     list.push(
       new HomePageInit(parent),
+      new JsonHelperInit(parent),
       new ItemEditorInit(parent),
       new ClassEditorInit(parent),
       new ItemPageInit(parent),
