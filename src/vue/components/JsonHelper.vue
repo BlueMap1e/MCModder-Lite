@@ -53,6 +53,9 @@
         >
           删除当前文件
         </button>
+        <button class="mcmodder-jf-btn" type="button" @click="toggleColumns">
+          {{ showAllColumns ? "标准列" : "更多列" }}
+        </button>
       </div>
       <div v-if="statusText" class="mcmodder-jf-status" :class="{ danger: statusIsError }">
         {{ statusText }}
@@ -62,6 +65,7 @@
       </div>
       <div class="mcmodder-jf-table-wrap">
         <GenericTable
+          :key="showAllColumns ? 'full' : 'standard'"
           ref="table"
           :parent="parent"
           :attr="{ id: 'mcmodder-jf-table' }"
@@ -74,7 +78,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import { Mcmodder } from "../../Mcmodder";
 import { Utils } from "../../Utils.ts";
 import { Values } from "../../Values.ts";
@@ -266,8 +270,11 @@ function onDelete() {
 }
 
 // ── 表格列与行内编辑（M0 列集：爬取专属列 itemType/branch/relation 不在内）──
-const columnOptions: ColumnOptionsInitializer<Item> = {
+// 列集两档：「标准列」= 一屏可读的五列信息面；「更多列」= 全字段（含种类/元数据/
+// 堆叠/耐久），横向滚动换信息密度。偏好持久化于 jfShowAllColumns（内部键）。
+const allColumns: ColumnOptionsInitializer<Item> = {
   smallIcon: ["图标", TableUtils.DISPLAYRULE_IMAGE_BASE64],
+  id: ["资料 ID", TableUtils.DISPLAYRULE_LINK_ITEM],
   name: ["主要名称", Utils.getFormattedCodeDecoratedHTML],
   englishName: ["次要名称", Utils.getFormattedCodeDecoratedHTML],
   registerName: ["注册名", TableUtils.DISPLAYRULE_MONOSPACE],
@@ -277,6 +284,30 @@ const columnOptions: ColumnOptionsInitializer<Item> = {
   maxDurability: ["最大耐久", TableUtils.DISPLAYRULE_NUMBER],
   OredictList: ["矿物词典", oredictBadges],
 };
+const standardColumnKeys = ["smallIcon", "name", "englishName", "registerName", "OredictList"];
+
+const showAllColumns = ref(props.parent.configRepository.getSettings("jfShowAllColumns") === true);
+
+/** 列集切换通过 :key 重挂载完成（GenericTable 的列配置在挂载时定格）；
+ *  数据行在翻转前捕获、重挂载后回填，避免表格清空。 */
+async function toggleColumns() {
+  if (table.value!.unsaved) {
+    setStatus("切换列集前请先保存改动。", true);
+    return;
+  }
+  const rows = table.value!.getAllData();
+  showAllColumns.value = !showAllColumns.value;
+  props.parent.configRepository.setSettings("jfShowAllColumns", showAllColumns.value);
+  await nextTick();
+  table.value?.setAllData(rows);
+}
+
+const columnOptions = computed<ColumnOptionsInitializer<Item>>(() => {
+  const keys: string[] = showAllColumns.value ? Object.keys(allColumns) : standardColumnKeys;
+  return Object.fromEntries(
+    keys.map((key) => [key, allColumns[key as keyof Item]]),
+  ) as ColumnOptionsInitializer<Item>;
+});
 
 /** 矿物词典徽标：仅识别方括号包裹的旧形态（"c:a,c:b" 直出文本，上游同款） */
 function oredictBadges(data: string | undefined) {
@@ -370,8 +401,21 @@ const editConfigs: EditOptionsInitializer<Item> = {
   padding: 5px 12px;
   cursor: pointer;
 }
+/* 文件选择：底色提亮一档（透明底在夜间过于暗沉，✎ 用户 2026-11-29）；长文件名
+   收缩省略号（超长下载名曾把工具栏整行挤飞——弹性子项默认不收缩，须显式约束） */
 .mcmodder-jf-select {
+  background: var(--mcmodder-color-background-dark2, transparent);
+  flex: 0 1 280px;
+  min-width: 150px;
+  max-width: 100%;
+  text-overflow: ellipsis;
   padding-right: 28px;
+}
+/* 原生下拉弹层是引擎绘制的，样式能力有限：option 底/字色是 Firefox 侧夜间尽力
+   适配（✎ 用户 2026-11-29 认可尽力方案）；彻底控制需自绘弹层，另案 */
+.mcmodder-jf-select option {
+  background-color: var(--mcmodder-color-background-dark2, #fff);
+  color: inherit;
 }
 .mcmodder-jf-btn:hover,
 .mcmodder-jf-select:hover {

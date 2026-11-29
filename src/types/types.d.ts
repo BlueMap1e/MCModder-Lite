@@ -138,6 +138,8 @@ interface Settings {
   enableJsonHelper: boolean;
   /** 差异页对比器结果区折叠状态（内部键，无面板条目）：true = 只留统计条 */
   diffComparatorCollapsed: boolean;
+  /** JSON 导入辅助表格的列集（内部键，无面板条目）：true = 全列（含种类/元数据/堆叠/耐久） */
+  jfShowAllColumns: boolean;
   sandboxSidebarRemoval: boolean;
   customFont: 0 | 1 | 2 | 3;
   disableGradient: boolean;

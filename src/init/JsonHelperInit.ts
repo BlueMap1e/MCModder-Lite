@@ -21,6 +21,8 @@ export class JsonHelperInit extends Init {
   run(): void {
     if (this.mounted) return;
     this.mounted = true;
+    this.parent.title = "JSON导入辅助";
+    document.title = "JSON导入辅助";
     $(".common-nav .item").html("JSON导入辅助");
     $(".search-frame, .eat-frame, .info-frame").remove();
     const container = document.createElement("div");
