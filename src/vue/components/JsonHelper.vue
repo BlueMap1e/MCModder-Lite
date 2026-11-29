@@ -47,6 +47,9 @@
         <button class="mcmodder-jf-btn" type="button" @click="toggleColumns">
           {{ showAllColumns ? "标准列" : "更多列" }}
         </button>
+        <button class="mcmodder-jf-btn" type="button" @click="toggleOredictFull">
+          {{ oredictFull ? "矿词精简" : "矿词全显" }}
+        </button>
       </div>
       <div v-if="statusText" class="mcmodder-jf-status" :class="{ danger: statusIsError }">
         {{ statusText }}
@@ -66,11 +69,24 @@
         />
       </div>
     </fieldset>
+    <Popover ref="popoverRef" v-bind="popoverProps">
+      <div class="mcmodder-jf-oredict-popover">
+        <a
+          v-for="(entry, i) in oredictPopoverEntries"
+          :key="i"
+          class="mcmodder-jf-oredict mcmodder-monospace"
+          target="_blank"
+          rel="noreferrer"
+          :href="Utils.getOredictURL(entry)"
+          v-text="entry"
+        />
+      </div>
+    </Popover>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import { Mcmodder } from "../../Mcmodder";
 import { Utils } from "../../Utils.ts";
 import { Values } from "../../Values.ts";
@@ -84,6 +100,8 @@ import { ItemIDBRepository } from "../../jsonframe/repository/ItemIDBRepository.
 import { ItemGMStorageRepository } from "../../jsonframe/repository/ItemGMStorageRepository.ts";
 import DropdownMenuInput from "./input/DropdownMenuInput.vue";
 import GenericTable from "./table/GenericTable.vue";
+import Popover from "./Popover.vue";
+import { usePopoverHost } from "../composables/usePopoverHost.ts";
 import { TableUtils } from "../../table/Table.ts";
 import type { AppRepository } from "../../jsonframe/repository/AppRepository.ts";
 
@@ -124,6 +142,14 @@ async function refreshSelection() {
 onMounted(async () => {
   await repo.init();
   await refreshSelection();
+  document.body.addEventListener("pointerover", onBodyPointerOver);
+  document.body.addEventListener("dblclick", onBodyDblclick, true);
+});
+
+onBeforeUnmount(() => {
+  document.body.removeEventListener("pointerover", onBodyPointerOver);
+  document.body.removeEventListener("dblclick", onBodyDblclick, true);
+  window.clearTimeout(oredictPopoverTimer);
 });
 
 watch(activeFileName, async (name) => {
@@ -308,23 +334,92 @@ const columnOptions = computed<ColumnOptionsInitializer<Item>>(() => {
   ) as ColumnOptionsInitializer<Item>;
 });
 
-/** 矿物词典徽标：仅识别方括号包裹的旧形态（"c:a,c:b" 直出文本，上游同款）。
- *  展示上限已全抬（2026-11-29 用户裁定）：原限 3 项 + 「+n」title 承载全量，是给
- *  虚拟滚动行高均匀与列宽有界交的防御税——disableVirtual 全量渲染 + fixed 布局
- *  折行落地后前提消亡，透明性优先（悬停 title 气泡作为唯一恢复通道等于没有）。
- *  徽标原子化（折行只在徽标之间）由 .mcmodder-jf-oredict 的 CSS 承担。 */
-function oredictBadges(data: string | undefined) {
-  if (!data || data.charAt(0) !== "[") return data ?? null;
+// ── 矿词渐进披露（2026-11-29 二次裁定）：原子化徽标独占行，多矿词条目把行高纵向
+// 撑爆，信息密度真机实证不可接受。默认精简 = 首枚徽标 + 「+n」计数片，余量经悬停
+// 弹层直出（一等公民通道——Popover 机件，非已废的原生 title 气泡）；工具栏
+// 「矿词全显/精简」切换，内部键 jfOredictFull 持久化。oredictFull 在 GenericTable
+// 的渲染效应内被读取（renderUnit → oredictBadges），切换即全表徽标重算，无需重挂。 */
+const oredictFull = ref(props.parent.configRepository.getSettings("jfOredictFull") === true);
+function toggleOredictFull() {
+  oredictFull.value = !oredictFull.value;
+  props.parent.configRepository.setSettings("jfOredictFull", oredictFull.value);
+}
+
+function oredictBadgeHTML(entry: string) {
+  return `<a class="mcmodder-jf-oredict mcmodder-monospace" target="_blank" href="${Utils.getOredictURL(entry)}">${Utils.escapeHTML(entry)}</a>`;
+}
+
+function parseOredictEntries(data: string) {
   return data
     .slice(1, -1)
     .split(",")
     .map((entry) => entry.trim())
-    .filter(Boolean)
-    .map(
-      (entry) =>
-        `<a class="mcmodder-jf-oredict mcmodder-monospace" target="_blank" href="${Utils.getOredictURL(entry)}">${Utils.escapeHTML(entry)}</a>`,
-    )
-    .join("");
+    .filter(Boolean);
+}
+
+/** 矿物词典徽标：仅识别方括号包裹的旧形态（"c:a,c:b" 直出文本，上游同款）。
+ *  两档展示：精简（默认）= 首枚 + 「+n」，余量悬停弹层；全显 = 全条目直出。
+ *  徽标原子化（折行只在徽标之间）由 .mcmodder-jf-oredict 的 CSS 承担。 */
+function oredictBadges(data: string | undefined) {
+  if (!data || data.charAt(0) !== "[") return data ?? null;
+  const entries = parseOredictEntries(data);
+  if (oredictFull.value || entries.length <= 1) {
+    return entries.map(oredictBadgeHTML).join("");
+  }
+  return (
+    oredictBadgeHTML(entries[0]) +
+    `<span class="mcmodder-jf-oredict-more">+${entries.length - 1}</span>`
+  );
+}
+
+// 悬停弹层：锚点 = 矿词单元格整体（旧「+n」小片难瞄准是不透明性的一半病根），
+// 200ms 延迟防扫表乱飞；内容取 getRowData 全量条目（含首枚），弹层内链接可点。
+// 事件委托绑在 body：行重渲染不丢监听；pointerover 一个事件即可覆盖全部进出路径
+// （移入弹层保持、移入其他格/工具栏/编辑态即收），无需配对 pointerout。
+const {
+  visible: oredictPopoverVisible,
+  popoverProps,
+  applyOption,
+  close: closeOredictPopover,
+  getPopoverElement,
+} = usePopoverHost({ maxHeight: 320 });
+const oredictPopoverEntries = ref<string[]>([]);
+let oredictPopoverTimer: number | undefined;
+
+function dismissOredictPopover() {
+  window.clearTimeout(oredictPopoverTimer);
+  if (oredictPopoverVisible.value) closeOredictPopover();
+}
+
+function onBodyPointerOver(e: PointerEvent) {
+  const target = e.target as HTMLElement;
+  if (getPopoverElement()?.contains(target)) return; // 弹层内悬停（看链接）保持
+  if (target.closest?.(".mcmodder-table-input")) {
+    dismissOredictPopover(); // 正在编辑的单元格：给输入框让位
+    return;
+  }
+  const td = target.closest?.('td[data-key="OredictList"]') as HTMLElement | null;
+  if (!td || oredictFull.value) {
+    dismissOredictPopover();
+    return;
+  }
+  if (popoverProps.anchorElement === td && oredictPopoverVisible.value) return; // 同格内移动
+  dismissOredictPopover(); // 换格：旧格弹层立即收，新格另行调度
+  oredictPopoverTimer = window.setTimeout(() => {
+    const index = Number(td.closest("tr")?.getAttribute("data-index"));
+    if (Number.isNaN(index)) return;
+    const raw = table.value!.getRowData(index)?.content.OredictList;
+    const entries =
+      typeof raw === "string" && raw.charAt(0) === "[" ? parseOredictEntries(raw) : [];
+    if (entries.length <= 1) return; // 无折叠余量，无弹层
+    oredictPopoverEntries.value = entries;
+    applyOption({ anchorElement: td });
+    oredictPopoverVisible.value = true;
+  }, 200);
+}
+
+function onBodyDblclick() {
+  dismissOredictPopover(); // 双击进入编辑：弹层让位
 }
 
 const editConfigs: EditOptionsInitializer<Item> = {
@@ -531,5 +626,21 @@ const editConfigs: EditOptionsInitializer<Item> = {
   display: inline-block;
   overflow-wrap: anywhere;
   margin-right: 4px;
+}
+/* 精简档「+n」计数片：纯信息提示（余量经悬停弹层展开，片本身无交互无 title） */
+.mcmodder-jf-oredict-more {
+  opacity: 0.7;
+  margin-left: 2px;
+  font-size: 12px;
+}
+/* 矿词弹层内容：全量条目纵排链接，超高滚动（宿主限高 320） */
+.mcmodder-jf-oredict-popover {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px;
+  min-width: 220px;
+  overflow-y: auto;
 }
 </style>
