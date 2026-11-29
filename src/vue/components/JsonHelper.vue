@@ -69,19 +69,25 @@
         />
       </div>
     </fieldset>
-    <Popover ref="popoverRef" v-bind="popoverProps">
-      <div class="mcmodder-jf-oredict-popover">
-        <a
-          v-for="(entry, i) in oredictPopoverEntries"
-          :key="i"
-          class="mcmodder-jf-oredict mcmodder-monospace"
-          target="_blank"
-          rel="noreferrer"
-          :href="Utils.getOredictURL(entry)"
-          v-text="entry"
-        />
-      </div>
-    </Popover>
+    <!-- Popover 定位契约 = absolute + 文档坐标（getAbsolutePos），要求偏移父级为 body
+         （PopoverController「统一挂到 body 下」同款）。jsonhelper 宿主链上 .center 等
+         均 position:relative，内联挂载会把文档坐标被祖先重解释（弹层恒向下偏移
+         .center 的文档位置，2026-11-29 真机报告），故 Teleport 出组件树。 -->
+    <Teleport to="body">
+      <Popover ref="popoverRef" v-bind="popoverProps">
+        <div class="mcmodder-jf-oredict-popover">
+          <a
+            v-for="(entry, i) in oredictPopoverEntries"
+            :key="i"
+            class="mcmodder-jf-oredict mcmodder-monospace"
+            target="_blank"
+            rel="noreferrer"
+            :href="Utils.getOredictURL(entry)"
+            v-text="entry"
+          />
+        </div>
+      </Popover>
+    </Teleport>
   </div>
 </template>
 
