@@ -673,6 +673,22 @@ const editConfigs: EditOptionsInitializer<Item> = {
   margin-left: 2px;
   font-size: 12px;
 }
+/* 站点层 :focus 描边反制（2026-11-29 真机报告：站点规则 outline 5px auto 系在
+   鼠标点击后常驻——outline-style auto 由引擎各自渲染，Chrome 双线 / Firefox 点状
+   毛边）。鼠标动线上属噪声一律去描边；键盘导航（:focus-visible，鼠标点击不匹配）
+   保留 1px 实线焦点框。!important 同强度反制（站点工具类选择器常带 !important）；
+   两条 !important 特异性打平时按序取胜，:focus-visible 置后保证键盘路径胜出。
+   下拉触发器（.mcmodder-dropdown-button）是 readonly <input>——输入族元素恒匹配
+   :focus-visible（规范启发式，鼠标点击也匹配），无法借此区分动线，故只走去描边、
+   不参与键盘焦点框：其聚焦态由展开的候选列表自证 */
+.mcmodder-jf-btn:focus,
+.mcmodder-jf .btn.mcmodder-dropdown-button:focus {
+  outline: none !important;
+}
+.mcmodder-jf-btn:focus-visible {
+  outline: 1px solid var(--mcmodder-color-primary) !important;
+  outline-offset: 1px;
+}
 /* 矿词弹层内容：全量条目纵排链接，超高滚动（宿主限高 320） */
 .mcmodder-jf-oredict-popover {
   display: flex;
