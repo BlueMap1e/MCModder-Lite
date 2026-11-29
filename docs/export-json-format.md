@@ -4,6 +4,9 @@
 > 改 Lite 侧归一化时对照此表。上游实现 = `ItemJsonFrame.parseText` / `Utils.normalizeExportedItem`；
 > Lite 实现 = `src/jsonframe/JsonFrameData.ts` 的 `normalizeExportedItem` / `parseOredictList`
 > （算法忠实上游，宿主解耦），逻辑测试在 `scripts/logic-tests/jsonframe-data.ts`。
+> Lite 两处有意偏离：① NDJSON 导出 `OredictList` 幂等归一化（上游 `replaceAll` 叠空格）；
+> ② NDJSON 导出对 `metadata` 行回写损耗值耐久（+1，与导入 −1 互逆）——修上游
+> 「重导入逐轮扣耐久」同病；上游 PR 材料在案，用户有空发起。
 
 收纳贴里的 JSON 来自多个第三方导出器（IRR、IconR、LMS、MAEx 等），它们的字段名、类型与
 序列化习惯各不相同。`src/vue/components/jsonframe/ItemJsonFrame.vue` 的 `parseText` 在导入时

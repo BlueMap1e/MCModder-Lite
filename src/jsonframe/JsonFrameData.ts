@@ -204,6 +204,10 @@ export function parseItemText(text: string, onError?: (err: unknown) => void): P
  * 上游继续叠空格而本模块恒定「逗号 + 单空格」，且能把历史已叠坏的多空格在下次导出时
  * 修复。注意与导入正典形态（逗号无空格，见 `normalizeExportedItem`）的本字段往返：
  * 导出带空格形态是游戏导出工具的历史格式，重导入两侧解析器均容错。
+ *
+ * **第二处有意偏离上游**（2026-11-30）：`metadata` 行（即 IRR 1.12 系导出）的
+ * `maxDurability` 回写损耗值形态（+1），与导入侧 −1 互逆，修上游「重导入逐轮扣
+ * 耐久」同病（上游导出原样回写已还原值且保留 metadata）。明细节见函数体尾注。
  */
 export function convertToImportableFormat(data: Partial<Item>): Item {
   const entry: Record<string, unknown> = {};
@@ -228,6 +232,15 @@ export function convertToImportableFormat(data: Partial<Item>): Item {
         entry[key] = value;
     }
   }
+  // IRR 损耗值往返（上游同病修复，2026-11-30 用户裁定 Lite 先修、有空整理上游 PR）：
+  // 导入侧对 metadata 行回退一位耐久（损耗值 getMaxDamage()+1 → getMaxDamage()），
+  // 而导出原样回写已还原值且保留 metadata——重导入被误判为新鲜 1.12 导出，再扣一位，
+  // 每轮导出→导入循环耐久递减。此处对 metadata 行回写损耗值形态（+1），与导入 −1
+  // 互逆：重导入字节稳定，导出文件也回到 IRR 文件惯例（原文件即 +1 形态）。
+  // 仅数值形态回写；metadata/maxDurability 为空串（缺席投影）的行不碰——与导入侧
+  // toNumber 的缺席语义对称（NaN metadata 已投影为空串，同样不触发）。
+  if (typeof entry.metadata === "number" && typeof entry.maxDurability === "number")
+    entry.maxDurability += 1;
   return entry as unknown as Item;
 }
 

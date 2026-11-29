@@ -178,6 +178,37 @@ function ok(cond: unknown, name: string, detail = ""): asserts cond {
     "IRR Forge 移植：带空格矿词归一化",
     irrLine.OredictList,
   );
+  // 损耗值往返（第二处有意偏离上游，2026-11-30 用户裁定 Lite 先修、有空整理上游 PR）：
+  // 导出回写 +1 与导入 −1 互逆——重导入不再逐轮扣耐久（上游导出原样回写 + 保留
+  // metadata，每轮导出→导入循环耐久递减；见 convertToImportableFormat 尾注）
+  const cyc1 =
+    parseItemText('{"name":"x","metadata":3,"maxDurability":64,"OredictList":"[c:forge]"}')
+      .result ?? [];
+  ok(cyc1[0].maxDurability === 63, "IRR 往返：导入 −1 落库");
+  const cycE1 = exportItemsNdjson(cyc1);
+  ok(
+    JSON.parse(cycE1.trim()).maxDurability === 64,
+    "IRR 往返：导出回写损耗值形态（+1，与 IRR 原文件同形）",
+  );
+  const cycE2 = exportItemsNdjson(parseItemText(cycE1).result ?? []);
+  ok(cycE1 === cycE2, "IRR 往返：重导入字节稳定（不再逐轮扣）");
+  ok(JSON.parse(cycE2.trim()).metadata === 3, "IRR 往返：metadata 保留（1.12 变体判别数据不丢）");
+  const modern = parseItemText('{"name":"y","maxDurability":500}').result ?? [];
+  ok(
+    JSON.parse(exportItemsNdjson(modern).trim()).maxDurability === 500,
+    "现代行（无 metadata）：导出不回写 +1",
+  );
+  const nanMeta = convertToImportableFormat({
+    name: "z",
+    metadata: Number.NaN,
+    maxDurability: 10,
+  });
+  ok(nanMeta.maxDurability === 10, "metadata NaN：导出不 +1（与导入 toNumber 缺席语义对称）");
+  const undamageable = parseItemText('{"name":"w","metadata":0,"maxDurability":1}').result ?? [];
+  ok(
+    JSON.parse(exportItemsNdjson(undamageable).trim()).maxDurability === 1,
+    "IRR：不可损伤 0 → 导出损耗值 1",
+  );
   // MAEx 合并文件：kind 非物品行 skip
   const maex = parseItemText(
     [
@@ -374,14 +405,11 @@ if (!existsSync(CORPUS)) {
       const export2 = exportItemsNdjson(items2);
       // 字节级往返幂等（OredictList 归一化后成立，见第 4 节）；首轮导出相对原始
       // 语料的合法变化：白名单投影、旧格式迁移、图标补前缀、OredictList 归一化。
-      // 已知首轮循环例外（上游 4e31a74 忠实保留，均计数在案）：
-      // ① IRR 损耗值语义——metadata + maxDurability 行每次导入回退一位，脚本导出
-      //    保留 metadata，重导入被再扣一位（上游同病，见 normalizeExportedItem 注）；
-      // ② 矿词缺席行——导出投影把缺席写成空串，重导入 normalize 把空串归一为 "[]"
-      //    （上游一致；次轮起稳定）。
+      // 已知首轮循环例外（计数在案）：矿词缺席行——导出投影把缺席写成空串，重导入
+      // normalize 把空串归一为 "[]"（上游一致；次轮起稳定）。IRR 耐久 −1 曾是例外，
+      // 2026-11-30 导出回写 +1 互逆修复后严格幂等恢复（见 §3.5 损耗值往返）。
       const lines1 = export1.split("\r\n");
       const lines2 = export2.split("\r\n");
-      let irrRows = 0;
       let emptyOredictRows = 0;
       const stable =
         lines1.length === lines2.length &&
@@ -394,13 +422,6 @@ if (!existsSync(CORPUS)) {
           return keys
             .filter((k) => a[k] !== b[k])
             .every((k) => {
-              if (
-                k === "maxDurability" &&
-                b.maxDurability === Math.max(0, Number(a.maxDurability) - 1)
-              ) {
-                irrRows++;
-                return true;
-              }
               if (k === "OredictList" && a.OredictList === "" && b.OredictList === "[]") {
                 emptyOredictRows++;
                 return true;
@@ -411,7 +432,7 @@ if (!existsSync(CORPUS)) {
       ok(items2.length === (r.result?.length ?? 0), `${group}/${file}: round-trip 行数守恒`);
       ok(
         stable,
-        `${group}/${file}: round-trip 字节级幂等${irrRows ? `（IRR −1 例外 ${irrRows} 行）` : ""}${
+        `${group}/${file}: round-trip 字节级幂等${
           emptyOredictRows ? `（矿词空串→[] 例外 ${emptyOredictRows} 行）` : ""
         }`,
       );
