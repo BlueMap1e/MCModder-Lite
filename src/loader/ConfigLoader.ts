@@ -690,7 +690,7 @@ export const settings = [
             id: "enableJsonHelper",
             title: "JSON导入辅助",
             description:
-              "启用 JSON 导入辅助工具（/mcmodder/jsonhelper/ 页，亦可用脚本菜单「JSON导入辅助」进入）。数据仅存于浏览器本地。",
+              "启用 JSON 导入辅助工具（/json 页，旧地址 /mcmodder/jsonhelper/ 仍可打开；亦可用脚本菜单「JSON导入辅助」进入）。数据仅存于浏览器本地。",
             type: "checkbox",
             value: true,
           },

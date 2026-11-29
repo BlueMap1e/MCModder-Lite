@@ -309,25 +309,22 @@ const columnOptions = computed<ColumnOptionsInitializer<Item>>(() => {
 });
 
 /** 矿物词典徽标：仅识别方括号包裹的旧形态（"c:a,c:b" 直出文本，上游同款）。
- *  展示限前 3 项 + 「+n」（title 承载全量）——行高均匀 + 列宽有界，喂给虚拟层
- *  的行高不一致与列宽失控一并掐灭。 */
+ *  展示上限已全抬（2026-11-29 用户裁定）：原限 3 项 + 「+n」title 承载全量，是给
+ *  虚拟滚动行高均匀与列宽有界交的防御税——disableVirtual 全量渲染 + fixed 布局
+ *  折行落地后前提消亡，透明性优先（悬停 title 气泡作为唯一恢复通道等于没有）。
+ *  徽标原子化（折行只在徽标之间）由 .mcmodder-jf-oredict 的 CSS 承担。 */
 function oredictBadges(data: string | undefined) {
   if (!data || data.charAt(0) !== "[") return data ?? null;
-  const entries = data
+  return data
     .slice(1, -1)
     .split(",")
     .map((entry) => entry.trim())
-    .filter(Boolean);
-  const shown = entries
-    .slice(0, 3)
+    .filter(Boolean)
     .map(
       (entry) =>
         `<a class="mcmodder-jf-oredict mcmodder-monospace" target="_blank" href="${Utils.getOredictURL(entry)}">${Utils.escapeHTML(entry)}</a>`,
     )
     .join("");
-  return entries.length > 3
-    ? `${shown}<span class="mcmodder-jf-oredict-more" title="${Utils.escapeHTML(entries.join(", "))}">+${entries.length - 3}</span>`
-    : shown;
 }
 
 const editConfigs: EditOptionsInitializer<Item> = {
@@ -503,11 +500,6 @@ const editConfigs: EditOptionsInitializer<Item> = {
   color: var(--mcmodder-color-danger, #d9534f);
   border-color: var(--mcmodder-color-danger, #d9534f);
 }
-.mcmodder-jf-oredict-more {
-  opacity: 0.7;
-  margin-left: 2px;
-  font-size: 12px;
-}
 .mcmodder-jf-note {
   font-size: 13px;
   opacity: 0.85;
@@ -532,7 +524,12 @@ const editConfigs: EditOptionsInitializer<Item> = {
   padding: 24px;
   text-align: center;
 }
+/* 徽标原子化（2026-11-29 上限全抬的配套形态）：inline-block 让折行只发生在徽标
+   之间——单枚徽标整块退到下一行；仅当它独自超出列宽时内部文本才按普通断点折行，
+   overflow-wrap:anywhere 兜住无断点的超长词条 */
 .mcmodder-jf-oredict {
+  display: inline-block;
+  overflow-wrap: anywhere;
   margin-right: 4px;
 }
 </style>

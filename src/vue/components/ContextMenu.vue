@@ -186,11 +186,15 @@ function updateMenu(e: PointerEvent) {
 }
 
 /**
- * 右键事件：先按 `displayRule` 过滤可用项，有可用项时才阻止浏览器默认菜单并打开。
- * 没有可用项时**不拦截**——放行原生菜单（便于右键检查元素等），也不再渲染空菜单。
- * 菜单已打开时忽略（避免重复打开导致的定位跳动），但保持拦截以免原生菜单叠加。
+ * 右键事件：**Shift+右键 = 无条件放行原生菜单**（调试逃逸通道，2026-11-29 用户裁定
+ * 钉死为契约——原先的绕过只是 Firefox 系的浏览器行为，Chromium 不保证；此键同时是
+ * 表格 Shift+悬停多选的修饰键，两处语义互不相扰）。其余流程：先按 `displayRule`
+ * 过滤可用项，有可用项时才阻止浏览器默认菜单并打开；没有可用项时**不拦截**——
+ * 放行原生菜单（便于右键检查元素等），也不再渲染空菜单。菜单已打开时忽略（避免
+ * 重复打开导致的定位跳动），但保持拦截以免原生菜单叠加。
  */
 function onContextmenu(e: PointerEvent) {
+  if (e.shiftKey) return;
   const absolutePos = Utils.getAbsolutePos(container!);
   if (activeState) {
     e.preventDefault();
