@@ -632,6 +632,22 @@ export class ConfigRepository {
     return classNameIDMap[className];
   }
 
+  /** 按 id 取出交互数据并立即清除该条目（置 null，壳保留）；id 为空时返回 undefined。
+   * 供跨页交接：JSON 管理 → 编辑页前门填充（上游同构） */
+  getInteract(id: string | null) {
+    if (id === null || id === undefined) return undefined;
+    const result = this.get("mcmodderInteracts", id);
+    this.set("mcmodderInteracts", id, null);
+    return result;
+  }
+
+  /** 将交互数据写入一个随机 id 的条目，并返回该 id（上游同构） */
+  setInteract(value: unknown) {
+    const id = Utils.randStr(8);
+    this.set("mcmodderInteracts", id, value);
+    return id;
+  }
+
   /** 按模组 ID 与物品类型 ID/文本查找对应的物品类型数据 */
   getItemTypeData(classID: number | undefined, itemType: number | string | undefined) {
     const matchedTypeList = this.parent.itemTypeList?.filter(

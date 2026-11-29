@@ -100,7 +100,9 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, wa
 import { Mcmodder } from "../../Mcmodder";
 import { Utils } from "../../Utils.ts";
 import { Values } from "../../Values.ts";
+import { GM_openInTab } from "$";
 import {
+  convertToImportableFormat,
   exportItemsNdjson,
   getUniqueRegulatedFileName,
   importFromText,
@@ -301,6 +303,61 @@ function onDelete() {
       setStatus(`已删除 ${name}。`);
     });
 }
+
+/** 第 6 步前门提交（规格 JSON-GUI-SPEC §15.1，上游 manualSubmitRow 同构）：行数据 →
+ *  导出投影 → interact 槽 → 编辑页带参开页。脚本只开页填充、**永不代提交**——发布
+ *  动作是用户在编辑页亲手保存（2026-11-30 用户红线；上游批量「提交所有改动至百科」
+ *  是假按钮——批量队列在其源码中本就被注释——不移植）。 */
+async function submitRowToEditor(index: number) {
+  const data = table.value!.getData(index);
+  const payload = JSON.stringify(convertToImportableFormat(data));
+  let url: string;
+  if (data.id) {
+    url = `${props.parent.hostname}/item/edit/${data.id}/`;
+  } else {
+    // 新资料路径：模组 ID 取行上 classID，退而取文件名首段（上游 <modID>- 命名约定，
+    // Lite 语料文件名通常不带——落到 swal 问询），再无则问用户
+    let modID = data.classID || Number(activeFileName.value.split("-")[0]);
+    if (!modID) {
+      await swal.fire({
+        title: "送入编辑页填充",
+        html: `此行没有百科资料 ID，将在「新建资料」页填充。请输入目标模组的百科内数字 ID...<input class="form-control" id="mcmodder-jf-submit-classid">`,
+        showCancelButton: true,
+        confirmButtonText: "继续",
+        cancelButtonText: "取消",
+        preConfirm: () => {
+          const input = Number(($("#mcmodder-jf-submit-classid").val() as string) ?? "");
+          if (Number.isNaN(input) || !input) {
+            setStatus("模组 ID 必须是正整数，请重新操作。", true);
+            return false;
+          }
+          modID = input;
+          return true;
+        },
+      });
+    }
+    if (!modID) return; // 用户取消，不落任何状态
+    url = `${props.parent.hostname}/item/add/${modID}/`;
+  }
+  const interactID = props.parent.configRepository.setInteract(payload);
+  GM_openInTab(`${url}?i=${interactID}`, { active: true });
+  setStatus(`已在新标签页打开 ${url} 并载入该行数据（只填充，不自动保存）。`);
+}
+
+/** 行右键菜单条目。列集切换经 `:key` 重挂载 GenericTable 会重建内置菜单，故 watch
+ *  表引用随挂载/重挂载补挂（子组件 onMounted 先于 ref 赋值，时序安全） */
+function registerRowMenu() {
+  table.value?.contextMenu?.addItem({
+    key: "manualSubmitRow",
+    text: "送入编辑页填充",
+    displayRule: (e) => {
+      const index = table.value!.getElementIndex(e.target);
+      return !!(index >= 0 && props.parent.currentUID);
+    },
+    callback: (e) => submitRowToEditor(table.value!.getElementIndex(e.target)),
+  });
+}
+watch(table, () => registerRowMenu());
 
 // ── 表格列与行内编辑（M0 列集：爬取专属列 itemType/branch/relation 不在内）──
 // 列集两档：「标准列」= 一屏可读的五列信息面；「更多列」= 全字段（含种类/元数据/

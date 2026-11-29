@@ -124,6 +124,9 @@ interface AppStorage {
   classData?: Record<string, string>;
   inputList?: Record<string, InputSimplifiedSuggestion[]>;
   assistantViewed?: Record<string, (number | [id: number, refund: number])[]>;
+  /** JSON 管理 → 编辑页前门填充的交互数据槽（内部键，无面板行；随机 8 位 id 为子键，
+   * getInteract 读取后置 null，条目壳保留——上游同构） */
+  mcmodderInteracts?: Record<string, unknown>;
 }
 
 interface Settings {

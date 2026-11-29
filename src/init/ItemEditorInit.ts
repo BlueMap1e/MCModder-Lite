@@ -1,3 +1,6 @@
+import { createApp } from "vue";
+import type { ComponentExposed } from "vue-component-type-helpers";
+import ItemJsonAutofill from "../vue/components/ItemJsonAutofill.vue";
 import { Utils } from "../Utils";
 import { Values } from "../Values";
 import { Init } from "./Init";
@@ -99,48 +102,21 @@ export class ItemEditorInit extends Init {
     $("#icon-128x-editor").val(image128px);
     this.parent.editorLoad();
 
-    // JSON 快速手导
-    const jsonUploader = $(
-      '<input id="mcmodder-json-upload" class="mcmodder-monospace form-control" placeholder="粘贴 JSON 物品导出行于此处以快速填充基本信息..">',
-    )
-      .insertBefore($(".tab-ul").first())
-      .change(() => {
-        let data: Item & { maxStacksSize?: number };
-        try {
-          data = JSON.parse(jsonUploader.val());
-        } catch (e) {
-          if (e instanceof SyntaxError)
-            Utils.commonMsg("请检查提交的 JSON 语法是否正确~", false, "解析错误");
-          return;
-        }
-        try {
-          $("[data-multi-id=name]").val(data.name);
-          if (data.englishName != data.name) {
-            $("[data-multi-id=ename]").val(data.englishName || "");
-          }
-          $("#icon-32x")
-            .val(data.smallIcon || "")
-            .change();
-          $("#icon-128x")
-            .val(data.largeIcon || "")
-            .change();
-          if (data.OredictList)
-            data.OredictList.slice(1, data.OredictList.length - 1)
-              .split(", ")
-              .forEach((e) => {
-                $("[data-multi-id=oredict]").prev().children().val(e).focusout();
-              });
-          if (data.maxDurability) $("#item-damage").val(data.maxDurability);
-          $("#item-maxstack").val(data.maxStackSize || data.maxStacksSize || "");
-          let regName = data.registerName || "";
-          if (data.type == "Entity") {
-            regName = regName.replace(":entities/", ":");
-          }
-          $("#item-regname").val(regName);
-          if (data.metadata) $("#item-metadata").val(data.metadata);
-        } catch (e) {
-          if (e instanceof TypeError) Utils.commonMsg(e.toString(), false);
-        }
-      });
+    // JSON 快速填充卡（第 6 步前门提交消费端，规格 JSON-GUI-SPEC §15.2）：
+    // 只填表单、永不触碰站点保存/提交按钮——发布动作是用户本人（2026-11-30 用户红线）
+    const autofillSlot = $("<div>").insertBefore($(".tab-ul").first());
+    const itemJsonAutofill = createApp(ItemJsonAutofill).mount(
+      autofillSlot.get(0),
+    ) as ComponentExposed<typeof ItemJsonAutofill>;
+
+    // 联动：`?i=` 交互数据（/json 行动作「送入编辑页填充」的跨页交接，上游同构）
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("i")) {
+      const interactID = params.get("i");
+      const data = this.parent.configRepository.getInteract(interactID) as string | undefined;
+      if (data) {
+        itemJsonAutofill.loadJSON(data);
+      }
+    }
   }
 }
