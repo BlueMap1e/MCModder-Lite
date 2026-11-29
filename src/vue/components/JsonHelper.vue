@@ -59,7 +59,7 @@
           :key="showAllColumns ? 'full' : 'standard'"
           ref="table"
           :parent="parent"
-          :attr="{ id: 'mcmodder-jf-table' }"
+          :attr="{ id: 'mcmodder-jf-table', class: showAllColumns ? 'jf-full' : 'jf-standard' }"
           :column-options="columnOptions"
           :edit-configs="editConfigs"
           :disable-virtual="true"
@@ -367,19 +367,77 @@ const editConfigs: EditOptionsInitializer<Item> = {
   overflow-x: auto;
 }
 .mcmodder-jf-table-wrap table {
-  min-width: 980px;
+  width: 100%;
+  /* fixed 布局：列宽由表头声明、内容在格内折行——横向滚动从机制上不可能
+     （auto 布局下 td 的 max-width 被 Firefox 无视，长注册名/徽标链曾撑爆整表） */
+  table-layout: fixed;
 }
 /* 中文表头（元数据/最大堆叠/最大耐久）列窄时不允许逐字竖排 */
 #mcmodder-jf-table thead th {
   white-space: nowrap;
-}
-#mcmodder-jf-table tr:not(.mcmodder-table-empty) {
-  background-color: transparent;
+  overflow: hidden;
 }
 #mcmodder-jf-table tbody td {
   padding: 6px 8px;
   line-height: 1.55;
   border-bottom: 1px solid var(--mcmodder-color-background-dark3);
+}
+/* 单元格内容省略号形态（覆盖 base.css 的 UEditor 系 table nowrap 继承）：
+   长内容裁切显示，完整值经双击编辑可见；矿物词典列例外——徽标在列宽内换行 */
+#mcmodder-jf-table tbody td[data-key] > div {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#mcmodder-jf-table tbody td[data-key="OredictList"] > div {
+  white-space: normal;
+}
+/* 标准列（五列）宽度分配 */
+#mcmodder-jf-table.jf-standard thead th:nth-child(1) {
+  width: 7%;
+}
+#mcmodder-jf-table.jf-standard thead th:nth-child(2) {
+  width: 20%;
+}
+#mcmodder-jf-table.jf-standard thead th:nth-child(3) {
+  width: 21%;
+}
+#mcmodder-jf-table.jf-standard thead th:nth-child(4) {
+  width: 24%;
+}
+#mcmodder-jf-table.jf-standard thead th:nth-child(5) {
+  width: 28%;
+}
+/* 全列（十列）宽度分配 */
+#mcmodder-jf-table.jf-full thead th:nth-child(1) {
+  width: 6%;
+}
+#mcmodder-jf-table.jf-full thead th:nth-child(2) {
+  width: 7%;
+}
+#mcmodder-jf-table.jf-full thead th:nth-child(3) {
+  width: 14%;
+}
+#mcmodder-jf-table.jf-full thead th:nth-child(4) {
+  width: 14%;
+}
+#mcmodder-jf-table.jf-full thead th:nth-child(5) {
+  width: 17%;
+}
+#mcmodder-jf-table.jf-full thead th:nth-child(6) {
+  width: 7%;
+}
+#mcmodder-jf-table.jf-full thead th:nth-child(7) {
+  width: 6%;
+}
+#mcmodder-jf-table.jf-full thead th:nth-child(8) {
+  width: 6%;
+}
+#mcmodder-jf-table.jf-full thead th:nth-child(9) {
+  width: 6%;
+}
+#mcmodder-jf-table.jf-full thead th:nth-child(10) {
+  width: 17%;
 }
 #mcmodder-jf-table tbody tr:hover > td {
   background-color: var(--mcmodder-color-primary-transparent1);
@@ -444,10 +502,6 @@ const editConfigs: EditOptionsInitializer<Item> = {
 .mcmodder-jf-btn.danger {
   color: var(--mcmodder-color-danger, #d9534f);
   border-color: var(--mcmodder-color-danger, #d9534f);
-}
-/* 矿物词典列宽上限：长徽标链曾把整列撑到横向滚动 */
-#mcmodder-jf-table td[data-key="OredictList"] {
-  max-width: 260px;
 }
 .mcmodder-jf-oredict-more {
   opacity: 0.7;
