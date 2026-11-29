@@ -372,6 +372,11 @@ const editConfigs: EditOptionsInitializer<Item> = {
      （auto 布局下 td 的 max-width 被 Firefox 无视，长注册名/徽标链曾撑爆整表） */
   table-layout: fixed;
 }
+/* 行底透明护栏：base.css 给 .mcmodder-table 夜间斑马（2n/2n+1 双色），本表实例
+   级退出（ID 必胜）。2026-11-29 第二轮改造曾误删此护栏致斑马现身，勿再删 */
+#mcmodder-jf-table tbody tr {
+  background-color: transparent;
+}
 /* 中文表头（元数据/最大堆叠/最大耐久）列窄时不允许逐字竖排 */
 #mcmodder-jf-table thead th {
   white-space: nowrap;
