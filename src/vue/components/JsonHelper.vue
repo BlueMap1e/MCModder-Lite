@@ -1,12 +1,7 @@
 <template>
   <div class="mcmodder-jf">
     <fieldset>
-      <legend>
-        物品 JSON 管理
-        <span class="mcmodder-jf-note"
-          >数据仅存浏览器本地（存储可在设置面板切换），不向站点发送</span
-        >
-      </legend>
+      <legend>物品 JSON 管理</legend>
       <div class="mcmodder-jf-bar">
         <DropdownMenuInput
           title="打开文件"
@@ -51,6 +46,9 @@
         <button class="mcmodder-jf-btn" type="button" @click="toggleOredictFull">
           {{ oredictFull ? "矿词精简" : "矿词全显" }}
         </button>
+        <span class="mcmodder-jf-note"
+          >数据仅存浏览器本地（存储可在设置面板切换），不向站点发送</span
+        >
       </div>
       <div v-if="statusText" class="mcmodder-jf-status" :class="{ danger: statusIsError }">
         {{ statusText }}
@@ -646,10 +644,15 @@ const editConfigs: EditOptionsInitializer<Item> = {
   flex: 0 1 280px;
   min-width: 150px;
   max-width: 100%;
+  /* 站点层给容器写 margin: 0 9.6px（原生浮层场景用），在 flex 工具栏里把首根控件
+     推出全站基线（2026-11-29 几何实测：图例/表头 184、首控件 193.6），工具栏内归零 */
+  margin: 0;
 }
 .mcmodder-jf-bar span.mcmodder-dropdown-container > input.mcmodder-dropdown-button {
   appearance: none;
-  background: var(--mcmodder-color-background-dark2, transparent);
+  /* 与平钮同观感：transparent。原 dark2 实底（日间 rgb(204,204,204)）在透明平钮
+     队列里成异色，2026-11-29 几何实测后用户裁定统一 */
+  background: transparent;
   border: 1px solid var(--mcmodder-color-background-dark3, #bbb);
   border-radius: 4px;
   color: inherit;
@@ -664,7 +667,9 @@ const editConfigs: EditOptionsInitializer<Item> = {
   cursor: pointer;
 }
 .mcmodder-jf-bar span.mcmodder-dropdown-container > input.mcmodder-dropdown-button:hover {
-  background: var(--mcmodder-color-primary-transparent1, rgba(128, 128, 128, 0.15));
+  /* !important 反制皮肤层 .btn:hover（0,5,0 的 accent-background 近白实底压过本规则
+     0,4,2，触发器 hover 与平钮 hover 异色——2026-11-29 探针 K2b 实测） */
+  background: var(--mcmodder-color-primary-transparent1, rgba(128, 128, 128, 0.15)) !important;
 }
 .mcmodder-jf-btn:hover {
   background: var(--mcmodder-color-primary-transparent1, rgba(128, 128, 128, 0.15));
@@ -677,13 +682,19 @@ const editConfigs: EditOptionsInitializer<Item> = {
   color: var(--mcmodder-color-danger, #d9534f);
   border-color: var(--mcmodder-color-danger, #d9534f);
 }
-/* 提示降级进图例行（2026-11-29 用户裁定 A 案）：原 bd-callout 横幅仅述存储位置与
-   不上传，压缩为图例右端 muted 小字 */
+/* 提示收纳进工具栏行尾（2026-11-29 用户裁定：图例右上角悬浮观感不佳）：muted
+   小字与控件同基线，margin-left auto 推到行尾，窄屏随 flex-wrap 整体换行 */
 .mcmodder-jf-note {
-  float: right;
+  margin-left: auto;
   font-size: 12px;
   opacity: 0.6;
   font-weight: normal;
+  white-space: nowrap;
+}
+/* 大标题下多给一点呼吸（站点 legend 自带 margin-bottom 8px 衬 24px 标题偏贴，
+   2026-11-29 几何实测） */
+.mcmodder-jf legend {
+  margin-bottom: 12px;
 }
 .mcmodder-jf-status {
   padding: 4px 8px;
