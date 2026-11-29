@@ -1,11 +1,12 @@
 <template>
   <div class="mcmodder-jf">
     <fieldset>
-      <legend>物品 JSON 管理</legend>
-      <div class="bd-callout mcmodder-jf-note">
-        数据保存在浏览器本地（IndexedDB 或脚本存储，可在设置面板「JSON 管理」节切换），
-        导入与导出不会向站点发送任何数据。
-      </div>
+      <legend>
+        物品 JSON 管理
+        <span class="mcmodder-jf-note"
+          >数据仅存浏览器本地（存储可在设置面板切换），不向站点发送</span
+        >
+      </legend>
       <div class="mcmodder-jf-bar">
         <DropdownMenuInput
           title="打开文件"
@@ -312,7 +313,7 @@ const allColumns: ColumnOptionsInitializer<Item> = {
   type: "种类",
   metadata: ["元数据", TableUtils.DISPLAYRULE_NUMBER],
   maxStackSize: ["最大堆叠", TableUtils.DISPLAYRULE_NUMBER],
-  maxDurability: ["最大耐久", TableUtils.DISPLAYRULE_NUMBER],
+  maxDurability: ["最大耐久", maxDurabilityDisplay],
   OredictList: ["矿物词典", oredictBadges],
 };
 const standardColumnKeys = ["smallIcon", "name", "englishName", "registerName", "OredictList"];
@@ -367,6 +368,14 @@ function parseOredictEntries(data: string) {
     .split(",")
     .map((entry) => entry.trim())
     .filter(Boolean);
+}
+
+/** 最大耐久：0 ≡ 不可损耗 ≡ 字段缺席（Minecraft 语义），显示层归入 ∅，与元数据列
+ *  的缺席语言一致——数据与导出字节不动（LMS 导出器给全部物品写显式 0，2026-11-29
+ *  用户裁定）。不走 DISPLAYRULE_NUMBER：其对 0 返 null，但渲染机器的 `?? rawContent`
+ *  回落会把原始 0 放回屏上——此处按「规则输出 = 已转义 HTML」契约直接产出 ∅ 标记。 */
+function maxDurabilityDisplay(v: number | undefined) {
+  return v ? Number(v).toLocaleString() : '<span class="text-muted">∅</span>';
 }
 
 /** 矿物词典徽标：仅识别方括号包裹的旧形态（"c:a,c:b" 直出文本，上游同款）。
@@ -668,10 +677,13 @@ const editConfigs: EditOptionsInitializer<Item> = {
   color: var(--mcmodder-color-danger, #d9534f);
   border-color: var(--mcmodder-color-danger, #d9534f);
 }
+/* 提示降级进图例行（2026-11-29 用户裁定 A 案）：原 bd-callout 横幅仅述存储位置与
+   不上传，压缩为图例右端 muted 小字 */
 .mcmodder-jf-note {
-  font-size: 13px;
-  opacity: 0.85;
-  margin-bottom: 8px;
+  float: right;
+  font-size: 12px;
+  opacity: 0.6;
+  font-weight: normal;
 }
 .mcmodder-jf-status {
   padding: 4px 8px;

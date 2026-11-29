@@ -32,7 +32,7 @@
  * 再由 `content`（`range[值]`）反向渲染出按钮上的文案。
  * 若让两者合一，候选列表就会把「按钮」当作文本框来改写，`readonly` 的按钮将无法承载补全过程。
  */
-import { computed, onMounted, ref, useTemplateRef } from "vue";
+import { computed, onMounted, ref, useTemplateRef, watch } from "vue";
 import { InputListPopoverController } from "../../../widget/popover/InputListPopoverController.ts";
 import { useInputBase } from "../../composables/useInputBase.ts";
 import type { InputProps } from "../../../types/props";
@@ -56,11 +56,24 @@ let eventSender: ReturnType<typeof InputListPopoverController.instance.add>;
  *  而非旧实现的 focus/blur 猜测（列表被控制器收起时输入框并不失焦，猜测必然失步） */
 const selected = ref(false);
 
-/** 按钮上显示的文案：按当前值从 `range` 里取（`range` 的值即展示用 HTML） */
+/** 按钮上显示的文案：按当前值从 `range` 里取（`range` 的值即展示用 HTML）；
+ *  越界键（如刚删除的文件索引）安全回退空串——渲染期对 undefined 取属性会炸掉
+ *  整个组件子树（2026-11-29 真机报告：删档后容器消失、动线死，刷新才活）。 */
 const content = computed(() => {
   const item = props.range[valueRef.value];
+  if (item === undefined) return "";
   return typeof item === "string" ? item : item.text;
 });
+
+// 受控输入：父组件更新绑定值（导入/新建/删除后 JsonHelper 改 activeFileIndex）时
+// 同步显示——valueRef 只在挂载时吃一次初始值，不同步则父驱动变更对按钮文案不可见
+//（2026-11-29 真机报告：导入后按钮仍钉在占位文案）
+watch(
+  () => props.value,
+  (v) => {
+    valueRef.value = v;
+  },
+);
 
 /**
  * 值与校验流程绑在**输入元素**（`valueInputRef`）上：取值走 `getDOMValue`，
