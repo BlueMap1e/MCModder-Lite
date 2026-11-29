@@ -34,7 +34,7 @@
               currentData[index].edited && Object.keys(currentData[index].edited).length,
             selected: currentData[index].selected,
           }"
-          @pointerenter="rowOnPointerenter(index)"
+          @pointerenter="rowOnPointerenter(index, $event)"
         >
           <td
             v-for="key in Object.keys(normalizedColumnOptions)"
@@ -184,8 +184,6 @@ const normalizedEditConfigs = shallowRef<EditConfigs<T>>();
 const unsaved = ref(false);
 /** 当前选中的行数（由 `selectRow` 维护，供右键菜单判断「删除/复制所有选中行」） */
 const selectedRowCount = ref(0);
-/** Shift 键是否按下（用于 Shift+悬停 连续多选） */
-const isShiftKeyPressed = ref(false);
 /** 当前悬停的行索引（悬停高亮 + 右键菜单定位） */
 const hoveringIndex = ref<number | null>(null);
 /** 当前悬停的列（字段名，用于单元格高亮） */
@@ -223,8 +221,7 @@ const normalizedColumnOptions = columnOptionsConstructor as ColumnOptions<T>;
 /**
  * 绑定全局事件（挂载时调用一次）：
  * - 窗口滚动 / 缩放 → 重算虚拟滚动可视区（`Utils.animationThrottle` 节流、passive 监听）；
- * - 文档 keydown → 撤销/重做/保存/全选/复制等快捷键分发，以及 Shift 按下进入连续多选模式；
- * - 文档 keyup → Shift 抬起清除多选标记；
+ * - 文档 keydown → 撤销/重做/保存/全选/复制等快捷键分发；
  * 绑定结束后立即 `refreshAll()` 触发首屏渲染。
  */
 function bindEvents() {
@@ -248,60 +245,46 @@ function bindEvents() {
   );
   refreshAll();
 
-  $(document.body)
-    .keydown((e) => {
-      // 焦点在输入控件 / 可编辑区时，把 Ctrl+A、Ctrl+C、Ctrl+Z 等交还给浏览器。
-      // 否则表格的全局快捷键会吞掉页面上所有普通输入框的原生行为。
-      if (Utils.isEditableTarget(e)) {
-        return;
-      }
+  $(document.body).keydown((e) => {
+    // 焦点在输入控件 / 可编辑区时，把 Ctrl+A、Ctrl+C、Ctrl+Z 等交还给浏览器。
+    // 否则表格的全局快捷键会吞掉页面上所有普通输入框的原生行为。
+    if (Utils.isEditableTarget(e)) {
+      return;
+    }
 
-      // 撤销 Ctrl+Z
-      if (Utils.isKeyMatch(McmodderEditableTable.undoKey, e) && !e.shiftKey) {
-        e.preventDefault();
-        undo();
-      }
+    // 撤销 Ctrl+Z
+    if (Utils.isKeyMatch(McmodderEditableTable.undoKey, e) && !e.shiftKey) {
+      e.preventDefault();
+      undo();
+    }
 
-      // 重做 Ctrl+Y (Ctrl+Shift+Z)
-      else if (
-        Utils.isKeyMatch(McmodderEditableTable.redoKey, e) ||
-        Utils.isKeyMatch(McmodderEditableTable.redoKey2, e)
-      ) {
-        e.preventDefault();
-        redo();
-      }
+    // 重做 Ctrl+Y (Ctrl+Shift+Z)
+    else if (
+      Utils.isKeyMatch(McmodderEditableTable.redoKey, e) ||
+      Utils.isKeyMatch(McmodderEditableTable.redoKey2, e)
+    ) {
+      e.preventDefault();
+      redo();
+    }
 
-      // 保存 Ctrl+S
-      else if (Utils.isKeyMatch(McmodderEditableTable.saveKey, e)) {
-        e.preventDefault();
-        saveAll();
-      }
+    // 保存 Ctrl+S
+    else if (Utils.isKeyMatch(McmodderEditableTable.saveKey, e)) {
+      e.preventDefault();
+      saveAll();
+    }
 
-      // 全选 Ctrl+A
-      else if (Utils.isKeyMatch(McmodderEditableTable.selectAllKey, e)) {
-        e.preventDefault();
-        selectAll(!e.shiftKey);
-      }
+    // 全选 Ctrl+A
+    else if (Utils.isKeyMatch(McmodderEditableTable.selectAllKey, e)) {
+      e.preventDefault();
+      selectAll(!e.shiftKey);
+    }
 
-      // 复制 Ctrl+C
-      else if (Utils.isKeyMatch(McmodderEditableTable.copyKey, e)) {
-        e.preventDefault();
-        copyRow(getSelection());
-      }
-
-      // 选中行
-      else if (e.key === "Shift") {
-        if (editable.value) {
-          isShiftKeyPressed.value = true;
-          if (hoveringIndex.value !== null) {
-            switchSelectState(hoveringIndex.value);
-          }
-        }
-      }
-    })
-    .keyup((e) => {
-      if (e.key === "Shift") isShiftKeyPressed.value = false;
-    });
+    // 复制 Ctrl+C
+    else if (Utils.isKeyMatch(McmodderEditableTable.copyKey, e)) {
+      e.preventDefault();
+      copyRow(getSelection());
+    }
+  });
 }
 
 /**
@@ -922,11 +905,14 @@ function switchSelectState(index: number) {
 }
 
 /**
- * 行悬停处理：仅 Shift 按下时生效，从上次选中行到本行之间「补间」翻转各行的选中态，
- * 实现 Shift+悬停 的连续多选。
+ * 行悬停处理：Shift 按住时从上次选中行到本行之间「补间」翻转各行的选中态，
+ * 实现 Shift+悬停 的连续多选。修饰键以指针事件自带的 `shiftKey` 实况为准，不维护
+ * 「Shift 按下」标记——原生右键菜单（Shift+右键绕过劫持时的逃逸通道）会吞掉 Shift
+ * 的 keyup，标记一旦卡死，此后表格内任意滑动都会持续幽灵多选（2026-11-29 真机
+ * 报告，此处即修复；读事件实况则天然自愈，不存在可卡死的状态）。
  */
-function rowOnPointerenter(index: number) {
-  if (!isShiftKeyPressed.value) return;
+function rowOnPointerenter(index: number, e: PointerEvent) {
+  if (!editable.value || !e.shiftKey) return;
   if (prevHoverIndex.value != undefined) {
     if (index === prevHoverIndex.value) return;
     let dir = index > prevHoverIndex.value ? 1 : -1;
