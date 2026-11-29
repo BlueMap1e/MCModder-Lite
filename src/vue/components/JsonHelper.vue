@@ -7,21 +7,12 @@
         导入与导出不会向站点发送任何数据。
       </div>
       <div class="mcmodder-jf-bar">
-        <select
-          class="mcmodder-jf-select"
+        <DropdownMenuInput
           title="打开文件"
           :value="activeFileIndex"
-          @change="onFileSelect"
-        >
-          <option value="0">选择一个JSON文件</option>
-          <option
-            v-for="name in selectionList"
-            :key="name"
-            :value="selectionList.indexOf(name) + 1"
-          >
-            {{ name }}
-          </option>
-        </select>
+          :range="fileRange"
+          :on-successful-change="onFileChange"
+        />
         <button class="mcmodder-jf-btn" type="button" @click="onImportClick">从本地导入JSON</button>
         <input
           ref="fileInput"
@@ -71,6 +62,7 @@
           :attr="{ id: 'mcmodder-jf-table' }"
           :column-options="columnOptions"
           :edit-configs="editConfigs"
+          :disable-virtual="true"
         />
       </div>
     </fieldset>
@@ -90,6 +82,7 @@ import {
 } from "../../jsonframe/JsonFrameData.ts";
 import { ItemIDBRepository } from "../../jsonframe/repository/ItemIDBRepository.ts";
 import { ItemGMStorageRepository } from "../../jsonframe/repository/ItemGMStorageRepository.ts";
+import DropdownMenuInput from "./input/DropdownMenuInput.vue";
 import GenericTable from "./table/GenericTable.vue";
 import { TableUtils } from "../../table/Table.ts";
 import type { AppRepository } from "../../jsonframe/repository/AppRepository.ts";
@@ -147,8 +140,8 @@ watch(activeFileName, async (name) => {
   }
 });
 
-function onFileSelect(e: Event) {
-  activeFileIndex.value = Number((e.target as HTMLSelectElement).value);
+function onFileChange(info: { isok: boolean; final?: number }) {
+  if (info.isok) activeFileIndex.value = info.final!;
 }
 
 function onImportClick() {
@@ -287,6 +280,12 @@ const allColumns: ColumnOptionsInitializer<Item> = {
 const standardColumnKeys = ["smallIcon", "name", "englishName", "registerName", "OredictList"];
 
 const showAllColumns = ref(props.parent.configRepository.getSettings("jfShowAllColumns") === true);
+const fileRange = computed(() => {
+  return Object.fromEntries([
+    [0, "选择一个JSON文件"],
+    ...selectionList.value.map((filename, index) => [index + 1, filename]),
+  ]) as Record<number, string>;
+});
 
 /** 列集切换通过 :key 重挂载完成（GenericTable 的列配置在挂载时定格）；
  *  数据行在翻转前捕获、重挂载后回填，避免表格清空。 */
@@ -309,19 +308,26 @@ const columnOptions = computed<ColumnOptionsInitializer<Item>>(() => {
   ) as ColumnOptionsInitializer<Item>;
 });
 
-/** 矿物词典徽标：仅识别方括号包裹的旧形态（"c:a,c:b" 直出文本，上游同款） */
+/** 矿物词典徽标：仅识别方括号包裹的旧形态（"c:a,c:b" 直出文本，上游同款）。
+ *  展示限前 3 项 + 「+n」（title 承载全量）——行高均匀 + 列宽有界，喂给虚拟层
+ *  的行高不一致与列宽失控一并掐灭。 */
 function oredictBadges(data: string | undefined) {
   if (!data || data.charAt(0) !== "[") return data ?? null;
-  return data
+  const entries = data
     .slice(1, -1)
     .split(",")
     .map((entry) => entry.trim())
-    .filter(Boolean)
+    .filter(Boolean);
+  const shown = entries
+    .slice(0, 3)
     .map(
       (entry) =>
         `<a class="mcmodder-jf-oredict mcmodder-monospace" target="_blank" href="${Utils.getOredictURL(entry)}">${Utils.escapeHTML(entry)}</a>`,
     )
     .join("");
+  return entries.length > 3
+    ? `${shown}<span class="mcmodder-jf-oredict-more" title="${Utils.escapeHTML(entries.join(", "))}">+${entries.length - 3}</span>`
+    : shown;
 }
 
 const editConfigs: EditOptionsInitializer<Item> = {
@@ -389,8 +395,7 @@ const editConfigs: EditOptionsInitializer<Item> = {
    本页被 mcmodderUI 皮肤渲染为胶囊渐变，与日志管理页的平钮观感相悖且 label 与
    button 基线不同源。全部工具栏控件改用 mcmodder-jf-* 平钮（零渐变、继承文字色、
    双态 token 换肤），不与站点类叠加 —— 杂交禁令依然成立 */
-.mcmodder-jf-btn,
-.mcmodder-jf-select {
+.mcmodder-jf-btn {
   appearance: none;
   background: transparent;
   border: 1px solid var(--mcmodder-color-background-dark3, #bbb);
@@ -401,24 +406,35 @@ const editConfigs: EditOptionsInitializer<Item> = {
   padding: 5px 12px;
   cursor: pointer;
 }
-/* 文件选择：底色提亮一档（透明底在夜间过于暗沉，✎ 用户 2026-11-29）；长文件名
-   收缩省略号（超长下载名曾把工具栏整行挤飞——弹性子项默认不收缩，须显式约束） */
-.mcmodder-jf-select {
-  background: var(--mcmodder-color-background-dark2, transparent);
+/* 文件下拉（DropdownMenuInput，Lite 组件）：在工具栏作用域内做同族平钮覆写
+   （Lite-on-Lite，非站点类杂交）——原生 select 弹层为引擎绘制、夜间不可控
+   （✎ 2026-11-29 真机裁定退回 mcmodderUI 形态）；皮肤渐变特异性 (0,2,0)，
+   此处 (0,3,0) 必胜 */
+.mcmodder-jf-bar span.mcmodder-dropdown-container {
   flex: 0 1 280px;
   min-width: 150px;
   max-width: 100%;
-  text-overflow: ellipsis;
-  padding-right: 28px;
 }
-/* 原生下拉弹层是引擎绘制的，样式能力有限：option 底/字色是 Firefox 侧夜间尽力
-   适配（✎ 用户 2026-11-29 认可尽力方案）；彻底控制需自绘弹层，另案 */
-.mcmodder-jf-select option {
-  background-color: var(--mcmodder-color-background-dark2, #fff);
+.mcmodder-jf-bar span.mcmodder-dropdown-container > input.mcmodder-dropdown-button {
+  appearance: none;
+  background: var(--mcmodder-color-background-dark2, transparent);
+  border: 1px solid var(--mcmodder-color-background-dark3, #bbb);
+  border-radius: 4px;
   color: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  padding: 5px 12px;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  cursor: pointer;
 }
-.mcmodder-jf-btn:hover,
-.mcmodder-jf-select:hover {
+.mcmodder-jf-bar span.mcmodder-dropdown-container > input.mcmodder-dropdown-button:hover {
+  background: var(--mcmodder-color-primary-transparent1, rgba(128, 128, 128, 0.15));
+}
+.mcmodder-jf-btn:hover {
   background: var(--mcmodder-color-primary-transparent1, rgba(128, 128, 128, 0.15));
 }
 .mcmodder-jf-btn:disabled {
@@ -428,6 +444,15 @@ const editConfigs: EditOptionsInitializer<Item> = {
 .mcmodder-jf-btn.danger {
   color: var(--mcmodder-color-danger, #d9534f);
   border-color: var(--mcmodder-color-danger, #d9534f);
+}
+/* 矿物词典列宽上限：长徽标链曾把整列撑到横向滚动 */
+#mcmodder-jf-table td[data-key="OredictList"] {
+  max-width: 260px;
+}
+.mcmodder-jf-oredict-more {
+  opacity: 0.7;
+  margin-left: 2px;
+  font-size: 12px;
 }
 .mcmodder-jf-note {
   font-size: 13px;
