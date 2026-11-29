@@ -156,6 +156,7 @@ onBeforeUnmount(() => {
   document.body.removeEventListener("pointerover", onBodyPointerOver);
   document.body.removeEventListener("dblclick", onBodyDblclick, true);
   window.clearTimeout(oredictPopoverTimer);
+  cancelOredictCloseFuse();
 });
 
 watch(activeFileName, async (name) => {
@@ -379,9 +380,11 @@ function oredictBadges(data: string | undefined) {
 }
 
 // 悬停弹层：锚点 = 矿词单元格整体（旧「+n」小片难瞄准是不透明性的一半病根），
-// 200ms 延迟防扫表乱飞；内容取 getRowData 全量条目（含首枚），弹层内链接可点。
-// 事件委托绑在 body：行重渲染不丢监听；pointerover 一个事件即可覆盖全部进出路径
-// （移入弹层保持、移入其他格/工具栏/编辑态即收），无需配对 pointerout。
+// 200ms 开启延迟防扫表乱飞；内容取 getRowData 全量条目（含首枚），弹层内链接可点。
+// 事件委托绑在 body：行重渲染不丢监听；pointerover 单事件覆盖全部进出路径。
+// 关闭走 300ms 引信（首次踩出弹层+锚点区域才上膛，回到区域内即解除）——锚点→弹层
+// 的 4px margin 过缝与「移入弹层去滚动」都需要这道宽限，否则长列表的内部滚动条
+// 永远够不着（2026-11-29 真机报告）。300ms 与 PopoverController 悬停机器同参。
 const {
   visible: oredictPopoverVisible,
   popoverProps,
@@ -391,33 +394,64 @@ const {
 } = usePopoverHost({ maxHeight: 320 });
 const oredictPopoverEntries = ref<string[]>([]);
 let oredictPopoverTimer: number | undefined;
+let oredictCloseFuse: number | undefined;
+
+function cancelOredictCloseFuse() {
+  window.clearTimeout(oredictCloseFuse);
+  oredictCloseFuse = undefined;
+}
 
 function dismissOredictPopover() {
   window.clearTimeout(oredictPopoverTimer);
+  cancelOredictCloseFuse();
   if (oredictPopoverVisible.value) closeOredictPopover();
 }
 
 function onBodyPointerOver(e: PointerEvent) {
   const target = e.target as HTMLElement;
-  if (getPopoverElement()?.contains(target)) return; // 弹层内悬停（看链接）保持
-  if (target.closest?.(".mcmodder-table-input")) {
-    dismissOredictPopover(); // 正在编辑的单元格：给输入框让位
+  // 弹层内部（含滚动条与链接）：取消待开的换格与关闭引信，保持现状——长列表
+  // 内部滚动因此可达
+  if (getPopoverElement()?.contains(target)) {
+    window.clearTimeout(oredictPopoverTimer);
+    cancelOredictCloseFuse();
     return;
   }
-  const td = target.closest?.('td[data-key="OredictList"]') as HTMLElement | null;
-  if (!td || oredictFull.value) {
+  // 正在编辑的单元格：立即让位（此处无过渡需求）
+  if (target.closest?.(".mcmodder-table-input")) {
     dismissOredictPopover();
     return;
   }
+  const td = target.closest?.('td[data-key="OredictList"]') as HTMLElement | null;
+  // 非矿词区：取消待开，300ms 关闭引信上膛（首次踩出才上膛，区内反复路过不重置）
+  if (!td || oredictFull.value) {
+    window.clearTimeout(oredictPopoverTimer);
+    if (oredictCloseFuse === undefined) {
+      oredictCloseFuse = window.setTimeout(() => {
+        oredictCloseFuse = undefined;
+        dismissOredictPopover();
+      }, 300);
+    }
+    return;
+  }
+  // 矿词格：解除引信
+  cancelOredictCloseFuse();
   if (popoverProps.anchorElement === td && oredictPopoverVisible.value) return; // 同格内移动
-  dismissOredictPopover(); // 换格：旧格弹层立即收，新格另行调度
+  // 换格：旧弹层暂留不闪断，200ms 后原位换锚换内容；若期间移入旧弹层会被取消
+  // （锚点→弹层过缝时 pointerover 短暂落在下一行格上，正是靠这道取消保住原弹层）
+  window.clearTimeout(oredictPopoverTimer);
   oredictPopoverTimer = window.setTimeout(() => {
     const index = Number(td.closest("tr")?.getAttribute("data-index"));
-    if (Number.isNaN(index)) return;
+    if (Number.isNaN(index)) {
+      dismissOredictPopover();
+      return;
+    }
     const raw = table.value!.getRowData(index)?.content.OredictList;
     const entries =
       typeof raw === "string" && raw.charAt(0) === "[" ? parseOredictEntries(raw) : [];
-    if (entries.length <= 1) return; // 无折叠余量，无弹层
+    if (entries.length <= 1) {
+      dismissOredictPopover(); // 目标格无折叠余量：旧弹层收场
+      return;
+    }
     oredictPopoverEntries.value = entries;
     applyOption({ anchorElement: td });
     oredictPopoverVisible.value = true;
