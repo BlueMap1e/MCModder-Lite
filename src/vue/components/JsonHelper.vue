@@ -7,48 +7,46 @@
         导入与导出不会向站点发送任何数据。
       </div>
       <div class="mcmodder-jf-bar">
-        <DropdownMenuInput
+        <select
+          class="mcmodder-jf-select"
           title="打开文件"
           :value="activeFileIndex"
-          :range="fileRange"
-          :on-successful-change="onFileChange"
-        />
-        <label class="btn btn-default btn-sm mcmodder-jf-import">
-          从本地导入JSON
-          <input
-            type="file"
-            accept="application/json"
-            style="display: none"
-            @change="onImportFile"
-          />
-        </label>
-        <button class="btn btn-default btn-sm" type="button" @click="onNewFile">新建文件</button>
-        <button
-          class="btn btn-primary btn-sm"
-          type="button"
-          :disabled="!activeFileName"
-          @click="onSave"
+          @change="onFileSelect"
         >
+          <option value="0">选择一个JSON文件</option>
+          <option
+            v-for="name in selectionList"
+            :key="name"
+            :value="selectionList.indexOf(name) + 1"
+          >
+            {{ name }}
+          </option>
+        </select>
+        <button class="mcmodder-jf-btn" type="button" @click="onImportClick">从本地导入JSON</button>
+        <input
+          ref="fileInput"
+          type="file"
+          accept="application/json"
+          style="display: none"
+          @change="onImportFile"
+        />
+        <button class="mcmodder-jf-btn" type="button" @click="onNewFile">新建文件</button>
+        <button class="mcmodder-jf-btn" type="button" :disabled="!activeFileName" @click="onSave">
           保存修改
         </button>
         <button
-          class="btn btn-default btn-sm"
+          class="mcmodder-jf-btn"
           type="button"
           :disabled="!activeFileName || !!table?.unsaved"
           @click="onRename"
         >
           重命名
         </button>
-        <button
-          class="btn btn-default btn-sm"
-          type="button"
-          :disabled="!activeFileName"
-          @click="onExport"
-        >
+        <button class="mcmodder-jf-btn" type="button" :disabled="!activeFileName" @click="onExport">
           导出当前文件
         </button>
         <button
-          class="btn btn-danger btn-sm"
+          class="mcmodder-jf-btn danger"
           type="button"
           :disabled="!activeFileName"
           @click="onDelete"
@@ -88,7 +86,6 @@ import {
 } from "../../jsonframe/JsonFrameData.ts";
 import { ItemIDBRepository } from "../../jsonframe/repository/ItemIDBRepository.ts";
 import { ItemGMStorageRepository } from "../../jsonframe/repository/ItemGMStorageRepository.ts";
-import DropdownMenuInput from "./input/DropdownMenuInput.vue";
 import GenericTable from "./table/GenericTable.vue";
 import { TableUtils } from "../../table/Table.ts";
 import type { AppRepository } from "../../jsonframe/repository/AppRepository.ts";
@@ -96,6 +93,7 @@ import type { AppRepository } from "../../jsonframe/repository/AppRepository.ts"
 const props = defineProps<{ parent: Mcmodder }>();
 
 const table = useTemplateRef("table");
+const fileInput = useTemplateRef("fileInput");
 const selectionList = ref<string[]>([]);
 const activeFileIndex = ref(0);
 const statusText = ref("");
@@ -117,13 +115,6 @@ const activeFileName = computed({
     selectionList.value[activeFileIndex.value - 1] = newValue;
   },
 });
-const fileRange = computed(() => {
-  return Object.fromEntries([
-    [0, "选择一个JSON文件"],
-    ...selectionList.value.map((filename, index) => [index + 1, filename]),
-  ]) as Record<number, string>;
-});
-
 function setStatus(message: string, error = false) {
   statusText.value = message;
   statusIsError.value = error;
@@ -143,11 +134,21 @@ watch(activeFileName, async (name) => {
     table.value!.empty();
     return;
   }
-  table.value!.setAllData((await repo.read(name)) ?? []);
+  try {
+    table.value!.setAllData((await repo.read(name)) ?? []);
+  } catch (error) {
+    // 存储层异常（如 IndexedDB 环境问题）在这里浮出水面，绝不静默
+    console.error("[JSON导入辅助] 文件读取失败：", error);
+    setStatus(`读取 ${name} 失败：${String(error)}。详情见控制台。`, true);
+  }
 });
 
-function onFileChange(info: { isok: boolean; final?: number }) {
-  if (info.isok) activeFileIndex.value = info.final!;
+function onFileSelect(e: Event) {
+  activeFileIndex.value = Number((e.target as HTMLSelectElement).value);
+}
+
+function onImportClick() {
+  fileInput.value?.click();
 }
 
 /** 从本地导入：文件文本交数据面（NDJSON 逐行解析 + 白名单纯化 + 唯一文件名落盘） */
@@ -155,26 +156,32 @@ async function onImportFile(e: Event) {
   const input = e.target as HTMLInputElement;
   const file = input?.files?.[0];
   if (!file) return;
-  const text = await file.text();
-  const r = await importFromText<Item>(repo, text, file.name, {
-    purifyKeys: Values.importableKeys as string[],
-    parse: (t) => parseItemText(t, (err) => console.error("JSON 行解析失败（首条）：", err)),
-    notify: (m) => setStatus(m),
-  });
-  await refreshSelection();
-  if (r.savedAs) {
-    activeFileIndex.value = selectionList.value.indexOf(r.savedAs) + 1;
-    if (r.fail > 0) {
+  try {
+    const text = await file.text();
+    const r = await importFromText<Item>(repo, text, file.name, {
+      purifyKeys: Values.importableKeys as string[],
+      parse: (t) => parseItemText(t, (err) => console.error("JSON 行解析失败（首条）：", err)),
+      notify: (m) => setStatus(m),
+    });
+    await refreshSelection();
+    if (r.savedAs) {
+      activeFileIndex.value = selectionList.value.indexOf(r.savedAs) + 1;
+      if (r.fail > 0) {
+        setStatus(
+          `已读取并保存为 ${r.savedAs}：${r.success} 行解析成功，${r.fail} 行解析失败——失败行已跳过，详情见控制台。`,
+          true,
+        );
+      }
+    } else {
       setStatus(
-        `已读取并保存为 ${r.savedAs}：${r.success} 行解析成功，${r.fail} 行解析失败——失败行已跳过，详情见控制台。`,
+        "导入失败：文件不是有效的 NDJSON（每行一个 JSON 对象）。已放弃导入，存储未受影响；详情见控制台。",
         true,
       );
     }
-  } else {
-    setStatus(
-      "导入失败：文件不是有效的 NDJSON（每行一个 JSON 对象）。已放弃导入，存储未受影响；详情见控制台。",
-      true,
-    );
+  } catch (error) {
+    // 存储层异常（如 IndexedDB 写入问题）转译为状态行，不静默、不交给站点 Toast
+    console.error("[JSON导入辅助] 导入失败：", error);
+    setStatus(`导入失败：${String(error)}。已放弃导入，存储未受影响；详情见控制台。`, true);
   }
   input.value = "";
 }
@@ -194,10 +201,15 @@ async function onSave() {
     setStatus("当前没有需要保存的改动。");
     return;
   }
-  table.value!.saveAll();
-  const rows = table.value!.getAllData();
-  await repo.write(name, rows);
-  setStatus(`已保存 ${name}（${rows.length} 行）。`);
+  try {
+    table.value!.saveAll();
+    const rows = table.value!.getAllData();
+    await repo.write(name, rows);
+    setStatus(`已保存 ${name}（${rows.length} 行）。`);
+  } catch (error) {
+    console.error("[JSON导入辅助] 保存失败：", error);
+    setStatus(`保存 ${name} 失败：${String(error)}。详情见控制台。`, true);
+  }
 }
 
 function onRename() {
@@ -341,6 +353,37 @@ const editConfigs: EditOptionsInitializer<Item> = {
   gap: 8px;
   flex-wrap: wrap;
   margin-bottom: 6px;
+}
+/* 自绘控件词汇（规格 §14-1 预授权折中，2026-11-29 真机裁定触发）：站点 .btn 在
+   本页被 mcmodderUI 皮肤渲染为胶囊渐变，与日志管理页的平钮观感相悖且 label 与
+   button 基线不同源。全部工具栏控件改用 mcmodder-jf-* 平钮（零渐变、继承文字色、
+   双态 token 换肤），不与站点类叠加 —— 杂交禁令依然成立 */
+.mcmodder-jf-btn,
+.mcmodder-jf-select {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--mcmodder-color-background-dark3, #bbb);
+  border-radius: 4px;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+.mcmodder-jf-select {
+  padding-right: 28px;
+}
+.mcmodder-jf-btn:hover,
+.mcmodder-jf-select:hover {
+  background: var(--mcmodder-color-primary-transparent1, rgba(128, 128, 128, 0.15));
+}
+.mcmodder-jf-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.mcmodder-jf-btn.danger {
+  color: var(--mcmodder-color-danger, #d9534f);
+  border-color: var(--mcmodder-color-danger, #d9534f);
 }
 .mcmodder-jf-note {
   font-size: 13px;

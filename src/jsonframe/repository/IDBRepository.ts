@@ -31,7 +31,11 @@ export class IDBRepository<T extends object> implements AppRepository<T> {
   /** 已登记但尚未落盘的文件名（`createFile` 写入、`write` 落盘后仍保留） */
   private tempFiles: string[] = [];
 
-  protected static readonly databaseName = "Mcmodder";
+  /** 库名刻意与上游「Mcmodder」不同（2026-11-29）：上游与 Lite 并装时共用同名库，
+   *  v1 schema 由先建库的一方定格，后建方（表集不同）的读写会以 DataError 等形式
+   *  崩坏（真机实证）。Lite 用自有命名空间，互不踩踏；代价是与上游的 IDB 数据
+   *  不互通（本来也不互通——表集就不同）。 */
+  protected static readonly databaseName = "McmodderLite";
   private static readonly versionNumber = 1;
 
   /**
@@ -92,13 +96,10 @@ export class IDBRepository<T extends object> implements AppRepository<T> {
   /**
    * 覆写指定文件的全部数据：先删除该文件旧行，再为每条数据带上 `_filename` 后批量写入。
    *
-   * 注意：若该文件名已存在（含仅登记于 `tempFiles` 的情况），会再次登记，
-   * 与 `createFile` 的语义保持一致。
+   * 注意：文件已在 `listFilename` 登记过（无论来自库中行还是 `tempFiles`）时不重复
+   * 登记——重复 push 会让下拉列表出现同名双项（上游同款瑕疵，2026-11-29 修）。
    */
   async write(filename: string, data: T[]) {
-    if ((await this.listFilename()).includes(filename)) {
-      this.tempFiles.push(filename);
-    }
     const dataWithFile = data.map((e) => Object.assign(e, { _filename: filename }));
     await this.table!.where("_filename").equals(filename).delete();
     await this.table!.bulkPut(dataWithFile);

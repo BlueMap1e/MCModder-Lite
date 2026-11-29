@@ -124,7 +124,7 @@ function validate(newValue: number) {
     };
   return {
     isok: false,
-    msg: "你干~~嘛~~~哈哈哎~哟。",
+    msg: "选择无效：选项不在当前列表中，请重新打开下拉列表再选。",
   };
 }
 

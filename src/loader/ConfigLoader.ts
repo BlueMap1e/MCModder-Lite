@@ -698,10 +698,10 @@ export const settings = [
             id: "itemRepository",
             title: "JSON存储方式",
             description:
-              "JSON 文件的存储容器。IndexedDB 容量大，适合携带物品图标；切换后已存储的文件不会自动转移，请先导出再导入。",
+              "JSON 文件的存储容器。切换后已存储的文件不会自动转移，请先导出再导入。IndexedDB 容量大、适合携带物品图标，但当前版本在部分环境下写入异常（排查中），暂建议使用脚本存储。",
             type: "dropdownMenu",
-            value: 1,
-            range: { 0: "脚本存储", 1: "IndexedDB (推荐)" },
+            value: 0,
+            range: { 0: "脚本存储", 1: "IndexedDB (实验性)" },
             visible: (ctx) => ctx.configs.getSettings("enableJsonHelper"),
           },
         ],
