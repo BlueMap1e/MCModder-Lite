@@ -1314,11 +1314,10 @@ body:not(.view),
   text-overflow: ellipsis;
   overflow: hidden;
 }
-.mcmodder-table tr:not(.mcmodder-table-empty):nth-child(2n) {
-  background-color: var(--mcmodder-color-background);
-}
-.mcmodder-table tr:not(.mcmodder-table-empty):nth-child(2n + 1) {
-  background-color: var(--mcmodder-color-primary-background);
+/* 行分隔统一为 td 下边线（VersionHelper/JsonHelper 平底形态全局归一）；斑马纹
+   2026-11-29 经用户裁定全项目铲除——无门控、新表需实例护栏对抗，成本高于收益 */
+.mcmodder-table tbody td {
+  border-bottom: 1px solid var(--mcmodder-color-background-dark3);
 }
 .mcmodder-editor-link::before {
   font-family: FontAwesome;
