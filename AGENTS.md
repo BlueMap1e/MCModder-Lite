@@ -252,7 +252,12 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   (`Command` + `src/table/command/`). **Field indexes** -> `src/fieldindex/`.
 - **Popovers** -> `src/widget/popover/`: `PopoverController.ts` is the type-agnostic
   machinery, `InputListPopoverController.ts` is the remaining singleton subclass. Vue side
-  shared through `src/vue/composables/usePopoverHost.ts`.
+  shared through `src/vue/composables/usePopoverHost.ts`. Popover.vue positions itself
+  with `position: absolute` + document coords (`Utils.getAbsolutePos`) — the offset
+  parent must be `body`: controllers mount into `createPopoverContainer()`, Vue hosts
+  wrap in `<Teleport to="body">`; in-tree mounting lets positioned ancestors (`.center`
+  and friends are all `position:relative`) reinterpret the coordinates into a constant
+  offset.
 - **Global CSS** -> `src/css/*.css`, collected by `src/loader/StyleLoader.ts` into the
   `--mcmodder-*` palette plus one injected `<style>`. Component CSS is auto-collected by the
   `cssSideEffects` hook into `<style data-mcmodder-vue-css>`. UEditor dialog iframes get the
