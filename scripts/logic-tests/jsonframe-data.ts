@@ -18,7 +18,9 @@ import {
   exportItemsNdjson,
   getUniqueRegulatedFileName,
   importFromText,
+  normalizeExportedItem,
   parseItemText,
+  parseOredictList,
   parseText,
   purifyData,
   type JsonFrameRepo,
@@ -64,6 +66,13 @@ function ok(cond: unknown, name: string, detail = ""): asserts cond {
     (item.largeIcon ?? "") === "" || (item.largeIcon ?? "").startsWith("data:image/"),
     "NDJSON：大图标前缀安全",
   );
+  // 4e31a74 起导入正典形态 = 方括号包裹、逗号无空格（normalizeExportedItem 统一化；
+  // 旧代码是原文直存，徽标面 `charAt(0) !== "["` 门对旧数据行为不变）
+  ok(
+    item.OredictList === "[c:ores,c:tin_ores]",
+    "NDJSON：OredictList 导入正典形态（括号+无空格）",
+    item.OredictList,
+  );
 }
 
 // ── 3. 畸形 NDJSON：坏行隔离（截断行不吞并后续行）+ 首错只报一次 ──
@@ -84,9 +93,113 @@ function ok(cond: unknown, name: string, detail = ""): asserts cond {
   ok(errors.length === 1, "畸形：首错只报一次（上游「要不然卡死了」语义）");
 }
 
-// ── 4. round-trip：OredictList 归一化后字节级幂等（有意偏离上游，2026-11-28 用户裁定）──
-// 上游 replaceAll(",", ", ") 不幂等（每次导出多叠一层空格）；Lite 改 split/trim/join
-// 归一化，重复导出字节稳定，且能把历史已叠坏的多空格在下次导出时修复。
+// ── 3.5 多导出器归一化（上游 4e31a74：IRR / IconR v2 / Darknight / MAEx；
+// 格式对照基准 docs/export-json-format.md）──
+{
+  // parseOredictList：容错解析（缺括号 / 逗号后空格 / 空形态）
+  ok(
+    JSON.stringify(parseOredictList("[a,b]")) === JSON.stringify(["a", "b"]),
+    "矿词解析：括号形态",
+  );
+  ok(
+    JSON.stringify(parseOredictList("[a, b]")) === JSON.stringify(["a", "b"]),
+    "矿词解析：逗号后空格（IRR/IconR Forge 移植）",
+  );
+  ok(
+    JSON.stringify(parseOredictList("a,b")) === JSON.stringify(["a", "b"]),
+    "矿词解析：缺括号仍可解析",
+  );
+  ok(JSON.stringify(parseOredictList("[]")) === JSON.stringify([]), "矿词解析：空列表");
+  ok(
+    JSON.stringify(parseOredictList("")) === JSON.stringify([]) &&
+      JSON.stringify(parseOredictList(undefined)) === JSON.stringify([]),
+    "矿词解析：空串/缺席 → 空数组",
+  );
+  ok(
+    JSON.stringify(parseOredictList("[a,b,]")) === JSON.stringify(["a", "b"]),
+    "矿词解析：尾逗号吞掉",
+  );
+
+  // IconR v2：数值字符串 + TagList 数组
+  const iconr = normalizeExportedItem(
+    JSON.parse(
+      '{"name":"铁锭","type":"Item","maxStackSize":"64","maxDurability":"128","TagList":["c:ingots","forge:ingots/iron"]}',
+    ) as UnpurifiedItem,
+  );
+  ok(iconr.maxStackSize === 64 && iconr.maxDurability === 128, "IconR v2：字符串数值强转");
+  ok(
+    iconr.OredictList === "[c:ingots,forge:ingots/iron]" && !("TagList" in iconr),
+    "IconR v2：TagList 数组 → OredictList",
+  );
+  // TagList 字符串形态（防御）
+  const iconrStr = normalizeExportedItem(
+    JSON.parse('{"name":"x","TagList":"c:a,c:b"}') as UnpurifiedItem,
+  );
+  ok(
+    iconrStr.OredictList === "[c:a,c:b]",
+    "IconR v2：TagList 字符串形态同样收编",
+    iconrStr.OredictList,
+  );
+  // 脏数据：非数值字符串 / 空串 → 字段删除（不把脏值写进资料）
+  const dirty = normalizeExportedItem(
+    JSON.parse(
+      '{"name":"x","maxStackSize":"abc","maxDurability":"","metadata":"5"}',
+    ) as UnpurifiedItem,
+  );
+  ok(
+    !("maxStackSize" in dirty) && !("maxDurability" in dirty),
+    "IconR v2：脏字符串数值删除",
+    JSON.stringify(dirty),
+  );
+  ok(dirty.metadata === 5, "IconR v2：metadata 数值字符串正常强转");
+  // IRR 损耗值语义：maxDurability = getMaxDamage() + 1，带 metadata（1.12 系）才回退一位
+  const irr = normalizeExportedItem(
+    JSON.parse('{"name":"x","metadata":3,"maxDurability":2}') as UnpurifiedItem,
+  );
+  ok(irr.maxDurability === 1, "IRR：metadata 在场时耐久回退一位（损耗值语义）");
+  const irrFloor = normalizeExportedItem(
+    JSON.parse('{"name":"x","metadata":0,"maxDurability":1}') as UnpurifiedItem,
+  );
+  ok(irrFloor.maxDurability === 0, "IRR：不可损伤物品（1）回退后归 0 不越界");
+  const noMeta = normalizeExportedItem(
+    JSON.parse('{"name":"x","maxDurability":500}') as UnpurifiedItem,
+  );
+  ok(noMeta.maxDurability === 500, "非 1.12 系：无 metadata 不回退");
+  // IRR / Forge 移植：maxStacksSize + CreativeTabName + 带空格矿词（经 parseItemText 全链）
+  const irrLine = parseItemText(
+    '{"name":"金锭","maxStacksSize":64,"CreativeTabName":"Search Items","OredictList":"[c:ingots, forge:ingots/gold]"}',
+  ).result![0];
+  ok(
+    irrLine.maxStackSize === 64 && irrLine.creativeTabName === "Search Items",
+    "IRR Forge 移植：旧别名迁移（全链）",
+  );
+  ok(
+    irrLine.OredictList === "[c:ingots,forge:ingots/gold]",
+    "IRR Forge 移植：带空格矿词归一化",
+    irrLine.OredictList,
+  );
+  // MAEx 合并文件：kind 非物品行 skip
+  const maex = parseItemText(
+    [
+      '{"name":"石头","kind":"item"}',
+      '{"name":"僵尸","kind":"entity"}',
+      '{"name":"挖掘疲劳","kind":"effect"}',
+    ].join("\n"),
+  );
+  ok(
+    maex.success === 1 && maex.skip === 2 && maex.fail === 0,
+    "MAEx：合并文件非物品行 skip 计数",
+    JSON.stringify(maex),
+  );
+  ok(maex.result?.length === 1 && maex.result[0].name === "石头", "MAEx：物品行照常入结果");
+}
+
+// ── 4. round-trip：OredictList 归一化后字节级幂等（导出侧有意偏离上游，2026-11-28 用户
+// 裁定、2026-11-30 对账复核仍成立）──
+// 导入正典形态随上游 4e31a74 = 方括号 + 逗号无空格；导出投影保持「逗号 + 单空格」
+// （游戏导出工具历史格式）。上游本函数（convertToImportableFormat）仍是
+// replaceAll(",", ", ") 不幂等（4e31a74 只幂等化了导入侧与编辑页路径）——Lite 的
+// split/trim/join 保持幂等：首次导出与上游同字节，之后上游逐次叠空格而 Lite 恒定。
 {
   const ndjson = [
     '{"id":841172,"classID":11534,"name":" ME网络元件 ","englishName":"ME Cell","registerName":"ae2:cell",' +
@@ -99,8 +212,11 @@ function ok(cond: unknown, name: string, detail = ""): asserts cond {
   const out = items2[0];
   ok(!("extraKey" in out) && !("id" in out) && !("classID" in out), "导出投影：白名单外字段剥除");
   ok(
-    items1[0].OredictList === "c:cells,ae2:cell" && out.OredictList === "c:cells, ae2:cell",
-    "导出投影：OredictList 归一化为逗号 + 单空格",
+    items1[0].OredictList === "[c:cells,ae2:cell]" &&
+      export1.includes('"OredictList":"[c:cells, ae2:cell]"') &&
+      out.OredictList === "[c:cells,ae2:cell]",
+    "导出投影：导入括号正典 → 导出逗号+单空格 → 重导入回正典（闭环）",
+    `${items1[0].OredictList} → ${export1.match(/"OredictList":"[^"]*"/)?.[0]} → ${out.OredictList}`,
   );
   ok(
     export1.includes('"smallIcon":"AAAA"') && export1.includes('"largeIcon":"BBBB"'),
@@ -189,6 +305,33 @@ function ok(cond: unknown, name: string, detail = ""): asserts cond {
   ok(bad.savedAs === undefined && [...store.keys()].length === 2, "导入编排：解析失败不写盘不通知");
 }
 
+// ── 7.5 导入编排：skip 行不落盘 + 通知文案 skip 子句（上游 4e31a74）──
+{
+  const store = new Map<string, Item[]>();
+  const repo: JsonFrameRepo<Item> = {
+    listFilename: async () => [...store.keys()],
+    write: async (name, data) => void store.set(name, data),
+  };
+  const notices: string[] = [];
+  const ndjson = '{"name":"石头","kind":"item"}\n{"name":"僵尸","kind":"entity"}';
+  const r = await importFromText(repo, ndjson, "maex.json", {
+    purifyKeys: Values.importableKeys as string[],
+    parse: (t) => parseItemText(t),
+    notify: (m) => notices.push(m),
+  });
+  ok(
+    r.skip === 1 && store.get("maex.json")?.length === 1,
+    "导入编排：skip 行不落盘",
+    JSON.stringify(r),
+  );
+  ok(
+    notices[0] ===
+      "已读取并保存为 maex.json，其中 1 条解析成功，0 条解析失败，1 条非本类型的记录已跳过。",
+    "导入编排：通知文案含 skip 子句",
+    notices[0],
+  );
+}
+
 // ── 8. purifyData 直测 ──
 {
   const p = purifyData({ a: 1, b: "x", c: null }, ["a", "c"]);
@@ -209,8 +352,8 @@ if (!existsSync(CORPUS)) {
       const errors: unknown[] = [];
       const r = parseItemText(text, (e) => errors.push(e));
       ok(
-        r.success + r.fail === lineCount,
-        `${group}/${file}: 行数守恒（成功 ${r.success} + 失败 ${r.fail} = ${lineCount}）`,
+        r.success + r.fail + (r.skip ?? 0) === lineCount,
+        `${group}/${file}: 行数守恒（成功 ${r.success} + 失败 ${r.fail} + 跳过 ${r.skip ?? 0} = ${lineCount}）`,
       );
       ok(errors.length === (r.fail > 0 ? 1 : 0), `${group}/${file}: 首错只报一次`);
       if (group === "LMS-Mutated") {
@@ -230,9 +373,48 @@ if (!existsSync(CORPUS)) {
       const items2 = parseItemText(export1).result ?? [];
       const export2 = exportItemsNdjson(items2);
       // 字节级往返幂等（OredictList 归一化后成立，见第 4 节）；首轮导出相对原始
-      // 语料的合法变化：白名单投影、旧格式迁移、图标补前缀、OredictList 归一化
+      // 语料的合法变化：白名单投影、旧格式迁移、图标补前缀、OredictList 归一化。
+      // 已知首轮循环例外（上游 4e31a74 忠实保留，均计数在案）：
+      // ① IRR 损耗值语义——metadata + maxDurability 行每次导入回退一位，脚本导出
+      //    保留 metadata，重导入被再扣一位（上游同病，见 normalizeExportedItem 注）；
+      // ② 矿词缺席行——导出投影把缺席写成空串，重导入 normalize 把空串归一为 "[]"
+      //    （上游一致；次轮起稳定）。
+      const lines1 = export1.split("\r\n");
+      const lines2 = export2.split("\r\n");
+      let irrRows = 0;
+      let emptyOredictRows = 0;
+      const stable =
+        lines1.length === lines2.length &&
+        lines1.every((line, i) => {
+          if (line === lines2[i]) return true;
+          const a = JSON.parse(line) as Record<string, unknown>;
+          const b = JSON.parse(lines2[i]) as Record<string, unknown>;
+          const keys = Object.keys(a);
+          if (keys.length !== Object.keys(b).length || keys.some((k) => !(k in b))) return false;
+          return keys
+            .filter((k) => a[k] !== b[k])
+            .every((k) => {
+              if (
+                k === "maxDurability" &&
+                b.maxDurability === Math.max(0, Number(a.maxDurability) - 1)
+              ) {
+                irrRows++;
+                return true;
+              }
+              if (k === "OredictList" && a.OredictList === "" && b.OredictList === "[]") {
+                emptyOredictRows++;
+                return true;
+              }
+              return false;
+            });
+        });
       ok(items2.length === (r.result?.length ?? 0), `${group}/${file}: round-trip 行数守恒`);
-      ok(export1 === export2, `${group}/${file}: round-trip 字节级幂等`);
+      ok(
+        stable,
+        `${group}/${file}: round-trip 字节级幂等${irrRows ? `（IRR −1 例外 ${irrRows} 行）` : ""}${
+          emptyOredictRows ? `（矿词空串→[] 例外 ${emptyOredictRows} 行）` : ""
+        }`,
+      );
       passed++;
     }
   }

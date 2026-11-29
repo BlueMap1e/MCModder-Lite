@@ -15,6 +15,9 @@ import { Values } from "../Values.ts";
  * - JsonFrame.parseText                     → `parseText`（整体 JSON 数组解析）
  * - ItemJsonFrame.parseText（@override）    → `parseItemText`（NDJSON 逐行 + 旧格式
  *   别名迁移 + 图标 Base64 前缀补全——LMS 旧导出格式的兼容层）
+ * - Utils.parseOredictList（4e31a74）       → `parseOredictList`（矿词串容错解析）
+ * - Utils.normalizeExportedItem（4e31a74 引入、6e77845 上移）→ `normalizeExportedItem`
+ *   （多导出器归一化：IRR / IconR v2 / Darknight / MAEx / LMS）
  * - JsonFrame.purifyData                    → `purifyData`（allowedKeys 白名单投影）
  * - JsonFrame.getUniqueRegulatedFileName    → `getUniqueRegulatedFileName`
  * - ItemJsonFrame.convertToImportableFormat → `convertToImportableFormat`（导出投影）
@@ -26,6 +29,8 @@ import { Values } from "../Values.ts";
 export interface ParseResult<T> {
   success: number;
   fail: number;
+  /** 识别出但不属于本文件类型的记录数（如 MAEx 合并文件中的实体/效果/流体行） */
+  skip?: number;
   result?: T[];
 }
 
@@ -77,33 +82,103 @@ export function getUniqueRegulatedFileName(name: string, existing: string[]): st
 }
 
 /**
+ * 解析矿物词典/物品标签的序列化字符串（如 `[minecraft:planks,forge:ingots/gold]`）。
+ * 上游 4e31a74：兼容各导出器的差异——允许逗号后带空格（IRR、IconR 的 Forge 移植）、
+ * 首尾多余空白，缺少方括号时也能解析；空串与 `[]` 都返回空数组。
+ */
+export function parseOredictList(serialized?: string): string[] {
+  if (!serialized) return [];
+  const inner =
+    serialized.startsWith("[") && serialized.endsWith("]") ? serialized.slice(1, -1) : serialized;
+  return inner
+    .split(",")
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+}
+
+/**
+ * 把各导出器生成的一行数据归一化为脚本内部的 `Item` 字段（上游 4e31a74 引入、
+ * 6e77845 上移 Utils；此处随数据面落位，供解析与后续编辑页消费端共用）。
+ * 导出器之间的差异（格式对照基准见 `docs/export-json-format.md`）：
+ * - IRR、IconR 的 Forge 移植：`maxStacksSize`、`CreativeTabName`，标签以 `", "` 分隔；
+ * - IconR v2（Fabric）：堆叠数与耐久是字符串，标签是数组形式的 `TagList`，
+ *   且 `type` 恒为 `Item`（方块也如此，此处无法区分）；
+ * - Darknight 的移植：不输出创造模式物品栏名称，`creativeTabName` 留空即可；
+ * - MAEx：`<ns>_all.json` 混有实体/效果/流体记录，由 `kind` 区分。
+ */
+export function normalizeExportedItem(data: UnpurifiedItem): Item {
+  if (data.maxStacksSize !== undefined) {
+    data.maxStackSize = data.maxStacksSize;
+    delete data.maxStacksSize;
+  }
+  if (data.CreativeTabName !== undefined) {
+    data.creativeTabName = data.CreativeTabName;
+    delete data.CreativeTabName;
+  }
+  const toNumber = (value?: string | number) => {
+    if (value === undefined || value === "") return undefined;
+    const num = Number(value);
+    return Number.isNaN(num) ? undefined : num;
+  };
+  // IconR v2 把数值序列化成字符串，解析失败或为空时删掉该字段，避免把脏数据写进资料
+  const maxStackSize = toNumber(data.maxStackSize);
+  if (maxStackSize === undefined) delete data.maxStackSize;
+  else data.maxStackSize = maxStackSize;
+  const maxDurability = toNumber(data.maxDurability);
+  if (maxDurability === undefined) delete data.maxDurability;
+  else data.maxDurability = maxDurability;
+  const metadata = toNumber(data.metadata);
+  if (metadata === undefined) delete data.metadata;
+  else data.metadata = metadata;
+  // IRR（及其前身 IR）沿用 1.12 的「损耗值」语义：maxDurability = getMaxDamage() + 1，
+  // 不可损伤物品也会写成 1；而百科的「最大耐久」就是 getMaxDamage()。
+  // 带 metadata 的行只可能来自 1.12 系导出器，据此回退一位。
+  if (metadata !== undefined && maxDurability !== undefined)
+    data.maxDurability = Math.max(0, maxDurability - 1);
+
+  // IconR v2 用 `TagList` 数组代替 `OredictList` 字符串
+  const tagList = data.TagList;
+  if (tagList !== undefined) {
+    data.OredictList = `[${(tagList instanceof Array ? tagList : parseOredictList(tagList))
+      .map((tag) => tag.trim())
+      .filter(Boolean)
+      .join(",")}]`;
+    delete data.TagList;
+  }
+  // 统一去除逗号后的空格（IRR 与 IconR 的 Forge 移植会带空格）；正典形态随上游 = 逗号无空格
+  if (data.OredictList !== undefined)
+    data.OredictList = `[${parseOredictList(data.OredictList).join(",")}]`;
+  return data as Item;
+}
+
+/**
  * 物品 NDJSON 逐行解析（上游 ItemJsonFrame.parseText @override）：
  * - 每行一个独立 JSON 对象（游戏内导出/LMS 的实际形态），空行跳过；
- * - 旧格式别名迁移：`maxStacksSize` → `maxStackSize`、`CreativeTabName` → `creativeTabName`；
+ * - 行数据经 `normalizeExportedItem` 归一化（旧格式别名迁移 + 多导出器适配，
+ *   `kind` 非物品的行计入 `skip`——MAEx 合并文件的实体/效果/流体行）；
  * - 图标字段经 `appendBase64ImgPrefix` 补 Base64 data-URL 前缀；
  * - 只把**第一条**解析错误交给 `onError`（上游原话「要不然卡死了」），其余计入 `fail`。
  */
 export function parseItemText(text: string, onError?: (err: unknown) => void): ParseResult<Item> {
   let success = 0,
-    fail = 0;
+    fail = 0,
+    skip = 0;
   const save: Item[] = [];
   for (let entry of text.split("\n")) {
     entry = entry.trim();
     if (!entry) continue;
     try {
       const data = JSON.parse(entry) as UnpurifiedItem;
-      if (Object.hasOwn(data, "maxStacksSize")) {
-        data.maxStackSize = data.maxStacksSize;
-        delete data.maxStacksSize;
+      if (data.kind && data.kind !== "item") {
+        // MAEx 的合并文件：实体/效果/流体的行不属于物品
+        skip++;
+        continue;
       }
-      if (Object.hasOwn(data, "CreativeTabName")) {
-        data.creativeTabName = data.CreativeTabName;
-        delete data.CreativeTabName;
-      }
-      data.smallIcon = Utils.appendBase64ImgPrefix(data.smallIcon);
-      data.largeIcon = Utils.appendBase64ImgPrefix(data.largeIcon);
+      const item = normalizeExportedItem(data);
+      item.smallIcon = Utils.appendBase64ImgPrefix(item.smallIcon);
+      item.largeIcon = Utils.appendBase64ImgPrefix(item.largeIcon);
       success++;
-      save.push(data);
+      save.push(item);
     } catch (err) {
       if (!fail) {
         onError?.(err);
@@ -111,7 +186,7 @@ export function parseItemText(text: string, onError?: (err: unknown) => void): P
       fail++;
     }
   }
-  return { success, fail, result: save };
+  return { success, fail, skip, result: save };
 }
 
 /**
@@ -121,11 +196,14 @@ export function parseItemText(text: string, onError?: (err: unknown) => void): P
  * - `OredictList` 归一化为「逗号 + 单空格」分隔；图标字段剥掉 Base64 前缀（与解析
  *   侧的补前缀互逆，导出文件因此保持游戏导出工具可再读取的裸 Base64 形态）。
  *
- * **有意偏离上游**（2026-11-28 用户裁定）：上游对 `OredictList` 做
- * `replaceAll(",", ", ")`，不幂等——已带空格的列表每导出一次多叠一层空格
- * （`"c:a, c:b"` → `"c:a,  c:b"` → …）。本模块改为 split/trim/join 归一化，
- * 幂等，且能把历史已叠坏的多空格在下次导出时修复。对账时注意：导出字节在
- * 本字段与上游不同。
+ * **有意偏离上游**（2026-11-28 用户裁定；2026-11-30 对账复核后仍然成立）：上游本函数
+ * 对 `OredictList` 做 `replaceAll(",", ", ")`，不幂等——已带空格的列表每导出一次多叠
+ * 一层空格（`"[c:a,b]"` → `"[c:a, b]"` → `"[c:a,  b]"` → …）。上游 4e31a74 幂等化的
+ * 是另外两处（导入侧 `normalizeExportedItem` 与编辑页 `data["oredict"]`），本函数至今
+ * 未动，偏离继续有效：本模块 split/trim/join 归一化幂等，首次导出与上游同字节，之后
+ * 上游继续叠空格而本模块恒定「逗号 + 单空格」，且能把历史已叠坏的多空格在下次导出时
+ * 修复。注意与导入正典形态（逗号无空格，见 `normalizeExportedItem`）的本字段往返：
+ * 导出带空格形态是游戏导出工具的历史格式，重导入两侧解析器均容错。
  */
 export function convertToImportableFormat(data: Partial<Item>): Item {
   const entry: Record<string, unknown> = {};
@@ -179,15 +257,24 @@ export async function importFromText<T extends object>(
     parse?: (text: string) => ParseResult<T>;
     notify?: (message: string) => void;
   },
-): Promise<{ savedAs?: string; success: number; fail: number }> {
+): Promise<{ savedAs?: string; success: number; fail: number; skip: number }> {
   const existing = await repo.listFilename();
   const name = getUniqueRegulatedFileName(saveAs, existing);
-  const { success, fail, result } = opts.parse ? opts.parse(text) : parseText<T>(text, undefined);
+  const {
+    success,
+    fail,
+    skip = 0,
+    result,
+  } = opts.parse ? opts.parse(text) : parseText<T>(text, undefined);
   if (success) {
     const purified = result!.map((e) => purifyData(e, opts.purifyKeys));
     await repo.write(name, purified);
-    opts.notify?.(`已读取并保存为 ${name}，其中 ${success} 条解析成功，${fail} 条解析失败。`);
-    return { savedAs: name, success, fail };
+    opts.notify?.(
+      `已读取并保存为 ${name}，其中 ${success} 条解析成功，${fail} 条解析失败${
+        skip ? `，${skip} 条非本类型的记录已跳过` : ""
+      }。`,
+    );
+    return { savedAs: name, success, fail, skip };
   }
-  return { success, fail };
+  return { success, fail, skip };
 }

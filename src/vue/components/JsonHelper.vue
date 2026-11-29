@@ -105,6 +105,7 @@ import {
   getUniqueRegulatedFileName,
   importFromText,
   parseItemText,
+  parseOredictList,
 } from "../../jsonframe/JsonFrameData.ts";
 import { ItemIDBRepository } from "../../jsonframe/repository/ItemIDBRepository.ts";
 import { ItemGMStorageRepository } from "../../jsonframe/repository/ItemGMStorageRepository.ts";
@@ -202,7 +203,9 @@ async function onImportFile(e: Event) {
       activeFileIndex.value = selectionList.value.indexOf(r.savedAs) + 1;
       if (r.fail > 0) {
         setStatus(
-          `已读取并保存为 ${r.savedAs}：${r.success} 行解析成功，${r.fail} 行解析失败——失败行已跳过，详情见控制台。`,
+          `已读取并保存为 ${r.savedAs}：${r.success} 行解析成功，${r.fail} 行解析失败${
+            r.skip ? `，${r.skip} 行非本类型记录已跳过` : ""
+          }——失败行已跳过，详情见控制台。`,
           true,
         );
       }
@@ -361,11 +364,7 @@ function oredictBadgeHTML(entry: string) {
 }
 
 function parseOredictEntries(data: string) {
-  return data
-    .slice(1, -1)
-    .split(",")
-    .map((entry) => entry.trim())
-    .filter(Boolean);
+  return parseOredictList(data); // 数据面单源（4e31a74 容错解析：缺括号/逗号后空格均可）
 }
 
 /** 最大耐久：0 ≡ 不可损耗 ≡ 字段缺席（Minecraft 语义），显示层归入 ∅，与元数据列
