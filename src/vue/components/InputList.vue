@@ -344,10 +344,13 @@ watchEffect(() => {
       ranges: { alias: {} },
     };
     [entry.desc, entry.value, ...(entry.alias ?? [])]
-      .filter((e) => e !== undefined)
-      .map((e) => e.toLowerCase())
+      .map((e) => e?.toLowerCase() ?? "")
       .forEach((value, index) => {
-        // index 0 是候选本体，其余下标对应各 alias（ranges 里以 alias 的下标存储）
+        // index 0 是附加描述、1 是候选本体、2 起对应各 alias（ranges 里按 alias 自身下标存储）。
+        // 缺席的 desc 以空串占位、绝不 filter——过滤会压缩下标，把后续字段的高亮整体错位
+        // （无 desc 时 value 的高亮落进 desc、首个 alias 的高亮错画到 value 上；
+        // 上游 ee7625f 同病同修，但其 alias 存储残留 index - 1，与模板按自身下标读取仍差一位，
+        // 此处按 index - 2 归位，见 probe-inputlist 高亮断言）
         const range = Pinyin.match(value, content);
         if (range) {
           range[1]++; // 闭区间改成左闭右开
@@ -356,7 +359,7 @@ watchEffect(() => {
           } else if (index === 1) {
             rate.ranges!.value = range;
           } else {
-            rate.ranges!.alias[index - 1] = range;
+            rate.ranges!.alias[index - 2] = range;
           }
           // 命中越靠前、占比越大，分数越高；每个命中字段另有 0.01 的底分，避免短串被长串碾压
           const posFactor = range[0] === 0 ? 2 : 1;
