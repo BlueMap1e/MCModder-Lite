@@ -75,9 +75,9 @@
          .center 的文档位置，2026-11-29 真机报告），故 Teleport 出组件树。 -->
     <Teleport to="body">
       <Popover ref="popoverRef" v-bind="popoverProps">
-        <div class="mcmodder-jf-oredict-popover">
+        <div v-if="jfPopoverKind === 'oredict'" class="mcmodder-jf-oredict-popover">
           <a
-            v-for="(entry, i) in oredictPopoverEntries"
+            v-for="(entry, i) in jfPopoverEntries"
             :key="i"
             class="mcmodder-jf-oredict mcmodder-monospace"
             target="_blank"
@@ -86,6 +86,11 @@
             v-text="entry"
           />
         </div>
+        <div
+          v-else-if="jfPopoverKind === 'text'"
+          class="mcmodder-jf-text-popover"
+          v-text="jfPopoverText"
+        />
       </Popover>
     </Teleport>
   </div>
@@ -155,8 +160,8 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   document.body.removeEventListener("pointerover", onBodyPointerOver);
   document.body.removeEventListener("dblclick", onBodyDblclick, true);
-  window.clearTimeout(oredictPopoverTimer);
-  cancelOredictCloseFuse();
+  window.clearTimeout(jfPopoverTimer);
+  cancelJfPopoverCloseFuse();
 });
 
 watch(activeFileName, async (name) => {
@@ -379,32 +384,68 @@ function oredictBadges(data: string | undefined) {
   );
 }
 
-// 悬停弹层：锚点 = 矿词单元格整体（旧「+n」小片难瞄准是不透明性的一半病根），
-// 200ms 开启延迟防扫表乱飞；内容取 getRowData 全量条目（含首枚），弹层内链接可点。
-// 事件委托绑在 body：行重渲染不丢监听；pointerover 单事件覆盖全部进出路径。
-// 关闭走 300ms 引信（首次踩出弹层+锚点区域才上膛，回到区域内即解除）——锚点→弹层
-// 的 4px margin 过缝与「移入弹层去滚动」都需要这道宽限，否则长列表的内部滚动条
-// 永远够不着（2026-11-29 真机报告）。300ms 与 PopoverController 悬停机器同参。
+// 悬停弹层（body 级委托，行重渲染不丢监听；pointerover 单事件覆盖全部进出路径），
+// 两类内容一个宿主：① 矿词格（精简档）→ 折叠余量徽标弹层；② 其余数据格 → 省略号
+// 真截断时浮出原始值完整文本（更多列的窄列与窄窗标准列同受益；完整值原设计走
+// 双击编辑可见——为看一眼进编辑态代价失衡，2026-11-29 真机报告）。
+// 200ms 开启延迟防扫表乱飞；关闭走 300ms 引信（首次踩出弹层+锚点区域才上膛，
+// 回到区域内即解除）——锚点→弹层的 4px margin 过缝与「移入弹层去滚动」都需要
+// 这道宽限，否则长列表的内部滚动条永远够不着（2026-11-29 真机报告）。
+// 300ms 与 PopoverController 悬停机器同参。
 const {
-  visible: oredictPopoverVisible,
+  visible: jfPopoverVisible,
   popoverProps,
   applyOption,
-  close: closeOredictPopover,
+  close: closeJfPopover,
   getPopoverElement,
 } = usePopoverHost({ maxHeight: 320 });
-const oredictPopoverEntries = ref<string[]>([]);
-let oredictPopoverTimer: number | undefined;
-let oredictCloseFuse: number | undefined;
+const jfPopoverKind = ref<"" | "oredict" | "text">("");
+const jfPopoverEntries = ref<string[]>([]);
+const jfPopoverText = ref("");
+let jfPopoverTimer: number | undefined;
+let jfPopoverCloseFuse: number | undefined;
 
-function cancelOredictCloseFuse() {
-  window.clearTimeout(oredictCloseFuse);
-  oredictCloseFuse = undefined;
+function cancelJfPopoverCloseFuse() {
+  window.clearTimeout(jfPopoverCloseFuse);
+  jfPopoverCloseFuse = undefined;
 }
 
-function dismissOredictPopover() {
-  window.clearTimeout(oredictPopoverTimer);
-  cancelOredictCloseFuse();
-  if (oredictPopoverVisible.value) closeOredictPopover();
+function dismissJfPopover() {
+  window.clearTimeout(jfPopoverTimer);
+  cancelJfPopoverCloseFuse();
+  if (jfPopoverVisible.value) {
+    closeJfPopover();
+    jfPopoverKind.value = "";
+  }
+}
+
+/** 解算某格的弹层内容（写入 kind/entries/text），无可弹内容返回 null。
+ *  矿词格：精简档的折叠余量；其余格：省略号真截断（scrollWidth 门）时浮出原始值
+ *  完整文本——未截断格不打扰，data: 载荷（图标 base64）跳过。 */
+function resolveJfPopoverContent(td: HTMLElement): "oredict" | "text" | null {
+  const index = Number(td.closest("tr")?.getAttribute("data-index"));
+  if (Number.isNaN(index)) return null;
+  const data = table.value!.getRowData(index)?.content;
+  if (!data) return null;
+  if (td.dataset.key === "OredictList") {
+    if (oredictFull.value) return null; // 全显档条目全部可见
+    const raw = data.OredictList;
+    if (typeof raw !== "string" || raw.charAt(0) !== "[") return null;
+    const entries = parseOredictEntries(raw);
+    if (entries.length <= 1) return null; // 无折叠余量
+    jfPopoverEntries.value = entries;
+    jfPopoverKind.value = "oredict";
+    return "oredict";
+  }
+  const inner = td.querySelector<HTMLElement>(":scope > div");
+  if (!inner || inner.scrollWidth <= inner.clientWidth + 1) return null;
+  const raw = (data as unknown as Record<string, unknown>)[td.dataset.key ?? ""];
+  if (raw === undefined || raw === null || raw === "") return null;
+  const text = String(raw);
+  if (!text || text.startsWith("data:")) return null; // 图标 base64 等非文本载荷
+  jfPopoverText.value = text;
+  jfPopoverKind.value = "text";
+  return "text";
 }
 
 function onBodyPointerOver(e: PointerEvent) {
@@ -412,54 +453,46 @@ function onBodyPointerOver(e: PointerEvent) {
   // 弹层内部（含滚动条与链接）：取消待开的换格与关闭引信，保持现状——长列表
   // 内部滚动因此可达
   if (getPopoverElement()?.contains(target)) {
-    window.clearTimeout(oredictPopoverTimer);
-    cancelOredictCloseFuse();
+    window.clearTimeout(jfPopoverTimer);
+    cancelJfPopoverCloseFuse();
     return;
   }
   // 正在编辑的单元格：立即让位（此处无过渡需求）
   if (target.closest?.(".mcmodder-table-input")) {
-    dismissOredictPopover();
+    dismissJfPopover();
     return;
   }
-  const td = target.closest?.('td[data-key="OredictList"]') as HTMLElement | null;
-  // 非矿词区：取消待开，300ms 关闭引信上膛（首次踩出才上膛，区内反复路过不重置）
-  if (!td || oredictFull.value) {
-    window.clearTimeout(oredictPopoverTimer);
-    if (oredictCloseFuse === undefined) {
-      oredictCloseFuse = window.setTimeout(() => {
-        oredictCloseFuse = undefined;
-        dismissOredictPopover();
+  const td = target.closest?.("td[data-key]") as HTMLElement | null;
+  // 非数据格（工具栏/表头/边距等）：取消待开，300ms 关闭引信上膛
+  //（首次踩出弹层+锚点区域才上膛，区内反复路过不重置）
+  if (!td) {
+    window.clearTimeout(jfPopoverTimer);
+    if (jfPopoverCloseFuse === undefined) {
+      jfPopoverCloseFuse = window.setTimeout(() => {
+        jfPopoverCloseFuse = undefined;
+        dismissJfPopover();
       }, 300);
     }
     return;
   }
-  // 矿词格：解除引信
-  cancelOredictCloseFuse();
-  if (popoverProps.anchorElement === td && oredictPopoverVisible.value) return; // 同格内移动
+  // 数据格：解除引信
+  cancelJfPopoverCloseFuse();
+  if (popoverProps.anchorElement === td && jfPopoverVisible.value) return; // 同格内移动
   // 换格：旧弹层暂留不闪断，200ms 后原位换锚换内容；若期间移入旧弹层会被取消
-  // （锚点→弹层过缝时 pointerover 短暂落在下一行格上，正是靠这道取消保住原弹层）
-  window.clearTimeout(oredictPopoverTimer);
-  oredictPopoverTimer = window.setTimeout(() => {
-    const index = Number(td.closest("tr")?.getAttribute("data-index"));
-    if (Number.isNaN(index)) {
-      dismissOredictPopover();
+  //（锚点→弹层过缝时 pointerover 短暂落在下一行格上，正是靠这道取消保住原弹层）
+  window.clearTimeout(jfPopoverTimer);
+  jfPopoverTimer = window.setTimeout(() => {
+    if (!resolveJfPopoverContent(td)) {
+      dismissJfPopover(); // 目标格无弹层内容：旧弹层收场
       return;
     }
-    const raw = table.value!.getRowData(index)?.content.OredictList;
-    const entries =
-      typeof raw === "string" && raw.charAt(0) === "[" ? parseOredictEntries(raw) : [];
-    if (entries.length <= 1) {
-      dismissOredictPopover(); // 目标格无折叠余量：旧弹层收场
-      return;
-    }
-    oredictPopoverEntries.value = entries;
     applyOption({ anchorElement: td });
-    oredictPopoverVisible.value = true;
+    jfPopoverVisible.value = true;
   }, 200);
 }
 
 function onBodyDblclick() {
-  dismissOredictPopover(); // 双击进入编辑：弹层让位
+  dismissJfPopover(); // 双击进入编辑：弹层让位
 }
 
 const editConfigs: EditOptionsInitializer<Item> = {
@@ -698,5 +731,14 @@ const editConfigs: EditOptionsInitializer<Item> = {
   padding: 8px;
   min-width: 220px;
   overflow-y: auto;
+}
+/* 文本弹层：截断格的完整值（更多列窄列/窄窗标准列的省略号格悬停浮出） */
+.mcmodder-jf-text-popover {
+  padding: 8px 10px;
+  max-width: 480px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: 13px;
+  line-height: 1.55;
 }
 </style>
