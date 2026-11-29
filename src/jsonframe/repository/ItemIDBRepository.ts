@@ -47,15 +47,13 @@ export class ItemIDBRepository extends IDBRepository<Item> implements ItemReposi
   }
 
   /**
-   * 初始化：完成父类建表后，再取得图标表句柄。
-   * 同步实现（建表经父类的 async init），async 仅为满足 AppRepository 的 Promise
-   * 契约，见接口头注释。
+   * 初始化：完成父类建表 + v1 坏库清退后，再取得图标表句柄。
+   * 父类 init 的清退段是真异步（原生 IDB 读库判定），必须 await——清退未完成时
+   * 开写会把坏库残骸卷进首个事务。
    */
-  // eslint-disable-next-line @typescript-eslint/require-await
+
   override async init() {
-    // 父类 init 负责建表（Dexie 惰性建库），表句柄的取得不依赖 open 完成；
-    // 打开失败由后续首个查询经 Dexie 的 Promise 链暴露，这里不需要等待
-    void super.init();
+    await super.init();
     this.iconTable = this.db.table(ItemIDBRepository.iconTableName);
   }
 
