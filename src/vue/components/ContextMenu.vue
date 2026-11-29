@@ -128,8 +128,9 @@ function moveTo(x: number, y: number) {
 /**
  * 打开菜单。坐标以**宿主容器**为基准传入（调用方已减去容器绝对位置）。
  *
- * 先按 em 单位把菜单挪到光标右下方（做入场动画），再在下一帧测量真实宽度：
- * 若右侧放不下则翻转到光标左侧（`expand-left`），否则保持右侧（`expand-right`）。
+ * 先按 em 单位把菜单挪到光标右下方（做入场动画），再在下一帧测量真实尺寸：
+ * 垂直方向底缘塞不下（视口或宿主容器）→ 翻到光标上方；水平方向右侧放不下则
+ * 翻转到光标左侧（`expand-left`），否则保持右侧（`expand-right`）。
  * 定位完成后把焦点移入菜单根节点（`tabindex="-1"`），使键盘上下键/快捷键可用。
  *
  * @param x 相对宿主容器的水平位置（通常是光标 pageX）。
@@ -149,6 +150,12 @@ function show(x: number, y: number) {
     if (x && y) {
       const menuRect = root.value!.getBoundingClientRect();
       const containerRect = container!.getBoundingClientRect();
+      // 垂直翻转：菜单底缘超出视口或宿主容器底缘（任一先到都算截断——容器 overflow
+      // 裁切与视口折叠是两副面孔，2026-11-30 用户报告：表格拉到底右键菜单一截两段）
+      // → 整体翻到光标上方，底边锚在原顶边位置。先于水平翻转计算，两者可叠加。
+      if (menuRect.bottom > window.innerHeight || menuRect.bottom > containerRect.bottom) {
+        ny = y + (-0.75 - 0.2) * em - menuRect.height;
+      }
       if (menuRect.right <= containerRect.right) {
         // 箭头靠左
         classExpandRight.value = true;
@@ -156,7 +163,6 @@ function show(x: number, y: number) {
         // 箭头靠右
         classExpandLeft.value = true;
         nx = x + (-1.7 - 0.2) * em - menuRect.width;
-        ny = y + (-0.75 - 0.2) * em;
       }
 
       moveTo(nx, ny);
