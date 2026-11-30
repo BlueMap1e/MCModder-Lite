@@ -707,12 +707,13 @@ function toggleCellTruncate() {
   props.parent.configRepository.setSettings("jfCellTruncate", cellTruncate.value);
 }
 
-// ── WASD 滚动（2026-12-01 用户提案，设置键 jfWasdScroll 缺省开）：左手 WASD + 右手
+// ── WASD 滚动（2026-12-01 用户提案，设置键 jfWasdScroll 缺省关——公开发布面不制
+// 造冲击，2026-12-01 用户裁定；自己开一次即持久）：左手 WASD + 右手
 // 鼠标的双 手协同——W/S 页面纵滚、A/D 表格横滚（「更多列」的横向浏览），方向键行为
 // 不受影响，按住连发是 keydown 原生行为。闸门三道：焦点在可编辑元素（打字优先）、
 // swal 弹层在开（背后的表格不偷滚）、设置关。本页为整页劫持的自绘 GUI，裸字母
 // WASD 无任何站点/浏览器绑定，冲突面为零（AGENTS 快捷键纪律已核）。 ──
-const wasdScroll = ref(props.parent.configRepository.getSettings("jfWasdScroll") !== false);
+const wasdScroll = ref(props.parent.configRepository.getSettings("jfWasdScroll") === true);
 const tableWrap = useTemplateRef("tableWrap");
 
 function onWasdKeydown(e: KeyboardEvent) {
