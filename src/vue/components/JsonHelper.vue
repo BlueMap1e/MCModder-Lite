@@ -997,7 +997,7 @@ const editConfigs: EditOptionsInitializer<Item> = {
   width: 6%;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(3) {
-  width: 8%;
+  width: 10%;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(4) {
   width: 10%;
@@ -1009,7 +1009,7 @@ const editConfigs: EditOptionsInitializer<Item> = {
   width: 8%;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(7) {
-  width: 11%;
+  width: 10%;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(8) {
   width: 5%;
@@ -1024,7 +1024,7 @@ const editConfigs: EditOptionsInitializer<Item> = {
   width: 6%;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(12) {
-  width: 12%;
+  width: 11%;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(13) {
   width: 8%;
