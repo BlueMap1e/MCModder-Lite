@@ -1,0 +1,454 @@
+/**
+ * 爬取链「从模组导入」编排（上游 ItemJsonFrame.vue 的 performClassSearch /
+ * getItemListByClassID / getItemListFromPage / getImageBlobByItemList /
+ * appendImageDataToItemList 忠实移植，宿主面收窄——上游这些逻辑内联在组件里）。
+ *
+ * 流水线（详见 CRAWL-DESIGN-DRAFT §一）：
+ * STEP 0 模组页总览（名称/条目数）→ STEP 1 资料列表按分支遍历（含 .more 大分类递归、
+ * 合并/综合资料展开）→ STEP 1.5 去重 → [STEP 2 推断档 = 5c] → STEP 3 getall（编辑页
+ * 详查队列）/ geticon（图标批量下载）→ STEP 4 存盘。
+ *
+ * 有意偏离上游三处（§六.4，先修 + 记档）：
+ * ① 综合父资料页抓取失败：上游 `return` 截断整趟遍历（后续物品静默全丢），这里记日志跳过；
+ * ② geticon 档「已有双图标跳过」分支：上游 `continue` 不推进游标（真触发即死循环），
+ *    这里补 i++；
+ * ③ 存盘文件名过 getUniqueRegulatedFileName（上游裸 regulateFileName，时间戳粒度下
+ *    碰撞概率极低，Lite 顺手防重）。
+ */
+
+import type { GmResponseEvent, GmXmlhttpRequestOption } from "$";
+import { Utils } from "../Utils";
+import { getUniqueRegulatedFileName } from "./JsonFrameData";
+import { parseItemDocument, parseItemEditorDocument } from "./JsonFrameParse";
+import { configBackupStore } from "./requestqueue/BackupManager";
+import { DetailedItemListRequestQueue } from "./requestqueue/DetailedItemRequestQueue";
+import type { Logger, RequestQueueContext } from "./requestqueue/types";
+import type { AppRepository } from "./repository/AppRepository";
+import type { ConfigRepository } from "../config/ConfigRepository";
+
+/** 爬取链的网络面：Lite 网络层 Mcmodder.web.createRequest + hostname */
+export interface CrawlNetwork {
+  createRequest(
+    config: GmXmlhttpRequestOption<"text", unknown>,
+    message?: string,
+  ): Promise<GmResponseEvent<"text", unknown>>;
+  hostname: string;
+}
+
+/** 爬取链依赖：网络面 + 设置仓（读爬取间隔/并发）+ JSON 仓储（STEP 4 存盘落点） */
+export interface CrawlDeps {
+  network: CrawlNetwork;
+  configs: ConfigRepository;
+  repo: AppRepository<Item>;
+}
+
+/** 从模组导入一次运行的结果（STEP 4 落盘信息） */
+export interface ModImportOutcome {
+  fileName: string;
+  itemList: ItemList;
+  /** 模组页标注的条目总数（STEP 0）；itemList.length 与它的差值 = 完备性核对点 */
+  maxNumber: number;
+}
+
+export interface ModImportOptions {
+  config: ItemJsonFrameConfig;
+  logger: Logger;
+  /** GUI 持有的详查队列实例（暂停按钮/断点备份对齐同一实例）；getall 档必传 */
+  detailedQueue?: DetailedItemListRequestQueue;
+  /** 推断队列（5c 落位后传入；此前忽略 infer 配置并在状态行提示） */
+  inferQueue?: unknown;
+  /** 存盘防重的现有文件名表（GUI 的 selectionList） */
+  existingFileNames: string[];
+}
+
+/** 组 RequestQueue 上下文：生产端解析钩子（jQuery 包装 + 页面解析器）在此落位 */
+export function buildQueueContext(deps: CrawlDeps): RequestQueueContext {
+  return {
+    hostname: deps.network.hostname,
+    // 队列请求不带 message（网络层日志走缺省通道）；编排行内请求各自带目的描述
+    createRequest: (config) => deps.network.createRequest(config),
+    parseItemResponse: (resp, wantDetail) => {
+      if (!resp.responseXML) return null;
+      const $doc = $(resp.responseXML);
+      return wantDetail ? parseItemEditorDocument($doc) : parseItemDocument($doc);
+    },
+    sleep: (ms) => Utils.sleep(ms),
+    now: () => Date.now(),
+    schedule: (callback, ms) => setTimeout(callback, ms),
+    backupStore: configBackupStore(deps.configs),
+  };
+}
+
+/** 读爬取节奏设置（每键必有读者；实际派发节奏还被全局 minimumRequestInterval 托底） */
+export function readCrawlPacing(configs: ConfigRepository) {
+  return {
+    minInterval: Math.max(configs.getSettings("crawlMinInterval") ?? 750, 500),
+    maxConcurrent: configs.getSettings("crawlConcurrency") ?? 6,
+  };
+}
+
+/**
+ * STEP 0：打开模组页取名称与条目总数（`.mold.mold-1 .count` = "xxx (N 条)"）。
+ * 返回 null = 打不开或无条目（调用方以 warn 收场）。
+ */
+async function fetchClassOverview(
+  deps: CrawlDeps,
+  classID: number,
+  logger: Logger,
+): Promise<{ className: string; classEname: string; maxNumber: number } | null> {
+  logger.log(`打开模组页 ${classID}`);
+  const resp = await deps.network.createRequest({
+    url: Utils.getClassURL(classID),
+    method: "GET",
+    anonymous: true,
+  });
+  if (!resp.responseXML) {
+    logger.fatal(`打开模组页 ${classID} 失败`);
+    return null;
+  }
+  logger.log(`打开模组页 ${classID} 完成`);
+  const doc = $(resp.responseXML);
+  const { className, classEname } = parseClassOverview(doc);
+  const maxNumber =
+    Number.parseInt(doc.find(".mold.mold-1 .count").text()?.split("(")[1]?.split("条)")[0] ?? "") ||
+    0;
+  if (!maxNumber) return null;
+  return { className, classEname, maxNumber };
+}
+
+/** 模组页名称解析（上游 parseClassDocument 的取用面收窄：爬取链只要名称两个） */
+function parseClassOverview($doc: JQuery): { className: string; classEname: string } {
+  return {
+    className: $doc.find(".class-title h3").text(),
+    classEname: $doc.find(".class-title h4").text(),
+  };
+}
+
+/**
+ * STEP 1：按分支遍历资料列表页，收集全部已知物品基础信息。
+ * 先抓 `/item/list/{classID}-{typeID}.html` 的分支条（`.item-list-branch-frame`），
+ * 再逐分支展开；超大分类由 `.more` 链接递归展开；合并资料（`.skip`）记 jumpTo、
+ * 综合父资料（`data-loop`）抓物品页展开子资料（上限 100，见上游原样警告）。
+ */
+async function getItemListByClass(
+  deps: CrawlDeps,
+  config: ItemJsonFrameConfig,
+  logger: Logger,
+): Promise<ItemList> {
+  const classID = config.classID;
+  const typeID = config.typeID;
+  const branchList = [`${classID}-${typeID}`];
+  const branchNameList: string[] = [];
+
+  // 隐藏分类获取段在上游即注释搁置态（需编辑员后台权限，Lite 同样够不到），不移植
+  const resp = await deps.network.createRequest(
+    {
+      url: `${deps.network.hostname}/item/list/${classID}-${typeID}.html`,
+      method: "GET",
+    },
+    "从资料列表获取分支",
+  );
+  if (!resp.responseXML) return [];
+  const doc = $(resp.responseXML).find(".item-list-branch-frame");
+  if (doc.length) {
+    doc.find("a").each((_, c) => {
+      const href = (c as HTMLAnchorElement).href.split("/item/list/")[1]?.split(".html")[0];
+      if (href) branchList.push(href);
+    });
+    doc.find("a, span").each((_, c) => {
+      branchNameList.push(c.textContent ?? "");
+    });
+  }
+
+  const itemList: ItemList = [];
+  for (let i = 0; i < branchList.length; i++) {
+    logger.log(`展开分支 [${branchList[i]}] ${branchNameList[i] || "默认分支"}`);
+    await getItemListFromPage(
+      deps,
+      `${deps.network.hostname}/item/list/${branchList[i]}.html`,
+      itemList,
+      branchNameList[i],
+      config,
+      logger,
+    );
+    logger.log(`展开分支 [${branchList[i]}] ${branchNameList[i] || "默认分支"} 完成`);
+  }
+  return itemList;
+}
+
+/**
+ * 单页资料列表解析（上游 getItemListFromPage 忠实移植，含 .more 递归与综合展开）。
+ * 偏离 ①：综合父资料页抓取失败记日志跳过本条，绝不截断整趟遍历。
+ */
+async function getItemListFromPage(
+  deps: CrawlDeps,
+  url: string,
+  itemList: ItemList,
+  branchName: string,
+  config: ItemJsonFrameConfig,
+  logger: Logger,
+): Promise<void> {
+  const jumpList: (number | undefined)[] = [];
+  const generalList: number[] = [];
+  let repeatedData: Item | undefined;
+  const resp = await deps.network.createRequest({ url: url, method: "GET" }, "从资料列表获取资料");
+  if (!resp.responseXML) return;
+  const doc = $(resp.responseXML);
+  const table = doc.find(".item-list-table");
+  let s: JQuery;
+  for (const _c of table.find(".item-list-type-right li").toArray()) {
+    let c = $(_c);
+    const itemID = Utils.abstractIDFromURL(c.find("a").last().attr("href") ?? "", "item");
+
+    // 递归处理超大分类的情况
+    if (c.find(".more").length) {
+      const categoryURL = c.find(".more").prop("href") as string;
+      const categoryID = Number(
+        categoryURL.split(`${config.classID}-${config.typeID}-`)[1].slice(0, -5),
+      );
+      logger.log(`展开分类 ${categoryID}`);
+      await getItemListFromPage(deps, categoryURL, itemList, branchName, config, logger);
+      logger.log(`展开分类 ${categoryID} 完成`);
+    }
+
+    // 处理普通资料
+    if (!itemID || isNaN(Number(itemID))) continue;
+    if ((repeatedData = itemList.filter((e) => e.id === itemID)[0])) {
+      if (!branchName) continue;
+      if (!repeatedData.branch?.split(",").includes(branchName)) {
+        repeatedData.branch += "," + branchName;
+      }
+    }
+    c = c.find("a").last();
+    const categoryArray = c
+      .parents(".item-list-type-right")
+      .prev()
+      .toArray()
+      .reverse()
+      .map((a) => a.textContent);
+
+    const item: Item = {
+      id: itemID,
+      classID: config.classID,
+      smallIcon: "",
+      largeIcon: "",
+      name: c.text(),
+      englishName: c.attr("data-en"),
+      creativeTabName: categoryArray.length ? categoryArray.join(":") : "",
+      branch: branchName,
+    };
+    item.itemType = config.typeID;
+    logger.success(`[${item.id}] ${Utils.getItemFullName(item.name, item.englishName)}`);
+
+    // 处理合并资料
+    s = c.parents(".skip");
+    if (s.length) {
+      item.jumpTo = Utils.abstractIDFromURL(s.prev().find("a").last().attr("href") ?? "", "item");
+      jumpList.push(item.jumpTo);
+    }
+
+    // 处理综合资料
+    const dataLoop = c.attr("data-loop");
+    if (dataLoop) {
+      generalList.push(item.id);
+      // 偏离 ①：抓取失败（传输层 rejection 或无响应文档）记日志跳过本条、遍历继续——
+      // 上游两路都裸奔（rejection 炸穿整趟遍历 / !responseXML 时 return 截断整趟遍历）
+      let generalResp: GmResponseEvent<"text", unknown>;
+      try {
+        generalResp = await deps.network.createRequest(
+          {
+            url: Utils.getItemURL(item.id),
+            method: "GET",
+            anonymous: true,
+          },
+          "获取综合子资料列表",
+        );
+      } catch (error) {
+        logger.error(`展开综合父资料 ${item.id} 失败，跳过该资料的子资料展开`);
+        console.error(error);
+        itemList.push(item);
+        continue;
+      }
+      if (!generalResp.responseXML) {
+        logger.error(`展开综合父资料 ${item.id} 失败，跳过该资料的子资料展开`);
+        itemList.push(item);
+        continue;
+      }
+      const generalDoc = $(generalResp.responseXML);
+
+      // 展开综合父资料
+      logger.log(`${item.id} 是综合父资料，展开此物品页`);
+      item.generalNum = Number(
+        generalDoc.find(".item-skip-list legend").text().split("共有 ")[1]?.split(" 个")[0],
+      );
+      if (item.generalNum === 100) {
+        logger.warn("综合子资料达到上限 (100)，可能无法访问部分子资料");
+      }
+      for (const _b of generalDoc.find(".item-skip-list ul a").toArray()) {
+        const b = $(_b);
+        const nameNode = generalDoc.find(`.name[data-id=${b.attr("data-for")}]`);
+        const childID = Utils.abstractIDFromURL(
+          nameNode.next().find("a").first().attr("href") ?? "",
+          "item",
+        );
+        // 偏离 ⑥（数据质量）：无 data-for 的锚点（如子资料跳转链接）与解析不出 ID 的
+        // 条目不再落行——上游会推入 id 0/NaN 的垃圾行污染数据（STEP 1.5 去重后仍残留一条）
+        if (!childID || isNaN(childID)) continue;
+        const generalData: Item = {
+          id: childID,
+          itemType: config.typeID,
+          smallIcon: "",
+          largeIcon: "",
+          name: b.text(),
+          englishName: nameNode
+            .text()
+            .split(b.text() + " (")[1]
+            ?.split(")")[0],
+          creativeTabName: item.creativeTabName,
+          generalTo: item.id,
+          branch: branchName,
+          classID: config.classID,
+        };
+        itemList.push(generalData);
+        logger.success(
+          `[${generalData.id}] ${Utils.getItemFullName(generalData.name, generalData.englishName)}`,
+        );
+      }
+      logger.log(`展开物品 ${item.id} 完成`);
+    }
+
+    itemList.push(item);
+  }
+
+  // 根据已记录的所有合并/综合子资料数据来标记合并/综合父资料
+  itemList.forEach((e) => {
+    e.jumpParent = jumpList.includes(e.id);
+    e.generalParent = generalList.includes(e.id);
+  });
+}
+
+/**
+ * STEP 3 geticon 档：32x + 128x 图标批量下载（原生 fetch 直连静态资源，不经全局限速
+ * 门——上游同款语义），转 Base64 填回列表。偏离 ②：已有双图标的项跳过时推进游标。
+ */
+export async function appendImageDataToItemList(
+  itemList: ItemList,
+  logger: Logger,
+  maxConcurrent = 6,
+): Promise<ItemList> {
+  const blobs32x = await getImageBlobByItemList(itemList, 32, logger, maxConcurrent);
+  const blobs128x = await getImageBlobByItemList(itemList, 128, logger, maxConcurrent);
+  for (let i = 0; i < itemList.length; i++) {
+    if (blobs32x[i]) itemList[i].smallIcon = await Utils.blob2Base64(blobs32x[i]);
+    if (blobs128x[i]) itemList[i].largeIcon = await Utils.blob2Base64(blobs128x[i]);
+  }
+  return itemList;
+}
+
+async function getImageBlobByItemList(
+  itemList: ItemList,
+  width: 32 | 128,
+  logger: Logger,
+  maxConcurrent = 6,
+): Promise<Blob[]> {
+  const results: Blob[] = new Array(itemList.length);
+  const running = new Set<Promise<void>>();
+  let i = 0;
+  while (i < itemList.length) {
+    // 偏离 ②：跳过时推进游标（上游 continue 不推进，真触发即死循环；正常流程图标恒空、不进此支）
+    if (itemList[i].smallIcon && itemList[i].largeIcon) {
+      results[i] = null as unknown as Blob;
+      i++;
+      continue;
+    }
+    if (running.size < maxConcurrent) {
+      const index = i;
+      const promise = fetch(Utils.getImageURLByItemID(itemList[index].id, width), {
+        redirect: "manual",
+      })
+        .then((resp) => resp.blob())
+        .then((blob) => {
+          if (blob.size) {
+            results[index] = blob;
+            logger.log(`获取 ${itemList[index].id}-${width}x 图标 完成`);
+          } else {
+            results[index] = null as unknown as Blob;
+            logger.log(`${itemList[index].id} 没有图标`);
+          }
+        })
+        .catch((err) => {
+          if (err instanceof TypeError) logger.error("网络连接失败");
+          else {
+            logger.error("未知错误");
+            console.error(err);
+          }
+          results[index] = null as unknown as Blob;
+        })
+        .finally(() => {
+          running.delete(promise);
+          i++;
+        });
+      running.add(promise);
+    } else {
+      await Promise.race(running);
+    }
+  }
+  await Promise.all(running);
+  return results;
+}
+
+/**
+ * 「从模组导入」整趟编排（上游 performClassSearch 忠实移植；STEP 2 推断档 5c 落位）。
+ * 返回 null = 模组页无条目或打开失败（状态行已有 warn/fatal，调用方不再重复报错）。
+ */
+export async function runModImport(
+  deps: CrawlDeps,
+  opts: ModImportOptions,
+): Promise<ModImportOutcome | null> {
+  const { config, logger } = opts;
+  // STEP 0: 前置数据收集
+  const overview = await fetchClassOverview(deps, config.classID, logger);
+  if (!overview) {
+    const num1 = Math.abs(config.classID);
+    const num2 = Math.abs(config.typeID);
+    logger.warn(
+      num1 === 114514 || num1 === 1919810 || num2 === 114514 || num2 === 1919810
+        ? "这里除了屏幕前的 Homo 以外啥都木有..."
+        : "这里啥都木有...",
+    );
+    return null;
+  }
+
+  let itemList: ItemList = [];
+
+  const detailedQueue = opts.detailedQueue;
+  if (config.getall && !detailedQueue) {
+    throw new Error("getall 档需要详查队列实例（GUI 未注入）");
+  }
+  const detailedBackup = detailedQueue ? detailedQueue.backupManager.hasBackup() : false;
+  // STEP 1: 初步获取所有物品的基础信息（有详查断点时上游即跳过重抓，续跑不重走 STEP 1）
+  if (!detailedBackup) {
+    itemList = await getItemListByClass(deps, config, logger);
+    // STEP 1.5: 似乎仍然会出现重复 ID 资料，在这加个去重
+    itemList = [...new Map(itemList.map((item) => [item.id, item])).values()];
+  }
+
+  // STEP 2 (推断档)：5c 落位（InferItemListRequestQueue），当前版本忽略 infer 配置
+
+  // STEP 3 (可选): 编辑页详查 / 图标下载
+  if (config.getall) {
+    itemList = await detailedQueue!.run(itemList);
+  } else if (config.geticon) {
+    itemList = await appendImageDataToItemList(itemList, logger);
+  }
+
+  // STEP 4: 保存结果，任务结束
+  const rawName = `${config.classID}-${overview.className}-${overview.classEname}-${config.typeID}-${new Date().toLocaleString()}-${itemList.length}-Original.json`;
+  const fileName = getUniqueRegulatedFileName(rawName, opts.existingFileNames);
+  logger.success(
+    `成功加载全部 ${overview.maxNumber.toLocaleString()} 中的 ${itemList.length.toLocaleString()} 个物品资料，并保存于 ${fileName}。`,
+  );
+  await deps.repo.createFile(fileName);
+  await deps.repo.write(fileName, itemList);
+  return { fileName, itemList, maxNumber: overview.maxNumber };
+}

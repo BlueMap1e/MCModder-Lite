@@ -17,6 +17,7 @@
           style="display: none"
           @change="onImportFile"
         />
+        <button class="mcmodder-jf-btn" type="button" @click="onCrawlClick">从模组导入</button>
         <button class="mcmodder-jf-btn" type="button" @click="onNewFile">新建文件</button>
         <button class="mcmodder-jf-btn" type="button" :disabled="!activeFileName" @click="onSave">
           保存修改
@@ -52,6 +53,58 @@
       </div>
       <div v-if="statusText" class="mcmodder-jf-status" :class="{ danger: statusIsError }">
         {{ statusText }}
+      </div>
+      <div v-if="crawlRunning || crawlLogOpen" class="mcmodder-jf-logpanel">
+        <div class="mcmodder-jf-loghead">
+          <button
+            class="mcmodder-jf-btn mcmodder-jf-logtoggle"
+            type="button"
+            :title="crawlLogCollapsed ? '展开日志内容' : '折叠日志内容（面板保留）'"
+            @click="crawlLogCollapsed = !crawlLogCollapsed"
+          >
+            {{ crawlLogCollapsed ? "▸ 展开" : "▾ 收起" }}
+          </button>
+          <span class="mcmodder-jf-logtitle">爬取日志</span>
+          <span v-if="crawlRunning" class="mcmodder-jf-note">{{
+            crawlPaused ? "已暂停（在飞请求不受影响）" : "任务进行中，请勿关闭标签页"
+          }}</span>
+          <span class="mcmodder-jf-logspacer"></span>
+          <button
+            v-if="crawlRunning"
+            class="mcmodder-jf-btn"
+            type="button"
+            @click="toggleCrawlPause"
+          >
+            {{ crawlPaused ? "继续" : "暂停" }}
+          </button>
+          <template v-else>
+            <button
+              class="mcmodder-jf-btn"
+              type="button"
+              title="清空日志内容，面板保留"
+              @click="clearCrawlLog"
+            >
+              清空内容
+            </button>
+            <button
+              class="mcmodder-jf-btn"
+              type="button"
+              title="收起并移除日志面板"
+              @click="closeCrawlLog"
+            >
+              关闭
+            </button>
+          </template>
+        </div>
+        <div v-show="!crawlLogCollapsed" ref="logPane" class="mcmodder-jf-log" aria-live="polite">
+          <div
+            v-for="(line, i) in logLines"
+            :key="i"
+            class="mcmodder-jf-logline"
+            :class="'mcmodder-jf-log-' + line.level"
+            v-text="line.text"
+          />
+        </div>
       </div>
       <div v-if="!activeFileName" class="mcmodder-jf-empty">
         未打开任何 JSON 文件。从上方工具栏导入、新建，或选择一个已存储的文件。
@@ -111,6 +164,10 @@ import {
 } from "../../jsonframe/JsonFrameData.ts";
 import { ItemIDBRepository } from "../../jsonframe/repository/ItemIDBRepository.ts";
 import { ItemGMStorageRepository } from "../../jsonframe/repository/ItemGMStorageRepository.ts";
+import { buildQueueContext, readCrawlPacing, runModImport } from "../../jsonframe/crawl";
+import type { CrawlDeps } from "../../jsonframe/crawl";
+import { DetailedItemListRequestQueue } from "../../jsonframe/requestqueue/DetailedItemRequestQueue.ts";
+import type { Logger } from "../../jsonframe/requestqueue/types.ts";
 import DropdownMenuInput from "./input/DropdownMenuInput.vue";
 import GenericTable from "./table/GenericTable.vue";
 import Popover from "./Popover.vue";
@@ -231,6 +288,211 @@ async function onNewFile() {
   await refreshSelection();
   activeFileIndex.value = selectionList.value.indexOf(name) + 1;
   setStatus(`已创建 ${name}。`);
+}
+
+// ── 爬取链「从模组导入」（第 5 步 5b，上游 openClassSearchFrame/performClassSearch
+//  同构）：向导（模组 ID + 类型 ID + 图标/详查两档）→ 编排（crawl.ts）→ 结果落盘并
+//  选中。进度只走面板内日志区 + 状态行（零 Toast，规格 §13-Q2）；推断档（STEP 2）
+//  诚实 UI 未落地不渲染，5c 落位后补。 ──
+interface LogLine {
+  level: string;
+  text: string;
+}
+const logLines = ref<LogLine[]>([]);
+const logPane = useTemplateRef("logPane");
+const crawlRunning = ref(false);
+const crawlPaused = ref(false);
+/** 日志面板三态：open（面板存在与否）/ collapsed（折叠态，破「占位 vs 消失」二选一） */
+const crawlLogOpen = ref(false);
+const crawlLogCollapsed = ref(false);
+/** 详查队列实例跨任务复用（暂停按钮与断点备份须对齐同一实例） */
+let detailedQueue: DetailedItemListRequestQueue | undefined;
+
+const crawlDeps: CrawlDeps = {
+  network: {
+    // silent=true：爬取失败反馈由日志区/状态行承载（零 Toast，规格 §13-Q2），
+    // 不叠加网络层的站点级失败通知
+    createRequest: (config, message) => props.parent.web.createRequest(config, message, true),
+    hostname: props.parent.hostname,
+  },
+  configs: props.parent.configRepository,
+  repo: repo,
+};
+
+/** 面板日志 sink：行数封顶 + 自动滚底（上游 LogPanel 同款形态，自绘实现） */
+const crawlLogger: Logger = {
+  log: (m) => pushCrawlLog("log", m),
+  success: (m) => pushCrawlLog("success", m),
+  warn: (m) => pushCrawlLog("warn", m),
+  error: (m) => pushCrawlLog("error", m),
+  fatal: (m) => pushCrawlLog("fatal", m),
+  key: (m) => pushCrawlLog("key", m),
+  scrollToBottom: () => scrollCrawlLog(),
+};
+
+function pushCrawlLog(level: string, text: string) {
+  logLines.value.push({ level, text });
+  if (logLines.value.length > 400) {
+    logLines.value.splice(0, logLines.value.length - 400);
+  }
+  scrollCrawlLog();
+}
+
+function scrollCrawlLog() {
+  void nextTick(() => {
+    const pane = logPane.value;
+    if (pane) pane.scrollTop = pane.scrollHeight;
+  });
+}
+
+/** 清空日志内容（面板保留）——与「关闭」（整块移除）语义分离 */
+function clearCrawlLog() {
+  logLines.value = [];
+}
+
+/** 移除日志面板（连同内容） */
+function closeCrawlLog() {
+  logLines.value = [];
+  crawlLogOpen.value = false;
+  crawlLogCollapsed.value = false;
+}
+
+function toggleCrawlPause() {
+  if (!detailedQueue || !crawlRunning.value) return;
+  if (crawlPaused.value) {
+    detailedQueue.resume();
+    crawlPaused.value = false;
+  } else {
+    detailedQueue.pause();
+    crawlPaused.value = true;
+  }
+  // 暂停态反馈走日志区头部提示（crawlRunning 提示文案随 crawlPaused 翻转），
+  // 状态行留给任务结果——单一反馈通道各司其职
+}
+
+/** 向导：模组 ID + 类型 ID + 两档可选；有断点备份时附丢弃入口（继续 = 同 ID + 同档重跑） */
+function onCrawlClick() {
+  if (crawlRunning.value) return;
+  const hasBackup = detailedQueue?.backupManager.hasBackup() ?? false;
+  void swal
+    .fire({
+      title: "从模组导入JSON",
+      html: `<div class="mcmodder-jf-crawl">
+        <label class="mcmodder-jf-crawl-row">模组 ID（百科内数字 ID）
+          <input class="form-control" id="mcmodder-jf-crawl-id" type="number" min="1" placeholder="例如 187" />
+        </label>
+        <label class="mcmodder-jf-crawl-row">资料类型 ID（留空默认 1 = 物品/方块）
+          <input class="form-control" id="mcmodder-jf-crawl-type" type="number" min="1" placeholder="1" />
+        </label>
+        <label class="mcmodder-jf-crawl-check"><input type="checkbox" id="mcmodder-jf-crawl-geticon" /> 保存物品图标（Base64 进文件，体积显著增大）</label>
+        <label class="mcmodder-jf-crawl-check"><input type="checkbox" id="mcmodder-jf-crawl-getall" /> 保存完整数据（逐个访问编辑页，请求量大——请先确认设置面板「爬取发包间隔」）</label>
+        ${hasBackup ? `<div class="mcmodder-jf-crawl-backup">检测到上次中断的详查任务备份：用同一模组 ID 勾选「保存完整数据」执行即从断点接跑，无需重新抓取列表。</div>` : ""}
+      </div>`,
+      showCancelButton: true,
+      showDenyButton: hasBackup,
+      denyButtonText: "丢弃断点备份",
+      confirmButtonText: "执行",
+      cancelButtonText: "取消",
+      focusConfirm: false,
+      preConfirm: () => {
+        const classID = Number(($("#mcmodder-jf-crawl-id").val() as string) ?? "");
+        if (Number.isNaN(classID) || !classID) {
+          setStatus("请输入一个合法的模组数字 ID ~", true);
+          return false;
+        }
+        const typeRaw = ($("#mcmodder-jf-crawl-type").val() as string)?.trim() ?? "";
+        const typeID = typeRaw ? Number(typeRaw) : 1;
+        if (Number.isNaN(typeID) || typeID < 1) {
+          setStatus("资料类型 ID 必须是正整数，请重新输入。", true);
+          return false;
+        }
+        return {
+          classID: classID,
+          typeID: typeID,
+          geticon: ($("#mcmodder-jf-crawl-geticon").prop("checked") as boolean) === true,
+          getall: ($("#mcmodder-jf-crawl-getall").prop("checked") as boolean) === true,
+        };
+      },
+    })
+    .then(
+      (res: {
+        value?: { classID: number; typeID: number; geticon: boolean; getall: boolean } | boolean;
+        isConfirmed?: boolean;
+        isDenied?: boolean;
+        dismiss?: unknown;
+      }) => {
+        const form = res.value;
+        if (form && typeof form === "object") {
+          void startCrawl(form);
+          return;
+        }
+        if (res.isDenied && detailedQueue) {
+          detailedQueue.backupManager.clear();
+          setStatus("已丢弃爬取断点备份。");
+        }
+      },
+    );
+}
+
+async function startCrawl(form: {
+  classID: number;
+  typeID: number;
+  geticon: boolean;
+  getall: boolean;
+}) {
+  if (crawlRunning.value) return;
+  const pacing = readCrawlPacing(props.parent.configRepository);
+  if (!detailedQueue) {
+    detailedQueue = new DetailedItemListRequestQueue(
+      buildQueueContext(crawlDeps),
+      "detailedRequestQueue",
+      pacing.maxConcurrent,
+      pacing.minInterval,
+      crawlLogger,
+    );
+  } else {
+    detailedQueue.maxConcurrent = pacing.maxConcurrent;
+    detailedQueue.minInterval = pacing.minInterval;
+  }
+  crawlRunning.value = true;
+  crawlPaused.value = false;
+  crawlLogOpen.value = true;
+  crawlLogCollapsed.value = false;
+  const startTime = Date.now();
+  crawlLogger.key("任务已创建，请等待执行结束，期间请勿关闭当前标签页。");
+  try {
+    const outcome = await runModImport(crawlDeps, {
+      config: {
+        classID: form.classID,
+        typeID: form.typeID,
+        infer: false,
+        getall: form.getall,
+        geticon: form.geticon,
+      },
+      logger: crawlLogger,
+      detailedQueue: detailedQueue,
+      existingFileNames: selectionList.value,
+    });
+    if (outcome) {
+      await refreshSelection();
+      const index = selectionList.value.indexOf(outcome.fileName);
+      if (index >= 0) activeFileIndex.value = index + 1;
+      setStatus(
+        `已导入 ${outcome.fileName}（${outcome.itemList.length} 行；模组页标注 ${outcome.maxNumber} 条，差值核对见日志）。`,
+      );
+    }
+  } catch (error) {
+    crawlLogger.fatal(String(error));
+    console.error(error);
+    setStatus(`爬取任务失败：${String(error)}。详情见日志与控制台。`, true);
+  } finally {
+    crawlRunning.value = false;
+    crawlPaused.value = false;
+    // 日志面板不自动收起：任务结束恰是用户回看日志的注意力峰值（末尾汇总/报错），
+    // 自动折叠 = 界面在无输入时替用户做内容决策。收起/关闭始终是用户的一次点击
+    //（2026-12-01 用户 UX 复核裁定：掌控感优先）
+    crawlLogger.key(`任务已结束，耗时 ${Utils.getFormattedTime(Date.now() - startTime)}。`);
+  }
 }
 
 async function onSave() {
@@ -784,6 +1046,101 @@ const editConfigs: EditOptionsInitializer<Item> = {
   opacity: 0.7;
   margin-left: 2px;
   font-size: 12px;
+}
+/* 爬取日志面板（5b 定稿）：独立分层块——凹陷底 + 全边框 + 主题色头线（用户裁定可
+   适度用主题色）；可折叠（折叠态只剩面板头一行），任务结束自动收起。行级配色只标
+   异常面（danger 继承状态行词汇），其余等级靠字重区分。 */
+.mcmodder-jf-logpanel {
+  margin: 8px 0;
+  border: 1px solid var(--mcmodder-color-background-dark3, #ccc);
+  border-left: 3px solid var(--mcmodder-color-accent, #4a90d9);
+  border-radius: 4px;
+  background: var(--mcmodder-color-background-dark1, rgba(127, 127, 127, 0.06));
+}
+.mcmodder-jf-loghead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+}
+.mcmodder-jf-logspacer {
+  flex: 1;
+}
+.mcmodder-jf-logtitle {
+  font-size: 13px;
+  font-weight: 600;
+}
+.mcmodder-jf-logtoggle {
+  padding: 1px 6px;
+}
+.mcmodder-jf-log {
+  max-height: 220px;
+  overflow-y: auto;
+  margin: 0 8px 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--mcmodder-color-background-dark3, #ccc);
+  border-radius: 3px;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  background: var(--mcmodder-color-background, transparent);
+}
+.mcmodder-jf-logline {
+  white-space: pre-wrap;
+}
+.mcmodder-jf-log-error,
+.mcmodder-jf-log-fatal {
+  color: var(--mcmodder-color-danger, #d9534f);
+}
+.mcmodder-jf-log-key {
+  font-weight: 600;
+}
+/* 向导弹层（swal 容器挂 body 下、游离组件树，此处规则为全局作用域）：表单配色
+   显式声明——站点夜间 form-control 规则只覆盖 .input-group 域，向导输入不落在
+   其中，浏览器默认样式会在夜间弹出层上穿帮（2026-12-01 用户报告）。 */
+.mcmodder-jf-crawl {
+  text-align: left;
+  font-size: 13px;
+  color-scheme: light;
+}
+html.dark .mcmodder-jf-crawl {
+  color-scheme: dark;
+}
+.mcmodder-jf-crawl-row {
+  display: block;
+  margin-bottom: 10px;
+}
+.mcmodder-jf-crawl-row input {
+  margin-top: 4px;
+  width: 100%;
+}
+/* 夜间输入 = 与弹层同面（transparent 深底）+ dark3 细边：容器语汇是「沉底」而非
+   「抬升」（抬升留给按钮/链接——2026-12-01 用户裁定）；三件套与工具页表单夜间
+   规则（base.css 工具页段）同款。聚焦辉光（站点 bootstrap 光晕）压掉，以边框
+   主题色示焦。 */
+html.dark .mcmodder-jf-crawl input.form-control {
+  background-color: var(--mcmodder-color-background-transparent);
+  color: var(--mcmodder-color-text);
+  border-color: var(--mcmodder-color-background-dark3);
+}
+html.dark .mcmodder-jf-crawl input.form-control:focus {
+  border-color: var(--mcmodder-color-accent, #4a90d9);
+  box-shadow: none;
+}
+/* 复选框走原生 accent-color（主题色，昼夜同源；UA 盒模型随 color-scheme 翻转） */
+.mcmodder-jf-crawl input[type="checkbox"] {
+  accent-color: var(--mcmodder-color-accent, #4a90d9);
+}
+.mcmodder-jf-crawl-check {
+  display: block;
+  margin: 8px 0;
+}
+.mcmodder-jf-crawl-backup {
+  margin-top: 10px;
+  padding: 6px 8px;
+  font-size: 12px;
+  opacity: 0.85;
+  border-left: 3px solid var(--mcmodder-color-background-dark3, #ccc);
 }
 /* 站点层 :focus 描边反制（2026-11-29 真机报告：站点规则 outline 5px auto 系在
    鼠标点击后常驻——outline-style auto 由引擎各自渲染，Chrome 双线 / Firefox 点状

@@ -34,12 +34,15 @@ declare global {
     customClass?: string;
     showConfirmButton?: boolean;
     showCancelButton?: boolean;
+    showDenyButton?: boolean;
     confirmButtonText?: string;
     cancelButtonText?: string;
+    denyButtonText?: string;
     confirmButtonColor?: string;
     cancelButtonColor?: string;
     allowOutsideClick?: boolean;
     allowEscapeKey?: boolean;
+    focusConfirm?: boolean;
     preConfirm?: (...args: any[]) => any;
   }
   interface SweetAlertCallbackState<T extends keyof SweetAlertInputTypes | null> {
@@ -48,7 +51,11 @@ declare global {
   interface SweetAlertStatic {
     fire<T extends keyof SweetAlertInputTypes | null = null>(
       option: SweetAlertOption<T>,
-    ): Promise<T extends null ? { value: boolean } : SweetAlertCallbackState<T>>;
+    ): Promise<
+      T extends null
+        ? { value: boolean; isConfirmed?: boolean; isDenied?: boolean; dismiss?: unknown }
+        : SweetAlertCallbackState<T>
+    >;
     close(): void;
     isLoading(): boolean;
   }

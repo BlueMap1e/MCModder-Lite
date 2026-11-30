@@ -240,6 +240,10 @@ interface Settings {
   alwaysNotifyVerification: number;
   fastUrge: boolean;
   itemRepository: 0 | 1;
+  /** 爬取链「从模组导入」的队列派发最小间隔（ms）；实际节奏仍被全局 minimumRequestInterval 托底（两层取 max） */
+  crawlMinInterval: number;
+  /** 爬取链「从模组导入」的最大并发（同时在飞请求数） */
+  crawlConcurrency: number;
   minimumRequestInterval: number;
   keybindFastLink: Key;
   takeoverNativeAutolink: boolean;

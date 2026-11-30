@@ -162,7 +162,9 @@ export class WebFetchUtils {
         if (settled) return;
         settled = true;
         console.warn(`[MCModder-Lite] 请求失败：${reason}`, config.url);
-        this.notifyRequestError(reason);
+        // silent = 调用方自带失败反馈面（如爬取链的日志区/状态行）——不再叠加站点
+        // Toast（规格 §13-Q2 零 Toast）；控制台与 mcmodderLogger 记录保留
+        if (!silent) this.notifyRequestError(reason);
         reject(new Error(reason));
       };
       setTimeout(() => {

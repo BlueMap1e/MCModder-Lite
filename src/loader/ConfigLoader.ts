@@ -704,6 +704,25 @@ export const settings = [
             range: { 0: "脚本存储", 1: "IndexedDB (实验性)" },
             visible: (ctx) => ctx.configs.getSettings("enableJsonHelper"),
           },
+          {
+            id: "crawlMinInterval",
+            title: "爬取发包间隔",
+            description:
+              "「从模组导入」批量抓取时相邻请求的最小间隔，单位 ms。默认为保守值且仍在标定中，不懂请勿调小——过密会触发站点限流（表现为 429 或「页面重载开启」页）。实际节奏还会被「杂项 → 最短发包间隔」全局键托底（两层取较大者）。",
+            type: "number",
+            value: 750,
+            range: [500, null],
+            visible: (ctx) => ctx.configs.getSettings("enableJsonHelper"),
+          },
+          {
+            id: "crawlConcurrency",
+            title: "爬取并发数",
+            description: "「从模组导入」批量抓取时同时在飞的请求上限。默认为保守值，不懂请勿调大。",
+            type: "number",
+            value: 6,
+            range: [1, 10],
+            visible: (ctx) => ctx.configs.getSettings("enableJsonHelper"),
+          },
         ],
       },
       {
