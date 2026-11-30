@@ -151,16 +151,26 @@ async function getItemListByClass(
   if (!resp.responseXML) return [];
   const doc = $(resp.responseXML).find(".item-list-branch-frame");
   if (doc.length) {
+    // 偏离 ⑨（数据正确性）：分支名与分支 ID 就位配对——上游「a 收集分支 / a∪span
+    // 收集名单」两扫错位（默认分支拿到第一个锚点分支的名、命名分支拿到 span 的
+    // 「默认分支」）。现行分支名 = span 文本（站点词汇：当前分支为 span），锚点
+    // 分支名 = 锚点自身文本，与 branchList = [现行, ...锚点] 一一对齐。
+    branchNameList.push(doc.find("span").first().text().trim());
     doc.find("a").each((_, c) => {
       const href = (c as HTMLAnchorElement).href.split("/item/list/")[1]?.split(".html")[0];
-      if (href) branchList.push(href);
-    });
-    doc.find("a, span").each((_, c) => {
-      branchNameList.push(c.textContent ?? "");
+      if (href) {
+        branchList.push(href);
+        branchNameList.push(c.textContent?.trim() ?? "");
+      }
     });
   }
 
   const itemList: ItemList = [];
+  // 偏离 ⑧（数据正确性）：合并/综合父资料旗标改为**全程累积名单 + 收尾一次性标记**——
+  // 上游在每次 getItemListFromPage 结尾用调用局部的名单重刷整个累积列表，跨分支/跨
+  // 递归互相抹旗（后处理的空名单会把先标好的父资料旗标全部冲掉）。名单贯穿递归，
+  // 标记只发生一次。
+  const marks = { jump: new Set<number>(), general: new Set<number>() };
   for (let i = 0; i < branchList.length; i++) {
     logger.log(`展开分支 [${branchList[i]}] ${branchNameList[i] || "默认分支"}`);
     await getItemListFromPage(
@@ -170,15 +180,22 @@ async function getItemListByClass(
       branchNameList[i],
       config,
       logger,
+      marks,
     );
     logger.log(`展开分支 [${branchList[i]}] ${branchNameList[i] || "默认分支"} 完成`);
   }
+  itemList.forEach((e) => {
+    e.jumpParent = marks.jump.has(e.id);
+    e.generalParent = marks.general.has(e.id);
+  });
   return itemList;
 }
 
 /**
  * 单页资料列表解析（上游 getItemListFromPage 忠实移植，含 .more 递归与综合展开）。
  * 偏离 ①：综合父资料页抓取失败记日志跳过本条，绝不截断整趟遍历。
+ * 偏离 ⑧：父资料旗标不再在本函数结尾就地重刷（上游局部名单抹旗 bug），跳转/综合
+ * 目标 ID 累积进 marks 由调用方收尾一次性标记。
  */
 async function getItemListFromPage(
   deps: CrawlDeps,
@@ -187,9 +204,8 @@ async function getItemListFromPage(
   branchName: string,
   config: ItemJsonFrameConfig,
   logger: Logger,
+  marks: { jump: Set<number>; general: Set<number> },
 ): Promise<void> {
-  const jumpList: (number | undefined)[] = [];
-  const generalList: number[] = [];
   let repeatedData: Item | undefined;
   const resp = await deps.network.createRequest({ url: url, method: "GET" }, "从资料列表获取资料");
   if (!resp.responseXML) return;
@@ -207,7 +223,7 @@ async function getItemListFromPage(
         categoryURL.split(`${config.classID}-${config.typeID}-`)[1].slice(0, -5),
       );
       logger.log(`展开分类 ${categoryID}`);
-      await getItemListFromPage(deps, categoryURL, itemList, branchName, config, logger);
+      await getItemListFromPage(deps, categoryURL, itemList, branchName, config, logger, marks);
       logger.log(`展开分类 ${categoryID} 完成`);
     }
 
@@ -244,13 +260,13 @@ async function getItemListFromPage(
     s = c.parents(".skip");
     if (s.length) {
       item.jumpTo = Utils.abstractIDFromURL(s.prev().find("a").last().attr("href") ?? "", "item");
-      jumpList.push(item.jumpTo);
+      if (item.jumpTo !== undefined) marks.jump.add(item.jumpTo);
     }
 
     // 处理综合资料
     const dataLoop = c.attr("data-loop");
     if (dataLoop) {
-      generalList.push(item.id);
+      marks.general.add(item.id);
       // 偏离 ①：抓取失败（传输层 rejection 或无响应文档）记日志跳过本条、遍历继续——
       // 上游两路都裸奔（rejection 炸穿整趟遍历 / !responseXML 时 return 截断整趟遍历）
       let generalResp: GmResponseEvent<"text", unknown>;
@@ -319,12 +335,7 @@ async function getItemListFromPage(
 
     itemList.push(item);
   }
-
-  // 根据已记录的所有合并/综合子资料数据来标记合并/综合父资料
-  itemList.forEach((e) => {
-    e.jumpParent = jumpList.includes(e.id);
-    e.generalParent = generalList.includes(e.id);
-  });
+  // 父资料旗标由调用方按全程累积名单统一标记（偏离 ⑧）——此处不再就地重刷
 }
 
 /**

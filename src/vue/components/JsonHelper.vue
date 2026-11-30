@@ -627,14 +627,17 @@ watch(table, () => registerRowMenu());
 const allColumns: ColumnOptionsInitializer<Item> = {
   smallIcon: ["图标", TableUtils.DISPLAYRULE_IMAGE_BASE64],
   id: ["资料 ID", TableUtils.DISPLAYRULE_LINK_ITEM],
+  relation: ["关联", relationDisplay],
   name: ["主要名称", Utils.getFormattedCodeDecoratedHTML],
   englishName: ["次要名称", Utils.getFormattedCodeDecoratedHTML],
+  creativeTabName: ["分类", absentOrValue],
   registerName: ["注册名", TableUtils.DISPLAYRULE_MONOSPACE],
-  type: "种类",
-  metadata: ["元数据", TableUtils.DISPLAYRULE_NUMBER],
-  maxStackSize: ["最大堆叠", TableUtils.DISPLAYRULE_NUMBER],
+  type: ["种类", absentOrValue],
+  metadata: ["元数据", metadataDisplay],
+  maxStackSize: ["最大堆叠", maxStackSizeDisplay],
   maxDurability: ["最大耐久", maxDurabilityDisplay],
   OredictList: ["矿物词典", oredictBadges],
+  branch: ["分支", absentOrValue],
 };
 const standardColumnKeys = ["smallIcon", "name", "englishName", "registerName", "OredictList"];
 
@@ -686,19 +689,58 @@ function parseOredictEntries(data: string) {
   return parseOredictList(data); // 数据面单源（4e31a74 容错解析：缺括号/逗号后空格均可）
 }
 
-/** 最大耐久：0 ≡ 不可损耗 ≡ 字段缺席（Minecraft 语义），显示层归入 ∅，与元数据列
- *  的缺席语言一致——数据与导出字节不动（LMS 导出器给全部物品写显式 0，2026-11-29
- *  用户裁定）。不走 DISPLAYRULE_NUMBER：其对 0 返 null，但渲染机器的 `?? rawContent`
- *  回落会把原始 0 放回屏上——此处按「规则输出 = 已转义 HTML」契约直接产出 ∅ 标记。 */
+/** 缺席标记 ∅：全部数据列统一的缺席语言（2026-12-01 用户裁定——此前元数据/矿物词典
+ *  空值经 DISPLAYRULE_NUMBER null + rawContent 回落呈空白，与种类/最大耐久的 ∅ 不一致）。
+ *  必须**直接产出 ∅ HTML** 而非返 null：渲染机器对 null 会 `?? rawContent` 回落原始值上屏。 */
+const EMPTY_MARK = '<span class="text-muted">∅</span>';
+
+/** 值缺席（undefined/null/空串）→ ∅；其余原样（含 0——显式写出的 0 是数据，如实展示） */
+function absentOrValue(v: unknown) {
+  return v === undefined || v === null || v === "" ? EMPTY_MARK : (v as string);
+}
+
+/** 最大堆叠：0 ≡ 不适用（综合父资料等非具体物品行；Minecraft 堆叠下限为 1）≡ 缺席
+ *  → ∅，与最大耐久同款裁定（显示层归 ∅，数据/导出字节不动，2026-12-01 用户裁定）。 */
+function maxStackSizeDisplay(v: number | undefined) {
+  return v ? Number(v).toLocaleString() : EMPTY_MARK;
+}
+
+/** 最大耐久：0 ≡ 不可损耗 ≡ 字段缺席（Minecraft 语义），显示层归入 ∅——数据与导出
+ *  字节不动（LMS 导出器给全部物品写显式 0，2026-11-29 用户裁定）。 */
 function maxDurabilityDisplay(v: number | undefined) {
-  return v ? Number(v).toLocaleString() : '<span class="text-muted">∅</span>';
+  return v ? Number(v).toLocaleString() : EMPTY_MARK;
+}
+
+/** 元数据：缺席 → ∅；导出器显式写出的 0 如实展示（数字 0 是数据） */
+function metadataDisplay(v: number | string | undefined) {
+  return v === undefined || v === null || v === "" ? EMPTY_MARK : String(v);
+}
+
+/** 关联列（纯展示多字段综合，上游「关联」列同构）：合并至/综合至渲染为资料页链接，
+ *  父资料行以主题色标记（功能信号：该行是容器而非具体物品）；无关联 → ∅。
+ *  注意 TableDisplayRule 签名 (unit, row)：多字段综合取第二参的行对象 */
+function relationDisplay(_unit: unknown, row: Partial<Item>) {
+  const link = (label: string, id: number | undefined) =>
+    `<a href="${Utils.getItemURL(id as number)}" target="_blank" rel="noreferrer">${label} ${id}</a>`;
+  const parts: string[] = [];
+  if (row.jumpTo) parts.push(link("合并至", row.jumpTo));
+  if (row.generalTo) parts.push(link("综合至", row.generalTo));
+  if (row.jumpParent) {
+    parts.push('<span class="mcmodder-jf-relation-parent">合并父资料</span>');
+  }
+  if (row.generalParent) {
+    parts.push(
+      `<span class="mcmodder-jf-relation-parent">综合父资料 (${row.generalNum ?? "?"})</span>`,
+    );
+  }
+  return parts.length ? parts.join("") : EMPTY_MARK;
 }
 
 /** 矿物词典徽标：仅识别方括号包裹的旧形态（"c:a,c:b" 直出文本，上游同款）。
  *  两档展示：精简（默认）= 首枚 + 「+n」，余量悬停弹层；全显 = 全条目直出。
  *  徽标原子化（折行只在徽标之间）由 .mcmodder-jf-oredict 的 CSS 承担。 */
 function oredictBadges(data: string | undefined) {
-  if (!data || data.charAt(0) !== "[") return data ?? null;
+  if (!data || data.charAt(0) !== "[") return data || EMPTY_MARK;
   const entries = parseOredictEntries(data);
   if (oredictFull.value || entries.length <= 1) {
     return entries.map(oredictBadgeHTML).join("");
@@ -898,39 +940,59 @@ const editConfigs: EditOptionsInitializer<Item> = {
 #mcmodder-jf-table.jf-standard thead th:nth-child(5) {
   width: 28%;
 }
-/* 全列（十列）宽度分配 */
+/* 全列（十三列，5b 起含爬取面 关联/分类/分支——字段自爬取落地起入库，展示列补齐
+   2026-12-01 用户裁定「为 UI 砍功能不对」）：固定布局仍守表头声明列宽；总宽以
+   min-width 托底，超出视口走包一层横向滚动（.mcmodder-jf-table-wrap overflow-x），
+   不复现 auto 布局时代的抖动病 */
+#mcmodder-jf-table.jf-full {
+  min-width: 1380px;
+}
 #mcmodder-jf-table.jf-full thead th:nth-child(1) {
-  width: 6%;
+  width: 5%;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(2) {
-  width: 7%;
+  width: 6%;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(3) {
-  width: 14%;
+  width: 8%;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(4) {
-  width: 14%;
+  width: 10%;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(5) {
-  width: 17%;
+  width: 10%;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(6) {
-  width: 7%;
+  width: 8%;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(7) {
-  width: 6%;
+  width: 11%;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(8) {
-  width: 6%;
+  width: 5%;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(9) {
-  width: 6%;
+  width: 5%;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(10) {
-  width: 17%;
+  width: 6%;
+}
+#mcmodder-jf-table.jf-full thead th:nth-child(11) {
+  width: 6%;
+}
+#mcmodder-jf-table.jf-full thead th:nth-child(12) {
+  width: 12%;
+}
+#mcmodder-jf-table.jf-full thead th:nth-child(13) {
+  width: 8%;
 }
 #mcmodder-jf-table tbody tr:hover > td {
   background-color: var(--mcmodder-color-primary-transparent1);
+}
+/* 关联列：父资料标记 = 功能信号（该行是容器而非具体物品），主题色 + 字重 */
+.mcmodder-jf-relation-parent {
+  color: var(--mcmodder-color-accent, #4a90d9);
+  font-weight: 600;
 }
 .mcmodder-jf-bar {
   display: flex;
