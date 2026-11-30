@@ -127,6 +127,10 @@ interface AppStorage {
   /** JSON 管理 → 编辑页前门填充的交互数据槽（内部键，无面板行；随机 8 位 id 为子键，
    * getInteract 读取后置 null，条目壳保留——上游同构） */
   mcmodderInteracts?: Record<string, unknown>;
+  /** RequestQueue 族执行现场备份（内部键，无面板行；子键 = `${队列id}_backup`，每 50 个
+   * 请求整份落盘，关页后断点续跑——上游同构。不进 StorageBuffer：体积大写频低，无需
+   * 跨标签页响应式） */
+  mcmodderBackup?: Record<string, RequestQueueBackup | null>;
 }
 
 interface Settings {
@@ -1777,5 +1781,22 @@ interface RequestResult {
   // eslint-disable-next-line
   value?: any;
 }
+
+/** RequestQueue 族的一次运行现场（上游 src/types 同款）：子类可经索引签名挂附加字段 */
+interface RequestQueueExecution {
+  // eslint-disable-next-line
+  [key: string]: any;
+  runningIndex: Set<number>;
+  queue: RequestList;
+  results: RequestResult[];
+  progress: number;
+}
+
+type RequestQueuePreExecution = Partial<RequestQueueExecution>;
+
+/** 备份形态 = 现场去掉内存态 `runningIndex`（Set 序列化为数组，恢复时还原） */
+type RequestQueueBackup = Omit<RequestQueueExecution, "runningIndex"> & {
+  runningIndex: number[];
+};
 
 type MapKeyHandler<V, K> = (data: V) => K | K[];

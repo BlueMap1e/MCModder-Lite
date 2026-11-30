@@ -1,0 +1,655 @@
+/**
+ * RequestQueue 族逻辑测试（第 5 步 5a「队列调度等效」的行为探针，2026-11-30）。
+ *
+ * 被测对象 = src/jsonframe/requestqueue/（自上游 81d9885 忠实移植的队列家族）：
+ * 基类调度循环（并发上限 / 派发节奏 / 暂停恢复 / 空洞跳过 / 备份频次 / 断点续跑 /
+ * 429·断网 30 倍退避 / 非目标态码弃单）、动态队列滑动窗口与结果追加、推断档区间压缩
+ * 与双向交替游标（forceSkip 掉头 / 区间外扩 / 边界碰撞 / 下界）、详查档打洞与按下标
+ * 合并、限流信号分类遥测（A 段）、BackupManager 读写面。
+ *
+ * 计时全部走手动时钟（Clock），发包走脚本化假通道（FakeWeb，可挂起可出牌）——上游
+ * 默认间隔 750ms 在测试里压到毫秒级不损失语义；解析钩子按 finalUrl 出罐头资料（生产
+ * 钩子 5b 落位，DOM 面不在本卷）。
+ *
+ * 运行 `npx tsx --tsconfig tsconfig.test.json scripts/logic-tests/requestqueue.ts`。
+ */
+
+import { BackupManager } from "../../src/jsonframe/requestqueue/BackupManager.ts";
+import { DetailedItemListRequestQueue } from "../../src/jsonframe/requestqueue/DetailedItemRequestQueue.ts";
+import {
+  InferItemListRequestQueue,
+  buildIdRanges,
+} from "../../src/jsonframe/requestqueue/InferRequestQueue.ts";
+import { RequestQueue } from "../../src/jsonframe/requestqueue/RequestQueue.ts";
+import {
+  classifyThrottleSignal,
+  STALL_THRESHOLD_MS,
+} from "../../src/jsonframe/requestqueue/throttle.ts";
+import type { BackupStore, RequestQueueContext } from "../../src/jsonframe/requestqueue/types.ts";
+import type { GmResponseEvent } from "$";
+
+let passed = 0;
+function ok(cond: unknown, name: string, detail = ""): asserts cond {
+  if (!cond) throw new Error(`FAIL ${name}${detail ? " —— " + detail : ""}`);
+  passed++;
+  console.log(`  PASS ${name}`);
+}
+
+// ── 测试基建 ──────────────────────────────────────────────────────────────────
+
+const HOST = "https://www.mcmod.cn";
+
+/** 手动时钟：schedule/sleep 登记到期时刻，advance 按到期顺序推进并等微任务落定 */
+class Clock {
+  now = 0;
+  private timers: { at: number; fn: () => void }[] = [];
+  private sleepers: { at: number; resolve: () => void }[] = [];
+
+  schedule = (fn: () => void, ms: number) => {
+    this.timers.push({ at: this.now + ms, fn });
+  };
+
+  sleep = (ms: number) =>
+    new Promise<void>((resolve) => {
+      this.sleepers.push({ at: this.now + ms, resolve });
+    });
+
+  async advance(ms: number) {
+    const target = this.now + ms;
+    while (true) {
+      const dueTimers = this.timers.filter((t) => t.at <= target).sort((a, b) => a.at - b.at);
+      const dueSleeps = this.sleepers.filter((s) => s.at <= target).sort((a, b) => a.at - b.at);
+      const next = Math.min(dueTimers[0]?.at ?? Infinity, dueSleeps[0]?.at ?? Infinity);
+      if (next === Infinity) break;
+      this.now = next;
+      const timer = this.timers.find((t) => t.at === next);
+      if (timer) {
+        this.timers.splice(this.timers.indexOf(timer), 1);
+        timer.fn();
+      }
+      const sleeper = this.sleepers.find((s) => s.at === next);
+      if (sleeper) {
+        this.sleepers.splice(this.sleepers.indexOf(sleeper), 1);
+        sleeper.resolve();
+      }
+      // 让被唤醒回调链上的微任务（.then / await）全部落定后再看下一个到期点
+      await new Promise<void>((resolve) => setImmediate(resolve));
+    }
+    this.now = target;
+  }
+}
+
+/** 出牌规格：缺省 = 200 + 可解析文档；hold = 挂起不回（等 releaseAll）；reject = 断网类 */
+interface Spec {
+  status?: number;
+  noXml?: boolean;
+  reject?: Error;
+  hold?: boolean;
+}
+
+/** 脚本化发包通道：按 URL 出牌，记录每次派发的时刻与 URL */
+class FakeWeb {
+  calls: { url: string; at: number }[] = [];
+  private specs = new Map<string, Spec[]>();
+  private held: { url: string; resolve: (r: GmResponseEvent<"text", unknown>) => void }[] = [];
+
+  constructor(private clock: Clock) {}
+
+  /** 登记 URL 的出牌序列（逐次消费，消费尽后走缺省 200） */
+  on(url: string, specs: Spec[]) {
+    this.specs.set(url, [...specs]);
+  }
+
+  createRequest = (config: { url?: string }): Promise<GmResponseEvent<"text", unknown>> => {
+    const url = config.url as string;
+    this.calls.push({ url, at: this.clock.now });
+    const spec = this.specs.get(url)?.shift();
+    if (spec?.reject) return Promise.reject(spec.reject);
+    const response = this.buildResponse(url, spec);
+    if (spec?.hold) {
+      return new Promise((resolve) => {
+        this.held.push({ url, resolve });
+      });
+    }
+    return Promise.resolve(response);
+  };
+
+  /** 放行全部挂起中的请求（以缺省 200 回应） */
+  releaseAll() {
+    const all = this.held.splice(0);
+    for (const h of all) h.resolve(this.buildResponse(h.url, undefined));
+  }
+
+  response(url: string) {
+    return this.calls.filter((c) => c.url === url).length;
+  }
+
+  private buildResponse(url: string, spec?: Spec): GmResponseEvent<"text", unknown> {
+    // finalUrl 携带 URL：解析钩子据此抠物品 ID（生产形态里 ID 嵌在文档 DOM 中）
+    return {
+      status: spec?.status ?? 200,
+      statusText: spec?.status ? "X" : "OK",
+      readyState: 4,
+      response: "",
+      responseText: spec?.status === 200 ? "<html></html>" : "",
+      responseXML: spec?.noXml ? null : ({} as Document),
+      responseHeaders: "",
+      finalUrl: url,
+      context: undefined,
+    };
+  }
+}
+
+/** 罐头解析钩子：按 finalUrl 抠 ID；`foreign` 集合里的出「非目标模组」形态 */
+function fakeParse(foreign: Set<number> = new Set()) {
+  return (resp: GmResponseEvent<"text", unknown>): Partial<Item> | null => {
+    const m = resp.finalUrl.match(/\/item\/(?:edit\/)?(\d+)/);
+    if (!m) return null;
+    const id = Number(m[1]);
+    if (foreign.has(id)) return { id, classID: 999, itemType: 1, name: `异物${id}` };
+    return { id, classID: 320, itemType: 1, name: `物品${id}`, englishName: `Item${id}` };
+  };
+}
+
+/** 组一个上下文（备份走内存 Map，时钟/发包可注入） */
+function makeCtx(clock: Clock, web: FakeWeb, foreign?: Set<number>) {
+  const store = new Map<string, unknown>();
+  const backupStore: BackupStore = {
+    get: (id) => store.get(id),
+    set: (id, value) => store.set(id, value),
+  };
+  const ctx: RequestQueueContext = {
+    hostname: HOST,
+    createRequest: web.createRequest as RequestQueueContext["createRequest"],
+    parseItemResponse: fakeParse(foreign),
+    sleep: clock.sleep,
+    now: () => clock.now,
+    schedule: clock.schedule,
+    backupStore,
+  };
+  return { ctx, store };
+}
+
+/** 驱动一轮 run 到落定：小步推时钟直至承诺兑现（时钟即真实时间源），返回承诺原值 */
+async function driveUntil<T>(p: Promise<T>, clock: Clock, maxTicks = 200): Promise<T> {
+  let done = false;
+  void p.then(
+    () => {
+      done = true;
+    },
+    () => {
+      done = true;
+    },
+  );
+  for (let i = 0; i < maxTicks && !done; i++) {
+    await clock.advance(10);
+  }
+  return await p;
+}
+
+/** 推断档实例工厂：ranges + 起始游标挂 preExecution（不经网络直测游标） */
+function makeInfer(
+  ctx: RequestQueueContext,
+  id: string,
+  ranges: { l: number; r: number }[],
+  opts: { getall?: boolean } = {},
+) {
+  const infer = new InferItemListRequestQueue(ctx, id);
+  infer.preExecution = {
+    config: {
+      classID: 320,
+      typeID: 1,
+      infer: true,
+      getall: opts.getall ?? false,
+      geticon: false,
+    },
+    itemList: [],
+    idRanges: ranges.map((r) => ({ ...r })),
+    idsLength: 6,
+    checkedRangeLength: 0,
+    dir: -1,
+    rangeIndex: 0,
+    currentID: ranges[0].l,
+  };
+  return infer;
+}
+
+const hit = (id: number): RequestResult => ({
+  index: 0,
+  success: true,
+  value: { id, classID: 320, itemType: 1 },
+});
+const miss: RequestResult = { index: 0, success: true, value: null };
+
+// ── §1 区间压缩（buildIdRanges）───────────────────────────────────────────────
+{
+  console.log("§1 区间压缩");
+  ok(
+    JSON.stringify(buildIdRanges([5, 6, 7])) === JSON.stringify([{ l: 5, r: 7 }]),
+    "单一连续段收成一个区间",
+  );
+  ok(
+    JSON.stringify(buildIdRanges([10, 11, 20, 21, 22, 30])) ===
+      JSON.stringify([
+        { l: 10, r: 11 },
+        { l: 20, r: 22 },
+        { l: 30, r: 30 },
+      ]),
+    "多段断裂收成多区间（含单点区间）",
+  );
+  ok(
+    JSON.stringify(buildIdRanges([3, 1, 2])) === JSON.stringify([{ l: 1, r: 3 }]),
+    "乱序输入先排序再压区间",
+  );
+  ok(buildIdRanges([]).length === 0, "空列表零区间");
+  ok(
+    JSON.stringify(buildIdRanges([100])) === JSON.stringify([{ l: 100, r: 100 }]),
+    "孤立单点收成单点区间",
+  );
+  ok(
+    JSON.stringify(buildIdRanges([2, 4])) ===
+      JSON.stringify([
+        { l: 2, r: 2 },
+        { l: 4, r: 4 },
+      ]),
+    "缺口 1 也算断裂",
+  );
+}
+
+// ── §2 推断档游标（getNextRequest 单元驱动，不经网络）────────────────────────
+{
+  console.log("§2 推断档游标");
+  const clock = new Clock();
+  const web = new FakeWeb(clock);
+  const { ctx } = makeCtx(clock, web);
+  const infer = makeInfer(ctx, "inferCursor", [
+    { l: 10, r: 12 },
+    { l: 20, r: 22 },
+  ]);
+  const step = (r?: RequestResult) =>
+    infer.getNextRequest(r)?.config.url?.replace(`${HOST}/item/`, "") ?? "null";
+
+  // 八步全序列：已知 [{10,12},{20,22}]、隐藏 {9,13,14}
+  const firstUrl = step();
+  ok(firstUrl === "9.html", "① 首探第一区间左端外 1", firstUrl);
+  ok(step(hit(9)) === "8.html", "② 命中后同向继续左探（区间左界外扩）");
+  ok(step(miss) === "13.html", "③ 左落空立刻掉头右端外 1——绝不向落空方向再探一步");
+  ok(step(hit(13)) === "14.html", "④ 右端命中后继续右探（区间右界外扩）");
+  ok(step(hit(14)) === "15.html", "⑤ 连续命中继续右探");
+  ok(step(miss) === "19.html", "⑥ 右落空弃段 → 下一区间左端外 1（gap 宽度无关性）");
+  ok(step(miss) === "23.html", "⑦ 新区间左落空 → 掉头右端外 1");
+  ok(step(miss) === "null", "⑧ 右落空后无区间可进 → null（搜索结束）");
+  ok(infer.preExecution!.idRanges[0].l === 8, "左界外扩落盘（9、8 已并入已知区间）");
+  ok(infer.preExecution!.idRanges[0].r === 15, "右界外扩落盘（13、14、15 位并入）");
+}
+{
+  // 边界：下界 / 左端碰撞 / 左探无碰撞 / 右端碰撞换段 / getall URL 形态
+  const clock = new Clock();
+  const web = new FakeWeb(clock);
+  const { ctx } = makeCtx(clock, web);
+
+  // 下界：currentID=1、dir=-1 → nextID=0 触下界 → 不探 0，掉头右端外 1
+  const lower = makeInfer(ctx, "inferLower", [{ l: 1, r: 3 }]);
+  const lowerUrl = lower.getNextRequest()?.config.url;
+  ok(lowerUrl === `${HOST}/item/4.html`, "下界 0 不发包，直接掉头右端外 1", lowerUrl);
+
+  // 左端碰撞：currentID=13、dir=-1 → nextID=12 贴前区间右端 → 立即掉头右端外 1
+  const collideLeft = makeInfer(ctx, "inferCollideL", [
+    { l: 10, r: 12 },
+    { l: 20, r: 22 },
+  ]);
+  collideLeft.preExecution!.rangeIndex = 1;
+  collideLeft.preExecution!.currentID = 13;
+  const collideLeftUrl = collideLeft.getNextRequest()?.config.url;
+  ok(
+    collideLeftUrl === `${HOST}/item/23.html`,
+    "左探贴上前区间右端 → 立即掉头，不重扫已知资料",
+    collideLeftUrl,
+  );
+
+  // 左探无碰撞：currentID=20、dir=-1 → nextID=19（19 ≠ 前区间右端 12，正常探）
+  const free = makeInfer(ctx, "inferFree", [
+    { l: 10, r: 12 },
+    { l: 20, r: 22 },
+  ]);
+  free.preExecution!.rangeIndex = 1;
+  free.preExecution!.currentID = 20;
+  const freeUrl = free.getNextRequest()?.config.url;
+  ok(freeUrl === `${HOST}/item/19.html`, "左探无碰撞照常发包", freeUrl);
+
+  // 右端碰撞换段：rangeIndex=0、dir=1、currentID=19 → nextID=20 贴后区间左端 → 换下一区间
+  const collideRight = makeInfer(ctx, "inferCollideR", [
+    { l: 10, r: 12 },
+    { l: 20, r: 22 },
+  ]);
+  collideRight.preExecution!.dir = 1;
+  collideRight.preExecution!.currentID = 19;
+  const collideRightUrl = collideRight.getNextRequest()?.config.url;
+  ok(
+    collideRightUrl === `${HOST}/item/19.html`,
+    "右探贴上后区间左端 → 换下一区间左探（不重扫已知资料）",
+    collideRightUrl,
+  );
+
+  // getall 档探编辑页
+  const detail = makeInfer(ctx, "inferDetail", [{ l: 10, r: 10 }], { getall: true });
+  const detailUrl = detail.getNextRequest()?.config.url;
+  ok(detailUrl === `${HOST}/item/edit/9/`, "getall 档探编辑页 URL", detailUrl);
+}
+
+// ── §3 动态窗口端到端：滑动窗口 + forceSkip + 结果追加 + 备份清场 ─────────────
+{
+  console.log("§3 动态窗口端到端");
+  const clock = new Clock();
+  const web = new FakeWeb(clock);
+  const { ctx, store } = makeCtx(clock, web, new Set([15]));
+  const infer = new InferItemListRequestQueue(ctx, "inferE2E", 5);
+
+  web.on(`${HOST}/item/8.html`, [{ status: 404 }]); // 非目标态码 → success=false → 同样触发掉头
+  web.on(`${HOST}/item/15.html`, [{ status: 200 }]); // 200 但解析出异物模组 → value null → 掉头
+
+  const known: ItemList = [10, 11, 12].map((id) => ({ id, classID: 320 }) as Item);
+  await driveUntil(
+    infer.run(known, { classID: 320, typeID: 1, infer: true, getall: false, geticon: false }),
+    clock,
+  );
+
+  const urls = web.calls.map((c) => c.url.replace(`${HOST}/item/`, ""));
+  ok(
+    JSON.stringify(urls) === JSON.stringify(["9.html", "8.html", "13.html", "14.html", "15.html"]),
+    "端到端请求序列 = 9,8,13,14,15（单区间两落空 + 三命中）",
+    JSON.stringify(urls),
+  );
+  const inferred = infer.execution!.itemList.slice(3).map((e) => e.id);
+  ok(
+    JSON.stringify(inferred) === JSON.stringify([9, 13, 14]),
+    "命中项按序追加（9,13,14）；404/异物不入列",
+    JSON.stringify(inferred),
+  );
+  ok(store.get("inferE2E_backup") === null, "搜索结束备份清场（null 壳）");
+}
+
+// ── §4 基类静态队列：节奏 / 并发 / 暂停 / 空洞 / 退避 / 弃单 ──────────────────
+{
+  console.log("§4 基类静态队列");
+  // 4a. 派发节奏与并发上限：5 请求、并发 2、间隔 100
+  const clock = new Clock();
+  const web = new FakeWeb(clock);
+  const { ctx } = makeCtx(clock, web);
+  class SimpleQueue extends RequestQueue {
+    protected onCallback(resp: GmResponseEvent<"text", unknown>) {
+      return fakeParse()(resp);
+    }
+  }
+  const q = new SimpleQueue(ctx, "simpleQ", 2, 100);
+  const reqs = [1, 2, 3, 4, 5].map((id) => ({
+    config: { url: `${HOST}/item/edit/${id}/`, method: "GET" as const },
+  }));
+  await driveUntil(q.setQueue(reqs).execute(), clock);
+
+  ok(web.calls.length === 5, "五请求全派发", String(web.calls.length));
+  const at = web.calls.map((c) => c.at);
+  ok(at[0] === at[1], "首发并发冲到上限 2（同刻）", JSON.stringify(at));
+  ok(
+    at[2] - at[0] === 100 && at[3] === at[2] && at[4] - at[2] === 100,
+    "补位按 minInterval 节奏推进（管道填充：2 并发 × 100ms 派发拍）",
+    JSON.stringify(at),
+  );
+  ok(
+    q.getResult()!.every((r, i) => r?.id === i + 1),
+    "结果按下标对齐回收（槽位直接存解析值）",
+    JSON.stringify(q.getResult()),
+  );
+  ok(q.getThrottleSummary() === null, "全程干净 → 无限流信号汇总");
+
+  // 4b. 暂停恢复：挂起在飞、暂停期零派发、恢复后继续
+  const clock2 = new Clock();
+  const web2 = new FakeWeb(clock2);
+  const { ctx: ctx2 } = makeCtx(clock2, web2);
+  const q2 = new SimpleQueue(ctx2, "pauseQ", 2, 50);
+  q2.setQueue(
+    [1, 2, 3].map((id) => ({
+      config: { url: `${HOST}/item/edit/${id}/`, method: "GET" as const },
+    })),
+  );
+  const p2 = q2.execute();
+  await clock2.advance(50); // 首发 #1 #2（挂起）
+  q2.pause();
+  web2.releaseAll();
+  await clock2.advance(400); // 暂停期：create 轮询等在 1s sleep 上
+  ok(web2.calls.length === 2, "暂停期不派发新请求", String(web2.calls.length));
+  q2.resume();
+  // 上游边缘（忠实保留）：暂停覆盖到未派发请求时，挂起的 create 不在 execute 主循环的
+  // 收账范围内——主循环因 progress 耗尽先行结束（execute 已落定），恢复后挂起的请求
+  // 照常发出，但其结果不再进 results。这里断言「恢复后请求确实发出」即上游实际行为。
+  for (let i = 0; i < 200 && web2.calls.length < 3; i++) await clock2.advance(20);
+  ok(web2.calls.length === 3, "恢复后补齐派发（含暂停期挂起的 create）", String(web2.calls.length));
+  ok(
+    web2.calls[2].at - web2.calls[0].at === 1050,
+    "恢复后按节奏派发（1s 轮询醒来 + 50ms 间隔）",
+    String(web2.calls[2].at),
+  );
+  await p2; // execute 主循环已落定（见上），此处仅收尾
+
+  // 4c. 空洞跳过
+  const clock3 = new Clock();
+  const web3 = new FakeWeb(clock3);
+  const { ctx: ctx3 } = makeCtx(clock3, web3);
+  const q3 = new SimpleQueue(ctx3, "holeQ", 2, 10);
+  const holeQueue: AppRequest[] = new Array(3);
+  holeQueue[0] = { config: { url: `${HOST}/item/edit/1/`, method: "GET" } };
+  holeQueue[2] = { config: { url: `${HOST}/item/edit/3/`, method: "GET" } };
+  await driveUntil(q3.setQueue(holeQueue).execute(), clock3);
+  ok(web3.calls.length === 2, "空洞位不发包", JSON.stringify(web3.calls.map((c) => c.url)));
+  ok(q3.getResult()![1] === undefined, "空洞位结果留空（下标对齐）");
+
+  // 4d. 429 → 30 倍退避重发同一下标
+  const clock4 = new Clock();
+  const web4 = new FakeWeb(clock4);
+  const { ctx: ctx4 } = makeCtx(clock4, web4);
+  const q4 = new SimpleQueue(ctx4, "r429Q", 1, 10);
+  web4.on(`${HOST}/item/edit/7/`, [{ status: 429 }, { status: 200 }]);
+  await driveUntil(
+    q4.setQueue([{ config: { url: `${HOST}/item/edit/7/`, method: "GET" } }]).execute(),
+    clock4,
+  );
+  ok(web4.response(`${HOST}/item/edit/7/`) === 2, "429 后同一下标重发");
+  const r429 = web4.calls.filter((c) => c.url.endsWith("/7/")).map((c) => c.at);
+  ok(r429[1] - r429[0] === 300, "重发间隔 = minInterval×30", JSON.stringify(r429));
+  ok(q4.getResult()![0]?.id === 7, "重发成功后结果正常回收");
+  ok(q4.throttleCounts.rate429 === 1, "遥测计数：429 一次");
+
+  // 4e. 断网类（TypeError rejection）→ 同样 30 倍退避
+  const clock5 = new Clock();
+  const web5 = new FakeWeb(clock5);
+  const { ctx: ctx5 } = makeCtx(clock5, web5);
+  const q5 = new SimpleQueue(ctx5, "netQ", 1, 10);
+  web5.on(`${HOST}/item/edit/8/`, [{ reject: new TypeError("Failed to fetch") }, { status: 200 }]);
+  await driveUntil(
+    q5.setQueue([{ config: { url: `${HOST}/item/edit/8/`, method: "GET" } }]).execute(),
+    clock5,
+  );
+  ok(web5.response(`${HOST}/item/edit/8/`) === 2, "断网类 rejection 30 倍退避重发");
+
+  // 4f. 非目标态码（404）→ 弃单不重试，槽位留空
+  const clock6 = new Clock();
+  const web6 = new FakeWeb(clock6);
+  const { ctx: ctx6 } = makeCtx(clock6, web6);
+  const q6 = new SimpleQueue(ctx6, "goneQ", 1, 10);
+  web6.on(`${HOST}/item/edit/9/`, [{ status: 404 }]);
+  await driveUntil(
+    q6.setQueue([{ config: { url: `${HOST}/item/edit/9/`, method: "GET" } }]).execute(),
+    clock6,
+  );
+  ok(web6.response(`${HOST}/item/edit/9/`) === 1, "404 弃单不重试");
+  ok(q6.getResult()![0] === undefined, "弃单结果槽位留空");
+}
+
+// ── §5 备份频次与断点续跑（详查档，挂在备份上的 itemList 一并还原）────────────
+{
+  console.log("§5 备份与断点续跑");
+  const clock = new Clock();
+  const web = new FakeWeb(clock);
+  const { ctx, store } = makeCtx(clock, web);
+  const oldFreq = RequestQueue.BACKUP_FREQUENCY;
+  RequestQueue.BACKUP_FREQUENCY = 2;
+  try {
+    const q = new DetailedItemListRequestQueue(ctx, "detailQ", 2, 50);
+    web.on(`${HOST}/item/edit/1/`, [{ hold: true }]);
+    web.on(`${HOST}/item/edit/2/`, [{ hold: true }]);
+    const itemList: ItemList = [1, 2, 3, 4].map((id) => ({ id, classID: 320 }) as Item);
+    const abandoned = q.run(itemList);
+    await clock.advance(50); // 首发 #1 #2 挂起；progress=2 触发自动备份
+    const backup = store.get("detailQ_backup") as RequestQueueBackup | undefined;
+    ok(backup != null, "达到频次自动落盘");
+    ok(
+      JSON.stringify(backup!.runningIndex) === JSON.stringify([0, 1]),
+      "备份携带在飞下标（断点续跑的重发依据）",
+      JSON.stringify(backup!.runningIndex),
+    );
+    ok(backup!.queue.length === 4, "备份整份队列（续跑不重走 STEP 1）");
+    // 弃单：原队列不再驱动；同 id 新实例从断点续跑
+    const q2 = new DetailedItemListRequestQueue(ctx, "detailQ", 2, 50);
+    const itemList2: ItemList = [9, 9, 9, 9].map((id) => ({ id, classID: 320 }) as Item);
+    // 有备份 → 续跑现场取自备份，与传入 itemList 无关
+    const resumed = await driveUntil(q2.run(itemList2), clock);
+    void abandoned; // 原运行保持挂起，故意弃置
+    ok(web.response(`${HOST}/item/edit/1/`) === 2, "在飞下标按备份原样重发");
+    ok(resumed !== itemList2, "续跑现场取自备份，与调用方传入数组不同一");
+    ok(
+      resumed.every((e, i) => e.id === i + 1 && e.name === `物品${i + 1}`),
+      "续跑补全四项并合并回备份现场",
+    );
+    ok(store.get("detailQ_backup") === null, "续跑完成后备份清场");
+  } finally {
+    RequestQueue.BACKUP_FREQUENCY = oldFreq;
+  }
+}
+
+// ── §6 详查档打洞与按下标合并 ─────────────────────────────────────────────────
+{
+  console.log("§6 详查档打洞与合并");
+  const clock = new Clock();
+  const web = new FakeWeb(clock);
+  const { ctx } = makeCtx(clock, web);
+  const q = new DetailedItemListRequestQueue(ctx, "mergeQ", 2, 10);
+  const itemList: ItemList = [1, 2, 3].map((id) => ({ id, classID: 320 }) as Item);
+  itemList[1].registerName = "minecraft:stone"; // 已有注册名 → 跳过详查
+  const merged = await driveUntil(q.run(itemList), clock);
+  ok(
+    web.calls.length === 2 && web.calls.every((c) => !c.url.endsWith("/2/")),
+    "已有注册名的项打洞跳过",
+    JSON.stringify(web.calls.map((c) => c.url)),
+  );
+  ok(merged === itemList, "就地合并：返回同一数组");
+  ok(merged[0].name === "物品1" && merged[2].name === "物品3", "详查结果按下标合并回原对象");
+  ok(
+    merged[1].registerName === "minecraft:stone" && merged[1].name === undefined,
+    "跳过项不被覆盖（assign 空洞为无操作）",
+  );
+}
+
+// ── §7 限流信号遥测（A 段）───────────────────────────────────────────────────
+{
+  console.log("§7 限流信号遥测");
+  const xml = {} as Document;
+  ok(
+    classifyThrottleSignal({ status: 429 } as GmResponseEvent<"text", unknown>, 10)?.kind ===
+      "rate429",
+    "429 → rate429",
+  );
+  ok(
+    classifyThrottleSignal(
+      {
+        status: 200,
+        responseText: "<title>页面重载开启</title>",
+        responseXML: xml,
+      } as GmResponseEvent<"text", unknown>,
+      10,
+    )?.kind === "reloadGate",
+    "Discuz 洪控页标记 → reloadGate",
+  );
+  ok(
+    classifyThrottleSignal(
+      { status: 200, responseText: "", responseXML: null } as GmResponseEvent<"text", unknown>,
+      10,
+    )?.kind === "emptyDoc",
+    "2xx 无 responseXML → emptyDoc",
+  );
+  ok(
+    classifyThrottleSignal(
+      { status: 200, responseText: "<html></html>", responseXML: xml } as GmResponseEvent<
+        "text",
+        unknown
+      >,
+      STALL_THRESHOLD_MS + 1,
+    )?.kind === "stall",
+    "超时门槛之上 → stall",
+  );
+  ok(
+    classifyThrottleSignal(
+      { status: 200, responseText: "<html></html>", responseXML: xml } as GmResponseEvent<
+        "text",
+        unknown
+      >,
+      STALL_THRESHOLD_MS,
+    ) === null,
+    "恰在门槛之上不记（严格大于）",
+  );
+  ok(
+    classifyThrottleSignal(
+      { status: 404, responseText: "", responseXML: null } as GmResponseEvent<"text", unknown>,
+      10,
+    ) === null,
+    "404 是「资料不存在」的正常语义，不算限流信号",
+  );
+  ok(
+    classifyThrottleSignal(
+      {
+        status: 429,
+        responseText: "<title>页面重载开启</title>",
+        responseXML: xml,
+      } as GmResponseEvent<"text", unknown>,
+      STALL_THRESHOLD_MS + 1,
+    )?.kind === "rate429",
+    "多信号并发按优先级只记一条",
+  );
+
+  // 集成：stall 全链（挂起 → 时钟推过门槛 → 放行）
+  const clock = new Clock();
+  const web = new FakeWeb(clock);
+  const { ctx } = makeCtx(clock, web);
+  class SimpleQueue extends RequestQueue {
+    protected onCallback(resp: GmResponseEvent<"text", unknown>) {
+      return fakeParse()(resp);
+    }
+  }
+  const q = new SimpleQueue(ctx, "stallQ", 1, 10);
+  web.on(`${HOST}/item/edit/1/`, [{ hold: true }]);
+  const p = q.setQueue([{ config: { url: `${HOST}/item/edit/1/`, method: "GET" } }]).execute();
+  await clock.advance(20); // 派发
+  await clock.advance(STALL_THRESHOLD_MS + 100); // 时钟越过门槛（Date 读取 = clock.now）
+  web.releaseAll();
+  await p;
+  ok(q.throttleCounts.stall === 1, "挂起超门槛 → stall 计数（上下文时钟口径）");
+  ok(q.getThrottleSummary()?.includes("慢响应×1") === true, "汇总文案携信号计数");
+}
+
+// ── §8 BackupManager 读写面 ──────────────────────────────────────────────────
+{
+  console.log("§8 BackupManager");
+  const store = new Map<string, unknown>();
+  const backupStore: BackupStore = {
+    get: (id) => store.get(id),
+    set: (id, value) => store.set(id, value),
+  };
+  const bm = new BackupManager<{ a: number }>(backupStore, "qX");
+  ok(bm.subKey === "qX_backup", "备份子键 = `${id}_backup`（上游同构）");
+  ok(bm.hasBackup() === false, "无备份时 hasBackup=false");
+  bm.backup({ a: 1 });
+  ok(bm.hasBackup() === true && bm.restore()?.a === 1, "备份/还原往返");
+  bm.clear();
+  ok(store.get("qX_backup") === null && bm.hasBackup() === false, "清场 = 置 null 壳（上游同构）");
+}
+
+console.log(`RequestQueue 族逻辑测试：${passed} 断言全通过`);
