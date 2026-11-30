@@ -45,7 +45,19 @@
           {{ showAllColumns ? "标准列" : "更多列" }}
         </button>
         <button class="mcmodder-jf-btn" type="button" @click="toggleOredictFull">
-          {{ oredictFull ? "矿词精简" : "矿词全显" }}
+          {{ oredictFull ? "矿词全显" : "矿词精简" }}
+        </button>
+        <button
+          class="mcmodder-jf-btn"
+          type="button"
+          :title="
+            cellTruncate
+              ? '切换为完整展示（长内容换行铺开，横向滚动承接）'
+              : '切换为省略号截断（一屏可读，完整值双击可见）'
+          "
+          @click="toggleCellTruncate"
+        >
+          {{ cellTruncate ? "省略截断" : "完整展示" }}
         </button>
         <span class="mcmodder-jf-note"
           >数据仅存浏览器本地（存储可在设置面板切换），不向站点发送</span
@@ -114,7 +126,11 @@
           :key="showAllColumns ? 'full' : 'standard'"
           ref="table"
           :parent="parent"
-          :attr="{ id: 'mcmodder-jf-table', class: showAllColumns ? 'jf-full' : 'jf-standard' }"
+          :attr="{
+            id: 'mcmodder-jf-table',
+            class:
+              (showAllColumns ? 'jf-full' : 'jf-standard') + (cellTruncate ? ' jf-truncate' : ''),
+          }"
           :column-options="columnOptions"
           :edit-configs="editConfigs"
           :disable-virtual="true"
@@ -681,6 +697,14 @@ function toggleOredictFull() {
   props.parent.configRepository.setSettings("jfOredictFull", oredictFull.value);
 }
 
+/** 单元格截断开关（内部键 jfCellTruncate 持久化，缺省开 = 两套列集的既定密度）：
+ *  截断 = 省略号一屏可读；完整展示 = 换行铺开、横向滚动承接。关联/矿词列恒豁免。 */
+const cellTruncate = ref(props.parent.configRepository.getSettings("jfCellTruncate") !== false);
+function toggleCellTruncate() {
+  cellTruncate.value = !cellTruncate.value;
+  props.parent.configRepository.setSettings("jfCellTruncate", cellTruncate.value);
+}
+
 function oredictBadgeHTML(entry: string) {
   return `<a class="mcmodder-jf-oredict mcmodder-monospace" target="_blank" href="${Utils.getOredictURL(entry)}">${Utils.escapeHTML(entry)}</a>`;
 }
@@ -716,24 +740,25 @@ function metadataDisplay(v: number | string | undefined) {
   return v === undefined || v === null || v === "" ? EMPTY_MARK : String(v);
 }
 
-/** 关联列（纯展示多字段综合，上游「关联」列同构）：合并至/综合至渲染为资料页链接，
- *  父资料行以主题色标记（功能信号：该行是容器而非具体物品）；无关联 → ∅。
+/** 关联列（纯展示多字段综合，上游 relation 列逐字移植）：标记词 = 主题 accent 色
+ *  （2026-12-01 用户裁定——上游固定色 #15f/#f51 在自定义主题下会打架，Lite 走主题
+ *  响应式 accent；合并/综合的区分语义在文字本身）；跳转 = 表内 goto（GenericTable
+ *  的 mcmodder-table-goto 委托：定位到父/子行并滚动），非外链；父资料 = 加粗 +
+ *  计数弱化（text-muted 站点词汇）；无关联 → ∅。
  *  注意 TableDisplayRule 签名 (unit, row)：多字段综合取第二参的行对象 */
 function relationDisplay(_unit: unknown, row: Partial<Item>) {
-  const link = (label: string, id: number | undefined) =>
-    `<a href="${Utils.getItemURL(id as number)}" target="_blank" rel="noreferrer">${label} ${id}</a>`;
-  const parts: string[] = [];
-  if (row.jumpTo) parts.push(link("合并至", row.jumpTo));
-  if (row.generalTo) parts.push(link("综合至", row.generalTo));
-  if (row.jumpParent) {
-    parts.push('<span class="mcmodder-jf-relation-parent">合并父资料</span>');
-  }
+  const goto = (id: number | undefined) =>
+    `<a href="javascript:void(0)" class="mcmodder-table-goto" data-goto-key="id" data-goto-value="${id}">${id}</a>`;
   if (row.generalParent) {
-    parts.push(
-      `<span class="mcmodder-jf-relation-parent">综合父资料 (${row.generalNum ?? "?"})</span>`,
-    );
+    return `<span class="mcmodder-general"><strong>综合父资料</strong></span> <span class="text-muted">(${row.generalNum ?? "?"})</span>`;
   }
-  return parts.length ? parts.join("") : EMPTY_MARK;
+  if (row.generalTo) {
+    return `<span class="mcmodder-general">综合</span>至 ${goto(row.generalTo)}`;
+  }
+  if (row.jumpTo) {
+    return `<span class="mcmodder-jump">合并</span>至 ${goto(row.jumpTo)}`;
+  }
+  return EMPTY_MARK;
 }
 
 /** 矿物词典徽标：仅识别方括号包裹的旧形态（"c:a,c:b" 直出文本，上游同款）。
@@ -914,15 +939,33 @@ const editConfigs: EditOptionsInitializer<Item> = {
   line-height: 1.55;
   border-bottom: 1px solid var(--mcmodder-color-background-dark3);
 }
-/* 单元格内容省略号形态（覆盖 base.css 的 UEditor 系 table nowrap 继承）：
-   长内容裁切显示，完整值经双击编辑可见；矿物词典列例外——徽标在列宽内换行 */
+/* 单元格截断形态：由工具栏「省略截断/完整展示」钮控制的 jf-truncate 类承载（内部键
+   jfCellTruncate 持久化，默认开 = 两套列集的既定密度）。截断时长内容裁切显示、完整
+   值经双击编辑可见；完整态换行铺开、横向滚动承接。关联列**恒豁免**——截断把跳转
+   目标 ID 截掉 = 信息归零（2026-12-01 用户裁定）；矿物词典列本就徽标换行，同样豁免。
+   基线规则显式 normal：base.css 的 UEditor 系表格 nowrap 继承不破完整态 */
 #mcmodder-jf-table tbody td[data-key] > div {
+  white-space: normal;
+}
+#mcmodder-jf-table.jf-truncate tbody td[data-key] > div {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#mcmodder-jf-table tbody td[data-key="OredictList"] > div {
+/* 豁免规则带同款 .jf-truncate 前缀：特异性追平截断规则且源序在后，稳赢（不带前缀
+   会被截断规则压过——2026-12-01 夜间截图实锤） */
+#mcmodder-jf-table.jf-truncate tbody td[data-key="OredictList"] > div,
+#mcmodder-jf-table.jf-truncate tbody td[data-key="relation"] > div {
   white-space: normal;
+}
+/* 关系标记词 = 主题 accent（2026-12-01 用户裁定：不引上游固定色，主题响应式）；
+   类名沿用上游 mcmodder-jump/general 便于后续上游面对照 */
+.mcmodder-jump,
+.mcmodder-general {
+  color: var(--mcmodder-color-accent, #4a90d9);
+}
+.mcmodder-jf-table-container a.mcmodder-table-goto {
+  cursor: pointer;
 }
 /* 标准列（五列）宽度分配 */
 #mcmodder-jf-table.jf-standard thead th:nth-child(1) {
@@ -988,11 +1031,6 @@ const editConfigs: EditOptionsInitializer<Item> = {
 }
 #mcmodder-jf-table tbody tr:hover > td {
   background-color: var(--mcmodder-color-primary-transparent1);
-}
-/* 关联列：父资料标记 = 功能信号（该行是容器而非具体物品），主题色 + 字重 */
-.mcmodder-jf-relation-parent {
-  color: var(--mcmodder-color-accent, #4a90d9);
-  font-weight: 600;
 }
 .mcmodder-jf-bar {
   display: flex;

@@ -149,6 +149,8 @@ interface Settings {
   jfShowAllColumns: boolean;
   /** JSON 导入辅助矿物词典展示档（内部键，无面板条目）：true = 全条目直出；false（默认）= 精简（首枚 + 「+n」，余量悬停弹层） */
   jfOredictFull: boolean;
+  /** JSON 管理表格单元格省略号截断（内部键，无面板行）；缺省 true = 两套列集的既定密度 */
+  jfCellTruncate: boolean;
   sandboxSidebarRemoval: boolean;
   customFont: 0 | 1 | 2 | 3;
   disableGradient: boolean;
