@@ -723,6 +723,15 @@ export const settings = [
             range: [1, 10],
             visible: (ctx) => ctx.configs.getSettings("enableJsonHelper"),
           },
+          {
+            id: "jfWasdScroll",
+            title: "WASD 滚动表格",
+            description:
+              "在 /json 页面用 W/S 上下滚动页面、A/D 左右滚动表格（「更多列」的横向浏览），方向键行为不受影响，按住可连发。焦点在输入框/编辑单元格或弹窗打开时不生效，避免干扰打字。",
+            type: "checkbox",
+            value: true,
+            visible: (ctx) => ctx.configs.getSettings("enableJsonHelper"),
+          },
         ],
       },
       {

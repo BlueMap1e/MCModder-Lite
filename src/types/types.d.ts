@@ -151,6 +151,8 @@ interface Settings {
   jfOredictFull: boolean;
   /** JSON 管理表格单元格省略号截断（内部键，无面板行）；缺省 true = 两套列集的既定密度 */
   jfCellTruncate: boolean;
+  /** JSON 管理 /json 页 WASD 滚动（W/S 页面纵滚、A/D 表格横滚；面板键可关） */
+  jfWasdScroll: boolean;
   sandboxSidebarRemoval: boolean;
   customFont: 0 | 1 | 2 | 3;
   disableGradient: boolean;
