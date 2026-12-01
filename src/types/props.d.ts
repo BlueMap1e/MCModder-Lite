@@ -24,6 +24,12 @@ export interface TableProps<T extends TableAcceptable> {
    * 行数在几百量级的轻量表格可开启本项直接全量渲染，规避整类问题。
    */
   disableVirtual?: boolean;
+  /**
+   * 可选的纵向滚动容器（缺省 = 整页滚动）。传入后 `scrollTo` 在该容器内把目标行居中，
+   * 不再滚动 `html`——2026-12-02 JSON 管理表格改为固定高度滚动框（工作区范式）时引入，
+   * 其它表格不传即保持原行为。
+   */
+  scrollContainer?: HTMLElement | null;
 }
 
 export interface ConfigResourceFileListInteractorProps<K extends keyof AppStorage> {

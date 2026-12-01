@@ -71,6 +71,40 @@
         >
           {{ cellTruncate ? "省略截断" : "完整展示" }}
         </button>
+        <span class="mcmodder-jf-search">
+          <input
+            ref="searchInput"
+            :value="searchQuery"
+            class="mcmodder-jf-search-input"
+            :class="{ invalid: searchQuery.trim() !== '' && searchHits.length === 0 }"
+            type="text"
+            placeholder="搜索 ID / 名称 / 注册名 / 矿词"
+            title="页内搜索：ID / 主要名称 / 次要名称 / 注册名 / 矿物词典。Enter 下一个，Shift+Enter 上一个，Esc 清空（快捷键 / 聚焦）"
+            @input="onSearchInput"
+            @keydown="onSearchKeydown"
+          />
+          <template v-if="searchQuery.trim()">
+            <span class="mcmodder-jf-search-count">{{ searchCountText }}</span>
+            <button
+              v-if="searchHits.length"
+              class="mcmodder-jf-search-nav"
+              type="button"
+              title="上一个命中（Shift+Enter）"
+              @click="jumpToHit(searchIndex - 1)"
+            >
+              ‹
+            </button>
+            <button
+              v-if="searchHits.length"
+              class="mcmodder-jf-search-nav"
+              type="button"
+              title="下一个命中（Enter）"
+              @click="jumpToHit(searchIndex + 1)"
+            >
+              ›
+            </button>
+          </template>
+        </span>
         <span class="mcmodder-jf-note"
           >数据仅存浏览器本地（存储可在设置面板切换），不向站点发送</span
         >
@@ -156,20 +190,32 @@
       <div v-if="!activeFileName" class="mcmodder-jf-empty">
         未打开任何 JSON 文件。从上方工具栏导入、新建，或选择一个已存储的文件。
       </div>
-      <div ref="tableWrap" class="mcmodder-jf-table-wrap">
-        <GenericTable
-          :key="showAllColumns ? 'full' : 'standard'"
-          ref="table"
-          :parent="parent"
-          :attr="{
-            id: 'mcmodder-jf-table',
-            class:
-              (showAllColumns ? 'jf-full' : 'jf-standard') + (cellTruncate ? ' jf-truncate' : ''),
-          }"
-          :column-options="columnOptions"
-          :edit-configs="editConfigs"
-          :disable-virtual="true"
-        />
+      <div class="mcmodder-jf-table-frame">
+        <div ref="tableWrap" class="mcmodder-jf-table-wrap" @scroll.passive="onTableScroll">
+          <GenericTable
+            :key="showAllColumns ? 'full' : 'standard'"
+            ref="table"
+            :parent="parent"
+            :scroll-container="tableWrap"
+            :attr="{
+              id: 'mcmodder-jf-table',
+              class:
+                (showAllColumns ? 'jf-full' : 'jf-standard') + (cellTruncate ? ' jf-truncate' : ''),
+            }"
+            :column-options="columnOptions"
+            :edit-configs="editConfigs"
+            :disable-virtual="true"
+          />
+        </div>
+        <button
+          v-if="showBackToTop"
+          class="mcmodder-jf-topbtn"
+          type="button"
+          title="回到表格顶部"
+          @click="scrollTableToTop"
+        >
+          ↑ 顶部
+        </button>
       </div>
     </fieldset>
     <!-- Popover 定位契约 = absolute + 文档坐标（getAbsolutePos），要求偏移父级为 body
@@ -201,6 +247,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
+import Pinyin from "pinyin-match";
 import { Mcmodder } from "../../Mcmodder";
 import { Utils } from "../../Utils.ts";
 import { Values } from "../../Values.ts";
@@ -261,18 +308,34 @@ async function refreshSelection() {
   selectionList.value = (await repo.listFilename()).filter(Boolean);
 }
 
+/** 面板（fieldset）尺寸变化 → 重算框高：工具栏换行、状态行出现等都会改变框顶，
+ *  只在 mount 时量一次会留下「框高于可用空间、页面多出一条滚动」的余量 */
+let jfResizeObserver: ResizeObserver | undefined;
+
 onMounted(async () => {
   await repo.init();
   await refreshSelection();
   document.body.addEventListener("pointerover", onBodyPointerOver);
   document.body.addEventListener("dblclick", onBodyDblclick, true);
   document.addEventListener("keydown", onWasdKeydown);
+  document.addEventListener("keydown", onGlobalSlash);
+  window.addEventListener("resize", updateTableHeight);
+  await nextTick();
+  updateTableHeight();
+  const jfRoot = document.querySelector(".mcmodder-jf");
+  if (jfRoot && typeof ResizeObserver !== "undefined") {
+    jfResizeObserver = new ResizeObserver(() => updateTableHeight());
+    jfResizeObserver.observe(jfRoot);
+  }
 });
 
 onBeforeUnmount(() => {
   document.body.removeEventListener("pointerover", onBodyPointerOver);
   document.body.removeEventListener("dblclick", onBodyDblclick, true);
   document.removeEventListener("keydown", onWasdKeydown);
+  document.removeEventListener("keydown", onGlobalSlash);
+  window.removeEventListener("resize", updateTableHeight);
+  jfResizeObserver?.disconnect();
   window.clearTimeout(jfPopoverTimer);
   cancelJfPopoverCloseFuse();
 });
@@ -859,9 +922,10 @@ function onWasdKeydown(e: KeyboardEvent) {
   const step = () => {
     switch (e.key.toLowerCase()) {
       case "w":
-        return window.scrollBy({ top: -120 });
+        // 2026-12-02 工作区化：页面本身不再滚动，纵滚目标是表格滚动框
+        return tableWrap.value?.scrollBy({ top: -120 });
       case "s":
-        return window.scrollBy({ top: 120 });
+        return tableWrap.value?.scrollBy({ top: 120 });
       case "a":
         return tableWrap.value?.scrollBy({ left: -180 });
       case "d":
@@ -872,6 +936,167 @@ function onWasdKeydown(e: KeyboardEvent) {
   };
   step();
 }
+
+// ── 工作区骨架（2026-12-02 P0，规格 Repos\JSON-TABLE-WORKSPACE-SPEC.md）——表格装进
+// 固定高度的滚动框：表头钉在框顶（CSS sticky）、工具栏留在框外常驻、页面本身不再滚动。
+// 高度按「视口 − 框顶 − 16」实时算（站点导航/日志面板/状态行都会改变框顶），下限 240px
+// ——窗口极矮时宁可让页面滚，也不把表格挤成一条缝。 ──
+const showBackToTop = ref(false);
+
+function onTableScroll() {
+  const wrap = tableWrap.value;
+  if (!wrap) return;
+  showBackToTop.value = wrap.scrollTop > 400;
+  syncOverlayScrollbarClass();
+  // 悬停弹层是 absolute + 文档坐标定位，锚点随内容移动后位置即失效——一滚就收，
+  // 比让它追着锚点跑更稳（弹层覆盖的是「看一眼」场景，不是「边滚边看」）
+  dismissJfPopover();
+}
+
+function scrollTableToTop() {
+  tableWrap.value?.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function updateTableHeight() {
+  const wrap = tableWrap.value;
+  if (!wrap) return;
+  const top = wrap.getBoundingClientRect().top;
+  // 底部留 40px：抵消 fieldset 与 .center 的下边距，否则整页会多出一条滚动
+  const height = Math.max(240, Math.min(window.innerHeight - top - 40, window.innerHeight - 120));
+  wrap.style.maxHeight = `${Math.round(height)}px`;
+  syncOverlayScrollbarClass();
+}
+
+/**
+ * 覆盖式滚动条（Firefox/Zen 默认形态）画在内容之上，会压过粘性表头右缘——给滚动框
+ * 留 12px 内边距避让；经典占位滚动条（offsetWidth − clientWidth > 0）本身不重叠，不加，
+ * 免得白留一条缝。溢出状态随文件/数据变化，滚动时也顺带重算（纯 class 切换，便宜）。
+ */
+function syncOverlayScrollbarClass() {
+  const wrap = tableWrap.value;
+  if (!wrap) return;
+  const overflowing = wrap.scrollHeight > wrap.clientHeight + 1;
+  const overlay = wrap.offsetWidth - wrap.clientWidth <= 1;
+  wrap.classList.toggle("mcmodder-jf-overlay-scroll", overflowing && overlay);
+}
+
+// 日志面板开合、状态行出现/消失、列集切换都会改变框顶或框内高度语义 → 重算
+watch([crawlLogOpen, crawlLogCollapsed, statusText, showAllColumns], () => {
+  void nextTick(updateTableHeight);
+});
+
+// ── 页内搜索（P1，2026-12-02，规格 §3）：跳转式，不改数据、不过滤行 ──
+const searchQuery = ref("");
+/** 命中行索引（升序）；空 = 无搜索 */
+const searchHits = ref<number[]>([]);
+/** 当前命中在 searchHits 里的下标；-1 = 尚未跳转 */
+const searchIndex = ref(-1);
+const searchInput = useTemplateRef("searchInput");
+/** 拼音匹配 opt-in（面板键 jfSearchPinyin，默认关；2026-12-02 用户裁定） */
+const searchPinyin = ref(props.parent.configRepository.getSettings("jfSearchPinyin") === true);
+const searchCountText = computed(() =>
+  searchQuery.value.trim()
+    ? `${searchHits.value.length ? searchIndex.value + 1 : 0}/${searchHits.value.length}`
+    : "",
+);
+const SEARCH_FIELDS: (keyof Item)[] = ["id", "name", "englishName", "registerName", "OredictList"];
+
+function rowMatchesQuery(row: Item, q: string) {
+  for (const key of SEARCH_FIELDS) {
+    const raw = row[key];
+    if (raw === undefined || raw === null || raw === "") continue;
+    const text = String(raw);
+    if (text.toLowerCase().includes(q)) return true;
+    if (searchPinyin.value && Pinyin.match(text, q)) return true;
+  }
+  return false;
+}
+
+function clearSearchMarks() {
+  document
+    .querySelectorAll(
+      "#mcmodder-jf-table .mcmodder-jf-hit, #mcmodder-jf-table .mcmodder-jf-hit-current",
+    )
+    .forEach((el) => el.classList.remove("mcmodder-jf-hit", "mcmodder-jf-hit-current"));
+}
+
+function runSearch() {
+  clearSearchMarks();
+  searchHits.value = [];
+  searchIndex.value = -1;
+  const q = searchQuery.value.trim().toLowerCase();
+  if (!q || !table.value) return;
+  const hits: number[] = [];
+  table.value.getAllData().forEach((row, i) => {
+    if (rowMatchesQuery(row, q)) hits.push(i);
+  });
+  searchHits.value = hits;
+  hits.forEach((i) => {
+    document
+      .querySelector(`#mcmodder-jf-table tbody tr[data-index="${i}"]`)
+      ?.classList.add("mcmodder-jf-hit");
+  });
+  if (hits.length) jumpToHit(0);
+}
+
+/** 跳转到第 target 个命中（循环）；行定位走 GenericTable.scrollTo——P0 起容器感知 */
+function jumpToHit(target: number) {
+  const n = searchHits.value.length;
+  if (!n) return;
+  searchIndex.value = ((target % n) + n) % n;
+  const index = searchHits.value[searchIndex.value]!;
+  table.value?.scrollTo(index);
+  document
+    .querySelectorAll("#mcmodder-jf-table .mcmodder-jf-hit-current")
+    .forEach((el) => el.classList.remove("mcmodder-jf-hit-current"));
+  document
+    .querySelector(`#mcmodder-jf-table tbody tr[data-index="${index}"]`)
+    ?.classList.add("mcmodder-jf-hit-current");
+}
+
+function onSearchInput(e: Event) {
+  searchQuery.value = (e.target as HTMLInputElement).value;
+  runSearch();
+}
+
+function onSearchKeydown(e: KeyboardEvent) {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    if (searchHits.value.length) jumpToHit(searchIndex.value + (e.shiftKey ? -1 : 1));
+  } else if (e.key === "Escape") {
+    e.preventDefault();
+    resetSearch();
+    searchInput.value?.blur();
+  }
+}
+
+function resetSearch() {
+  searchQuery.value = "";
+  searchHits.value = [];
+  searchIndex.value = -1;
+  clearSearchMarks();
+}
+
+/** 全局 `/` 聚焦搜索框：焦点在可编辑元素 / 弹窗打开时不劫持（快捷键纪律同 WASD） */
+function onGlobalSlash(e: KeyboardEvent) {
+  if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+  const target = e.target as HTMLElement | null;
+  if (
+    target &&
+    (target.tagName === "INPUT" ||
+      target.tagName === "TEXTAREA" ||
+      target.tagName === "SELECT" ||
+      target.isContentEditable)
+  ) {
+    return;
+  }
+  if (document.querySelector(".swal2-container")) return;
+  e.preventDefault();
+  searchInput.value?.focus();
+}
+
+// 换文件 / 换列集（重挂载）后搜索状态与高亮都失效，统一复位
+watch([activeFileName, showAllColumns], () => resetSearch());
 
 function oredictBadgeHTML(entry: string) {
   return `<a class="mcmodder-jf-oredict mcmodder-monospace" target="_blank" href="${Utils.getOredictURL(entry)}">${Utils.escapeHTML(entry)}</a>`;
@@ -1100,8 +1325,13 @@ const editConfigs: EditOptionsInitializer<Item> = {
 /* 布局类零配色：mcmodder-jf-* 只承载间距/对齐/宽度；颜色继承站点词汇与 base.css
    夜间表（规格 §5.3）。表格行观感逐字继承 VersionHelper 的 #mcmodder-version-menu
    段，实例 id 换为本表。 */
+/* 工作区骨架（2026-12-02 P0）：frame 提供定位上下文（回顶部钮不随内容滚走），
+   wrap 同时承担纵横两向滚动；高度由 JS 按视口写入 inline max-height（见 updateTableHeight）。 */
+.mcmodder-jf-table-frame {
+  position: relative;
+}
 .mcmodder-jf-table-wrap {
-  overflow-x: auto;
+  overflow: auto;
 }
 .mcmodder-jf-table-wrap table {
   width: 100%;
@@ -1109,10 +1339,121 @@ const editConfigs: EditOptionsInitializer<Item> = {
      （auto 布局下 td 的 max-width 被 Firefox 无视，长注册名/徽标链曾撑爆整表） */
   table-layout: fixed;
 }
-/* 中文表头（元数据/最大堆叠/最大耐久）列窄时不允许逐字竖排 */
+/* base.css 给 .mcmodder-table 的 overflow:hidden 会让 Chromium 把 sticky 表头钉在
+   表格自身（不随外层滚动框生效，双引擎实测）——JSON 表改为 visible，作用域限定本表 */
+#mcmodder-jf-table table.mcmodder-table {
+  overflow: visible;
+}
+/* 中文表头（元数据/最大堆叠/最大耐久）列窄时不允许逐字竖排；表头钉在滚动框顶部。
+   底色必须不透明（2026-12-02 用户裁定优先可读性）——行滚到表头下不会透出；
+   collapse 布局下 sticky 表头的下边框会被滚走，用内阴影替代 */
 #mcmodder-jf-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  /* 表头垫到与行高齐平（约 44px）：行高 45px > 表头高度时，被遮住的行会在表头
+     下缘露出半截文字，看起来像「双表头」——表头与行高齐平后只露行底边 */
+  padding: 12px 8px;
   white-space: nowrap;
   overflow: hidden;
+  background: var(--mcmodder-color-background, #fff);
+  box-shadow: inset 0 -1px 0 var(--mcmodder-color-background-dark3, #ccc);
+}
+/* 回顶部：框内右下浮动（工具栏塞不下，2026-12-02 用户裁定），滚动超过 400px 才出现 */
+.mcmodder-jf-topbtn {
+  position: absolute;
+  right: 18px;
+  bottom: 16px;
+  z-index: 4;
+  padding: 5px 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--mcmodder-color-accent, #4a90d9);
+  background: var(--mcmodder-color-background, #fff);
+  border: 1px solid var(--mcmodder-color-background-dark3, #ccc);
+  border-radius: 4px;
+  box-shadow: 0 1px 4px var(--mcmodder-color-box-shadow, rgba(0, 0, 0, 0.25));
+  cursor: pointer;
+  opacity: 0.9;
+}
+.mcmodder-jf-topbtn:hover {
+  opacity: 1;
+}
+/* 新自绘控件（搜索跳转钮 / 回顶部钮）的焦点描边反制：站点层有 :focus outline 5px auto，
+   Firefox 渲染成锯齿点线（2026-12-02 用户报告「又打地鼠」）——鼠标点击无描边，
+   键盘焦点保留 1px 主题色框（与工具栏平钮同一套契约，见 .mcmodder-jf-btn） */
+.mcmodder-jf-search-nav:focus,
+.mcmodder-jf-topbtn:focus {
+  outline: none !important;
+}
+.mcmodder-jf-search-nav:focus-visible,
+.mcmodder-jf-topbtn:focus-visible {
+  outline: 1px solid var(--mcmodder-color-primary) !important;
+  outline-offset: 1px;
+}
+/* 页内搜索（P1）：自绘输入框（不套站点 .form-control，夜间可控）+ 命中计数；
+   命中行两档底色——全部命中淡、当前命中深（只影响显示，不动数据） */
+.mcmodder-jf-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mcmodder-jf-search-input {
+  width: 210px;
+  padding: 4px 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--mcmodder-color-background-dark3, #ccc);
+  border-radius: 3px;
+  outline: none;
+}
+.mcmodder-jf-search-input:focus {
+  border-color: var(--mcmodder-color-primary, #4a90d9);
+}
+.mcmodder-jf-search-input.invalid {
+  border-color: var(--mcmodder-color-danger, #d9534f);
+}
+.mcmodder-jf-search-count {
+  min-width: 34px;
+  font-size: 12px;
+  opacity: 0.7;
+  white-space: nowrap;
+}
+/* 命中跳转钮：把「Enter 轮转」这条隐藏机制显性化（2026-12-02 用户反馈「靠猜」） */
+.mcmodder-jf-search-nav {
+  padding: 1px 7px 3px;
+  font-size: 13px;
+  line-height: 1;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--mcmodder-color-background-dark3, #ccc);
+  border-radius: 3px;
+  cursor: pointer;
+  opacity: 0.85;
+}
+.mcmodder-jf-search-nav:hover {
+  opacity: 1;
+  border-color: var(--mcmodder-color-primary, #4a90d9);
+}
+/* 覆盖式滚动条避让（见 syncOverlayScrollbarClass）：只在实际溢出且滚动条不占位时生效 */
+.mcmodder-jf-table-wrap.mcmodder-jf-overlay-scroll {
+  padding-right: 12px;
+}
+/* 工作区页级收紧（仅 /json，标记由 JsonHelperInit 加到 <html>）：站点给面包屑留了
+   64px 上边距、页脚又把页面撑出视口——收紧后整页正好一屏，滚动全部收进表格框 */
+html.mcmodder-json-page .common-nav {
+  margin-top: 12px;
+}
+html.mcmodder-json-page footer {
+  display: none;
+}
+#mcmodder-jf-table tbody tr.mcmodder-jf-hit td {
+  background-color: var(--mcmodder-color-primary-transparent1, rgba(74, 144, 217, 0.12));
+}
+#mcmodder-jf-table tbody tr.mcmodder-jf-hit-current td {
+  background-color: var(--mcmodder-color-primary-transparent2, rgba(74, 144, 217, 0.3));
 }
 #mcmodder-jf-table tbody td {
   padding: 6px 8px;

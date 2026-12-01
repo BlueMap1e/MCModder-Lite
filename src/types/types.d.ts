@@ -153,6 +153,8 @@ interface Settings {
   jfCellTruncate: boolean;
   /** JSON 管理 /json 页 WASD 滚动（W/S 页面纵滚、A/D 表格横滚；面板键可关） */
   jfWasdScroll: boolean;
+  /** JSON 管理页内搜索是否额外按拼音匹配（opt-in，面板键；2026-12-02 用户裁定缺省关） */
+  jfSearchPinyin: boolean;
   sandboxSidebarRemoval: boolean;
   customFont: 0 | 1 | 2 | 3;
   disableGradient: boolean;

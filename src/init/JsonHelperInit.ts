@@ -28,6 +28,9 @@ export class JsonHelperInit extends Init {
     document.title = "JSON导入辅助";
     $(".common-nav .item").html("JSON导入辅助");
     $(".search-frame, .eat-frame, .info-frame").remove();
+    // 工作区标记（2026-12-02）：/json 是工具页而非文章页——收紧站点面包屑上方留白
+    // 并移除页脚，让页面正好一屏（滚动全部收进表格滚动框；HTML 标记 + 组件内 scoped CSS）
+    document.documentElement.classList.add("mcmodder-json-page");
     const container = document.createElement("div");
     document.querySelector(".center")?.appendChild(container);
     if (this.configs.getSettings("enableJsonHelper")) {

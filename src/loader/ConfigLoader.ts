@@ -732,6 +732,15 @@ export const settings = [
             value: false,
             visible: (ctx) => ctx.configs.getSettings("enableJsonHelper"),
           },
+          {
+            id: "jfSearchPinyin",
+            title: "搜索支持拼音",
+            description:
+              "JSON 管理表格的页内搜索额外按拼音匹配名称与注册名（全拼或首字母，如 liangzi / lz），中文名不必切输入法。开启后每次输入要遍历整表，超大文件会略慢；默认关闭。",
+            type: "checkbox",
+            value: false,
+            visible: (ctx) => ctx.configs.getSettings("enableJsonHelper"),
+          },
         ],
       },
       {

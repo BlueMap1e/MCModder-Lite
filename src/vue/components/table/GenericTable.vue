@@ -363,6 +363,22 @@ function searchData(key: keyof T | null, value: unknown) {
 
 /** 把窗口平滑滚动到指定行：以该行在页面中的位置减去半屏高度定位（行大致居中） */
 function scrollTo(index: number) {
+  const container = props.scrollContainer;
+  const row = container
+    ? getTbody()?.querySelector<HTMLElement>(`:scope > tr[data-index="${index}"]`)
+    : null;
+  // 容器模式（2026-12-02 JSON 工作区）：在容器内把目标行居中，不动整页
+  if (container && row) {
+    const rowRect = row.getBoundingClientRect();
+    const boxRect = container.getBoundingClientRect();
+    const top =
+      container.scrollTop +
+      rowRect.top -
+      boxRect.top -
+      (container.clientHeight - rowRect.height) / 2;
+    container.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    return;
+  }
   $("html")
     .get(0)
     .scrollTo({
