@@ -931,16 +931,22 @@ function relationDisplay(_unit: unknown, row: Partial<Item>) {
 
 /** 矿物词典徽标：仅识别方括号包裹的旧形态（"c:a,c:b" 直出文本，上游同款）。
  *  两档展示：精简（默认）= 首枚 + 「+n」，余量悬停弹层；全显 = 全条目直出。
- *  徽标原子化（折行只在徽标之间）由 .mcmodder-jf-oredict 的 CSS 承担。 */
+ *  每个徽标包成 `.mcmodder-jf-oredict-unit`：单元整体换行（全显档多枚之间可折行），
+ *  徽标内部永不折行、超宽走省略号——2026-12-02 用户反馈「更多列下「+n」独占一行、
+ *  长词条被逐字切碎」，布局契约由该单元的 CSS 承担。 */
+function oredictUnitHTML(inner: string) {
+  return `<span class="mcmodder-jf-oredict-unit">${inner}</span>`;
+}
+
 function oredictBadges(data: string | undefined) {
   if (!data || data.charAt(0) !== "[") return data || EMPTY_MARK;
   const entries = parseOredictEntries(data);
   if (oredictFull.value || entries.length <= 1) {
-    return entries.map(oredictBadgeHTML).join("");
+    return entries.map((entry) => oredictUnitHTML(oredictBadgeHTML(entry))).join("");
   }
-  return (
+  return oredictUnitHTML(
     oredictBadgeHTML(entries[0]) +
-    `<span class="mcmodder-jf-oredict-more">+${entries.length - 1}</span>`
+      `<span class="mcmodder-jf-oredict-more">+${entries.length - 1}</span>`,
   );
 }
 
@@ -988,11 +994,17 @@ function resolveJfPopoverContent(td: HTMLElement): "oredict" | "text" | null {
   const data = table.value!.getRowData(index)?.content;
   if (!data) return null;
   if (td.dataset.key === "OredictList") {
-    if (oredictFull.value) return null; // 全显档条目全部可见
     const raw = data.OredictList;
     if (typeof raw !== "string" || raw.charAt(0) !== "[") return null;
     const entries = parseOredictEntries(raw);
-    if (entries.length <= 1) return null; // 无折叠余量
+    if (!entries.length) return null;
+    // 两路触发共用同一弹层：① 精简档的折叠余量（>1 条）；② 真截断——单条目长词条，
+    // 或全显档里某个徽标被省略号裁掉（2026-12-02 徽标单元化后新增的形态）
+    const folded = !oredictFull.value && entries.length > 1;
+    const clipped = [...td.querySelectorAll<HTMLElement>("a.mcmodder-jf-oredict")].some(
+      (a) => a.scrollWidth > a.clientWidth + 1,
+    );
+    if (!folded && !clipped) return null;
     jfPopoverEntries.value = entries;
     jfPopoverKind.value = "oredict";
     return "oredict";
@@ -1301,15 +1313,34 @@ const editConfigs: EditOptionsInitializer<Item> = {
   padding: 24px;
   text-align: center;
 }
-/* 徽标原子化（2026-11-29 上限全抬的配套形态）：inline-block 让折行只发生在徽标
-   之间——单枚徽标整块退到下一行；仅当它独自超出列宽时内部文本才按普通断点折行，
-   overflow-wrap:anywhere 兜住无断点的超长词条 */
-.mcmodder-jf-oredict {
-  display: inline-block;
-  overflow-wrap: anywhere;
+/* 徽标单元（2026-12-02 用户反馈两则：更多列下「+n」独占一行、长词条被逐字切碎）：
+   每个徽标（精简档含「+n」计数片）包成 inline-flex 单元——单元整体换行，徽标内部
+   永不折行、超宽走省略号；max-width:100% 让超长词条收在格内。仅当单元整体也排不下
+   时才换行，绝不会出现「+n」被挤到下一行的形态。看全走悬停弹层（见
+   resolveJfPopoverContent：折叠余量与真截断两种情形共用同一弹层）。 */
+.mcmodder-jf-oredict-unit {
+  display: inline-flex;
+  align-items: baseline;
+  max-width: 100%;
+  gap: 2px;
   margin-right: 4px;
 }
-/* 精简档「+n」计数片：纯信息提示（余量经悬停弹层展开，片本身无交互无 title） */
+.mcmodder-jf-oredict-unit > .mcmodder-jf-oredict {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  margin-right: 0;
+}
+/* 精简档「+n」计数片：纯信息提示（余量经悬停弹层展开，片本身无交互无 title）；
+   单元内不收缩、不换行，恒跟在当前徽标后 */
+.mcmodder-jf-oredict-unit > .mcmodder-jf-oredict-more {
+  flex: none;
+  white-space: nowrap;
+  margin-left: 0;
+}
 .mcmodder-jf-oredict-more {
   opacity: 0.7;
   margin-left: 2px;
@@ -1433,7 +1464,8 @@ html.dark .mcmodder-jf-crawl input.form-control:focus {
   outline: 1px solid var(--mcmodder-color-primary) !important;
   outline-offset: 1px;
 }
-/* 矿词弹层内容：全量条目纵排链接，超高滚动（宿主限高 320） */
+/* 矿词弹层内容：全量条目纵排链接，超高滚动（宿主限高 320）；长词条在弹层内可折行，
+   不撑破 220px 下限宽度 */
 .mcmodder-jf-oredict-popover {
   display: flex;
   flex-direction: column;
@@ -1442,6 +1474,10 @@ html.dark .mcmodder-jf-crawl input.form-control:focus {
   padding: 8px;
   min-width: 220px;
   overflow-y: auto;
+}
+.mcmodder-jf-oredict-popover a.mcmodder-jf-oredict {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 /* 文本弹层：截断格的完整值（更多列窄列/窄窗标准列的省略号格悬停浮出） */
 .mcmodder-jf-text-popover {
