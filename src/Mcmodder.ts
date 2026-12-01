@@ -442,8 +442,6 @@ export class Mcmodder {
     }
   }
 
-  static readonly URL_JSON_POST = "https://bbs.mcmod.cn/forum.php?mod=viewthread&tid=1281";
-
   updateScreenAttachedFrame(node: HTMLElement) {
     const parent = node.parentElement;
     if (!parent) return;

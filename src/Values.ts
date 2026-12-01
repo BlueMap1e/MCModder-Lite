@@ -133,8 +133,6 @@ export class Values {
   } as const;
 
   // ─── JSON 导入辅助 ───
-  /** 资料收纳帖：批量添加资料 JSON 的官方集散地（物品线的导入源之一） */
-  static readonly URL_JSON_POST = "https://bbs.mcmod.cn/forum.php?mod=viewthread&tid=1281";
   /** JSON 导入辅助允许从抓取数据写入的物品字段白名单 */
   static readonly importableKeys: (keyof Item)[] = [
     "name",
