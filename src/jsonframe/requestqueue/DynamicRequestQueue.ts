@@ -51,12 +51,14 @@ export abstract class DynamicRequestQueue extends RequestQueue {
       // 追加而非按下标写入：动态队列的 `queue` 只有一个槽位，下标失去意义
       this.execution.results.push(result.value);
     }
-    const nextRequest = this.getNextRequest(result);
+    // 终止期（偏离⑰）：不再问下一发（扫描就地收场），且不清尾备份——abort() 写的
+    // 终断点是接跑凭据
+    const nextRequest = this.aborted ? null : this.getNextRequest(result);
     if (nextRequest) {
       // 窗口只前进一格，基类随即按同一节奏派发下一个
       this.execution.progress = 0;
       this.execution.queue[0] = nextRequest;
-    } else {
+    } else if (!this.aborted) {
       this.backupManager.clear();
     }
     if (canRestore) {

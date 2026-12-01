@@ -61,6 +61,9 @@ export interface ModImportOptions {
   /** 队列阶段回调（推断/详查段的进出）：GUI 据此显隐暂停钮——STEP 0/1 与 geticon
    *  段无队列（短促/自有并发循环，无暂停钩子），钮在场即可真暂停（诚实 UI） */
   onQueuePhase?: (active: boolean) => void;
+  /** 终止询问（偏离⑰）：GUI 的「终止」钮置位后，编排层在段边界/分支循环/图标循环
+   *  就地收场——不落盘、队列侧的终断点备份保留供接跑 */
+  shouldAbort?: () => boolean;
   /** 存盘防重的现有文件名表（GUI 的 selectionList） */
   existingFileNames: string[];
 }
@@ -155,6 +158,7 @@ async function getItemListByClass(
   deps: CrawlDeps,
   config: ItemJsonFrameConfig,
   logger: Logger,
+  shouldAbort?: () => boolean,
 ): Promise<ItemList> {
   const classID = config.classID;
   const typeID = config.typeID;
@@ -193,6 +197,8 @@ async function getItemListByClass(
   // 标记只发生一次。
   const marks = { jump: new Set<number>(), general: new Set<number>() };
   for (let i = 0; i < branchList.length; i++) {
+    // 偏离⑰：分支边界响应终止（整段就地收场，后续段由编排层边界拦截）
+    if (shouldAbort?.()) return itemList;
     logger.log(`展开分支 [${branchList[i]}] ${branchNameList[i] || "默认分支"}`);
     await getItemListFromPage(
       deps,
@@ -202,6 +208,7 @@ async function getItemListByClass(
       config,
       logger,
       marks,
+      shouldAbort,
     );
     logger.log(`展开分支 [${branchList[i]}] ${branchNameList[i] || "默认分支"} 完成`);
   }
@@ -226,14 +233,17 @@ async function getItemListFromPage(
   config: ItemJsonFrameConfig,
   logger: Logger,
   marks: { jump: Set<number>; general: Set<number> },
+  shouldAbort?: () => boolean,
 ): Promise<void> {
   let repeatedData: Item | undefined;
+  if (shouldAbort?.()) return;
   const resp = await deps.network.createRequest({ url: url, method: "GET" }, "从资料列表获取资料");
   if (!resp.responseXML) return;
   const doc = $(resp.responseXML);
   const table = doc.find(".item-list-table");
   let s: JQuery;
   for (const _c of table.find(".item-list-type-right li").toArray()) {
+    if (shouldAbort?.()) return;
     let c = $(_c);
     const itemID = Utils.abstractIDFromURL(c.find("a").last().attr("href") ?? "", "item");
 
@@ -244,7 +254,16 @@ async function getItemListFromPage(
         categoryURL.split(`${config.classID}-${config.typeID}-`)[1].slice(0, -5),
       );
       logger.log(`展开分类 ${categoryID}`);
-      await getItemListFromPage(deps, categoryURL, itemList, branchName, config, logger, marks);
+      await getItemListFromPage(
+        deps,
+        categoryURL,
+        itemList,
+        branchName,
+        config,
+        logger,
+        marks,
+        shouldAbort,
+      );
       logger.log(`展开分类 ${categoryID} 完成`);
     }
 
@@ -367,9 +386,10 @@ export async function appendImageDataToItemList(
   itemList: ItemList,
   logger: Logger,
   maxConcurrent = 6,
+  shouldAbort?: () => boolean,
 ): Promise<ItemList> {
-  const blobs32x = await getImageBlobByItemList(itemList, 32, logger, maxConcurrent);
-  const blobs128x = await getImageBlobByItemList(itemList, 128, logger, maxConcurrent);
+  const blobs32x = await getImageBlobByItemList(itemList, 32, logger, maxConcurrent, shouldAbort);
+  const blobs128x = await getImageBlobByItemList(itemList, 128, logger, maxConcurrent, shouldAbort);
   for (let i = 0; i < itemList.length; i++) {
     if (blobs32x[i]) itemList[i].smallIcon = await Utils.blob2Base64(blobs32x[i]);
     if (blobs128x[i]) itemList[i].largeIcon = await Utils.blob2Base64(blobs128x[i]);
@@ -382,11 +402,14 @@ async function getImageBlobByItemList(
   width: 32 | 128,
   logger: Logger,
   maxConcurrent = 6,
+  shouldAbort?: () => boolean,
 ): Promise<Blob[]> {
   const results: Blob[] = new Array(itemList.length);
   const running = new Set<Promise<void>>();
   let i = 0;
   while (i < itemList.length) {
+    // 偏离⑰：图标循环响应终止（在飞收完即止，缺图标项留空）
+    if (shouldAbort?.()) break;
     // 偏离 ②：跳过时推进游标（上游 continue 不推进，真触发即死循环；正常流程图标恒空、不进此支）
     if (itemList[i].smallIcon && itemList[i].largeIcon) {
       results[i] = null as unknown as Blob;
@@ -438,6 +461,9 @@ export async function runModImport(
   opts: ModImportOptions,
 ): Promise<ModImportOutcome | null> {
   const { config, logger } = opts;
+  const shouldAbort = opts.shouldAbort;
+  const abortNotice = () =>
+    logger.warn("任务已终止（用户中止）：未保存文件；已有断点备份保留，同模组同档执行可接跑。");
   // STEP 0: 前置数据收集
   const overview = await fetchClassOverview(deps, config.classID, logger);
   if (!overview) {
@@ -448,6 +474,11 @@ export async function runModImport(
         ? "这里除了屏幕前的 Homo 以外啥都木有..."
         : "这里啥都木有...",
     );
+    return null;
+  }
+
+  if (shouldAbort?.()) {
+    abortNotice();
     return null;
   }
 
@@ -493,9 +524,13 @@ export async function runModImport(
   // STEP 1: 初步获取所有物品的基础信息（上游语义：推断/详查任一断点在案即跳过重抓——
   // 续跑的 itemList 整份挂在备份现场里，与本次传入值无关）
   if (!inferResume && !detailedResume) {
-    itemList = await getItemListByClass(deps, config, logger);
+    itemList = await getItemListByClass(deps, config, logger, shouldAbort);
     // STEP 1.5: 似乎仍然会出现重复 ID 资料，在这加个去重
     itemList = [...new Map(itemList.map((item) => [item.id, item])).values()];
+  }
+  if (shouldAbort?.()) {
+    abortNotice();
+    return null;
   }
 
   // STEP 2 (可选): 推断档（InferItemListRequestQueue，区间双向交替探隐藏资料）。
@@ -510,6 +545,11 @@ export async function runModImport(
     }
   }
 
+  if (shouldAbort?.()) {
+    abortNotice();
+    return null;
+  }
+
   // STEP 3 (可选): 编辑页详查 / 图标下载
   if (config.getall) {
     opts.onQueuePhase?.(true);
@@ -519,7 +559,11 @@ export async function runModImport(
       opts.onQueuePhase?.(false);
     }
   } else if (config.geticon) {
-    itemList = await appendImageDataToItemList(itemList, logger);
+    itemList = await appendImageDataToItemList(itemList, logger, 6, shouldAbort);
+  }
+  if (shouldAbort?.()) {
+    abortNotice();
+    return null;
   }
 
   // STEP 4: 保存结果，任务结束

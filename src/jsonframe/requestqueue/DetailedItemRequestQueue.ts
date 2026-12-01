@@ -71,9 +71,11 @@ export class DetailedItemListRequestQueue extends RequestQueue {
     // 偏离⑮同族加固（推断档跨任务串号 bug 的详查面，见 InferRequestQueue.run 注）：
     // 清掉上一任务的活现场——详查的 fresh 路径 execute() 会整体重建 execution（无推断
     // 档「读旧现场」的读取点），但异常退出遗留的忙态/旧结果仍可能让尾部合并吃旧数据；
-    // 清场 + 守卫让它和推断档一样「要么干净跑、要么响亮报错」。
+    // 清场 + 守卫让它和推断档一样「要么干净跑、要么响亮报错」。偏离⑰：终止标记同属
+    // 任务边界，一并重置。
     this.execution = undefined;
     this.results = undefined;
+    this.aborted = false;
     if (this.backupManager.hasBackup()) {
       // 续跑：`execution.itemList` 来自备份，与调用方传进来的这份未必是同一批数据
       await this.executeBackup();
@@ -130,7 +132,8 @@ export class DetailedItemListRequestQueue extends RequestQueue {
       this.execution!.itemList[i] = Object.assign(this.execution!.itemList[i], parsed);
     }
     this.logger.log("获取资料详细信息 完成");
-    this.backupManager.clear();
+    // 终止期不清尾备份：abort() 写的终断点是接跑凭据（偏离⑰）
+    if (!this.aborted) this.backupManager.clear();
     return this.execution!.itemList;
   }
 }

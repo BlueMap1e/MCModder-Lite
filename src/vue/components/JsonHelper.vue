@@ -17,7 +17,19 @@
           style="display: none"
           @change="onImportFile"
         />
-        <button class="mcmodder-jf-btn" type="button" @click="onCrawlClick">从模组导入</button>
+        <button
+          class="mcmodder-jf-btn"
+          type="button"
+          :disabled="crawlRunning"
+          :title="
+            crawlRunning
+              ? '爬取任务进行中——可在日志区「终止」或等待完成'
+              : '按模组抓取百科资料，生成 JSON 文件'
+          "
+          @click="onCrawlClick"
+        >
+          从模组导入
+        </button>
         <button class="mcmodder-jf-btn" type="button" @click="onNewFile">新建文件</button>
         <button class="mcmodder-jf-btn" type="button" :disabled="!activeFileName" @click="onSave">
           保存修改
@@ -88,6 +100,15 @@
             @click="toggleCrawlPause"
           >
             {{ crawlPaused ? "继续" : "暂停" }}
+          </button>
+          <button
+            v-if="crawlRunning"
+            class="mcmodder-jf-btn"
+            type="button"
+            title="终止当前任务：不保存文件，已有进度写入断点备份（同模组同档位执行可接跑）"
+            @click="onCrawlAbort"
+          >
+            终止
           </button>
           <template v-else>
             <button
@@ -323,6 +344,8 @@ const crawlPaused = ref(false);
 /** 队列阶段（推断/详查段）在跑：暂停钮只在该阶段渲染——STEP 0/1 与 geticon 段无
  *  队列、无暂停钩子（上游同款），钮不在场 = 不许诺暂停不了的阶段（诚实 UI） */
 const crawlQueuePhase = ref(false);
+/** 终止请求（偏离⑰）：编排层 shouldAbort 的信号源，startCrawl 每轮重置 */
+const crawlAbortRequested = ref(false);
 /** 日志面板三态：open（面板存在与否）/ collapsed（折叠态，破「占位 vs 消失」二选一） */
 const crawlLogOpen = ref(false);
 const crawlLogCollapsed = ref(false);
@@ -409,6 +432,17 @@ function toggleCrawlPause() {
   }
   // 暂停态反馈走日志区头部提示（crawlRunning 提示文案随 crawlPaused 翻转），
   // 状态行留给任务结果——单一反馈通道各司其职
+}
+
+/** 终止当前任务（偏离⑰）：置位编排层 shouldAbort + 放行运行中队列（就地写终断点
+ *  备份、排队请求哨兵弃单）。无确认弹窗——终止的代价只是任务停住，进度有断点备份
+ *  兜底、可同模组同档接跑，按钮 title 已承载说明（破坏性动作警告属按钮自身）。 */
+function onCrawlAbort() {
+  if (!crawlRunning.value) return;
+  crawlAbortRequested.value = true;
+  [inferQueue, detailedQueue].forEach((q) => {
+    if (!q.isIdle) q.abort();
+  });
 }
 
 /** 向导：模组 ID + 类型 ID + 三档可选；有断点备份时附丢弃入口（继续 = 同 ID + 同档重跑）。
@@ -519,6 +553,7 @@ async function startCrawl(form: {
   crawlRunning.value = true;
   crawlPaused.value = false;
   crawlQueuePhase.value = false;
+  crawlAbortRequested.value = false;
   crawlLogOpen.value = true;
   crawlLogCollapsed.value = false;
   const startTime = Date.now();
@@ -539,6 +574,7 @@ async function startCrawl(form: {
         crawlQueuePhase.value = active;
         if (!active) crawlPaused.value = false;
       },
+      shouldAbort: () => crawlAbortRequested.value,
       existingFileNames: selectionList.value,
     });
     if (outcome) {
@@ -548,6 +584,8 @@ async function startCrawl(form: {
       setStatus(
         `已导入 ${outcome.fileName}（${outcome.itemList.length} 行；模组页标注 ${outcome.maxNumber} 条，差值核对见日志）。`,
       );
+    } else if (crawlAbortRequested.value) {
+      setStatus("爬取任务已终止：未保存文件（如有断点备份，同模组同档位执行可接跑）。");
     }
   } catch (error) {
     crawlLogger.fatal(String(error));

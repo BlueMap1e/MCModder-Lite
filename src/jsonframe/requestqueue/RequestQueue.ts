@@ -38,6 +38,19 @@ export abstract class RequestQueue {
   /** 每派发多少个请求做一次现场备份（静态队列按 `progress` 计，动态队列按成功数计） */
   static BACKUP_FREQUENCY = 50;
 
+  /** 终止哨兵响应（偏离⑰）：排队中的请求在终止后以此 resolve，收账侧静默弃单 */
+  static ABORTED_RESPONSE: GmResponseEvent<"text", unknown> = {
+    status: -1,
+    statusText: "aborted",
+    readyState: 4,
+    response: "",
+    responseText: "",
+    responseXML: null,
+    responseHeaders: "",
+    finalUrl: "",
+    context: undefined,
+  };
+
   /** 宿主上下文：发包通道 / hostname / 解析钩子 / 计时原语 / 备份存储 */
   ctx: RequestQueueContext;
   /** 本队列的标识，同时决定备份的存储键（`${id}_backup`） */
@@ -52,6 +65,13 @@ export abstract class RequestQueue {
   queue: RequestList = [];
   /** 是否处于暂停态（`run()` 中调用不会立即生效，只挡住后续派发） */
   isPaused = false;
+  /**
+   * 终止标记（偏离⑰，2026-12-01 真机报告：暂停后任务无限期挂起、入口按钮无声假死
+   * ——⑩ 把暂停修成真暂停后，缺一个不刷新页面就结束任务的手段）。`abort()` 置位：
+   * 放行暂停等待、在飞请求收完即止、排队请求以哨兵响应静默弃单、就地写终断点备份
+   * （可同模组同档接跑）；调度循环见标记即收场，`run()` 不清尾备份。
+   */
+  aborted = false;
   /** 是否空闲：`false` 表示从启动到全部完成的整个周期内都算忙（外部据此禁用按钮） */
   isIdle = true;
   /** 备份的读写门面（落到 GM 存储的 `mcmodderBackup` 下） */
@@ -120,7 +140,8 @@ export abstract class RequestQueue {
     this.logger.success("读取到先前的备份，请求队列已重启。");
     // 从备份恢复时跳过「建现场 / 检查队列」那段初始化，直接消费已有现场
     await this.execute(true);
-    this.backupManager.clear();
+    // 终止期不清尾备份：abort() 写的终断点是接跑凭据（偏离⑰）
+    if (!this.aborted) this.backupManager.clear();
   }
 
   /**
@@ -150,7 +171,7 @@ export abstract class RequestQueue {
    */
   protected pausing(): Promise<void> {
     const poll = (): Promise<void> =>
-      this.isPaused ? this.ctx.sleep(1000).then(poll) : Promise.resolve();
+      this.isPaused && !this.aborted ? this.ctx.sleep(1000).then(poll) : Promise.resolve();
     return poll();
   }
 
@@ -189,10 +210,20 @@ export abstract class RequestQueue {
     };
     const promise = new Promise<GmResponseEvent<"text", unknown>>((resolve) => {
       // 暂停等待在 pausing() 钩子里（偏离⑩，见其注释）：promise 此刻已登记进 running，
-      // 并发闸把停車场计入，主循环不会因 progress 烧完而提前收账
+      // 并发闸把停車场计入，主循环不会因 progress 烧完而提前收账。
+      // 终止（偏离⑰）：暂停等待与间隔等待的出口都查 aborted——命中即以哨兵响应
+      // resolve（收账侧静默弃单，不打错误行、不触发退避重试），绝不真发请求。
       void this.pausing().then(() => {
+        if (this.aborted) {
+          resolve(RequestQueue.ABORTED_RESPONSE);
+          return;
+        }
         // 真正的限速靠这里的计时原语加上网络层 createRequest 内部的全局间隔
         this.ctx.schedule(() => {
+          if (this.aborted) {
+            resolve(RequestQueue.ABORTED_RESPONSE);
+            return;
+          }
           const start = this.ctx.now();
           // 分类钩子挂在成功支路上；rejection（如排队超限）原样穿透给下方 .catch
           resolve(
@@ -205,6 +236,10 @@ export abstract class RequestQueue {
       });
     })
       .then((resp) => {
+        // 终止期：哨兵或在飞响应一律静默弃单（进度已随终断点备份落盘）
+        if (this.aborted) {
+          return result;
+        }
         if (resp.status === 200 || resp.status === 301) {
           result.success = true;
           result.value = this.onCallback(resp, index, this.execution!.queue);
@@ -228,6 +263,9 @@ export abstract class RequestQueue {
       })
       .catch((err) => {
         // 网络无法连接
+        if (this.aborted) {
+          return result;
+        }
         if (err instanceof TypeError) {
           // 断网类错误：同样退避 30 倍后重发
           console.error(err);
@@ -313,8 +351,9 @@ export abstract class RequestQueue {
     }
     if (!this.execution || this.running === undefined) return;
     const requestLength = this.execution.queue.length;
-    // 派发条件与结束条件是两个「或」：队列派完 ≠ 结束，在飞的还得等回来
-    while (this.execution.progress < requestLength || this.running.size) {
+    // 派发条件与结束条件是两个「或」：队列派完 ≠ 结束，在飞的还得等回来；
+    // 终止标记置位即收场（在飞/停車按哨兵路径排空）
+    while ((this.execution.progress < requestLength || this.running.size) && !this.aborted) {
       if (this.running.size < this.maxConcurrent && this.execution.progress < requestLength) {
         const index = this.execution.progress;
         const request = this.execution.queue[index];
@@ -351,6 +390,18 @@ export abstract class RequestQueue {
   /** 取最终结果（仅在 {@link execute} 全部结束后有值），下标与 `queue` 对齐，失败的项为空洞 */
   getResult() {
     return this.results;
+  }
+
+  /**
+   * 用户终止（偏离⑰）：置终止标记；运行中即刻写终断点备份（下次同模组同档从断点
+   * 接跑）、解除暂停让停車请求走哨兵弃单路径；空闲队列只置标记（跨阶段终止——
+   * 未开工的段由编排层 shouldAbort 门控拦截，不打「空闲无法备份」噪声）。
+   */
+  abort() {
+    this.aborted = true;
+    if (this.isIdle) return;
+    this.isPaused = false;
+    this.tryBackup();
   }
 
   /** 暂停：只挡住尚未派发的请求，在飞的不受影响 */

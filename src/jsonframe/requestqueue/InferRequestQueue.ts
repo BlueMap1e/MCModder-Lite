@@ -81,8 +81,10 @@ export class InferItemListRequestQueue extends DynamicRequestQueue {
     // 空转、execute 不启动，尾部 concat 的也是上一任务的 itemList，产物 = 命名为
     // 模组 B 的模组 A 资料。run() 即任务边界：开扫前清掉上一任务的活现场；备份
     // 路径的 execution 由 executeBackup 从备份重建，不受影响。
+    // 偏离⑰：上一任务的终止标记同属任务边界，一并重置。
     this.execution = undefined;
     this.results = undefined;
+    this.aborted = false;
     // 其实就是 STEP 2
     if (this.backupManager.hasBackup()) {
       await this.executeBackup();
@@ -132,7 +134,8 @@ export class InferItemListRequestQueue extends DynamicRequestQueue {
     }
 
     this.logger.log("搜索潜在资料 完成");
-    this.backupManager.clear();
+    // 终止期不清尾备份：abort() 写的终断点是接跑凭据（偏离⑰）
+    if (!this.aborted) this.backupManager.clear();
     // 清场后若走到这里仍无现场 = execute() 未启动（上一任务异常退出遗留忙态）——给
     // 可读错误而非裸 TypeError（上游同位置砸 execution!）。局部承接需显式放宽类型：
     // 开头的 `= undefined` 赋值会把属性窄化穿透到此处（函数调用不重置属性窄化），

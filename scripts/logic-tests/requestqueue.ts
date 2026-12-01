@@ -884,4 +884,108 @@ const miss: RequestResult = { index: 0, success: true, value: null };
   );
 }
 
+// ── §11 终止与断点接跑（偏离⑰契约）：abort() 写终断点备份、收场不落尾清、新实例
+// 同 id 从备份接跑 ──────────────────────────────────────────────────────────────
+{
+  console.log("§11 静态队列终止→接跑");
+  const clock = new Clock();
+  const web = new FakeWeb(clock);
+  const { ctx, store } = makeCtx(clock, web);
+  web.on(`${HOST}/item/edit/1/`, [{ hold: true }]);
+  const q = new DetailedItemListRequestQueue(ctx, "abortQ", 2, 50);
+  web.on(`${HOST}/item/edit/1/`, [{ hold: true }]);
+  web.on(`${HOST}/item/edit/2/`, [{ hold: true }]);
+  const itemList: ItemList = [1, 2, 3].map((id) => ({ id, classID: 320 }) as Item);
+  let done = false;
+  const runP = q.run(itemList).then(() => {
+    done = true;
+  });
+  for (let i = 0; i < 100 && web.calls.length < 2; i++) await clock.advance(10);
+  q.pause(); // 双在飞挂起时暂停——真实 GUI 的暂停→终止时序
+  q.abort(); // 终止：终断点备份（含双在飞下标）
+  web.releaseAll(); // 放行在飞：收账侧静默弃单
+  await driveUntil(runP, clock);
+  ok(done, "终止后任务就地收场（execute 落定）");
+  ok(
+    web.calls.length === 2,
+    "终止后零新发包（#3 未派发、#1/#2 弃单静默）",
+    String(web.calls.length),
+  );
+  const backup = store.get("abortQ_backup");
+  ok(backup != null, "终止写终断点备份（接跑凭据，尾清被守卫跳过）");
+  const backupData = backup as RequestQueueBackup;
+  ok(
+    JSON.stringify(backupData.runningIndex) === JSON.stringify([0, 1]),
+    "备份携带在飞下标（#1/#2 终止时仍在飞，续跑原样重发）",
+    JSON.stringify(backupData.runningIndex),
+  );
+
+  // 新实例同 id 接跑：现场取自备份，#1 重发（出牌已消费尽走缺省 200）+ #2/#3 补齐
+  const q2 = new DetailedItemListRequestQueue(ctx, "abortQ", 2, 50);
+  const itemList2: ItemList = [9, 9, 9].map((id) => ({ id, classID: 320 }) as Item);
+  const resumed = await driveUntil(q2.run(itemList2), clock);
+  ok(
+    resumed.every((e, i) => e.id === i + 1 && e.name === `物品${i + 1}`),
+    "接跑补全三项并合并回备份现场",
+    JSON.stringify(resumed),
+  );
+  ok(store.get("abortQ_backup") === null, "接跑完成后备份清场");
+}
+{
+  console.log("§11b 推断档终止→接跑");
+  const clock = new Clock();
+  const web = new FakeWeb(clock);
+  const store11b = new Map<string, unknown>();
+  const ctx11b: RequestQueueContext = {
+    hostname: HOST,
+    createRequest: web.createRequest as RequestQueueContext["createRequest"],
+    // {9,13,14,15} 命中；{8,16} 落空边界（§9 的双模组罐头单侧复用）
+    parseItemResponse: (resp) => {
+      const m = resp.finalUrl.match(/\/item\/(?:edit\/)?(\d+)/);
+      if (!m) return null;
+      const id = Number(m[1]);
+      const classID = [9, 13, 14, 15].includes(id) ? 320 : 999;
+      return { id, classID, itemType: 1, name: `物品${id}` };
+    },
+    sleep: clock.sleep,
+    now: () => clock.now,
+    schedule: clock.schedule,
+    backupStore: { get: (id) => store11b.get(id), set: (id, v) => store11b.set(id, v) },
+  };
+  const infer = new InferItemListRequestQueue(ctx11b, "inferAbort", 5);
+  web.on(`${HOST}/item/9.html`, [{ hold: true }]);
+  const known: ItemList = [10, 11, 12].map((id) => ({ id, classID: 320 }) as Item);
+  let done11b = false;
+  const runP = infer
+    .run(known, { classID: 320, typeID: 1, infer: true, getall: false, geticon: false })
+    .then(() => {
+      done11b = true;
+    });
+  for (let i = 0; i < 100 && web.calls.length < 1; i++) await clock.advance(5);
+  infer.abort(); // 9 在飞时终止：终断点备份（游标 + 在飞 req9）
+  web.releaseAll(); // 放行在飞：收账侧静默弃单
+  await driveUntil(runP, clock);
+  ok(done11b, "终止后扫描就地收场");
+  const backup11b = store11b.get("inferAbort_backup") as RequestQueueBackup | undefined;
+  ok(backup11b != null, "推断档终止同样写终断点备份（动态窗口的备份清场被守卫跳过）");
+  ok(
+    backup11b!.queue.length === 1 && (backup11b!.queue[0].config.url ?? "").endsWith("/9.html"),
+    "备份携带滑动窗口（在飞 req9，续跑原样重发）",
+    JSON.stringify(backup11b!.queue),
+  );
+
+  const infer2 = new InferItemListRequestQueue(ctx11b, "inferAbort", 5);
+  const r2 = await driveUntil(
+    infer2.run([], { classID: 320, typeID: 1, infer: true, getall: false, geticon: false }),
+    clock,
+  );
+  const r2Ids = r2.map((e) => e.id);
+  ok(
+    JSON.stringify(r2Ids) === JSON.stringify([10, 11, 12, 9, 13, 14, 15]),
+    "接跑从断点续扫（req9 重发 → 8 落空掉头 → 13,14,15 命中 → 16 落空收尾）",
+    JSON.stringify(r2Ids),
+  );
+  ok(store11b.get("inferAbort_backup") === null, "续扫完成后备份清场");
+}
+
 console.log(`RequestQueue 族逻辑测试：${passed} 断言全通过`);
