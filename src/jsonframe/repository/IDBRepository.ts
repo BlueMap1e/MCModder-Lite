@@ -30,7 +30,8 @@ export class IDBRepository<T extends object> implements AppRepository<T> {
   /** 建表用列定义串，形如 `"_primaryKey, _filename, <indexedKeys 逗号连接>"` */
   private readonly columns;
   private readonly tableName: string;
-  /** 已登记但尚未落盘的文件名（`createFile` 写入、`write` 落盘后仍保留） */
+  /** 已登记但尚未落盘的文件名（`createFile` 写入；`write` 落盘后仍保留登记——空文件语义
+   *  依赖它，故 `listFilename` 必须按集合去重，见该方法注释） */
   private tempFiles: string[] = [];
 
   /** 库名刻意与上游「Mcmodder」不同（2026-11-29）：上游与 Lite 并装时共用同名库，
@@ -122,10 +123,18 @@ export class IDBRepository<T extends object> implements AppRepository<T> {
     }
   }
 
-  /** 列出全部文件名：库中实际出现过的 `_filename` 与内存 `tempFiles` 的并集 */
+  /**
+   * 列出全部文件名：库中实际出现过的 `_filename` 与内存 `tempFiles` 的并集（按集合语义去重）。
+   *
+   * 同一文件名可以同时出现在两处，这不是脏数据：爬取链 STEP 4 是
+   * `createFile`（登记 tempFiles，让「抓完 0 条的空文件」也能列出来）→ `write`（落盘成库行），
+   * 而 `write` 有意不清 tempFiles 登记（见字段注释）。并集不去重时下拉列表会出现同名双项，
+   * 又因 tempFiles 是内存态，只有刷新页面才归一——2026-12-01 真机报告「从模组导入成功后
+   * 文件名一上一下、点击效果相同」即此；双引擎回归探针 e2e `probe-jf-idb-listdup.mjs`。
+   */
   async listFilename() {
     const existFiles = await this.table!.orderBy("_filename").uniqueKeys();
-    return existFiles.concat(this.tempFiles) as string[];
+    return [...new Set([...(existFiles as string[]), ...this.tempFiles])];
   }
 
   /**
