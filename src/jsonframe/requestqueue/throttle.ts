@@ -9,7 +9,10 @@
  * - `rate429`：HTTP 429（限流的标准形态，上游按 30 倍退避重试）；
  * - `reloadGate`：响应正文携带 Discuz 洪控页标题「页面重载开启」（bbs 实证过的站点侧
  *   软门；WAF 层若启用同款拦截，主站响应同样会命中）；
- * - `emptyDoc`：2xx/301 但无 responseXML——上游队列解析全靠它，缺席即解析面异常；
+ * - `emptyDoc`：200 但无 responseXML——队列解析全靠它，缺席即解析面异常（偏离⑭：
+ *   301 不计——真实站点失效资料 = 301 重定向（redirect: manual 下队列直接见 301、
+ *   无文档体），是推断/详查的既定「已失效」语义而非限流/异常；原 2xx/301 口径会把
+ *   每次正常落空误记成限流信号，B 段标定读数被污染）；
  * - `stall`：派发到响应超过 15s——慢到不像正常 RTT，视为疑似被排队/压制。
  */
 
@@ -42,8 +45,8 @@ export function classifyThrottleSignal(
   if (typeof resp.responseText === "string" && resp.responseText.includes("页面重载开启")) {
     return { kind: "reloadGate", detail: `正文命中 Discuz 洪控页标记，耗时 ${elapsedMs}ms` };
   }
-  if ((resp.status === 200 || resp.status === 301) && !resp.responseXML) {
-    return { kind: "emptyDoc", detail: `status ${resp.status} 但 responseXML 缺席` };
+  if (resp.status === 200 && !resp.responseXML) {
+    return { kind: "emptyDoc", detail: `status 200 但 responseXML 缺席` };
   }
   if (elapsedMs > STALL_THRESHOLD_MS) {
     return { kind: "stall", detail: `派发到响应 ${elapsedMs}ms` };

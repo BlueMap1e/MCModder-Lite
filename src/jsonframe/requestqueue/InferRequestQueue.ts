@@ -97,13 +97,16 @@ export class InferItemListRequestQueue extends DynamicRequestQueue {
         return itemList;
       }
 
-      // 全部挂在 preExecution 上：execute() 会把它们并入 execution，也一起进备份
+      // 全部挂在 preExecution 上：execute() 会把它们并入 execution，也一起进备份。
+      // 偏离⑬：checkedRangeLength 初始化为首区间长度——上游初始 0 且只在换段分支
+      // 累加，首区间长度从不入账 → 进度终值到不了 100%（探针实测 37.5%）；修后终区间
+      // 恰走满 100%（探过的 ID 数仍会比已知多，口径注释见 getNextRequest）
       this.preExecution = {
         config: config,
         itemList: itemList,
         idRanges: idRanges,
         idsLength: idsLength,
-        checkedRangeLength: 0,
+        checkedRangeLength: idRanges[0].r - idRanges[0].l + 1,
       };
 
       // 从第一个区间的左端往左扫（dir = -1 表示扫描方向朝下）

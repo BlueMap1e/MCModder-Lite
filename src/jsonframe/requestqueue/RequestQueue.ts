@@ -208,6 +208,11 @@ export abstract class RequestQueue {
         if (resp.status === 200 || resp.status === 301) {
           result.success = true;
           result.value = this.onCallback(resp, index, this.execution!.queue);
+        } else if (resp.status === 404) {
+          // 偏离⑫：404 =「资料不存在/已失效」的正常语义（推断档落空掉头、详查档弃单
+          // 留空）——不走错误通道：大批落空时红色 error 行会淹没日志面板（上游 error +
+          // console.error 原样；真实站点失效资料主路径是 301 重定向，此为直接 404 防御面）
+          this.logger?.log("资料不存在或已失效，跳过");
         } else {
           // 网络连接成功但返回异常
           this.logger?.error(`访问失败 ${resp.status}: ${resp.statusText}`);
@@ -217,7 +222,7 @@ export abstract class RequestQueue {
             this.logger?.error("等待重试");
             void this.create(index, baseInterval * 30, baseInterval);
           }
-          // 其它状态码（如 404）视为「这一项本来就不存在」，直接放弃，对应结果槽位留空
+          // 其它状态码视为「这一项本来就不存在」，直接放弃，对应结果槽位留空
         }
         return result;
       })

@@ -26,7 +26,11 @@ import {
   classifyThrottleSignal,
   STALL_THRESHOLD_MS,
 } from "../../src/jsonframe/requestqueue/throttle.ts";
-import type { BackupStore, RequestQueueContext } from "../../src/jsonframe/requestqueue/types.ts";
+import type {
+  BackupStore,
+  Logger,
+  RequestQueueContext,
+} from "../../src/jsonframe/requestqueue/types.ts";
 import type { GmResponseEvent } from "$";
 
 let passed = 0;
@@ -545,18 +549,45 @@ const miss: RequestResult = { index: 0, success: true, value: null };
   );
   ok(web5.response(`${HOST}/item/edit/8/`) === 2, "断网类 rejection 30 倍退避重发");
 
-  // 4f. 非目标态码（404）→ 弃单不重试，槽位留空
+  // 4f. 非目标态码（404）→ 弃单不重试，槽位留空；偏离⑫：走普通日志不走错误通道
   const clock6 = new Clock();
   const web6 = new FakeWeb(clock6);
   const { ctx: ctx6 } = makeCtx(clock6, web6);
   const q6 = new SimpleQueue(ctx6, "goneQ", 1, 10);
-  web6.on(`${HOST}/item/edit/9/`, [{ status: 404 }]);
+  // 双实例各消费一张 404 牌（出牌序列逐次消费，消费尽走缺省 200）
+  web6.on(`${HOST}/item/edit/9/`, [{ status: 404 }, { status: 404 }]);
+  const missLog: string[] = [];
+  const missErr: string[] = [];
+  const capLogger: Logger = {
+    log: (m) => missLog.push(m),
+    warn: () => {},
+    success: () => {},
+    error: (m) => missErr.push(m),
+    fatal: () => {},
+    key: () => {},
+    scrollToBottom: () => {},
+  };
+  const q6b = new SimpleQueue(ctx6, "goneQ2", 1, 10, capLogger);
   await driveUntil(
     q6.setQueue([{ config: { url: `${HOST}/item/edit/9/`, method: "GET" } }]).execute(),
     clock6,
   );
-  ok(web6.response(`${HOST}/item/edit/9/`) === 1, "404 弃单不重试");
+  await driveUntil(
+    q6b.setQueue([{ config: { url: `${HOST}/item/edit/9/`, method: "GET" } }]).execute(),
+    clock6,
+  );
+  ok(web6.response(`${HOST}/item/edit/9/`) === 2, "404 弃单不重试（双实例各一发）");
   ok(q6.getResult()![0] === undefined, "弃单结果槽位留空");
+  ok(
+    missLog.some((m) => m.includes("资料不存在或已失效")),
+    "偏离⑫：404 走普通日志（资料不存在语义）",
+    JSON.stringify(missLog),
+  );
+  ok(
+    missErr.length === 0,
+    "偏离⑫：404 零 error 通道（推断档大批落空不刷红）",
+    JSON.stringify(missErr),
+  );
 }
 
 // ── §5 备份频次与断点续跑（详查档，挂在备份上的 itemList 一并还原）────────────
@@ -662,6 +693,13 @@ const miss: RequestResult = { index: 0, success: true, value: null };
       10,
     )?.kind === "emptyDoc",
     "2xx 无 responseXML → emptyDoc",
+  );
+  ok(
+    classifyThrottleSignal(
+      { status: 301, responseText: "", responseXML: null } as GmResponseEvent<"text", unknown>,
+      10,
+    ) === null,
+    "偏离⑭：301 无 responseXML 不记（失效资料重定向语义，非解析面异常/限流）",
   );
   ok(
     classifyThrottleSignal(
