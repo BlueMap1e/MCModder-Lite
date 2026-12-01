@@ -14,6 +14,12 @@
  *    这里补 i++；
  * ③ 存盘文件名过 getUniqueRegulatedFileName（上游裸 regulateFileName，时间戳粒度下
  *    碰撞概率极低，Lite 顺手防重）。
+ *
+ * ⑱ 站点拦截面（2026-12-01 真机）：站点对**无 Cookie** 的请求下发 HTTP 403「安全验证」
+ * 算式页（该页仍是一份可解析文档，responseXML 非空）。上游式 `anonymous: true` 的两次
+ * 读页面（STEP 0 模组页、综合父资料物品页）因此拿到验证页 → 解析不出条目 → 只剩一句
+ * 「这里啥都木有...」，状态行/控制台零反馈。本文件两处改为登录态请求（与资料列表页、
+ * 队列请求一致），并对拦截页显式抛错（{@link throwIfBlocked}）。
  */
 
 import type { GmResponseEvent, GmXmlhttpRequestOption } from "$";
@@ -112,6 +118,26 @@ function backupOwnerLabel(data: unknown): string {
 }
 
 /**
+ * 站点拦截页识别（⑱，2026-12-01 真机）：403 / 429 / 503 与「安全验证」页一律抛出带
+ * 处置指引的错误，交由 GUI 的失败通道（红状态行 + fatal 日志 + console）呈现——不识别时
+ * STEP 0 只会把 maxNumber 解析成 0，日志一句「这里啥都木有...」就收场，控制台与状态行
+ * 全静默。404 不在口径内：模组 ID 写错仍走既有的友好提示。
+ */
+function throwIfBlocked(status: number, $doc: JQuery | null, what: string, url: string): void {
+  const blocked =
+    status === 403 ||
+    status === 429 ||
+    status === 503 ||
+    ($doc !== null && /安全验证/.test($doc.find("title").text()));
+  if (!blocked) return;
+  const state = status >= 400 ? `HTTP ${status}` : "「安全验证」页";
+  throw new Error(
+    `打开${what} 失败：站点返回 ${state}（安全验证或限流），未拿到资料页内容。` +
+      `请在浏览器中直接打开 ${url} 完成验证，稍等片刻再重试；连续重试会延长拦截时间。`,
+  );
+}
+
+/**
  * STEP 0：打开模组页取名称与条目总数（`.mold.mold-1 .count` = "xxx (N 条)"）。
  * 返回 null = 打不开或无条目（调用方以 warn 收场）。
  */
@@ -121,11 +147,20 @@ async function fetchClassOverview(
   logger: Logger,
 ): Promise<{ className: string; classEname: string; maxNumber: number } | null> {
   logger.log(`打开模组页 ${classID}`);
+  const url = Utils.getClassURL(classID);
+  // ⑱：不带 anonymous——站点对无 Cookie 请求下发「安全验证」页（详见 {@link throwIfBlocked}）
   const resp = await deps.network.createRequest({
-    url: Utils.getClassURL(classID),
+    url,
     method: "GET",
-    anonymous: true,
   });
+  // 拦截判定先于「有没有文档」：403 页在部分管理器下 responseXML 为空，若先走常规解析
+  // 就会退化成「打开模组页失败」+ 静默返回 null（同款静默失败）
+  throwIfBlocked(
+    resp.status,
+    resp.responseXML ? $(resp.responseXML) : null,
+    `模组页 ${classID}`,
+    url,
+  );
   if (!resp.responseXML) {
     logger.fatal(`打开模组页 ${classID} 失败`);
     return null;
@@ -166,15 +201,23 @@ async function getItemListByClass(
   const branchNameList: string[] = [];
 
   // 隐藏分类获取段在上游即注释搁置态（需编辑员后台权限，Lite 同样够不到），不移植
+  const listUrl = `${deps.network.hostname}/item/list/${classID}-${typeID}.html`;
   const resp = await deps.network.createRequest(
     {
-      url: `${deps.network.hostname}/item/list/${classID}-${typeID}.html`,
+      url: listUrl,
       method: "GET",
     },
     "从资料列表获取分支",
   );
+  throwIfBlocked(
+    resp.status,
+    resp.responseXML ? $(resp.responseXML) : null,
+    `资料列表页 ${classID}-${typeID}`,
+    listUrl,
+  );
   if (!resp.responseXML) return [];
-  const doc = $(resp.responseXML).find(".item-list-branch-frame");
+  const $doc = $(resp.responseXML);
+  const doc = $doc.find(".item-list-branch-frame");
   if (doc.length) {
     // 偏离 ⑨（数据正确性）：分支名与分支 ID 就位配对——上游「a 收集分支 / a∪span
     // 收集名单」两扫错位（默认分支拿到第一个锚点分支的名、命名分支拿到 span 的
@@ -238,6 +281,7 @@ async function getItemListFromPage(
   let repeatedData: Item | undefined;
   if (shouldAbort?.()) return;
   const resp = await deps.network.createRequest({ url: url, method: "GET" }, "从资料列表获取资料");
+  throwIfBlocked(resp.status, resp.responseXML ? $(resp.responseXML) : null, "资料列表页", url);
   if (!resp.responseXML) return;
   const doc = $(resp.responseXML);
   const table = doc.find(".item-list-table");
@@ -310,12 +354,13 @@ async function getItemListFromPage(
       // 偏离 ①：抓取失败（传输层 rejection 或无响应文档）记日志跳过本条、遍历继续——
       // 上游两路都裸奔（rejection 炸穿整趟遍历 / !responseXML 时 return 截断整趟遍历）
       let generalResp: GmResponseEvent<"text", unknown>;
+      const generalUrl = Utils.getItemURL(item.id);
       try {
+        // ⑱：不带 anonymous——与其它读页面一致走登录态，避免拿到「安全验证」页
         generalResp = await deps.network.createRequest(
           {
-            url: Utils.getItemURL(item.id),
+            url: generalUrl,
             method: "GET",
-            anonymous: true,
           },
           "获取综合子资料列表",
         );
@@ -325,6 +370,12 @@ async function getItemListFromPage(
         itemList.push(item);
         continue;
       }
+      throwIfBlocked(
+        generalResp.status,
+        generalResp.responseXML ? $(generalResp.responseXML) : null,
+        `物品页 ${item.id}`,
+        generalUrl,
+      );
       if (!generalResp.responseXML) {
         logger.error(`展开综合父资料 ${item.id} 失败，跳过该资料的子资料展开`);
         itemList.push(item);
@@ -454,7 +505,8 @@ async function getImageBlobByItemList(
 
 /**
  * 「从模组导入」整趟编排（上游 performClassSearch 忠实移植；STEP 2 推断档 5c 落位）。
- * 返回 null = 模组页无条目或打开失败（状态行已有 warn/fatal，调用方不再重复报错）。
+ * 返回 null = 模组页无条目或打开失败（状态行已有 warn/fatal，调用方不再重复报错）；
+ * 站点拦截（403/429/503 或「安全验证」页）则抛错，由调用方走失败通道（⑱）。
  */
 export async function runModImport(
   deps: CrawlDeps,
