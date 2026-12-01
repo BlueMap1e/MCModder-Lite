@@ -777,4 +777,69 @@ const miss: RequestResult = { index: 0, success: true, value: null };
   ok(store.get("qX_backup") === null && bm.hasBackup() === false, "清场 = 置 null 壳（上游同构）");
 }
 
+// ── §9 跨任务实例复用（偏离⑮回归锚，2026-12-01 真机 bug：先导模组 A 再导模组 B，
+// 推断档产出「命名为模组 B 的模组 A 资料」）────────────────────────────────────
+// 上游/旧病灶：run() 不清上一任务的 execution/results，实例跨任务复用时 fresh 路径的
+// getNextRequest 读到上一任务的终态现场（`this.execution || this.preExecution`）——
+// 游标停在扫描终点恒返 null（日志空转、execute 不启动），尾部 concat 的也是上一任务
+// 的 itemList → B 命名 A 内容。修法 = run() 开头清场（备份路径的 execution 由
+// executeBackup 重建，不受影响）。本节断言在同一实例上连跑两个模组。
+{
+  console.log("§9 跨任务实例复用");
+  const clock = new Clock();
+  const web = new FakeWeb(clock);
+  const store9 = new Map<string, unknown>();
+  const ctx9: RequestQueueContext = {
+    hostname: HOST,
+    createRequest: web.createRequest as RequestQueueContext["createRequest"],
+    // 双模组罐头：{9,13,14,15} 属模组 320（A 的隐藏资料）；{23,24} 属模组 321
+    // （B 的隐藏资料）；其余 ID = 999 异物（两侧共同的落空边界）
+    parseItemResponse: (resp) => {
+      const m = resp.finalUrl.match(/\/item\/(?:edit\/)?(\d+)/);
+      if (!m) return null;
+      const id = Number(m[1]);
+      const classID = [9, 13, 14, 15].includes(id) ? 320 : [23, 24].includes(id) ? 321 : 999;
+      return { id, classID, itemType: 1, name: `物品${id}` };
+    },
+    sleep: clock.sleep,
+    now: () => clock.now,
+    schedule: clock.schedule,
+    backupStore: { get: (id) => store9.get(id), set: (id, v) => store9.set(id, v) },
+  };
+  const infer = new InferItemListRequestQueue(ctx9, "inferReuse", 5);
+  const listA: ItemList = [10, 11, 12].map((id) => ({ id, classID: 320 }) as Item);
+  const listB: ItemList = [20, 21, 22].map((id) => ({ id, classID: 321 }) as Item);
+  const cfgA = { classID: 320, typeID: 1, infer: true, getall: false, geticon: false };
+  const cfgB = { classID: 321, typeID: 1, infer: true, getall: false, geticon: false };
+
+  const r1 = await driveUntil(infer.run(listA, cfgA), clock);
+  const r1Ids = r1.map((e) => e.id);
+  ok(
+    JSON.stringify(r1Ids) === JSON.stringify([10, 11, 12, 9, 13, 14, 15]),
+    "第一趟收模组 A（含隐藏 9,13,14,15）",
+    JSON.stringify(r1Ids),
+  );
+
+  const callsBeforeRun2 = web.calls.length;
+  const r2 = await driveUntil(infer.run(listB, cfgB), clock);
+  const run2Urls = web.calls.slice(callsBeforeRun2).map((c) => c.url.replace(`${HOST}/item/`, ""));
+  ok(
+    JSON.stringify(run2Urls) === JSON.stringify(["19.html", "23.html", "24.html", "25.html"]),
+    "第二趟真扫模组 B 区间（19 落空掉头 → 23,24 命中 → 25 落空收尾；旧病灶 = 零发包空转）",
+    JSON.stringify(run2Urls),
+  );
+  const r2Ids = r2.map((e) => e.id);
+  ok(
+    JSON.stringify(r2Ids) === JSON.stringify([20, 21, 22, 23, 24]),
+    "第二趟返回模组 B 自己的列表+命中（旧病灶 = 模组 A 的 7 条：B 命名 A 内容）",
+    JSON.stringify(r2Ids),
+  );
+  ok(
+    r2.every((e) => e.classID === 321),
+    "第二趟产物全部属于模组 B",
+    JSON.stringify(r2),
+  );
+  ok(store9.get("inferReuse_backup") === null, "第二趟结束备份清场（null 壳）");
+}
+
 console.log(`RequestQueue 族逻辑测试：${passed} 断言全通过`);

@@ -73,6 +73,16 @@ export class InferItemListRequestQueue extends DynamicRequestQueue {
    * @returns 追加了隐藏资料后的列表
    */
   async run(itemList: ItemList, config: ItemJsonFrameConfig) {
+    // 偏离⑮（跨任务实例复用清场，2026-12-01 真机「B 命名 A 内容」bug 的根修；上游
+    // InferRequestQueue/RequestQueue 同病——上游作者留有注释掉的 `delete this.config`
+    // 可见曾察觉状态泄漏）：GUI 面板跨任务复用同一队列实例，上一任务的 execution/
+    // results 不清 → 本任务 fresh 路径的 getNextRequest 读到上一任务的终态现场
+    // （`this.execution || this.preExecution`，游标停在扫描终点）恒返 null——扫描
+    // 空转、execute 不启动，尾部 concat 的也是上一任务的 itemList，产物 = 命名为
+    // 模组 B 的模组 A 资料。run() 即任务边界：开扫前清掉上一任务的活现场；备份
+    // 路径的 execution 由 executeBackup 从备份重建，不受影响。
+    this.execution = undefined;
+    this.results = undefined;
     // 其实就是 STEP 2
     if (this.backupManager.hasBackup()) {
       await this.executeBackup();
@@ -123,9 +133,17 @@ export class InferItemListRequestQueue extends DynamicRequestQueue {
 
     this.logger.log("搜索潜在资料 完成");
     this.backupManager.clear();
+    // 清场后若走到这里仍无现场 = execute() 未启动（上一任务异常退出遗留忙态）——给
+    // 可读错误而非裸 TypeError（上游同位置砸 execution!）。局部承接需显式放宽类型：
+    // 开头的 `= undefined` 赋值会把属性窄化穿透到此处（函数调用不重置属性窄化），
+    // 守卫后的收窄型是 never
+    const execution = this.execution as RequestQueueExecution | undefined;
+    if (!execution) {
+      throw new Error("推断队列未能启动（上一任务异常退出遗留忙态），请刷新页面后重试");
+    }
     // 捞到的资料是「追加」而不是「填坑」：它们在原列表中并不存在
-    this.execution!.itemList = this.execution!.itemList.concat(this.results);
-    return this.execution!.itemList;
+    execution.itemList = execution.itemList.concat(this.results);
+    return execution.itemList;
   }
 
   /**

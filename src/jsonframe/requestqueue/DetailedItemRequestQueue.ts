@@ -68,9 +68,20 @@ export class DetailedItemListRequestQueue extends RequestQueue {
    */
   async run(itemList: ItemList) {
     // 其实就是 STEP 3
+    // 偏离⑮同族加固（推断档跨任务串号 bug 的详查面，见 InferRequestQueue.run 注）：
+    // 清掉上一任务的活现场——详查的 fresh 路径 execute() 会整体重建 execution（无推断
+    // 档「读旧现场」的读取点），但异常退出遗留的忙态/旧结果仍可能让尾部合并吃旧数据；
+    // 清场 + 守卫让它和推断档一样「要么干净跑、要么响亮报错」。
+    this.execution = undefined;
+    this.results = undefined;
     if (this.backupManager.hasBackup()) {
       // 续跑：`execution.itemList` 来自备份，与调用方传进来的这份未必是同一批数据
       await this.executeBackup();
+      // 备份损坏恢复失败：executeBackup 已报错并早退，现场未建——别再走底部合并砸
+      // 裸 TypeError，改抛可读错误引导用户丢弃断点备份重跑（与推断档同款）
+      if (!this.execution) {
+        throw new Error("详查队列备份恢复失败，请丢弃断点备份后重跑");
+      }
     } else {
       const itemListLength = itemList.length;
       if (!itemListLength) {
