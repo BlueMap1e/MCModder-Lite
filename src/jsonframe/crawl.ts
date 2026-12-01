@@ -101,6 +101,43 @@ export function readCrawlPacing(configs: ConfigRepository) {
 }
 
 /**
+ * 详查段耗时预估（2026-12-02 用户反馈：大型模组要干等很久，且不知道要等多久）。
+ *
+ * 详查是整条链里唯一「按资料条数线性膨胀」的段——一条资料一个编辑页请求，而发包又被
+ * 硬性间隔卡住，所以耗时可估且必然发生，与其让用户盯着，不如先告诉他大概多久、可以
+ * 切走。生效间隔取两层里的较大者：队列自己的 minInterval 与全局
+ * `minimumRequestInterval`（{@link readCrawlPacing} 与 `WebFetchUtils.updateRequestTime`
+ * 各卡一层，两层都是 500ms 地板）。
+ *
+ * 只报「详查」这一段的墙钟下限，不含响应耗时与推断段——宁可说少不说多。
+ */
+function logDetailedEta(logger: Logger, count: number, configs: ConfigRepository): void {
+  if (count <= 0) return;
+  const interval = Math.max(
+    readCrawlPacing(configs).minInterval,
+    Math.max(configs.getSettings("minimumRequestInterval") ?? 750, 500),
+  );
+  const totalSeconds = (count * interval) / 1000;
+  let human: string;
+  if (totalSeconds < 60) {
+    human = "不到 1 分钟";
+  } else if (totalSeconds < 3600) {
+    human = `约 ${Math.round(totalSeconds / 60)} 分钟`;
+  } else {
+    let hours = Math.floor(totalSeconds / 3600);
+    let minutes = Math.round((totalSeconds % 3600) / 60);
+    if (minutes === 60) {
+      hours += 1;
+      minutes = 0;
+    }
+    human = `约 ${hours} 小时${minutes ? ` ${minutes} 分钟` : ""}`;
+  }
+  logger.log(
+    `共 ${count.toLocaleString()} 条资料待逐条详查（完整数据档），按每 ${interval}ms 一个请求计，预计 ${human}；这段时间可以切走做别的，任务会自己跑完。`,
+  );
+}
+
+/**
  * ⑯：断点备份归属校验（§十一同族防串号，2026-12-01 用户裁定同修）——备份内 itemList
  * 首项的 classID/itemType 与本次任务一致才允许续跑。STEP 1 产物恒带 classID/itemType
  * （getItemListFromPage 写入），任何真实备份的 itemList 非空（备份按频次落盘，此时
@@ -604,6 +641,10 @@ export async function runModImport(
 
   // STEP 3 (可选): 编辑页详查 / 图标下载
   if (config.getall) {
+    // 诚实预期管理（2026-12-02 用户反馈：大型模组要等很久且不知道要等多久，只能干等）
+    // 详查档是整条链里唯一按「资料条数」线性膨胀的段，节奏又有硬性发包间隔，因此可估。
+    // 接跑时不估：剩余条数挂在备份现场里，队列自己会打「共 N 个资料」。
+    if (!detailedResume) logDetailedEta(logger, itemList.length, deps.configs);
     opts.onQueuePhase?.(true);
     try {
       itemList = await detailedQueue!.run(itemList);
