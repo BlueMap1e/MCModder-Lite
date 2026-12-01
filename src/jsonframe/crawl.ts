@@ -92,6 +92,23 @@ export function readCrawlPacing(configs: ConfigRepository) {
 }
 
 /**
+ * ⑯：断点备份归属校验（§十一同族防串号，2026-12-01 用户裁定同修）——备份内 itemList
+ * 首项的 classID/itemType 与本次任务一致才允许续跑。STEP 1 产物恒带 classID/itemType
+ * （getItemListFromPage 写入），任何真实备份的 itemList 非空（备份按频次落盘，此时
+ * 列表早已入库）；不符（含 itemList 缺席的畸形/旧版备份）返回 false，由调用方丢弃。
+ */
+export function backupMatchesTask(data: unknown, config: ItemJsonFrameConfig): boolean {
+  const first = (data as { itemList?: ItemList } | null)?.itemList?.[0];
+  return !!first && first.classID === config.classID && (first.itemType || 1) === config.typeID;
+}
+
+/** 读备份里记录的任务归属（warn 文案用；畸形备份显示为 ?） */
+function backupOwnerLabel(data: unknown): string {
+  const first = (data as { itemList?: ItemList } | null)?.itemList?.[0];
+  return first ? `${first.classID}（类型 ${first.itemType || 1}）` : "?";
+}
+
+/**
  * STEP 0：打开模组页取名称与条目总数（`.mold.mold-1 .count` = "xxx (N 条)"）。
  * 返回 null = 打不开或无条目（调用方以 warn 收场）。
  */
@@ -444,20 +461,47 @@ export async function runModImport(
   if (config.infer && !inferQueue) {
     throw new Error("infer 档需要推断队列实例（GUI 未注入）");
   }
+
+  // ⑯（备份归属校验，§十一同族防串号）：与本次任务不符的遗留备份就地丢弃、绝不续跑
+  // ——上游门控只看 hasBackup，换模组接跑 = 备份内容（旧模组）+ 新模组命名，与主 bug
+  // 同症状的备份路径形态。校验先行，后续 hasBackup 读到的都是归属相符的备份。
+  if (inferQueue?.backupManager.hasBackup()) {
+    const data = inferQueue.backupManager.restore();
+    if (!backupMatchesTask(data, config)) {
+      logger.warn(
+        `检测到模组 ${backupOwnerLabel(data)} 的推断断点备份，与本次模组 ${config.classID}（类型 ${config.typeID}）不符，已丢弃该备份并按新任务执行。`,
+      );
+      inferQueue.backupManager.clear();
+    }
+  }
+  if (detailedQueue?.backupManager.hasBackup()) {
+    const data = detailedQueue.backupManager.restore();
+    if (!backupMatchesTask(data, config)) {
+      logger.warn(
+        `检测到模组 ${backupOwnerLabel(data)} 的详查断点备份，与本次模组 ${config.classID}（类型 ${config.typeID}）不符，已丢弃该备份并按新任务执行。`,
+      );
+      detailedQueue.backupManager.clear();
+    }
+  }
+
   const detailedBackup = detailedQueue ? detailedQueue.backupManager.hasBackup() : false;
   const inferBackup = inferQueue ? inferQueue.backupManager.hasBackup() : false;
+  // ⑯ 门控：STEP 1 只在「备份将被本次任务实际消费」时跳过——上游只看 hasBackup，
+  // 同模组但未勾对应档也跳列表重抓，产出空文件。resume = 对应档勾选 + 相符备份在案。
+  const inferResume = config.infer && inferBackup;
+  const detailedResume = config.getall && detailedBackup;
   // STEP 1: 初步获取所有物品的基础信息（上游语义：推断/详查任一断点在案即跳过重抓——
   // 续跑的 itemList 整份挂在备份现场里，与本次传入值无关）
-  if (!inferBackup && !detailedBackup) {
+  if (!inferResume && !detailedResume) {
     itemList = await getItemListByClass(deps, config, logger);
     // STEP 1.5: 似乎仍然会出现重复 ID 资料，在这加个去重
     itemList = [...new Map(itemList.map((item) => [item.id, item])).values()];
   }
 
   // STEP 2 (可选): 推断档（InferItemListRequestQueue，区间双向交替探隐藏资料）。
-  // 上游门控原样：详查断点在案时整段跳过（详查备份的 itemList 已含推断结果，重扫
-  // 既重复又会把未知态混进续跑现场）；推断断点在案且勾选保持时走队列的备份续跑路径。
-  if (!detailedBackup && config.infer) {
+  // 详查断点将被消费时整段跳过（详查备份的 itemList 已含推断结果，重扫既重复又会把
+  // 未知态混进续跑现场）；推断断点将被消费时走队列的备份续跑路径。
+  if (!detailedResume && config.infer) {
     opts.onQueuePhase?.(true);
     try {
       itemList = await inferQueue!.run(itemList, config);

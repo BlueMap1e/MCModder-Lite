@@ -15,6 +15,7 @@
  * 运行 `npx tsx --tsconfig tsconfig.test.json scripts/logic-tests/requestqueue.ts`。
  */
 
+import { backupMatchesTask } from "../../src/jsonframe/crawl.ts";
 import { BackupManager } from "../../src/jsonframe/requestqueue/BackupManager.ts";
 import { DetailedItemListRequestQueue } from "../../src/jsonframe/requestqueue/DetailedItemRequestQueue.ts";
 import {
@@ -840,6 +841,47 @@ const miss: RequestResult = { index: 0, success: true, value: null };
     JSON.stringify(r2),
   );
   ok(store9.get("inferReuse_backup") === null, "第二趟结束备份清场（null 壳）");
+}
+
+// ── §10 断点备份归属校验（偏离⑯，crawl 编排的门控契约，纯函数直测）────────────
+{
+  console.log("§10 备份归属校验");
+  const cfgA = { classID: 320, typeID: 1, infer: true, getall: false, geticon: false };
+  const backupOf = (itemList: ItemList) => ({
+    queue: [],
+    results: [],
+    runningIndex: [],
+    progress: 0,
+    itemList,
+  });
+  const item = (classID: number, itemType?: number) => ({ id: 1, classID, itemType }) as Item;
+
+  ok(
+    backupMatchesTask(backupOf([item(320, 1)]), cfgA) === true,
+    "归属相符（classID+typeID）→ 允许续跑",
+  );
+  ok(
+    backupMatchesTask(backupOf([item(320)]), cfgA) === true,
+    "itemType 缺席按 1 计（站点缺省语义，与推断档判定同口径）",
+  );
+  ok(
+    backupMatchesTask(backupOf([item(6055, 1)]), cfgA) === false,
+    "classID 不符（跨模组遗留备份）→ 丢弃",
+  );
+  ok(
+    backupMatchesTask(backupOf([item(320, 2)]), cfgA) === false,
+    "typeID 不符（同模组异类型遗留备份）→ 丢弃",
+  );
+  ok(
+    backupMatchesTask(backupOf([]), cfgA) === false &&
+      backupMatchesTask(null, cfgA) === false &&
+      backupMatchesTask({}, cfgA) === false,
+    "空列表/畸形备份 → 丢弃（真实备份 itemList 恒非空，此为防御面）",
+  );
+  ok(
+    backupMatchesTask(backupOf([item(320, 1), item(999, 1)]), cfgA) === true,
+    "归属只看首项（STEP 1 产物同源，混入项不影响判定）",
+  );
 }
 
 console.log(`RequestQueue 族逻辑测试：${passed} 断言全通过`);

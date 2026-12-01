@@ -326,10 +326,6 @@ const crawlQueuePhase = ref(false);
 /** 日志面板三态：open（面板存在与否）/ collapsed（折叠态，破「占位 vs 消失」二选一） */
 const crawlLogOpen = ref(false);
 const crawlLogCollapsed = ref(false);
-/** 队列实例跨任务复用（暂停按钮与断点备份须对齐同一实例；推断/详查各一，上游同构） */
-let detailedQueue: DetailedItemListRequestQueue | undefined;
-let inferQueue: InferItemListRequestQueue | undefined;
-
 const crawlDeps: CrawlDeps = {
   network: {
     // silent=true：爬取失败反馈由日志区/状态行承载（零 Toast，规格 §13-Q2），
@@ -351,6 +347,25 @@ const crawlLogger: Logger = {
   key: (m) => pushCrawlLog("key", m),
   scrollToBottom: () => scrollCrawlLog(),
 };
+
+/** 队列实例（推断/详查各一，上游同构——面板挂载即建、跨任务复用）：装配期创建，
+ *  保证首次打开向导就能读到跨会话遗留的断点备份（懒创建下首轮 undefined，
+ *  「检测到上次中断的任务」提示与丢弃钮在重载后的首次打开不显示——5b 潜伏）。
+ *  暂停按钮与断点备份对齐同一实例。 */
+const detailedQueue = new DetailedItemListRequestQueue(
+  buildQueueContext(crawlDeps),
+  "detailedRequestQueue",
+  readCrawlPacing(props.parent.configRepository).maxConcurrent,
+  readCrawlPacing(props.parent.configRepository).minInterval,
+  crawlLogger,
+);
+const inferQueue = new InferItemListRequestQueue(
+  buildQueueContext(crawlDeps),
+  "inferRequestQueue",
+  // 上游推断档固定 1000ms（比基类保守）；设置键只准更慢不准更快
+  Math.max(readCrawlPacing(props.parent.configRepository).minInterval, 1000),
+  crawlLogger,
+);
 
 function pushCrawlLog(level: string, text: string) {
   logLines.value.push({ level, text });
@@ -383,9 +398,7 @@ function toggleCrawlPause() {
   if (!crawlRunning.value) return;
   // 任务里推断/详查两段顺序执行，任意时刻至多一个队列在跑；STEP 0/1 与 geticon 段
   // 无队列（短促或自有并发循环，上游同款无暂停），此处空收
-  const active = [inferQueue, detailedQueue].filter(
-    (q): q is InferItemListRequestQueue | DetailedItemListRequestQueue => !!q && !q.isIdle,
-  );
+  const active = [inferQueue, detailedQueue].filter((q) => !q.isIdle);
   if (!active.length) return;
   if (crawlPaused.value) {
     active.forEach((q) => q.resume());
@@ -402,13 +415,12 @@ function toggleCrawlPause() {
  *  推断/详查两备份独立在案：文案按在案者指路，丢弃按钮双清。 */
 function onCrawlClick() {
   if (crawlRunning.value) return;
-  const hasDetailedBackup = detailedQueue?.backupManager.hasBackup() ?? false;
-  const hasInferBackup = inferQueue?.backupManager.hasBackup() ?? false;
-  const hasBackup = hasDetailedBackup || hasInferBackup;
+  const hasDetailedBackup = detailedQueue.backupManager.hasBackup();
+  const hasInferBackup = inferQueue.backupManager.hasBackup();
   const backupNote = hasDetailedBackup
     ? `检测到上次中断的详查任务备份：用同一模组 ID 勾选「保存完整数据」执行即从断点接跑，无需重新抓取列表（推断档不会重跑）。`
     : hasInferBackup
-      ? `检测到上次中断的推断任务备份：用同一模组 ID 勾选「访问潜在资料」执行即从断点接跑（接跑使用中断前的列表快照，重新抓列表也不会生效）。`
+      ? `检测到上次中断的推断任务备份：用同一模组 ID 勾选「访问潜在资料」执行即从断点接跑（接跑使用中断前的列表快照；模组/类型不符的遗留备份会在执行时自动丢弃）。`
       : "";
   void swal
     .fire({
@@ -423,11 +435,9 @@ function onCrawlClick() {
         <label class="mcmodder-jf-crawl-check"><input type="checkbox" id="mcmodder-jf-crawl-infer" /> 访问潜在资料（推断隐藏资料——同一批添加的资料 ID 常夹在已知 ID 之间，区间两端交替探测；可捞到综合子资料超 100 与隐藏分类的漏网资料。逐 ID 探测，请先确认「爬取发包间隔」）</label>
         <label class="mcmodder-jf-crawl-check"><input type="checkbox" id="mcmodder-jf-crawl-geticon" /> 保存物品图标（Base64 进文件，体积显著增大）</label>
         <label class="mcmodder-jf-crawl-check"><input type="checkbox" id="mcmodder-jf-crawl-getall" /> 保存完整数据（逐个访问编辑页，请求量大——请先确认设置面板「爬取发包间隔」）</label>
-        ${backupNote ? `<div class="mcmodder-jf-crawl-backup">${backupNote}</div>` : ""}
+        ${backupNote ? `<div class="mcmodder-jf-crawl-backup"><span id="mcmodder-jf-crawl-backup-note">${backupNote}</span><button type="button" class="mcmodder-jf-btn mcmodder-jf-crawl-discard" id="mcmodder-jf-crawl-discard">丢弃此备份</button></div>` : ""}
       </div>`,
       showCancelButton: true,
-      showDenyButton: hasBackup,
-      denyButtonText: "丢弃断点备份",
       confirmButtonText: "执行",
       cancelButtonText: "取消",
       focusConfirm: false,
@@ -464,29 +474,33 @@ function onCrawlClick() {
             }
           | boolean;
         isConfirmed?: boolean;
-        isDenied?: boolean;
         dismiss?: unknown;
       }) => {
         const form = res.value;
         if (form && typeof form === "object") {
           void startCrawl(form);
-          return;
-        }
-        if (res.isDenied) {
-          // 双清：两队列的断点备份独立在案（罕见并存——并存时各自已无续跑意义）
-          let dropped = false;
-          if (detailedQueue?.backupManager.hasBackup()) {
-            detailedQueue.backupManager.clear();
-            dropped = true;
-          }
-          if (inferQueue?.backupManager.hasBackup()) {
-            inferQueue.backupManager.clear();
-            dropped = true;
-          }
-          if (dropped) setStatus("已丢弃爬取断点备份。");
         }
       },
     );
+  // 丢弃断点备份：自绘钮（站点 swal 7.21.0 无 showDenyButton——那是 swal2 v9 API，
+  // 5b 的丢弃入口实际从未渲染过，2026-12-01 探针 B1 钓出）。swal fire 同步渲染 DOM，
+  // 此处直接绑定；双清两队列，提示块就地更新。
+  $("#mcmodder-jf-crawl-discard").on("click", () => {
+    let dropped = false;
+    if (detailedQueue.backupManager.hasBackup()) {
+      detailedQueue.backupManager.clear();
+      dropped = true;
+    }
+    if (inferQueue.backupManager.hasBackup()) {
+      inferQueue.backupManager.clear();
+      dropped = true;
+    }
+    if (dropped) {
+      $("#mcmodder-jf-crawl-backup-note").text("备份已丢弃。执行将按新任务完整抓取。");
+      $("#mcmodder-jf-crawl-discard").prop("disabled", true);
+      setStatus("已丢弃爬取断点备份。");
+    }
+  });
 }
 
 async function startCrawl(form: {
@@ -498,29 +512,10 @@ async function startCrawl(form: {
 }) {
   if (crawlRunning.value) return;
   const pacing = readCrawlPacing(props.parent.configRepository);
-  if (!detailedQueue) {
-    detailedQueue = new DetailedItemListRequestQueue(
-      buildQueueContext(crawlDeps),
-      "detailedRequestQueue",
-      pacing.maxConcurrent,
-      pacing.minInterval,
-      crawlLogger,
-    );
-  } else {
-    detailedQueue.maxConcurrent = pacing.maxConcurrent;
-    detailedQueue.minInterval = pacing.minInterval;
-  }
-  if (!inferQueue) {
-    inferQueue = new InferItemListRequestQueue(
-      buildQueueContext(crawlDeps),
-      "inferRequestQueue",
-      // 上游推断档固定 1000ms（比基类保守）；设置键只准更慢不准更快
-      Math.max(pacing.minInterval, 1000),
-      crawlLogger,
-    );
-  } else {
-    inferQueue.minInterval = Math.max(pacing.minInterval, 1000);
-  }
+  // 实例装配期已建（见上），这里只随设置键的最新值校准节奏
+  detailedQueue.maxConcurrent = pacing.maxConcurrent;
+  detailedQueue.minInterval = pacing.minInterval;
+  inferQueue.minInterval = Math.max(pacing.minInterval, 1000);
   crawlRunning.value = true;
   crawlPaused.value = false;
   crawlQueuePhase.value = false;
@@ -1338,6 +1333,13 @@ html.dark .mcmodder-jf-crawl input.form-control:focus {
   font-size: 12px;
   opacity: 0.85;
   border-left: 3px solid var(--mcmodder-color-background-dark3, #ccc);
+}
+/* 备份丢弃自绘钮（站点 swal 7.21.0 无 deny 按钮，见 onCrawlClick 注）：块内行尾小钮 */
+.mcmodder-jf-crawl-discard {
+  display: inline-block;
+  margin: 6px 0 0;
+  font-size: 12px;
+  padding: 2px 10px;
 }
 /* 站点层 :focus 描边反制（2026-11-29 真机报告：站点规则 outline 5px auto 系在
    鼠标点击后常驻——outline-style auto 由引擎各自渲染，Chrome 双线 / Firefox 点状
