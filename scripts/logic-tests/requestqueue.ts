@@ -2,10 +2,11 @@
  * RequestQueue 族逻辑测试（第 5 步 5a「队列调度等效」的行为探针，2026-11-30）。
  *
  * 被测对象 = src/jsonframe/requestqueue/（自上游 81d9885 忠实移植的队列家族）：
- * 基类调度循环（并发上限 / 派发节奏 / 暂停恢复 / 空洞跳过 / 备份频次 / 断点续跑 /
- * 429·断网 30 倍退避 / 非目标态码弃单）、动态队列滑动窗口与结果追加、推断档区间压缩
- * 与双向交替游标（forceSkip 掉头 / 区间外扩 / 边界碰撞 / 下界）、详查档打洞与按下标
- * 合并、限流信号分类遥测（A 段）、BackupManager 读写面。
+ * 基类调度循环（并发上限 / 派发节奏 / 暂停恢复——偏离⑩语义：暂停阻塞收账不烧
+ * progress / 空洞跳过 / 备份频次 / 断点续跑 / 429·断网 30 倍退避 / 非目标态码弃单）、
+ * 动态队列滑动窗口与结果追加、推断档区间压缩与双向交替游标（forceSkip 掉头 / 区间
+ * 外扩 / 边界碰撞 / 下界）、推断档暂停端到端（数据丢失回归）与空列表早退、详查档
+ * 打洞与按下标合并（含空列表早退）、限流信号分类遥测（A 段）、BackupManager 读写面。
  *
  * 计时全部走手动时钟（Clock），发包走脚本化假通道（FakeWeb，可挂起可出牌）——上游
  * 默认间隔 750ms 在测试里压到毫秒级不损失语义；解析钩子按 finalUrl 出罐头资料（生产
@@ -369,6 +370,70 @@ const miss: RequestResult = { index: 0, success: true, value: null };
   ok(store.get("inferE2E_backup") === null, "搜索结束备份清场（null 壳）");
 }
 
+// ── §3b 推断档暂停端到端（偏离⑩数据丢失回归）：零在飞暂停不提前收尾 ────────────
+// 上游病灶：并发 1 的动态队列一按暂停（哪怕恰逢零在飞），主循环把 progress 烧完即判定
+// 结束——扫描提前收尾、备份清场，剩余隐藏资料静默丢失（恢复后的幽灵请求结果也不入账）。
+// 现行：主循环阻塞在收账上，恢复后扫描全序列补齐。
+{
+  console.log("§3b 推断档暂停");
+  const clock = new Clock();
+  const web = new FakeWeb(clock);
+  // 8/16 异物模组 = 两侧扫描的边界落空；9 挂起在飞制造暂停窗口
+  const { ctx, store } = makeCtx(clock, web, new Set([8, 16]));
+  web.on(`${HOST}/item/9.html`, [{ hold: true }]);
+  const infer = new InferItemListRequestQueue(ctx, "inferPause", 5);
+  const known: ItemList = [10, 11, 12].map((id) => ({ id, classID: 320 }) as Item);
+  let done = false;
+  const runP = infer.run(known, {
+    classID: 320,
+    typeID: 1,
+    infer: true,
+    getall: false,
+    geticon: false,
+  });
+  void runP.then(() => {
+    done = true;
+  });
+  for (let i = 0; i < 100 && web.calls.length < 1; i++) await clock.advance(5);
+  ok(web.calls.length === 1 && web.calls[0].url.endsWith("/9.html"), "首探 9 挂起在飞");
+  infer.pause();
+  web.releaseAll();
+  await clock.advance(5000); // 9 补收 → 下一请求 8 停車 → 暂停期轮询睡 1s 循环
+  ok(web.calls.length === 1, "暂停期零派发", JSON.stringify(web.calls));
+  ok(!done, "暂停期主循环不提前收尾（零在飞暂停的数据丢失病灶回归）");
+  infer.resume();
+  const finalList = await driveUntil(runP, clock);
+  const urls = web.calls.map((c) => c.url.replace(`${HOST}/item/`, ""));
+  ok(
+    JSON.stringify(urls) ===
+      JSON.stringify(["9.html", "8.html", "13.html", "14.html", "15.html", "16.html"]),
+    "恢复后扫描全序列补齐（9,8 + 13,14,15,16 终界落空）",
+    JSON.stringify(urls),
+  );
+  const inferred = finalList.slice(3).map((e) => e.id);
+  ok(
+    JSON.stringify(inferred) === JSON.stringify([9, 13, 14, 15]),
+    "命中项全数入列（旧病灶在此丢失 8 及其后全部）",
+    JSON.stringify(inferred),
+  );
+  ok(store.get("inferPause_backup") === null, "搜索结束备份清场（null 壳）");
+}
+
+// ── §3c 推断档空区间早退：STEP 1 颗粒无收 → warn 原样返回（旧病灶砸 execution!）──
+{
+  console.log("§3c 推断档空列表");
+  const clock = new Clock();
+  const web = new FakeWeb(clock);
+  const { ctx } = makeCtx(clock, web);
+  const inferEmpty = new InferItemListRequestQueue(ctx, "inferEmpty", 5);
+  const emptyRes = await driveUntil(
+    inferEmpty.run([], { classID: 320, typeID: 1, infer: true, getall: false, geticon: false }),
+    clock,
+  );
+  ok(emptyRes.length === 0, "空列表原样返回不炸（旧病灶 execution! TypeError）");
+  ok(web.calls.length === 0, "无可探测区间零发包", JSON.stringify(web.calls));
+}
+
 // ── §4 基类静态队列：节奏 / 并发 / 暂停 / 空洞 / 退避 / 弃单 ──────────────────
 {
   console.log("§4 基类静态队列");
@@ -402,34 +467,43 @@ const miss: RequestResult = { index: 0, success: true, value: null };
   );
   ok(q.getThrottleSummary() === null, "全程干净 → 无限流信号汇总");
 
-  // 4b. 暂停恢复：挂起在飞、暂停期零派发、恢复后继续
+  // 4b. 暂停恢复（偏离⑩后语义）：#1/#2 双挂起让暂停压在真「在飞」窗口上——
+  // 暂停期零派发、主循环阻塞在收账上不提前收尾（旧病灶：progress 空转烧完先行结束，
+  // 停車场式 create 逃过并发闸与收账——动态队列丢扫描、静态队列结果不入账）、
+  // 恢复后补齐派发且结果全数入账
   const clock2 = new Clock();
   const web2 = new FakeWeb(clock2);
   const { ctx: ctx2 } = makeCtx(clock2, web2);
   const q2 = new SimpleQueue(ctx2, "pauseQ", 2, 50);
+  web2.on(`${HOST}/item/edit/1/`, [{ hold: true }]);
+  web2.on(`${HOST}/item/edit/2/`, [{ hold: true }]);
   q2.setQueue(
     [1, 2, 3].map((id) => ({
       config: { url: `${HOST}/item/edit/${id}/`, method: "GET" as const },
     })),
   );
-  const p2 = q2.execute();
-  await clock2.advance(50); // 首发 #1 #2（挂起）
+  let settled2 = false;
+  const p2 = q2.execute().then(() => {
+    settled2 = true;
+  });
+  for (let i = 0; i < 100 && web2.calls.length < 2; i++) await clock2.advance(10);
+  ok(web2.calls.length === 2, "#1/#2 双挂起在飞", JSON.stringify(web2.calls));
   q2.pause();
   web2.releaseAll();
-  await clock2.advance(400); // 暂停期：create 轮询等在 1s sleep 上
-  ok(web2.calls.length === 2, "暂停期不派发新请求", String(web2.calls.length));
+  await clock2.advance(3000); // 暂停期：#1/#2 补收 → #3 停車（登记进 running）→ 轮询睡 1s
+  ok(web2.calls.length === 2, "暂停期零派发（#3 停車不发）", String(web2.calls.length));
+  ok(!settled2, "主循环阻塞在收账上，不提前收尾（偏离⑩核心断言）");
+  ok(q2.execution?.results?.[2] === undefined, "停車请求尚未收账（execute 未结束，#3 槽位空）");
   q2.resume();
-  // 上游边缘（忠实保留）：暂停覆盖到未派发请求时，挂起的 create 不在 execute 主循环的
-  // 收账范围内——主循环因 progress 耗尽先行结束（execute 已落定），恢复后挂起的请求
-  // 照常发出，但其结果不再进 results。这里断言「恢复后请求确实发出」即上游实际行为。
-  for (let i = 0; i < 200 && web2.calls.length < 3; i++) await clock2.advance(20);
-  ok(web2.calls.length === 3, "恢复后补齐派发（含暂停期挂起的 create）", String(web2.calls.length));
+  for (let i = 0; i < 300 && !settled2; i++) await clock2.advance(20);
+  ok(settled2, "恢复后任务收尾");
+  ok(web2.calls.length === 3, "恢复后补齐派发", String(web2.calls.length));
   ok(
-    web2.calls[2].at - web2.calls[0].at === 1050,
-    "恢复后按节奏派发（1s 轮询醒来 + 50ms 间隔）",
-    String(web2.calls[2].at),
+    q2.getResult()![2]?.id === 3,
+    "暂停窗口后的请求结果全数入账（旧病灶：结果不再进 results）",
+    JSON.stringify(q2.getResult()),
   );
-  await p2; // execute 主循环已落定（见上），此处仅收尾
+  await p2; // execute 已落定，此处仅收尾
 
   // 4c. 空洞跳过
   const clock3 = new Clock();
@@ -547,6 +621,19 @@ const miss: RequestResult = { index: 0, success: true, value: null };
     merged[1].registerName === "minecraft:stone" && merged[1].name === undefined,
     "跳过项不被覆盖（assign 空洞为无操作）",
   );
+}
+
+// ── §6b 详查档空列表早退：STEP 1 颗粒无收（如推断断点在案跳过列表抓取）→ warn 原样
+// 返回（旧病灶：execute 拒绝空队列启动、execution 不建，走到底部合并砸 execution!）
+{
+  console.log("§6b 详查档空列表");
+  const clock = new Clock();
+  const web = new FakeWeb(clock);
+  const { ctx } = makeCtx(clock, web);
+  const qEmpty = new DetailedItemListRequestQueue(ctx, "detailEmpty", 2, 10);
+  const emptyRes = await driveUntil(qEmpty.run([]), clock);
+  ok(emptyRes.length === 0, "空列表原样返回不炸");
+  ok(web.calls.length === 0, "零发包", JSON.stringify(web.calls));
 }
 
 // ── §7 限流信号遥测（A 段）───────────────────────────────────────────────────

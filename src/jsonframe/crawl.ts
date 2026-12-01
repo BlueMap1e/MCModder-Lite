@@ -5,8 +5,8 @@
  *
  * 流水线（详见 CRAWL-DESIGN-DRAFT §一）：
  * STEP 0 模组页总览（名称/条目数）→ STEP 1 资料列表按分支遍历（含 .more 大分类递归、
- * 合并/综合资料展开）→ STEP 1.5 去重 → [STEP 2 推断档 = 5c] → STEP 3 getall（编辑页
- * 详查队列）/ geticon（图标批量下载）→ STEP 4 存盘。
+ * 合并/综合资料展开）→ STEP 1.5 去重 → STEP 2 推断档（可选，隐藏资料区间探测）→
+ * STEP 3 getall（编辑页详查队列）/ geticon（图标批量下载）→ STEP 4 存盘。
  *
  * 有意偏离上游三处（§六.4，先修 + 记档）：
  * ① 综合父资料页抓取失败：上游 `return` 截断整趟遍历（后续物品静默全丢），这里记日志跳过；
@@ -22,6 +22,7 @@ import { getUniqueRegulatedFileName } from "./JsonFrameData";
 import { parseItemDocument, parseItemEditorDocument } from "./JsonFrameParse";
 import { configBackupStore } from "./requestqueue/BackupManager";
 import { DetailedItemListRequestQueue } from "./requestqueue/DetailedItemRequestQueue";
+import { InferItemListRequestQueue } from "./requestqueue/InferRequestQueue";
 import type { Logger, RequestQueueContext } from "./requestqueue/types";
 import type { AppRepository } from "./repository/AppRepository";
 import type { ConfigRepository } from "../config/ConfigRepository";
@@ -55,8 +56,11 @@ export interface ModImportOptions {
   logger: Logger;
   /** GUI 持有的详查队列实例（暂停按钮/断点备份对齐同一实例）；getall 档必传 */
   detailedQueue?: DetailedItemListRequestQueue;
-  /** 推断队列（5c 落位后传入；此前忽略 infer 配置并在状态行提示） */
-  inferQueue?: unknown;
+  /** GUI 持有的推断队列实例（5c；勾选 infer 时必传） */
+  inferQueue?: InferItemListRequestQueue;
+  /** 队列阶段回调（推断/详查段的进出）：GUI 据此显隐暂停钮——STEP 0/1 与 geticon
+   *  段无队列（短促/自有并发循环，无暂停钩子），钮在场即可真暂停（诚实 UI） */
+  onQueuePhase?: (active: boolean) => void;
   /** 存盘防重的现有文件名表（GUI 的 selectionList） */
   existingFileNames: string[];
 }
@@ -436,19 +440,40 @@ export async function runModImport(
   if (config.getall && !detailedQueue) {
     throw new Error("getall 档需要详查队列实例（GUI 未注入）");
   }
+  const inferQueue = opts.inferQueue;
+  if (config.infer && !inferQueue) {
+    throw new Error("infer 档需要推断队列实例（GUI 未注入）");
+  }
   const detailedBackup = detailedQueue ? detailedQueue.backupManager.hasBackup() : false;
-  // STEP 1: 初步获取所有物品的基础信息（有详查断点时上游即跳过重抓，续跑不重走 STEP 1）
-  if (!detailedBackup) {
+  const inferBackup = inferQueue ? inferQueue.backupManager.hasBackup() : false;
+  // STEP 1: 初步获取所有物品的基础信息（上游语义：推断/详查任一断点在案即跳过重抓——
+  // 续跑的 itemList 整份挂在备份现场里，与本次传入值无关）
+  if (!inferBackup && !detailedBackup) {
     itemList = await getItemListByClass(deps, config, logger);
     // STEP 1.5: 似乎仍然会出现重复 ID 资料，在这加个去重
     itemList = [...new Map(itemList.map((item) => [item.id, item])).values()];
   }
 
-  // STEP 2 (推断档)：5c 落位（InferItemListRequestQueue），当前版本忽略 infer 配置
+  // STEP 2 (可选): 推断档（InferItemListRequestQueue，区间双向交替探隐藏资料）。
+  // 上游门控原样：详查断点在案时整段跳过（详查备份的 itemList 已含推断结果，重扫
+  // 既重复又会把未知态混进续跑现场）；推断断点在案且勾选保持时走队列的备份续跑路径。
+  if (!detailedBackup && config.infer) {
+    opts.onQueuePhase?.(true);
+    try {
+      itemList = await inferQueue!.run(itemList, config);
+    } finally {
+      opts.onQueuePhase?.(false);
+    }
+  }
 
   // STEP 3 (可选): 编辑页详查 / 图标下载
   if (config.getall) {
-    itemList = await detailedQueue!.run(itemList);
+    opts.onQueuePhase?.(true);
+    try {
+      itemList = await detailedQueue!.run(itemList);
+    } finally {
+      opts.onQueuePhase?.(false);
+    }
   } else if (config.geticon) {
     itemList = await appendImageDataToItemList(itemList, logger);
   }

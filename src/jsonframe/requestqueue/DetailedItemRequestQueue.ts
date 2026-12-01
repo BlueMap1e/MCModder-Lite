@@ -73,6 +73,13 @@ export class DetailedItemListRequestQueue extends RequestQueue {
       await this.executeBackup();
     } else {
       const itemListLength = itemList.length;
+      if (!itemListLength) {
+        // 空列表兜底（上游同病）：execute() 对空队列直接拒绝启动、execution 不建，
+        // 走到底部的 execution!.itemList 合并会砸裸 TypeError（如推断断点在案跳过
+        // STEP 1 后未勾推断续跑的场景）。记 warn 原样返回，任务继续走 STEP 3/4。
+        this.logger.warn("列表为空，没有可详查的资料");
+        return itemList;
+      }
       // 先按 itemList 的长度开好等长的洞，跳过的项留空——下标必须保持一一对应
       const requestList = new Array(itemListLength);
       this.logger.log(`共 ${itemListLength.toLocaleString()} 个资料`);

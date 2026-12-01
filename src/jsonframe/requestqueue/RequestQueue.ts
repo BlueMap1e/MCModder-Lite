@@ -139,12 +139,19 @@ export abstract class RequestQueue {
   /**
    * 派发前的挂起点，语义上是「等到可以继续为止」。
    *
-   * 上游早期版本在这里用递归实现过真正的暂停等待，但那样会在暂停期间疯狂起定时器；
-   * 现在直接用 `create` 开头的 `while (this.isPaused)` 轮询来等，
-   * 本方法只保留为一个「派发前钩子」的空实现（上游原样）。
+   * 偏离⑩（基类暂停机件修正，上游 `create` 开头 `while (this.isPaused)` 轮询的病灶）：
+   * 上游把暂停等待放在 promise 登记 `running` **之前**——暂停期间 `execute` 主循环
+   * 照常 `progress++`，派发游标空转烧完、停車场式积压的 create 既不在并发闸的计数里
+   * 也不在收账循环里。后果两型：动态队列（推断档，并发 1）零在飞时一按暂停主循环
+   * 立即判定结束 → 扫描提前收尾、备份清场、剩余隐藏资料静默丢失；静态队列（详查档）
+   * 恢复瞬间全部积压请求同时引爆（并发上限失效）。现行：等待移入 promise 链（即本
+   * 钩子），派发即登记——暂停时主循环阻塞在 `Promise.race` 上，进度不烧、恢复后
+   * 照常收账；并发闸恒把「在飞 + 停車场」合计压在 `maxConcurrent` 内，恢复无爆发。
    */
-  protected pausing() {
-    return new Promise<void>((resolve) => resolve());
+  protected pausing(): Promise<void> {
+    const poll = (): Promise<void> =>
+      this.isPaused ? this.ctx.sleep(1000).then(poll) : Promise.resolve();
+    return poll();
   }
 
   /**
@@ -172,11 +179,7 @@ export abstract class RequestQueue {
    * @param interval 本次派发前的等待时长
    * @param baseInterval 重试时倍增的基准间隔（缺省即本次的 `interval`），避免递归重试时基准被逐层放大
    */
-  protected async create(index: number, interval: number, baseInterval = interval) {
-    // 暂停态：原地轮询等待，恢复后继续；在飞请求不受影响
-    while (this.isPaused) {
-      await this.ctx.sleep(1000);
-    }
+  protected create(index: number, interval: number, baseInterval = interval) {
     const request = this.execution!.queue[index];
     // 结果对象是「就地改」的：它在 Promise 链外声明，好让 `.then` / `.catch` 都能往同一份里写
     const result: RequestResult = {
@@ -185,7 +188,8 @@ export abstract class RequestQueue {
       value: null,
     };
     const promise = new Promise<GmResponseEvent<"text", unknown>>((resolve) => {
-      // 挂起钩子恒 resolves；派发经计时原语延后（上游 fire-and-forget 同款）
+      // 暂停等待在 pausing() 钩子里（偏离⑩，见其注释）：promise 此刻已登记进 running，
+      // 并发闸把停車场计入，主循环不会因 progress 烧完而提前收账
       void this.pausing().then(() => {
         // 真正的限速靠这里的计时原语加上网络层 createRequest 内部的全局间隔
         this.ctx.schedule(() => {

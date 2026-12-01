@@ -76,6 +76,12 @@ export class InferItemListRequestQueue extends DynamicRequestQueue {
     // 其实就是 STEP 2
     if (this.backupManager.hasBackup()) {
       await this.executeBackup();
+      // 备份损坏恢复失败：executeBackup 已报错并早退，现场未建——这里若继续走
+      // execution! 合并就会砸出裸 TypeError（上游同病），改抛可读错误让调用方
+      // 引导用户丢弃断点备份重跑
+      if (!this.execution) {
+        throw new Error("推断队列备份恢复失败，请丢弃断点备份后重跑");
+      }
     } else {
       this.logger.log(`共 ${itemList.length.toLocaleString()} 个资料`);
       this.logger.log("搜索潜在资料");
@@ -83,11 +89,19 @@ export class InferItemListRequestQueue extends DynamicRequestQueue {
       const ids = itemList.map((item) => item.id);
       const idsLength = ids.length;
 
+      const idRanges = buildIdRanges(ids);
+      if (!idRanges.length) {
+        // 空区间（STEP 1 颗粒无收，如列表页全断供）→ 无可扫：上游在游标装配处砸
+        // TypeError（idRanges[0].l 越界），改记 warn 原样返回调用方列表
+        this.logger.warn("没有可探测的 ID 区间（已知列表为空），推断档跳过");
+        return itemList;
+      }
+
       // 全部挂在 preExecution 上：execute() 会把它们并入 execution，也一起进备份
       this.preExecution = {
         config: config,
         itemList: itemList,
-        idRanges: buildIdRanges(ids),
+        idRanges: idRanges,
         idsLength: idsLength,
         checkedRangeLength: 0,
       };
