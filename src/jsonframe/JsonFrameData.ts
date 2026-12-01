@@ -260,6 +260,8 @@ export function exportItemsNdjson(items: ItemList): string {
  * @param repo   仓储面（真实调用传 `IDBRepository`/`ItemIDBRepository`；测试可传内存桩）
  * @param opts.parse      行级解析器覆写（物品线传 `parseItemText`，与上游 @override 同构）
  * @param opts.notify     成功通知回调（上游为 `Utils.commonMsg`，文案逐字保留）
+ * @param opts.onProgress 落盘进度回调（`0` ~ `1`，透传给仓储的 `write`）：大文件带图标时
+ *                        IDB 写入要分片跑好几秒，GUI 用它喂状态行
  */
 export async function importFromText<T extends object>(
   repo: JsonFrameRepo<T>,
@@ -269,6 +271,7 @@ export async function importFromText<T extends object>(
     purifyKeys: string[];
     parse?: (text: string) => ParseResult<T>;
     notify?: (message: string) => void;
+    onProgress?: (progress: number) => void;
   },
 ): Promise<{ savedAs?: string; success: number; fail: number; skip: number }> {
   const existing = await repo.listFilename();
@@ -281,7 +284,7 @@ export async function importFromText<T extends object>(
   } = opts.parse ? opts.parse(text) : parseText<T>(text, undefined);
   if (success) {
     const purified = result!.map((e) => purifyData(e, opts.purifyKeys));
-    await repo.write(name, purified);
+    await repo.write(name, purified, opts.onProgress);
     opts.notify?.(
       `已读取并保存为 ${name}，其中 ${success} 条解析成功，${fail} 条解析失败${
         skip ? `，${skip} 条非本类型的记录已跳过` : ""

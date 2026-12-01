@@ -373,6 +373,8 @@ async function onImportFile(e: Event) {
       purifyKeys: Values.importableKeys as string[],
       parse: (t) => parseItemText(t, (err) => console.error("JSON 行解析失败（首条）：", err)),
       notify: (m) => setStatus(m),
+      // 大文件 + 图标时 IDB 要分片写好几秒，用状态行报进度（写入过程中的唯一反馈通道）
+      onProgress: (p) => setStatus(`正在写入本地存储… ${Math.round(p * 100)}%`),
     });
     await refreshSelection();
     if (r.savedAs) {
@@ -767,7 +769,15 @@ function onDelete() {
     })
     .then(async (res: { value: boolean }) => {
       if (!res.value) return;
-      await repo.deleteFile(name);
+      // 删除失败（IDB 事务失败/配额）时文件仍在库里：不能再走后面的「重置 + 成功提示」
+      // 流程，否则状态行会谎报已删除（上游 2026-12-01 `29a6e4e` 同款修法，Lite 侧此前漏了）
+      try {
+        await repo.deleteFile(name);
+      } catch (error) {
+        console.error("[JSON导入辅助] 删除文件失败：", error);
+        setStatus(`删除 ${name} 失败：存储层报错，文件仍在。详情见控制台。`, true);
+        return;
+      }
       activeFileIndex.value = 0;
       await refreshSelection();
       setStatus(`已删除 ${name}。`);

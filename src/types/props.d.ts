@@ -50,6 +50,16 @@ export interface ConfigResourceInteractorProps<
 
 export interface InputProps<T> {
   title: string;
+  /**
+   * **初始值**，不是受控值：`useInputBase` 只在挂载时把它写进组件内部状态，之后不再跟随。
+   *
+   * 父组件**程序化**改值时，只改绑定的父状态是无效的：要么让值继续受 `watch(props.value)`
+   * 驱动（Lite 现行做法，`DropdownMenuInput` 即此），要么调组件实例暴露的 `setCurrentValue`
+   * 推送。2026-11-29 真机案：`JsonHelper` 删档后 `activeFileIndex` 仍停在已删下标，
+   * 候选范围缩小时按该下标取文案会直接抛 `TypeError`（下拉容器消失、动线死、刷新才活）。
+   * 上游 2026-12-01 `29a6e4e` 用「删除点显式 setCurrentValue + content 越界兜底」修同一症状，
+   * Lite 侧已是 watch + 兜底双保险，本注释记录契约本身。
+   */
   value: T;
   onSuccessfulChange?: InputSuccessfulChangeCallBack<T>;
 }
