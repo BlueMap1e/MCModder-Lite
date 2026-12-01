@@ -258,6 +258,33 @@ export class ConfigRepository {
     this.set("mcmodderSettings", key, value);
   }
 
+  /**
+   * 批量写入设置项（设置导入用）：一次「读 → 合并 → 写」，而不是逐键走 {@link set}
+   * ——几十个键会变成几十次 GM 写与几十次 `triggerRef`，既慢又会让面板反复重算。
+   *
+   * 语义与 {@link set} 一致：**就地**合并进缓存的现对象再 `triggerRef`，不整体替换
+   * `.value`——持有旧对象引用的消费者不会读到一份过期副本。调用方负责先校验
+   * （见 `SettingsPort.planSettingsImport`）；本方法不做类型判断。
+   *
+   * @param patch 已知键值对（键不在 `Settings` 里的会被原样写入，故调用方须先过滤）
+   * @returns 实际写入的字段数
+   */
+  replaceSettings(patch: Record<string, unknown>) {
+    const keys = Object.keys(patch);
+    if (!keys.length) return 0;
+    const obj = JSON.parse(GM_getValue("mcmodderSettings") ?? "{}");
+    Object.assign(obj, patch);
+    GM_setValue("mcmodderSettings", JSON.stringify(obj));
+    const ref = this.getStorageRef("mcmodderSettings");
+    if (ref.value === undefined) {
+      ref.value = obj;
+    } else {
+      Object.assign(ref.value, patch);
+      this.triggerRefByItem("mcmodderSettings");
+    }
+    return keys.length;
+  }
+
   /** 以数字数组写入一个设置项（内部 join 为逗号分隔字符串后存储） */
   setSettingsAsNumberList<K extends KeysOfType<Settings, string>>(key: K, value: number[]) {
     return this.setAsNumberList("mcmodderSettings", key, value);

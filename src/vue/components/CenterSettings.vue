@@ -23,6 +23,39 @@
     </div>
   </div>
 
+  <div class="center-setting-port-row">
+    <button type="button" class="btn btn-sm btn-default" @click="onExportSettings">导出设置</button>
+    <button type="button" class="btn btn-sm btn-default" @click="onPickSettingsFile">
+      导入设置
+    </button>
+    <span
+      v-if="portStatus"
+      class="center-setting-port-status"
+      :class="{ danger: portStatusIsError }"
+    >
+      {{ portStatus }}
+    </span>
+    <template v-if="pendingImport">
+      <span class="center-setting-port-confirm">
+        将覆盖 {{ pendingImport.applied }} 项设置（忽略
+        {{ pendingImport.skippedUnknown }} 个未知键）：
+      </span>
+      <button type="button" class="btn btn-sm btn-danger" @click="applyPendingImport">
+        确认导入
+      </button>
+      <button type="button" class="btn btn-sm btn-default" @click="cancelPendingImport">
+        取消
+      </button>
+    </template>
+    <input
+      ref="settingsFileInputRef"
+      type="file"
+      accept=".json,application/json"
+      class="center-setting-port-file"
+      @change="onSettingsFileChange"
+    />
+  </div>
+
   <p class="center-setting-apply-hint">提示：多数设置修改后需刷新页面才会生效。</p>
 
   <p
@@ -151,6 +184,14 @@ import type {
   ConfigResourceInteractorProps,
 } from "../../types/props";
 import { settings } from "../../loader/ConfigLoader.ts";
+import { Utils } from "../../Utils";
+import {
+  buildSettingsFile,
+  parseSettingsFile,
+  planSettingsImport,
+  type SettingsImportPlan,
+  type SettingsSchema,
+} from "../../config/SettingsPort";
 import Pinyin from "pinyin-match";
 
 interface Props {
@@ -180,6 +221,105 @@ const configVisibility = computed(() => {
 const searchText = ref("");
 const searchInputRef = useTemplateRef("searchInputRef");
 const settingsContentRef = useTemplateRef("settingsContentRef");
+
+/* ─── 设置导出 / 导入（2026-12-02）────────────────────────────────────────────
+ * 纯前端：文件由本机生成、本机读回，不经过网络。导入是两段式——选文件只做解析与
+ * 校验，面板就地列出「将覆盖 N 项」并等一次「确认导入」，不弹模态（破坏性提示挂在
+ * 动作自身）。规则细节（导出哪些键、如何校验/夹取）全在 `SettingsPort.ts`。
+ * ------------------------------------------------------------------------- */
+
+/** 面板 schema 扁平化：导入时按控件类型校验取值（设置表是静态常量，构建一次即可） */
+const settingsSchema: SettingsSchema = (() => {
+  const map: SettingsSchema = {};
+  for (const category of settings) {
+    for (const section of category.sections) {
+      for (const entry of section.settings) {
+        map[entry.id] = { type: entry.type, range: "range" in entry ? entry.range : undefined };
+      }
+    }
+  }
+  return map;
+})();
+
+const settingsFileInputRef = useTemplateRef("settingsFileInputRef");
+const portStatus = ref("");
+const portStatusIsError = ref(false);
+/** 已解析、等待用户确认的导入计划（null = 没有待确认的导入） */
+const pendingImport = ref<SettingsImportPlan | null>(null);
+
+function setPortStatus(text: string, error = false) {
+  portStatus.value = text;
+  portStatusIsError.value = error;
+}
+
+function onExportSettings() {
+  const file = buildSettingsFile(configs.value.getAllSettings());
+  const count = Object.keys(file.settings).length;
+  if (!count) {
+    setPortStatus("当前没有任何已保存的设置项可导出。", true);
+    return;
+  }
+  const stamp = new Date().toISOString().slice(0, 10);
+  const fileName = `mcmodder-lite-settings-${stamp}.json`;
+  Utils.saveFile(fileName, `${JSON.stringify(file, null, 2)}\n`);
+  setPortStatus(`已导出 ${count} 项设置为 ${fileName}。`);
+}
+
+function onPickSettingsFile() {
+  pendingImport.value = null;
+  setPortStatus("");
+  settingsFileInputRef.value?.click();
+}
+
+async function onSettingsFileChange(e: Event) {
+  const input = e.target as HTMLInputElement;
+  const file = input.files?.[0];
+  // 清空 value，才能再次选择同一个文件（否则 change 不再触发）
+  input.value = "";
+  pendingImport.value = null;
+  if (!file) return;
+  let text: string;
+  try {
+    text = await file.text();
+  } catch {
+    setPortStatus("读取文件失败，请重试。", true);
+    return;
+  }
+  const parsed = parseSettingsFile(text);
+  if ("error" in parsed) {
+    setPortStatus(parsed.error, true);
+    return;
+  }
+  const plan = planSettingsImport(parsed.file, configs.value.getAllSettings(), settingsSchema);
+  if (!plan.applied) {
+    setPortStatus(
+      `文件里没有可导入的设置项：忽略 ${plan.skippedUnknown} 个未知键，拒绝 ${plan.rejected.length} 个类型不符的键。`,
+      true,
+    );
+    return;
+  }
+  pendingImport.value = plan;
+  const rejectedNote = plan.rejected.length
+    ? `，另有 ${plan.rejected.length} 项因类型不符被拒`
+    : "";
+  setPortStatus(
+    `已读取 ${plan.applied} 项待导入的设置（忽略 ${plan.skippedUnknown} 个未知键${rejectedNote}）。`,
+  );
+}
+
+function cancelPendingImport() {
+  pendingImport.value = null;
+  setPortStatus("已取消导入。");
+}
+
+function applyPendingImport() {
+  const plan = pendingImport.value;
+  if (!plan) return;
+  const written = configs.value.replaceSettings(plan.patch);
+  pendingImport.value = null;
+  const rejectedNote = plan.rejected.length ? `，${plan.rejected.length} 项因类型不符被忽略` : "";
+  setPortStatus(`已导入 ${written} 项设置${rejectedNote}。刷新页面后生效。`);
+}
 
 /**
  * 检索框输入即时生效：每次内容变化都全量重算一次匹配（设置项数量很少，无需增量优化）。
@@ -494,6 +634,31 @@ onBeforeUnmount(() => treeObserver?.disconnect());
 </script>
 
 <style lang="css">
+/* 设置导出/导入行：与检索行同宽，状态文字随 flex 自然换行，不吃掉按钮的点击区 */
+.center-setting-port-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.center-setting-port-status,
+.center-setting-port-confirm {
+  font-size: 12px;
+  color: var(--mcmodder-color-text-dark2);
+}
+
+.center-setting-port-confirm,
+.center-setting-port-status.danger {
+  color: var(--mcmodder-color-danger);
+}
+
+/* 隐藏的真实文件输入：由「导入设置」按钮代为触发 */
+.center-setting-port-file {
+  display: none;
+}
+
 .center-block-category {
   display: flex;
   flex-direction: column;
