@@ -84,7 +84,7 @@
             class="mcmodder-jf-btn mcmodder-jf-logtoggle"
             type="button"
             :title="crawlLogCollapsed ? '展开日志内容' : '折叠日志内容（面板保留）'"
-            @click="crawlLogCollapsed = !crawlLogCollapsed"
+            @click="toggleCrawlLogCollapsed"
           >
             {{ crawlLogCollapsed ? "▸ 展开" : "▾ 收起" }}
           </button>
@@ -94,9 +94,17 @@
           }}</span>
           <span class="mcmodder-jf-logspacer"></span>
           <button
-            v-if="crawlRunning && crawlQueuePhase"
+            v-if="crawlRunning"
             class="mcmodder-jf-btn"
             type="button"
+            :disabled="!crawlQueuePhase"
+            :title="
+              crawlQueuePhase
+                ? crawlPaused
+                  ? '继续派发排队的请求'
+                  : '暂停派发新请求（已经发出的请求会执行完）'
+                : '当前阶段（模组页 / 资料列表 / 图标下载）没有可暂停的请求队列，暂停只在推断与详查段可用'
+            "
             @click="toggleCrawlPause"
           >
             {{ crawlPaused ? "继续" : "暂停" }}
@@ -129,7 +137,13 @@
             </button>
           </template>
         </div>
-        <div v-show="!crawlLogCollapsed" ref="logPane" class="mcmodder-jf-log" aria-live="polite">
+        <div
+          v-show="!crawlLogCollapsed"
+          ref="logPane"
+          class="mcmodder-jf-log"
+          aria-live="polite"
+          @scroll="onCrawlLogScroll"
+        >
           <div
             v-for="(line, i) in logLines"
             :key="i"
@@ -341,8 +355,9 @@ const logLines = ref<LogLine[]>([]);
 const logPane = useTemplateRef("logPane");
 const crawlRunning = ref(false);
 const crawlPaused = ref(false);
-/** 队列阶段（推断/详查段）在跑：暂停钮只在该阶段渲染——STEP 0/1 与 geticon 段无
- *  队列、无暂停钩子（上游同款），钮不在场 = 不许诺暂停不了的阶段（诚实 UI） */
+/** 队列阶段（推断/详查段）在跑：暂停只在此时真实可用——STEP 0/1 与 geticon 段无队列、
+ *  无暂停钩子（上游同款）。2026-12-02 用户反馈「按钮忽隐忽现、表头跳动」：暂停钮改为
+ *  **全程在场、非队列段禁用**，禁用原因由 title 承载（诚实 UI 由禁用态承担，而非隐藏）。 */
 const crawlQueuePhase = ref(false);
 /** 终止请求（偏离⑰）：编排层 shouldAbort 的信号源，startCrawl 每轮重置 */
 const crawlAbortRequested = ref(false);
@@ -395,7 +410,8 @@ function pushCrawlLog(level: string, text: string) {
   if (logLines.value.length > 400) {
     logLines.value.splice(0, logLines.value.length - 400);
   }
-  scrollCrawlLog();
+  // 只在「钉住底部」时跟随；用户上翻查看历史时绝不强拉（2026-12-02 用户反馈）
+  if (logStickToBottom.value) scrollCrawlLog();
 }
 
 function scrollCrawlLog() {
@@ -405,9 +421,29 @@ function scrollCrawlLog() {
   });
 }
 
+/**
+ * 日志面板是否「钉住底部」：默认跟随最新一行；用户往上翻（距底变远）后置 false，
+ * 新日志照常追加但不再抢滚动条；手动滚回底部（距底 < 24px 容差）自动恢复跟随。
+ * 2026-12-02 用户反馈：任务运行中每来一条日志就把滚动条拉到底，等于无法回看。
+ */
+const logStickToBottom = ref(true);
+
+function onCrawlLogScroll() {
+  const pane = logPane.value;
+  if (!pane) return;
+  logStickToBottom.value = pane.scrollHeight - pane.scrollTop - pane.clientHeight < 24;
+}
+
+/** 折叠/展开切换：展开时若仍处于跟随态，补一次滚底（折叠期间 v-show 隐藏，量不到高度） */
+function toggleCrawlLogCollapsed() {
+  crawlLogCollapsed.value = !crawlLogCollapsed.value;
+  if (!crawlLogCollapsed.value && logStickToBottom.value) scrollCrawlLog();
+}
+
 /** 清空日志内容（面板保留）——与「关闭」（整块移除）语义分离 */
 function clearCrawlLog() {
   logLines.value = [];
+  logStickToBottom.value = true;
 }
 
 /** 移除日志面板（连同内容） */
@@ -556,6 +592,8 @@ async function startCrawl(form: {
   crawlAbortRequested.value = false;
   crawlLogOpen.value = true;
   crawlLogCollapsed.value = false;
+  // 新任务：日志面板回到跟随态（上一任务用户可能上翻过）
+  logStickToBottom.value = true;
   const startTime = Date.now();
   crawlLogger.key("任务已创建，请等待执行结束，期间请勿关闭当前标签页。");
   try {
