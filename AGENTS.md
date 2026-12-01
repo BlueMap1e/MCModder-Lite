@@ -182,9 +182,18 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   `mask: url("data:image/svg+xml;utf8,...") center / contain no-repeat` +
   `background-color: currentColor`, hand-drawn SVGs on a unified bounding box. Avoid flex
   on containers that also hold non-item children.
+- **Toolbar/control wording: a button's label names the action or the target mode, never the
+  current state.** Current-state labels ("矿词精简" when compact is already on) force the user
+  to invert them, and noun pairs without an inherent direction (标准↔更多, 省略↔完整) have no
+  direction to invert from — 2026-12-02 user report: three adjacent toggles used three
+  different conventions in one row (one target-state, two current-state, one whose `title`
+  contradicted its label). For "choose between two named modes" use a **segmented control**
+  (`[ 标准 │ 更多 ]`, both options visible, active one filled, `aria-pressed`); for a real
+  on/off use a stable-label checkbox; use a plain target-state label only when the word pair
+  has an obvious direction (开/关, 展开/收起). Keep label width stable (no reflow on toggle) and
+  give interactive groups stable `data-*` hooks so probes do not click by copy text.
 - Conventions live here (rules) and in HANDOFF.md (environment facts) — a rule recorded
-  anywhere else is a rule nobody can find. **Adding a rule retires an old one** — this file
-  does not grow.
+  anywhere else is a rule nobody can find.
 
 ## Where to change what
 

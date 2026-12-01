@@ -53,24 +53,85 @@
         >
           删除当前文件
         </button>
-        <button class="mcmodder-jf-btn" type="button" @click="toggleColumns">
-          {{ showAllColumns ? "标准列" : "更多列" }}
-        </button>
-        <button class="mcmodder-jf-btn" type="button" @click="toggleOredictFull">
-          {{ oredictFull ? "矿词全显" : "矿词精简" }}
-        </button>
-        <button
-          class="mcmodder-jf-btn"
-          type="button"
-          :title="
-            cellTruncate
-              ? '切换为完整展示（长内容换行铺开，横向滚动承接）'
-              : '切换为省略号截断（一屏可读，完整值双击可见）'
-          "
-          @click="toggleCellTruncate"
-        >
-          {{ cellTruncate ? "省略截断" : "完整展示" }}
-        </button>
+        <span class="mcmodder-jf-seg-group">
+          <span class="mcmodder-jf-seg" role="group" aria-label="列集" data-seg="columns">
+            <button
+              class="mcmodder-jf-seg-item"
+              :class="{ on: !showAllColumns }"
+              type="button"
+              :aria-pressed="!showAllColumns"
+              title="标准五列：图标 / 主要名称 / 次要名称 / 注册名 / 矿物词典"
+              data-value="standard"
+              @click="setColumnMode(false)"
+            >
+              标准
+            </button>
+            <button
+              class="mcmodder-jf-seg-item"
+              :class="{ on: showAllColumns }"
+              type="button"
+              :aria-pressed="showAllColumns"
+              title="全字段：补 资料 ID / 关联 / 分类 / 种类 / 元数据 / 堆叠 / 耐久 / 分支（横向滚动浏览）"
+              data-value="all"
+              @click="setColumnMode(true)"
+            >
+              更多
+            </button>
+          </span>
+          <span
+            class="mcmodder-jf-seg"
+            role="group"
+            aria-label="矿物词典显示密度"
+            data-seg="oredict"
+          >
+            <button
+              class="mcmodder-jf-seg-item"
+              :class="{ on: !oredictFull }"
+              type="button"
+              :aria-pressed="!oredictFull"
+              title="每格只显示首枚徽标 + 「+n」，悬停格可看全量链接"
+              data-value="compact"
+              @click="setOredictFull(false)"
+            >
+              精简
+            </button>
+            <button
+              class="mcmodder-jf-seg-item"
+              :class="{ on: oredictFull }"
+              type="button"
+              :aria-pressed="oredictFull"
+              title="全部徽标直出（多矿词的行会被撑高）"
+              data-value="full"
+              @click="setOredictFull(true)"
+            >
+              全显
+            </button>
+          </span>
+          <span class="mcmodder-jf-seg" role="group" aria-label="单元格截断" data-seg="truncate">
+            <button
+              class="mcmodder-jf-seg-item"
+              :class="{ on: cellTruncate }"
+              type="button"
+              :aria-pressed="cellTruncate"
+              title="长内容以省略号截断，一屏可读；完整值双击可编辑查看"
+              data-value="truncate"
+              @click="setCellTruncateMode(true)"
+            >
+              省略
+            </button>
+            <button
+              class="mcmodder-jf-seg-item"
+              :class="{ on: !cellTruncate }"
+              type="button"
+              :aria-pressed="!cellTruncate"
+              title="长内容换行铺开，不截断；表格会变宽变高，靠横向滚动承接"
+              data-value="wrap"
+              @click="setCellTruncateMode(false)"
+            >
+              完整
+            </button>
+          </span>
+        </span>
         <span class="mcmodder-jf-search">
           <input
             ref="searchInput"
@@ -905,6 +966,25 @@ const cellTruncate = ref(props.parent.configRepository.getSettings("jfCellTrunca
 function toggleCellTruncate() {
   cellTruncate.value = !cellTruncate.value;
   props.parent.configRepository.setSettings("jfCellTruncate", cellTruncate.value);
+}
+
+/* ─── 分段控件入口（2026-12-02 用户反馈「三个钮三种口径」后重做）─────────────────
+ * 三组都是「两个命名模式之间选」，不是开关，故用分段：两档都可见、当前档高亮
+ * （`.mcmodder-jf-seg-item.on`）、文案固定不随状态变化。点当前档是**无操作**——
+ * 否则「点已是该模式的档」会误触发一次切换（列集那条还会白重挂一次表格）。 */
+async function setColumnMode(allColumnsMode: boolean) {
+  if (allColumnsMode === showAllColumns.value) return;
+  await toggleColumns();
+}
+
+function setOredictFull(full: boolean) {
+  if (full === oredictFull.value) return;
+  toggleOredictFull();
+}
+
+function setCellTruncateMode(truncate: boolean) {
+  if (truncate === cellTruncate.value) return;
+  toggleCellTruncate();
 }
 
 // ── WASD 滚动（2026-12-01 用户提案，设置键 jfWasdScroll 缺省关——公开发布面不制
@@ -1812,6 +1892,77 @@ html.dark .mcmodder-jf-crawl input.form-control:focus {
   outline: none !important;
 }
 .mcmodder-jf-btn:focus-visible {
+  outline: 1px solid var(--mcmodder-color-primary) !important;
+  outline-offset: 1px;
+}
+
+/* 分段控件（2026-12-02）：一组互斥的**视图模式**选择——两档都可见、当前档实心高亮、
+   文案固定（不随状态换词，因此不会引起工具栏宽度跳动）。口径：按钮文字只描述「模式名」，
+   状态交给 .on 与 aria-pressed；单按钮翻转式的「目标态/当前态」混淆由此根除。 */
+.mcmodder-jf-seg-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  flex-wrap: wrap;
+}
+
+/* 组间留白（组内两档是连体，组间必须看得出来是三个控件） */
+.mcmodder-jf-seg + .mcmodder-jf-seg {
+  margin-left: 5px;
+}
+
+.mcmodder-jf-seg-label {
+  font-size: 12px;
+  color: var(--mcmodder-color-text-dark3, #888);
+}
+
+.mcmodder-jf-seg {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.mcmodder-jf-seg-item {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--mcmodder-color-background-dark3, #bbb);
+  border-radius: 0;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  padding: 5px 5px;
+  cursor: pointer;
+}
+
+/* 连体：相邻档共享一条边线，只有两端切圆角 */
+.mcmodder-jf-seg-item + .mcmodder-jf-seg-item {
+  border-left: none;
+}
+
+.mcmodder-jf-seg-item:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.mcmodder-jf-seg-item:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.mcmodder-jf-seg-item:hover:not(.on) {
+  background: var(--mcmodder-color-primary-transparent1, rgba(128, 128, 128, 0.15));
+}
+
+.mcmodder-jf-seg-item.on {
+  background: var(--mcmodder-color-primary);
+  border-color: var(--mcmodder-color-primary);
+  color: #fff;
+  cursor: default;
+}
+
+/* 站点 :focus 5px 描边反制 + 键盘焦点环（与 mcmodder-jf-btn 同款，成套不可漏） */
+.mcmodder-jf-seg-item:focus {
+  outline: none !important;
+}
+
+.mcmodder-jf-seg-item:focus-visible {
   outline: 1px solid var(--mcmodder-color-primary) !important;
   outline-offset: 1px;
 }
