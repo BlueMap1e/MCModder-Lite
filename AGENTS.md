@@ -192,6 +192,10 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   on/off use a stable-label checkbox; use a plain target-state label only when the word pair
   has an obvious direction (开/关, 展开/收起). Keep label width stable (no reflow on toggle) and
   give interactive groups stable `data-*` hooks so probes do not click by copy text.
+  **When a control does not fit, re-group the layout — never shrink copy to fit.** Labels are
+  the requirement, width is the constraint (the same 2026-12-02 report: a draft compressed
+  labels to two characters to keep one row; the user rejected it — a first-time user reads
+  「标准/更多/精简/全显/省略/完整」 and learns nothing).
 - Conventions live here (rules) and in HANDOFF.md (environment facts) — a rule recorded
   anywhere else is a rule nobody can find.
 
