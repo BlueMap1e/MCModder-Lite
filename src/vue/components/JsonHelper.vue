@@ -53,7 +53,9 @@
         >
           删除当前文件
         </button>
+        <span class="mcmodder-jf-bar-break" aria-hidden="true"></span>
         <span class="mcmodder-jf-seg-group">
+          <span class="mcmodder-jf-seg-label">显示</span>
           <span class="mcmodder-jf-seg" role="group" aria-label="列集" data-seg="columns">
             <button
               class="mcmodder-jf-seg-item"
@@ -64,7 +66,7 @@
               data-value="standard"
               @click="setColumnMode(false)"
             >
-              标准
+              标准列
             </button>
             <button
               class="mcmodder-jf-seg-item"
@@ -75,7 +77,7 @@
               data-value="all"
               @click="setColumnMode(true)"
             >
-              更多
+              更多列
             </button>
           </span>
           <span
@@ -93,7 +95,7 @@
               data-value="compact"
               @click="setOredictFull(false)"
             >
-              精简
+              矿词精简
             </button>
             <button
               class="mcmodder-jf-seg-item"
@@ -104,7 +106,7 @@
               data-value="full"
               @click="setOredictFull(true)"
             >
-              全显
+              矿词全显
             </button>
           </span>
           <span class="mcmodder-jf-seg" role="group" aria-label="单元格截断" data-seg="truncate">
@@ -117,7 +119,7 @@
               data-value="truncate"
               @click="setCellTruncateMode(true)"
             >
-              省略
+              省略截断
             </button>
             <button
               class="mcmodder-jf-seg-item"
@@ -128,7 +130,7 @@
               data-value="wrap"
               @click="setCellTruncateMode(false)"
             >
-              完整
+              完整展示
             </button>
           </span>
         </span>
@@ -1899,6 +1901,13 @@ html.dark .mcmodder-jf-crawl input.form-control:focus {
 /* 分段控件（2026-12-02）：一组互斥的**视图模式**选择——两档都可见、当前档实心高亮、
    文案固定（不随状态换词，因此不会引起工具栏宽度跳动）。口径：按钮文字只描述「模式名」，
    状态交给 .on 与 aria-pressed；单按钮翻转式的「目标态/当前态」混淆由此根除。 */
+/* 显式换行标记：把「显示类」控件与「文件操作」分开两行（2026-12-02 用户裁定：
+   宁可重排也不压字——压到两字会丢掉语义与区分度）。flex-basis:100% 撑满一行即换行。 */
+.mcmodder-jf-bar-break {
+  flex-basis: 100%;
+  height: 0;
+}
+
 .mcmodder-jf-seg-group {
   display: inline-flex;
   align-items: center;
@@ -1908,10 +1917,11 @@ html.dark .mcmodder-jf-crawl input.form-control:focus {
 
 /* 组间留白（组内两档是连体，组间必须看得出来是三个控件） */
 .mcmodder-jf-seg + .mcmodder-jf-seg {
-  margin-left: 5px;
+  margin-left: 10px;
 }
 
 .mcmodder-jf-seg-label {
+  margin-right: 6px;
   font-size: 12px;
   color: var(--mcmodder-color-text-dark3, #888);
 }
@@ -1929,7 +1939,7 @@ html.dark .mcmodder-jf-crawl input.form-control:focus {
   color: inherit;
   font-size: 13px;
   line-height: 1.4;
-  padding: 5px 5px;
+  padding: 5px 10px;
   cursor: pointer;
 }
 
