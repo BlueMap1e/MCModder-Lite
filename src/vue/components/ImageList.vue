@@ -596,13 +596,22 @@ function onFramePointerdown(index: number, ev?: PointerEvent) {
     selected.value.add(index);
     previousSelectedWithShiftKey.value = index;
   } else if (Utils.isMac() ? ev?.metaKey : ev?.ctrlKey) {
+    // Windows 语义：Ctrl 只切换「这一张」，不动其它已选项；同时把它记为下一次
+    // Shift 连选的锚点（资源管理器的 Ctrl 点击也会移动锚点）
     if (selected.value.has(index)) {
       selected.value.delete(index);
     } else {
       selected.value.add(index);
     }
+    previousSelected.value = index;
+    previousSelectedWithShiftKey.value = index;
   } else {
-    selected.value.clear();
+    // 单击 = 选中这一张（单选集），而不只是移动光标。
+    // 旧实现只清空 selected、把 current 指向它，于是「先点 1，再 Ctrl+2」时 1
+    // 只靠 current 的描边亮着，Ctrl+2 一移走就被读成「1 被取消了」——用户实测
+    // 的第一条困惑（2026-12-02）。current 与 selected 在单击后同时指向它，
+    // 多选集合与预览焦点才有一致的起点。
+    selected.value = new Set([index]);
     previousSelected.value = index;
     previousSelectedWithShiftKey.value = index;
   }
@@ -1155,13 +1164,20 @@ const emit = defineEmits<{
   transform: translateY(-3px);
 }
 
+/* 两个状态用两条不同的视觉通道，避免「选中」被「当前」吃掉：
+   - current（预览焦点）只看描边；
+   - selected（多选集合）看底色 + 描边。
+   旧实现把底色给了 current、selected 只有描边，二者同为 2px primary——对当前项
+   Ctrl 取消选中时外观几乎不变，读起来就是「点了没用」（2026-12-02 实测反馈）。 */
 .mcmodder-imagelist-imageframe.current {
   border: 2px solid var(--mcmodder-color-primary);
-  background-color: var(--mcmodder-color-primary-background);
 }
 
 .mcmodder-imagelist-imageframe.selected {
   border: 2px solid var(--mcmodder-color-primary);
+  /* primary-background 在亮色主题里几乎就是白色（#fafcff），选中与「当前」仅靠描边
+     区分不出来；选中用带 alpha 的 primary 铺底，缩略图周围的留白与 ×N 一行会明显染色 */
+  background-color: var(--mcmodder-color-primary-transparent1);
 }
 
 .mcmodder-imagelist-imagecontainer {
