@@ -79,6 +79,19 @@
             转换为本地{{ item }}
           </button>
           <button
+            v-if="editable && frames.length > 1"
+            class="btn btn-sm"
+            :disabled="!allowControl"
+            :title="
+              allSelected
+                ? '取消全选'
+                : '全选；也可按 Ctrl/⌘ 点击缩略图逐个多选、Shift 点击连选，然后一起删除'
+            "
+            @click="toggleSelectAll"
+          >
+            {{ allSelected ? "取消全选" : "全选" }}
+          </button>
+          <button
             v-if="editable"
             class="btn btn-sm btn-danger"
             :disabled="frames.length === 0 || !allowControl"
@@ -89,7 +102,7 @@
           </button>
           <button
             v-if="editable && showApply"
-            class="btn btn-sm btn-success"
+            class="btn btn-sm"
             :disabled="!allowApply"
             @click="emit('applyModify')"
           >
@@ -97,7 +110,11 @@
           </button>
         </div>
       </div>
-      <div ref="imageFramesRef" class="mcmodder-imagelist-imageframes">
+      <div
+        ref="imageFramesRef"
+        class="mcmodder-imagelist-imageframes"
+        title="点击查看；Ctrl/⌘ 点击多选，Shift 点击连选"
+      >
         <button
           v-for="(frame, index) in frames"
           :key="index"
@@ -152,22 +169,38 @@
         class="form-control"
         placeholder="https://example.com/background.jpg"
       />
-      <button class="btn btn-success" @click="onImportImageOnline">导入外链</button>
+      <!-- 面板内按钮统一走 .btn（主题色渐变）；上游的 btn-success 是固定绿，与 Lite 皮肤不同源 -->
+      <button class="btn" @click="onImportImageOnline">导入外链</button>
     </Teleport>
     <Teleport :to="imageCompressContainer">
       <div v-if="compressOpen" class="mcmodder-imagelist-compress">
         <p class="mcmodder-imagelist-compress-title">
-          正在{{ compressModeName }}第 {{ (compressIndex + 1).toLocaleString() }} /
-          {{ compressQueue.length.toLocaleString() }} 张：
-          <span class="mcmodder-imagelist-compress-name">{{
-            compressQueue[compressIndex]?.name
-          }}</span>
+          <template v-if="batchRunning">
+            正在批量压缩（已完成 {{ batchDone.toLocaleString() }} /
+            {{ batchTotal.toLocaleString() }} 张）
+          </template>
+          <template v-else>
+            正在{{ compressModeName }}第 {{ (compressIndex + 1).toLocaleString() }} /
+            {{ compressQueue.length.toLocaleString() }} 张：
+            <span class="mcmodder-imagelist-compress-name">{{
+              compressQueue[compressIndex]?.name
+            }}</span>
+          </template>
         </p>
-        <div
-          v-if="compressedImage === null"
-          class="mcmodder-imagelist-compresspreview mcmodder-skeleton"
-        />
-        <img v-else class="mcmodder-imagelist-compresspreview" :src="compressedImage" />
+        <!-- 固定尺寸舞台：预览图宽高各异，若让容器随图缩放，拖滑杆/切图时整个弹窗都会
+             重新排版（用户 2026-12-02 真机报告「整菜单探索、拉伸再回位」）。舞台锁死，
+             图在其中 contain，弹窗几何全程不动 -->
+        <div class="mcmodder-imagelist-compress-stage">
+          <div
+            v-if="compressedImage === null"
+            class="mcmodder-imagelist-compresspreview mcmodder-skeleton"
+          >
+            <span class="mcmodder-imagelist-compress-pending">
+              {{ batchRunning ? "正在逐张压缩…" : "正在生成预览…" }}
+            </span>
+          </div>
+          <img v-else class="mcmodder-imagelist-compresspreview" :src="compressedImage" />
+        </div>
         <p>
           压缩质量:
           <SliderInput
@@ -178,11 +211,18 @@
             :on-successful-change="onSuccessfulChange"
           />
         </p>
+        <p class="mcmodder-imagelist-compress-range">
+          {{ QUALITY_RANGE[0].toFixed(1) }}（体积最小）—
+          {{ QUALITY_RANGE[1].toFixed(1) }}（画质最高）
+        </p>
         <p>
           压缩后体积:
-          <abbr :title="`${compressedSize.toLocaleString()} 字节（含 Base64 开销）`">{{
-            Utils.getFormattedSize(compressedSize)
-          }}</abbr>
+          <abbr
+            v-if="compressedImage !== null"
+            :title="`${compressedSize.toLocaleString()} 字节（含 Base64 开销）`"
+            >{{ Utils.getFormattedSize(compressedSize) }}</abbr
+          >
+          <span v-else class="mcmodder-imagelist-compress-pending">计算中…</span>
           <template v-if="compressedImage !== null && originalSize > 0">
             ({{ compressRatio }}%)
           </template>
@@ -195,7 +235,7 @@
         </p>
         <div class="mcmodder-imagelist-compress-actions">
           <button
-            class="btn btn-success"
+            class="btn"
             :disabled="compressedImage === null || compressBusy"
             @click="applyCurrentCompression"
           >
@@ -339,6 +379,10 @@ const compressResults = shallowRef<{ name: string; dataUrl: string; targetIndex?
 /** 打开文件选择框时记下的插入位置 */
 const compressInsertAt = ref(0);
 const compressBusy = ref(false);
+/** 「对当前及剩余」批量压缩进行中（面板换成稳定进度态，不再逐张换预览） */
+const batchRunning = ref(false);
+const batchDone = ref(0);
+const batchTotal = ref(0);
 /** 每次预览压缩的令牌：快速拖动质量滑块时只认最后一次的结果 */
 let compressToken = 0;
 /** 每次外链转换的令牌：组件卸载后丢弃仍在进行的下载结果 */
@@ -404,6 +448,30 @@ function setSelection(index: number) {
 /** 要修改的对象：有多选就用多选，否则只用当前项 */
 function getEditTargets(): number[] {
   return selected.value.size > 0 ? Array.from(selected.value) : [currentIndex.value];
+}
+
+/** 当前是否已全选（「全选 / 取消全选」按钮的文案与行为都看它） */
+const allSelected = computed(
+  () => frames.value.length > 0 && selected.value.size === frames.value.length,
+);
+
+/**
+ * 全选 / 取消全选。
+ *
+ * 上游只有 Ctrl/⌘、Shift 点选与 Ctrl+A，多选在背景图池里几乎没人能发现（2026-12-02
+ * 用户真机报告「图多的时候只能一张张删」）。补一个可见的批量入口，选中集合仍是同一套
+ * 序号语义，删除/转换等消费方零改动。
+ */
+function toggleSelectAll() {
+  if (allSelected.value) {
+    selected.value = new Set();
+    previousSelected.value = currentIndex.value;
+    previousSelectedWithShiftKey.value = currentIndex.value;
+    return;
+  }
+  selected.value = new Set(frames.value.map((_, index) => index));
+  previousSelected.value = 0;
+  previousSelectedWithShiftKey.value = frames.value.length - 1;
 }
 
 /** 选中的外链图片序号（转换按钮只作用于这些项，不套用「无选中即当前项」的兜底） */
@@ -802,6 +870,9 @@ function resetCompression() {
   compressResults.value = [];
   compressedImage.value = null;
   compressBusy.value = false;
+  batchRunning.value = false;
+  batchDone.value = 0;
+  batchTotal.value = 0;
 }
 
 function closeCompressDialog() {
@@ -879,24 +950,30 @@ async function applyCompressionToRest() {
   const start = compressIndex.value;
   if (compressQueue.value[start] === undefined) return;
   const q = quality.value;
+  const total = compressQueue.value.length - start;
   compressBusy.value = true;
+  batchRunning.value = true;
+  batchDone.value = 0;
+  batchTotal.value = total;
+  // 面板切成「批量进行中」的稳定形态：不逐张换预览、不推进标题里的序号，
+  // 否则每压一张弹窗就重排一次（2026-12-02 用户真机报告的高频跳变）
+  compressedImage.value = null;
   const failed: string[] = [];
   try {
     for (let i = start; i < compressQueue.value.length; i += 1) {
-      compressIndex.value = i;
-      compressedImage.value = null;
       const task = compressQueue.value[i];
       try {
         const dataUrl = await compressTask(task, q);
         compressResults.value.push({ name: task.name, dataUrl, targetIndex: task.targetIndex });
-        compressedImage.value = dataUrl;
       } catch (error) {
         console.error("[mcmodder] 图片批量压缩失败: ", { name: task.name, error });
         failed.push(task.name);
       }
+      batchDone.value = i - start + 1;
     }
   } finally {
     compressBusy.value = false;
+    batchRunning.value = false;
   }
   finishCompression(failed);
 }
@@ -1187,6 +1264,8 @@ const emit = defineEmits<{
 .mcmodder-imagelist-compress-title {
   margin-bottom: 8px;
   text-align: center;
+  /* 批量态与单张态文案长度不同，锁成一行高避免上下抖动 */
+  min-height: 1.6em;
 }
 
 .mcmodder-imagelist-compress-name {
@@ -1194,16 +1273,44 @@ const emit = defineEmits<{
   word-break: break-all;
 }
 
+/* 固定尺寸舞台：预览图宽高比各异，舞台尺寸锁死，弹窗在拖质量滑杆 / 切图 / 批量
+   压缩的整个过程中不重排（2026-12-02 用户真机报告「整菜单拉伸再回位」） */
+.mcmodder-imagelist-compress-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(520px, 82vw);
+  height: 240px;
+  margin: 0 auto 8px;
+}
+
 .mcmodder-imagelist-compresspreview {
   display: block;
   max-width: 100%;
-  max-height: 240px;
-  margin: 0 auto 8px;
+  max-height: 100%;
+  margin: 0;
   object-fit: contain;
 }
 
 .mcmodder-imagelist-compresspreview.mcmodder-skeleton {
-  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+/* 「生成预览 / 逐张压缩 / 计算中」的占位文字：固定一行，避免弹窗高度抖动 */
+.mcmodder-imagelist-compress-pending {
+  color: var(--mcmodder-color-text-dark2);
+}
+
+/* 滑杆区间提示：端点写出来，避免「0.85 的滑块位置看着像 0.7」 */
+.mcmodder-imagelist-compress-range {
+  margin-top: -4px;
+  color: var(--mcmodder-color-text-dark3);
+  font-size: 12px;
 }
 
 .mcmodder-imagelist-compress-actions {

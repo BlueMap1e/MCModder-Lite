@@ -198,6 +198,18 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   the requirement, width is the constraint (the same 2026-12-02 report: a draft compressed
   labels to two characters to keep one row; the user rejected it — a first-time user reads
   「标准/更多/精简/全显/省略/完整」 and learns nothing).
+- **Buttons inside Lite's own popovers/dialogs use plain `.btn`** so the skin layer colors them
+  with the user's theme; `btn-success`/`btn-warning`/`btn-danger` are fixed semantic colors and
+  belong only where the semantics matter (destructive action). Upstream Mcmodder's `btn-success`
+  is a fixed green — transplanting it verbatim leaves one odd green button in a themed row
+  (2026-12-02 user report: 导入外链 + 应用; also unify a single row — 「五颜六色」).
+- **A dialog that re-renders while the user drags a control must have fixed geometry**: give the
+  preview stage a locked width/height and give the title a `min-height`; otherwise the popup
+  reflows on every slider tick / batch step (2026-12-02 user report: 「整菜单拉伸再回位」).
+  Batch operations get one stable progress state instead of swapping the per-item preview.
+- **List panels need a visible bulk-select entry** (全选/取消全选) — Ctrl/Shift click exists in
+  `ImageList` but is undiscoverable, and "delete one by one" is the report that follows
+  (2026-12-02, 背景图池).
 - Conventions live here (rules) and in HANDOFF.md (environment facts) — a rule recorded
   anywhere else is a rule nobody can find.
 
