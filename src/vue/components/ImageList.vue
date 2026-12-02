@@ -460,10 +460,11 @@ function resetSelection() {
 }
 
 function setSelection(index: number) {
+  // 与上游一致：只移动光标、清空选中集合。列表增删后不自动选中新项——
+  // 选中是用户动作，不是插入的副作用。
+  selected.value = new Set();
   const clamped =
     frames.value.length === 0 ? 0 : Math.max(0, Math.min(index, frames.value.length - 1));
-  // 只有一个「选中」状态：光标落到哪一张，就选中哪一张（预览与选中永远一致）
-  selected.value = frames.value.length === 0 ? new Set() : new Set([clamped]);
   currentIndex.value = clamped;
   previousSelected.value = clamped;
   previousSelectedWithShiftKey.value = clamped;
@@ -1188,9 +1189,8 @@ const emit = defineEmits<{
   width: var(--mcmodder-imagelist-thumb-size, 32px);
   height: var(--mcmodder-imagelist-thumb-size, 32px);
   border-radius: 4px;
-  /* 壁纸缩略图不需要「透明棋盘」：16:10 的图放进方格里必然留边，棋盘会在每条缩略图
-     上下各铺一条，读作「整个列表都是网格底」。给一块中性底色即可。 */
-  background-color: var(--mcmodder-color-background-dark1);
+  /* 不铺「透明棋盘」（上游 GIF 帧用）：壁纸缩略图放进方格里必然留边，棋盘会在每条
+     缩略图上下各铺一条。这里留透明、让卡片底色自然透出即可。 */
   overflow: hidden;
 }
 
@@ -1199,9 +1199,8 @@ const emit = defineEmits<{
   width: 100%;
   height: 100%;
   margin: auto;
-  /* 缩略图裁切铺满：壁纸比例各异，contain 会在方格里留出上下底边，
-     一排缩略图看着就是一条条底色带；56px 的识别用缩略图用 cover 即可。 */
-  object-fit: cover;
+  /* 完整显示，不裁切：壁纸是给人认的，左右切掉一半等于没缩略图 */
+  object-fit: contain;
 }
 
 .mcmodder-imagelist-imagetime {

@@ -220,8 +220,9 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   backdrop texture show through and reads as a grid.
 - **Do not put `.mcmodder-iconbg` (the transparency checker) on wallpaper previews/thumbnails**:
   it is a GIF-frame affordance, and on letterboxed 16:10 thumbnails or a full-width centred
-  preview it paints checker bars everywhere (2026-12-02: 「整个页面图片全是网格底」). Give the
-  thumbnail container a neutral surface and let the image `object-fit: cover`.
+  preview it paints checker bars everywhere (2026-12-02: 「整个页面图片全是网格底」). Remove the
+  checker and let the image `object-fit: contain` — **never crop a wallpaper thumbnail**
+  (`cover` cut the sides off and made the list unreadable; user rejected it the same day).
 - **Alignment in a column is decided by design, not by text length**: text labels in a column go
   **left**-aligned (CJK labels differ by a glyph; right-aligning leaves a one-character hole at
   the left edge — 2026-12-02 report on 压缩面板), numbers/amounts go right-aligned (comparable
