@@ -1299,10 +1299,12 @@ const emit = defineEmits<{
 }
 
 .mcmodder-imagelist-compress-label {
+  /* 左对齐：中文标签等宽字数不同时，右对齐会在左缘留出「一个字」的缺口，读起来像
+     列断了一条边。值列本来就左对齐，标签同样左对齐才是同一条视觉基准线 */
   flex: 0 0 5em;
   color: var(--mcmodder-color-text-dark2);
   font-size: 14px;
-  text-align: right;
+  text-align: left;
   line-height: 32px;
 }
 
