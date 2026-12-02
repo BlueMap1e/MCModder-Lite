@@ -127,7 +127,6 @@
           @pointerdown="onFramePointerdown(index, $event)"
           @keydown="onFrameKeydown($event)"
         >
-          <span class="mcmodder-imagelist-imageframe-gutter">{{ index }}</span>
           <div class="mcmodder-imagelist-imagecontainer mcmodder-iconbg">
             <img :src="frame.url" :alt="`#${index + 1}`" />
           </div>
@@ -156,21 +155,32 @@
       @change="onImageReplaceChange"
     />
     <Teleport :to="imageImportContainer">
-      <p>从磁盘中选取本地图片，本地图片将会在保存时持久化存储在本机。</p>
-      <button class="btn" @click="onImportImageLocal">选择本地图片...</button>
-      <hr />
-      <p class="title">
-        在下方输入一个图片 URL，本机将只保存此图片的引用，不会完整保存图片信息，
-        但是每次访问时都可能会联网获取，且图片较大或网络状态不佳时会拖慢网页加载速度。
-        同时导入多张图片时，每行填入一个 URL。
-      </p>
-      <textarea
-        ref="importImageOnlineInputRef"
-        class="form-control"
-        placeholder="https://example.com/background.jpg"
-      />
-      <!-- 面板内按钮统一走 .btn（主题色渐变）；上游的 btn-success 是固定绿，与 Lite 皮肤不同源 -->
-      <button class="btn" @click="onImportImageOnline">导入外链</button>
+      <div class="mcmodder-imagelist-import">
+        <section class="mcmodder-imagelist-import-section">
+          <p class="mcmodder-imagelist-import-heading">本地图片</p>
+          <p class="mcmodder-imagelist-import-desc">
+            从磁盘中选取，保存时压缩并持久化在本机，不联网。
+          </p>
+          <button class="btn" @click="onImportImageLocal">选择本地图片...</button>
+        </section>
+        <section class="mcmodder-imagelist-import-section">
+          <p class="mcmodder-imagelist-import-heading">外链图片</p>
+          <p class="mcmodder-imagelist-import-desc">
+            只保存图片地址，每次访问时联网获取；图片大或网络不佳时会拖慢页面。多张时每行一个 URL。
+          </p>
+          <textarea
+            ref="importImageOnlineInputRef"
+            class="form-control mcmodder-imagelist-import-url"
+            placeholder="https://example.com/background.jpg"
+          />
+          <button class="btn" @click="onImportImageOnline">导入外链</button>
+        </section>
+        <!-- 不要用 <footer>：站点对 footer 元素有全局样式（白底 + 内边距），宿主页面里
+             任何语义标签都可能被站点 CSS 认领，这里只用中性 div -->
+        <div class="mcmodder-imagelist-import-footer">
+          <button class="btn" @click="closeImportPanel">取消</button>
+        </div>
+      </div>
     </Teleport>
     <Teleport :to="imageCompressContainer">
       <div v-if="compressOpen" class="mcmodder-imagelist-compress">
@@ -680,8 +690,9 @@ function onImportImage() {
     title: "导入图片",
     html: `<div class="jsonframe-import-container" />`,
     showConfirmButton: false,
-    showCancelButton: true,
-    cancelButtonText: "取消",
+    // 不用 swal 自带的取消钮：它是唯一按钮时会被自动聚焦（回车直接关窗、像在赶人），
+    // 样式也是站点原生那一套、和面板里其它按钮不同源。取消改成面板自己的按钮
+    showCancelButton: false,
   });
   $(".jsonframe-import-container").append(imageImportContainer);
 }
@@ -689,6 +700,11 @@ function onImportImage() {
 function onImportImageLocal() {
   swal.close();
   openImageImport(imageImportAt);
+}
+
+/** 面板自己的取消钮：与 swal 的内置取消钮不同源，样式统一在面板里 */
+function closeImportPanel() {
+  swal.close();
 }
 
 function onImportImageOnline() {
@@ -1115,7 +1131,8 @@ const emit = defineEmits<{
   position: relative;
   flex-direction: column;
   align-items: center;
-  padding: 8px 25px;
+  /* 序号角标已移除，横向不再留 25px 的「角标走廊」 */
+  padding: 8px 10px;
   gap: 4px;
   background-color: var(--mcmodder-color-background-transparent);
   border-radius: var(--mcmodder-width-radius);
@@ -1145,18 +1162,6 @@ const emit = defineEmits<{
 
 .mcmodder-imagelist-imageframe.selected {
   border: 2px solid var(--mcmodder-color-primary);
-}
-
-.mcmodder-imagelist-imageframe-gutter {
-  position: absolute;
-  top: 0;
-  left: 0.15em;
-  line-height: 1em;
-  color: var(--mcmodder-color-text-dark3);
-}
-
-.mcmodder-imagelist-imageframe.current .mcmodder-imagelist-imageframe-gutter {
-  color: var(--mcmodder-color-primary-dark1);
 }
 
 .mcmodder-imagelist-imagecontainer {
@@ -1268,10 +1273,66 @@ const emit = defineEmits<{
   line-height: 1.25rem;
 }
 
+/* ── 导入面板 ──────────────────────────────────────────────────────────
+   两个入口分成两节（节间一条分隔线），页脚单独一条取消钮。垂直节奏统一到
+   8px 栅格：节内 8px、节间 14px、页脚 12px，不再用上游那份 <hr> + 站点
+   `.title` 拼出来的随机间距。 */
+.mcmodder-imagelist-import {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 20px;
+  text-align: left;
+}
+
+.mcmodder-imagelist-import-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 0;
+}
+
+.mcmodder-imagelist-import-section + .mcmodder-imagelist-import-section {
+  border-top: 1px solid var(--mcmodder-color-background-dark2);
+}
+
+.mcmodder-imagelist-import-heading {
+  margin: 0;
+  color: var(--mcmodder-color-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.mcmodder-imagelist-import-desc {
+  margin: 0;
+  color: var(--mcmodder-color-text-dark2);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.mcmodder-imagelist-import-url {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 84px;
+  margin: 2px 0;
+  resize: vertical;
+}
+
+.mcmodder-imagelist-import-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 0 4px;
+  border-top: 1px solid var(--mcmodder-color-background-dark2);
+}
+
 .mcmodder-imagelist-compress {
   /* 占满 swal 内容区即可：固定 520px 会撑出弹窗内边距（实测内容区 480 / 弹窗 512），
-     表单左缘反而比预览更靠外 */
+     表单左缘反而比预览更靠外。左右再内缩 20px，让文字 / 画布 / 分隔线共享同一条
+     内缩基准，不贴着弹窗边缘（2026-12-02 真机：文字贴边、图片居中，左缘读着像外凸） */
+  box-sizing: border-box;
   width: 100%;
+  padding: 0 20px;
 }
 
 .mcmodder-imagelist-compress .form-control {
@@ -1359,6 +1420,9 @@ const emit = defineEmits<{
   margin: 0 auto 10px;
   border-radius: var(--mcmodder-width-radius);
   background-color: var(--mcmodder-color-background-transparent);
+  /* 夜间的半透明画布底色几乎看不见，图片的斜线装不下边界感；补一圈发丝描边，
+     让「画布」这条左缘可被眼睛抓到，与表单文字同一条内缩线 */
+  box-shadow: inset 0 0 0 1px var(--mcmodder-color-background-dark2);
 }
 
 .mcmodder-imagelist-compresspreview {
