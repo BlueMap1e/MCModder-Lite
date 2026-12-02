@@ -133,30 +133,44 @@ for (const docName of ["AGENTS.md", ...(hasDocs ? LIVE_DOCS : [])]) {
 // ---- 4. commit 短哈希 ----------------------------------------------------
 const hashRe = /`([0-9a-f]{7})`/g;
 const upstreamOk = existsSync(join(upstreamRoot, ".git"));
-function hasCommit(hash, cwd) {
+/** 一次 git 进程批量解析一堆短哈希（避免每个哈希一个子进程）。 */
+function resolveCommits(hashes, cwd) {
+  const found = new Set();
+  if (hashes.length === 0) return found;
+  let out = "";
   try {
-    git(["cat-file", "-e", `${hash}^{commit}`], cwd);
-    return true;
+    out = execFileSync("git", ["cat-file", "--batch-check"], {
+      cwd,
+      input: hashes.map((h) => `${h}^{commit}`).join("\n") + "\n",
+      encoding: "utf8",
+      stdio: ["pipe", "pipe", "ignore"],
+    });
   } catch {
-    return false;
+    return found;
   }
+  const lines = out.split(/\r?\n/);
+  hashes.forEach((h, i) => {
+    if ((lines[i] ?? "").includes(" commit ")) found.add(h);
+  });
+  return found;
 }
 if (hasDocs) {
   const docList = [...LIVE_DOCS, ...(existsSync(join(docsRoot, HISTORY_DOC)) ? [HISTORY_DOC] : [])];
-  for (const docName of docList) {
-    const seen = new Set();
-    for (const m of read(join(docsRoot, docName)).matchAll(hashRe)) {
-      const h = m[1];
-      if (seen.has(h)) continue;
-      seen.add(h);
-      if (hasCommit(h, repoRoot)) {
-        ok();
-      } else if (upstreamOk && hasCommit(h, upstreamRoot)) {
+  const perDoc = docList.map((name) => ({
+    name,
+    hashes: [...new Set([...read(join(docsRoot, name)).matchAll(hashRe)].map((m) => m[1]))],
+  }));
+  const all = [...new Set(perDoc.flatMap((d) => d.hashes))];
+  const localFound = resolveCommits(all, repoRoot);
+  const upstreamFound = upstreamOk ? resolveCommits(all, upstreamRoot) : new Set();
+  for (const { name, hashes } of perDoc) {
+    for (const h of hashes) {
+      if (localFound.has(h) || upstreamFound.has(h)) {
         ok();
       } else if (!upstreamOk) {
-        warn(`${docName} 的 ${h} 在 Lite 缺失，且上游克隆不在 ${upstreamRoot}，无法判定`);
+        warn(`${name} 的 ${h} 在 Lite 缺失，且上游克隆不在 ${upstreamRoot}，无法判定`);
       } else {
-        fail(`${docName} 引用的 commit ${h} 在两个仓库都不存在`);
+        fail(`${name} 引用的 commit ${h} 在两个仓库都不存在`);
       }
     }
   }
@@ -172,16 +186,20 @@ if (hasDocs && existsSync(e2eRoot)) {
     const leaf = m[1].split("/").pop();
     if (leaf) names.add(leaf);
   }
+  // 探针只在 e2e 根与少数工具子目录；深度封顶 + 跳过重目录（zen-profile-copy
+  // 是 1.1 GB 的 Firefox profile 副本，全量递归会让本检查从亚秒级变成十几秒）。
   const onDisk = new Set();
-  const walk = (dir) => {
+  const HEAVY = new Set(["node_modules", "zen-profile-copy", ".git", "node_modules_cache"]);
+  const walk = (dir, depth) => {
+    if (depth > 2) return;
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      if (entry.name === "node_modules" || entry.name.startsWith(".")) continue;
+      if (entry.name.startsWith(".") || HEAVY.has(entry.name)) continue;
       const full = join(dir, entry.name);
-      if (entry.isDirectory()) walk(full);
+      if (entry.isDirectory()) walk(full, depth + 1);
       else if (/\.(mjs|cjs)$/.test(entry.name)) onDisk.add(entry.name);
     }
   };
-  walk(e2eRoot);
+  walk(e2eRoot, 0);
   for (const n of names) {
     if (onDisk.has(n)) ok();
     else warn(`HANDOFF 在册的探针不在 e2e 工作区：${n}`);
