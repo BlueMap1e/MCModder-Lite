@@ -255,6 +255,20 @@ if (hasDocs) {
   }
 }
 
+// ---- 8. 文档仓库工作区干净（2026-12-03 起活档在私有仓库里） ----------------
+if (existsSync(join(docsRoot, ".git"))) {
+  try {
+    const dirty = git(["status", "--porcelain"], docsRoot);
+    if (dirty) {
+      warn(`文档仓库有未提交改动（改完记得 commit + push）：\n${dirty.split("\n").slice(0, 8).join("\n")}`);
+    } else {
+      ok();
+    }
+  } catch {
+    warn("文档仓库存在但读不到 git 状态");
+  }
+}
+
 // ---- 汇总 ---------------------------------------------------------------
 console.log(
   `\n文档体检：${passed} 项一致，${warnings} 条警告，${failures} 处失败` +

@@ -44,7 +44,8 @@ structure editor, entertainment extras) stay removed unless the user explicitly 
 **JSON 导入辅助 / 请求队列族是例外**：它们在 2026-11-28 ~ 12-02 被重做并从零重建（见
 HANDOFF §二 与 `..\archive\JSON-GUI-SPEC.md`），不是死代码，别按旧清单删掉。
 Campaign histories, closed campaigns and post-mortems live in `..\PROJECT-HISTORY.md`
-(next to HANDOFF.md, outside the repo).
+(next to HANDOFF.md; the root docs — HANDOFF/TODO/PROJECT-HISTORY — are versioned in the
+private `BlueMap1e/MCModder-Notes` repo, commit + push after substantive edits).
 
 ## T0 — hard red lines (never violate; everything else is a default)
 
