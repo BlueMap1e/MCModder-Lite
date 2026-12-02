@@ -157,7 +157,9 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
 - **Settings discipline**: every panel key is read by code (dead toggles were a known
   regression); new user-visible features default ON but are killable; bug fixes, startup
   plumbing and security pipelines may be unswitched — a tweak too small for a key gets a
-  "deliberately unswitched" comment.
+  "deliberately unswitched" comment. **Descriptions must not restate the default**: the panel
+  appends `（默认：…）` for every non-`dropdownMenu` type, and the `settings-contract` logic
+  test rejects a trailing 默认开/关.
 - **A setting gates its entire behavior surface — CSS included.** Rules that restyle
   site-native DOM for a gated feature are scoped under a marker class that the feature's
   `run()` adds to `<html>`; prefer styling the feature's own namespaced DOM (`.mcmodder-*`).
@@ -179,6 +181,11 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
 - **Informational text walls on site pages (banners, notes, usage hints) are condensable
   or removable under an opt-in gate** — they are content, not workflow; the red lines
   protect functional controls, not text.
+- **Guidance that can change submission correctness is not decoration.** A compact mode may
+  move a host hint into the host's own help surface (or collapse it behind one clear link),
+  never drop it; and host copy stays host copy — don't re-style a site hint as a Lite control
+  (2026-12-03: 合成表 GUI 注意事项 was hidden by the compact layout, then re-hosted in 编辑帮助
+  as a plain expandable link after the user called the in-form widget a foreign object).
 - Avoid full-DOM `getComputedStyle` passes; prefilter with `[style]`.
 - Gate always-on observers by page / selector and give them a timeout (the SPA exception
   is in Technical facts).
