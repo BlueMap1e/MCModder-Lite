@@ -8,7 +8,7 @@ import { Utils } from "../Utils";
  */
 const backgroundPoolLimitText =
   `单张原图不超过 ${Utils.getFormattedSize(BackgroundRepository.MAX_FILE_BYTES)}` +
-  `（保存前会自动压缩，压缩后仍过大的会被跳过），最多 ${BackgroundRepository.MAX_COUNT.toLocaleString()} 张。`;
+  `（保存前会按所选画质压缩），最多 ${BackgroundRepository.MAX_COUNT.toLocaleString()} 张。`;
 
 export const settings = [
   {

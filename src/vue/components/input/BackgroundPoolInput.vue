@@ -198,7 +198,14 @@ async function addFiles(files: File[], index: number) {
   let insertAt = Math.max(0, Math.min(index, images.value.length));
   for (const file of accepted) {
     try {
-      await repository.add(slot, file.name, file, insertAt);
+      // 压缩与落库分两步：质量由调用方决定（压缩面板落地前先用默认质量），
+      // 仓储只收「已经压好的 data URL」，不再替调用方二次改质。
+      const dataUrl = await BackgroundRepository.compress(
+        file,
+        BackgroundRepository.fillColor(slot),
+        BackgroundRepository.DEFAULT_QUALITY,
+      );
+      repository.add(slot, file.name, "local", dataUrl, insertAt);
       insertAt += 1;
       added += 1;
     } catch (error) {

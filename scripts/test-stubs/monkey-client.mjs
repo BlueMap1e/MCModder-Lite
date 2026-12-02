@@ -2,9 +2,12 @@
  * 逻辑测试专用的 GM API 桩：替代 vite-plugin-monkey 的虚拟 "$" 模块，
  * 使 src 下引用 "$" 的纯逻辑模块（如 Values.ts）能在 tsx / plain Node 下加载。
  *
- * 仅保证「可加载」：所有 API 均为空操作或抛错，逻辑测试**不得**实际调用它们——
- * 需要真实 GM 行为的测试请沿用 src/background/__logic-test.cjs 的内存 Map 假存储形态。
+ * `GM_getValue`/`GM_setValue`/`GM_deleteValue`/`GM_listValues` 用进程内 Map 模拟，
+ * 供 `scripts/logic-tests/background-repository.ts` 这类需要真存储行为的测试使用；
+ * 其余（网络、cookie、标签页、菜单命令）仍是抛错桩——逻辑测试不得实际调用它们。
  */
+
+const store = new Map();
 
 function notAvailable(name) {
   return () => {
@@ -13,10 +16,14 @@ function notAvailable(name) {
 }
 
 export const GM_info = { script: { name: "mcmodder-lite-logic-test", version: "0" } };
-export const GM_getValue = notAvailable("GM_getValue");
-export const GM_setValue = notAvailable("GM_setValue");
-export const GM_deleteValue = notAvailable("GM_deleteValue");
-export const GM_listValues = notAvailable("GM_listValues");
+export const GM_getValue = (key, fallback) => (store.has(key) ? store.get(key) : fallback);
+export const GM_setValue = (key, value) => {
+  store.set(key, value);
+};
+export const GM_deleteValue = (key) => {
+  store.delete(key);
+};
+export const GM_listValues = () => [...store.keys()];
 export const GM_openInTab = notAvailable("GM_openInTab");
 export const GM_xmlhttpRequest = notAvailable("GM_xmlhttpRequest");
 export const GM_cookie = notAvailable("GM_cookie");
