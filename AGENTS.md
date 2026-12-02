@@ -210,6 +210,13 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
 - **List panels need a visible bulk-select entry** (全选/取消全选) — Ctrl/Shift click exists in
   `ImageList` but is undiscoverable, and "delete one by one" is the report that follows
   (2026-12-02, 背景图池).
+- **Selection follows platform semantics**: plain click = select exactly one (it must enter the
+  selection set, not merely move a "current" pointer), Ctrl/⌘ click = toggle that one without
+  touching the others, Shift click = range from the last anchor (Ctrl click moves the anchor).
+  Keep "current/preview target" and "selected" on **different visual channels** — border for
+  current, fill for selected. Sharing one channel made Ctrl-deselect invisible and read as
+  「点了没用」(2026-12-02 背景图池; `primary-background` is near-white, so the fill must use an
+  alpha palette entry).
 - **Alignment in a column is decided by design, not by text length**: text labels in a column go
   **left**-aligned (CJK labels differ by a glyph; right-aligning leaves a one-character hole at
   the left edge — 2026-12-02 report on 压缩面板), numbers/amounts go right-aligned (comparable
