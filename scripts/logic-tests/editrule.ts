@@ -105,14 +105,23 @@ function itemData(overrides: Record<string, unknown> = {}) {
   const placeholder = ItemEditRules.check(
     itemData({
       ...itemType,
-      // 占位图标按裸 URL 检测（endsWith 无查询串）；带 ?v= 查询串的变体会绕过该规则，
-      // 与上游 a5a4683 逐字一致（原生编辑器脚本保真），待真机核对编辑器占位图实际形态
+      // 占位图判定先剥查询串（Lite 2026-12-03）：真实页面的占位图是裸 URL，
+      // 但脚本生成的图标 URL 带 ?v=，裸 endsWith 会漏判；下面两种形态都要覆盖
       "icon-32x-data": "https://i.mcmod.cn/item/icon/32x32/0.png",
       "icon-128x-data": "https://i.mcmod.cn/item/icon/128x128/0.png",
     }),
     true,
   );
   check("Item 占位图标 → warning", has(placeholder, "warning", "小图标"));
+  const placeholderWithVersion = ItemEditRules.check(
+    itemData({
+      ...itemType,
+      "icon-32x-data": "https://i.mcmod.cn/item/icon/32x32/0.png?v=1780000000",
+      "icon-128x-data": "https://i.mcmod.cn/item/icon/128x128/0.png?v=1780000000",
+    }),
+    true,
+  );
+  check("Item 占位图标带 ?v= 查询串 → warning", has(placeholderWithVersion, "warning", "小图标"));
   const deleted = ItemEditRules.check(
     itemData({ ...itemType, "icon-32x-delete": { 0: "1" } as never }),
     true,

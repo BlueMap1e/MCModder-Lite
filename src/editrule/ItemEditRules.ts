@@ -13,6 +13,17 @@
  *
  * 提示级别（error / warning / info）与原生实现可能存在少量差异。
  */
+/**
+ * 是否是百科的占位图标（`…/item/icon/<size>/0.png`）。
+ *
+ * 比较前剥掉查询串：站点/脚本生成的图标 URL 可能带 `?v=<ver>` 缓存版本号，
+ * 直接 `endsWith` 会漏判“没设图标”的情况（上游 a5a4683 为裸 `endsWith`，
+ * Lite 2026-12-03 显式剥离查询串，规则意图不受影响）。
+ */
+function isPlaceholderIcon(value: string | undefined, size: 32 | 128) {
+  return !!value && value.split("?")[0].endsWith(`i.mcmod.cn/item/icon/${size}x${size}/0.png`);
+}
+
 export class ItemEditRules {
   /**
    * 对一份资料编辑数据执行全部检查。
@@ -51,13 +62,11 @@ export class ItemEditRules {
     if (data.category?.[0] === "1" && data.type !== "{文本}") {
       const isSmallIconValid =
         ((!isAdd && data["icon-32x-data"] === undefined) ||
-          (data["icon-32x-data"] &&
-            !data["icon-32x-data"].endsWith("i.mcmod.cn/item/icon/32x32/0.png"))) &&
+          (data["icon-32x-data"] && !isPlaceholderIcon(data["icon-32x-data"], 32))) &&
         data["icon-32x-delete"]?.[0] !== "1";
       const isLargeIconValid =
         ((!isAdd && data["icon-128x-data"] === undefined) ||
-          (data["icon-128x-data"] &&
-            !data["icon-128x-data"].endsWith("i.mcmod.cn/item/icon/128x128/0.png"))) &&
+          (data["icon-128x-data"] && !isPlaceholderIcon(data["icon-128x-data"], 128))) &&
         data["icon-128x-delete"]?.[0] !== "1";
       if (!isSmallIconValid || !isLargeIconValid) {
         result.warning.push(
