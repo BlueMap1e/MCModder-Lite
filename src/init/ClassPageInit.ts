@@ -607,18 +607,9 @@ export class ClassPageInit extends Init {
       .first()
       .css("border-right-color", "var(--mcmodder-color-background-dark2)");
 
-    // 若参与了活动，则为活动添加外边框
-    const events = $(".class-text > span.figure");
-    if (events.length) {
-      const eventContainer = $('<div class="mcmodder-modjam-container">').insertBefore(
-        events.first(),
-      );
-      events.appendTo(eventContainer);
-      events
-        .addClass("mcmodder-golden-alert")
-        .css("width", "100%")
-        .find(".figcaption")
-        .css("color", "var(--mcmodder-color-text-dark1)");
-    }
+    // 活动横幅（`.class-text > span.figure`）保留站点原样：早期移植的
+    // 「金色外框」把任何顶层 figure 都当活动横幅上金底，普通正文图也会中招；
+    // 2026-12-03 用户报告 TeaCon 横幅被填黄底且日夜间均违和，故整段移除
+    // （容器/金色样式一并删），恢复站点原生渲染。
   }
 }

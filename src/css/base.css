@@ -2058,20 +2058,7 @@ body .arrow {
   display: inline-block;
   text-align: center;
 }
-.mcmodder-modjam-container {
-  display: flex;
-  gap: var(--mcmodder-width-padding-3);
-}
-.mcmodder-modjam-container .figure {
-  padding: 0;
-}
-.mcmodder-modjam-container img {
-  border-top-left-radius: var(--mcmodder-width-radius);
-  border-top-right-radius: var(--mcmodder-width-radius);
-}
-.mcmodder-modjam-container .figcaption {
-  padding: 0.2em var(--mcmodder-width-padding-3);
-}
+
 .mcmodder-localize-check {
   display: inherit;
 }
@@ -3110,6 +3097,13 @@ body .top-main .navs .app-url .li .text,
 .sweet-alert p {
   color: var(--mcmodder-color-text-dark2);
 }
+/* 模组页正文图注：站点在内联 style 里写死 color:#555，夜间压在深底不可读
+   （2026-12-03 移除活动横幅金底后暴露）。变量随调色板昼夜换值，需 !important
+   压过内联样式；日间不受影响（本规则仅夜间）。 */
+html.dark .class-text figcaption,
+html.dark .class-text .figcaption {
+  color: var(--mcmodder-color-text-dark2) !important;
+}
 .class-menu-page,
 .link-list li.link-row,
 .modlist-block .title p,
@@ -3468,7 +3462,8 @@ html.dark .az_block img,
 html.dark img.favicon,
 html.dark .favicon img,
 html.dark .common-index-block .body-content img,
-html.dark .common-text img {
+html.dark .common-text img,
+html.dark .class-text img {
   filter: brightness(var(--mcmodder-img-dim, 1));
 }
 
