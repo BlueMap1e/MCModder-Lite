@@ -679,16 +679,6 @@ export const settings = [
             value: true,
           },
           {
-            id: "itemRepository",
-            title: "JSON存储方式",
-            description:
-              "JSON 文件的存储容器。切换后已存储的文件不会自动转移，请先导出再导入。IndexedDB 容量大，适合携带物品图标的文件；脚本存储在文件很大时可能触及浏览器的单值上限。",
-            type: "dropdownMenu",
-            value: 0,
-            range: { 0: "脚本存储", 1: "IndexedDB (实验性)" },
-            visible: (ctx) => ctx.configs.getSettings("enableJsonHelper"),
-          },
-          {
             id: "crawlMinInterval",
             title: "爬取发包间隔",
             description:
@@ -942,7 +932,7 @@ export const settings = [
             id: "itemRepository",
             title: "本地 JSON 存储方式",
             description:
-              "本地自动链接搜索读取 JSON 时使用的存储方式。切换后已存储的 JSON 文件不会自动迁移，请手动转移。",
+              "「JSON 管理」的 JSON 文件与「自动链接」本地搜索共用的存储容器。切换后已存储的文件不会自动迁移，请先导出再导入；IndexedDB 容量大，适合携带物品图标的文件，脚本存储在文件很大时可能触及浏览器的单值上限。",
             type: "dropdownMenu",
             value: 0,
             range: { 0: "脚本存储", 1: "IndexedDB (推荐)" },
