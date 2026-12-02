@@ -6,21 +6,37 @@
       unit="张"
       item="图片"
       :editable="true"
+      :allow-link="true"
+      :compress-import="true"
+      :fill-color="slot === 'day' ? '#fff' : '#111'"
       :load-error="images.length === 0 ? '暂无图片...' : null"
       :frames="frames"
       :subtexts="subtexts"
+      :fetch-image="fetchImage"
       :show-blank-insert="false"
       :show-replace="false"
       :show-apply="false"
       @move="onMove"
       @delete-frames="onDeleteFrames"
       @delete-all="onDeleteAll"
-      @image-import-selected="onImageImportSelected"
+      @image-import-compressed="onImageImportCompressed"
+      @image-link-convert-compressed="onImageLinkConvertCompressed"
+      @image-link-import-selected="onImageLinkImportSelected"
     >
       <template #info>
         <p>
           当前共有 {{ images.length.toLocaleString() }} /
           {{ BackgroundRepository.MAX_COUNT.toLocaleString() }} 张
+        </p>
+        <p>
+          总占用:
+          <abbr
+            :title="`${totalBytes.toLocaleString()} 字节（本地图片含 Base64 开销，外链只算地址）`"
+            >{{ Utils.getFormattedSize(totalBytes) }}</abbr
+          >
+          <span v-if="totalBytes > POOL_SIZE_WARN_BYTES" class="mcmodder-bg-pool-warn">
+            （较大，可能拖慢页面加载）
+          </span>
         </p>
         <p v-if="currentImage" :title="currentImage.name">
           文件名:
@@ -47,7 +63,13 @@
             /></a>
           </template>
         </p>
-        <p v-if="currentImage">
+        <p v-if="currentImage?.type === 'link'">
+          图片地址:
+          <abbr class="mcmodder-bg-pool-link" :title="currentImage.dataUrl">{{
+            currentImage.dataUrl
+          }}</abbr>
+        </p>
+        <p v-else-if="currentImage">
           文件体积:
           <abbr :title="currentImage.dataUrl.length.toLocaleString() + ' 字节'">{{
             Utils.getFormattedSize(currentImage.dataUrl.length)
@@ -96,7 +118,7 @@
       </template>
       <template #empty>
         <!-- 上游用 btn-success（绿），Lite 面板主题无绿色系——改普通 btn 吃皮肤主题色渐变 -->
-        <button type="button" class="btn" @click="pickFilesForEmpty">添加本地图片...</button>
+        <button type="button" class="btn" @click="pickFilesForEmpty">添加背景图片...</button>
       </template>
     </ImageList>
   </div>
@@ -110,18 +132,31 @@ import { BackgroundPool } from "../../../background/BackgroundPool";
 import { Utils } from "../../../Utils";
 import type { InputProps } from "../../../types/props";
 import ImageList from "../ImageList.vue";
+import type { ConfigRepository } from "../../../config/ConfigRepository";
+import type { Mcmodder } from "../../../Mcmodder";
+
+/** 单张外链图片的下载超时（毫秒） */
+const LINK_DOWNLOAD_TIMEOUT = 30_000;
 
 /**
- * 本地背景图池的配置控件。
+ * 背景图池的配置控件。
  *
- * 与其它 `input/*` 组件不同，本控件持久的不是「配置值」本身（图片体积远超 GM storage 的配额），
- * 而是 GM storage 中的图片集合；配置里的值只是占位（记录数量），用于让设置面板识别到变化。
- * 具体归属白天还是夜间由配置 id 决定（`backgroundPoolDay` / `backgroundPoolNight`）。
+ * 与其它 `input/*` 组件不同，本控件持久的不是「配置值」本身（本地图片体积远超 GM storage
+ * 的配额，外链则只保存 URL），而是 GM storage 中的图片集合；配置里的值只是占位（记录数量），
+ * 用于让设置面板识别到变化。具体归属白天还是夜间由配置 id 决定
+ * （`backgroundPoolDay` / `backgroundPoolNight`）。
  *
  * 浏览、插入、删除、排序全部交给 `ImageList`，这里只负责把它的交互翻译成对
- * `BackgroundRepository` 的读写。
+ * `BackgroundRepository` 的读写；本地图片在 `ImageList` 的压缩面板里确认质量后，
+ * 与「导入图片」面板里的外链 URL 走同一条落库路径。
  */
-const props = defineProps<InputProps<number> & { id: string }>();
+const props = defineProps<
+  InputProps<number> & {
+    id: string;
+    configs: ConfigRepository;
+    parent: Mcmodder;
+  }
+>();
 
 const rootRef = useTemplateRef("rootRef");
 const imageListRef = useTemplateRef("imageListRef");
@@ -136,8 +171,19 @@ const repository = new BackgroundRepository();
 const slot: "day" | "night" = props.id.includes("backgroundPoolNight") ? "night" : "day";
 const slotLabel = slot === "day" ? "白天" : "夜间";
 
-const frames = computed(() => images.value.map((image) => image.dataUrl));
+const frames = computed(() =>
+  images.value.map((image) => ({ type: image.type, url: image.dataUrl })),
+);
 const subtexts = computed(() => images.value.map((image) => `×${image.weight ?? 1}`));
+
+/** 图池总占用告警阈值：超过后提示可能拖慢页面加载（不硬拦，用户自己权衡） */
+const POOL_SIZE_WARN_BYTES = 20 * 1024 * 1024;
+
+/** 两个槽加起来的总占用（随列表变化重算） */
+const totalBytes = computed(() => {
+  void images.value.length;
+  return repository.totalBytes();
+});
 
 const editingFilename = ref(false);
 
@@ -161,56 +207,62 @@ watch(
 );
 
 function refresh() {
+  // reload 内部会作废本页已选背景并通知订阅者（样式变量与页面背景标记随之重算）
   BackgroundPool.reload(slot);
   images.value = [...BackgroundPool.getImages(slot)];
-  BackgroundPool.resetPicked();
+}
+
+/**
+ * 下载外链图片。
+ *
+ * 外链可能跨域，直接 `fetch` 会被 CORS 拦下，故统一交给 `Mcmodder.web.createRequest`
+ * （GM 请求不受页面同源策略限制，也顺带进入限速队列）。
+ */
+async function fetchImage(url: string): Promise<Blob> {
+  // `createRequest` 只在 onload 时 resolve，网络层错误不会回调；超时兜底避免下载面板卡死
+  const { promise: timeout, reject: rejectTimeout } = Promise.withResolvers<never>();
+  const timer = setTimeout(() => rejectTimeout(new Error("下载超时")), LINK_DOWNLOAD_TIMEOUT);
+  try {
+    const resp = await Promise.race([
+      props.parent.web.createRequest(
+        { url, method: "GET", responseType: "blob" },
+        "下载外链背景图片",
+        true,
+      ),
+      timeout,
+    ]);
+    if (resp.status < 200 || resp.status >= 300) {
+      throw new Error(`HTTP ${resp.status} ${resp.statusText}`.trim());
+    }
+    if (resp.response.size === 0) {
+      throw new Error("下载到的图片为空");
+    }
+    return resp.response;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // 同步读取 GM storage，首帧就能拿到真实列表，不会先闪一下空白页
 refresh();
 
-/** 从文件选择框接收图片，插到 `index` 位置 */
-async function onImageImportSelected(files: File[], index: number) {
-  await addFiles(files, index);
-}
-
 function pickFilesForEmpty() {
-  imageListRef.value?.openImageImport(0);
+  imageListRef.value?.openImageImportPanel();
 }
 
-async function addFiles(files: File[], index: number) {
-  const accepted: File[] = [];
-  const rejected: string[] = [];
-  for (const file of files) {
-    if (!file.type.startsWith("image/")) {
-      rejected.push(`${file.name}（不是图片）`);
-    } else if (file.size > BackgroundRepository.MAX_FILE_BYTES) {
-      rejected.push(
-        `${file.name}（超过 ${Utils.getFormattedSize(BackgroundRepository.MAX_FILE_BYTES)}）`,
-      );
-    } else {
-      accepted.push(file);
-    }
-  }
-
+/** 从「导入图片」面板接收外链 URL，按打开面板时的位置插入 */
+async function onImageLinkImportSelected(urls: string[], index: number) {
+  let insertAt = Math.max(0, Math.min(index, images.value.length));
   let added = 0;
   const failed: string[] = [];
-  let insertAt = Math.max(0, Math.min(index, images.value.length));
-  for (const file of accepted) {
+  for (const url of urls) {
     try {
-      // 压缩与落库分两步：质量由调用方决定（压缩面板落地前先用默认质量），
-      // 仓储只收「已经压好的 data URL」，不再替调用方二次改质。
-      const dataUrl = await BackgroundRepository.compress(
-        file,
-        BackgroundRepository.fillColor(slot),
-        BackgroundRepository.DEFAULT_QUALITY,
-      );
-      repository.add(slot, file.name, "local", dataUrl, insertAt);
+      repository.add(slot, "", "link", url, insertAt);
       insertAt += 1;
       added += 1;
     } catch (error) {
-      console.error("[mcmodder][bg] 写入失败", { slot, name: file.name, error });
-      failed.push(`${file.name}（${error instanceof Error ? error.message : "未知错误"}）`);
+      console.error("[Mcmodder] 图片外链写入失败", { slot, url, error });
+      failed.push(`${url}（${error instanceof Error ? error.message : "未知错误"}）`);
     }
   }
 
@@ -221,20 +273,74 @@ async function addFiles(files: File[], index: number) {
     await nextTick();
     imageListRef.value?.setSelection(Math.min(insertAt - 1, images.value.length - 1));
     props.onSuccessfulChange?.({ isok: true, final: images.value.length });
+    Utils.commonMsg(`已添加 ${added.toLocaleString()} 张${slotLabel}外链背景~`);
   }
 
-  const messages: string[] = [];
-  if (added > 0) messages.push(`已添加 ${added.toLocaleString()} 张${slotLabel}背景~`);
-  if (failed.length > 0)
-    messages.push(
-      `${failed.length.toLocaleString()} 张图片保存失败：${failed.slice(0, 2).join("、")}`,
+  if (failed.length > 0) {
+    Utils.commonMsg(
+      `${failed.length.toLocaleString()} 个外链保存失败：${failed.slice(0, 2).join("、")}${failed.length > 2 ? "..." : ""}`,
+      false,
     );
-  if (rejected.length > 0)
-    messages.push(
-      `${rejected.length.toLocaleString()} 张图片被跳过：${rejected.slice(0, 3).join("、")}`,
+  } else if (added === 0) {
+    Utils.commonMsg("没有可添加的外链...", false);
+  }
+}
+
+/** 从压缩面板接收本地图片（已经是 data URL），按打开面板时的位置插入 */
+async function onImageImportCompressed(items: { name: string; dataUrl: string }[], index: number) {
+  let insertAt = Math.max(0, Math.min(index, images.value.length));
+  let added = 0;
+  const failed: string[] = [];
+  for (const item of items) {
+    try {
+      repository.add(slot, item.name, "local", item.dataUrl, insertAt);
+      insertAt += 1;
+      added += 1;
+    } catch (error) {
+      console.error("[Mcmodder] 本地图片写入失败: ", { slot, name: item.name, error });
+      failed.push(`${item.name}（${error instanceof Error ? error.message : "未知错误"}）`);
+    }
+  }
+
+  refresh();
+
+  if (added > 0) {
+    // 等列表把新图片渲染出来再定位，否则 ImageList 会拿旧长度把光标夹回旧的末尾
+    await nextTick();
+    imageListRef.value?.setSelection(Math.min(insertAt - 1, images.value.length - 1));
+    props.onSuccessfulChange?.({ isok: true, final: images.value.length });
+    Utils.commonMsg(`已添加 ${added.toLocaleString()} 张${slotLabel}背景~`);
+  }
+
+  if (failed.length > 0) {
+    Utils.commonMsg(
+      `${failed.length.toLocaleString()} 张图片保存失败：${failed.slice(0, 2).join("、")}${failed.length > 2 ? "..." : ""}`,
+      false,
     );
-  if (messages.length === 0) messages.push("没有可添加的图片...");
-  Utils.commonMsg(messages.join("；"));
+  } else if (added === 0) {
+    // 上游此处漏了 added === 0 的判断，成功导入后也会弹「没有可添加的图片」——顺手修正
+    Utils.commonMsg("没有可添加的图片...", false);
+  }
+}
+
+/** 把选中的外链图片原地替换为压缩后的本地图片（保留名称、权重与顺序） */
+function onImageLinkConvertCompressed(items: { index: number; dataUrl: string }[]) {
+  const replacements: { id: number; dataUrl: string }[] = [];
+  for (const item of items) {
+    const id = images.value[item.index]?.id;
+    if (id !== undefined) replacements.push({ id, dataUrl: item.dataUrl });
+  }
+  if (replacements.length === 0) return;
+
+  const replaced = repository.replaceWithLocal(replacements);
+  refresh();
+  if (replaced > 0) props.onSuccessfulChange?.({ isok: true, final: images.value.length });
+  Utils.commonMsg(
+    replaced > 0
+      ? `已将 ${replaced.toLocaleString()} 张${slotLabel}外链图片转换为本地图片~`
+      : "没有可转换的外链图片...",
+    replaced > 0,
+  );
 }
 
 function onMove(index: number, offset: 1 | -1) {
@@ -280,6 +386,8 @@ function rename() {
   if (newName !== undefined && id !== undefined) {
     const result = repository.rename(id, newName);
     if (result !== null) {
+      // 同步刷新图池缓存，否则下次从这里读到的还是旧名字
+      refresh();
       currentImage.value = result;
     }
   }
@@ -407,6 +515,21 @@ defineExpose<InputControlRef<number>>({
 
 .mcmodder-bg-pool-editfilename:hover {
   color: var(--mcmodder-color-accent-dark2) !important;
+}
+
+/* 外链地址可能很长，信息面板里只显示一行，完整地址放在 title 上 */
+.mcmodder-bg-pool-link {
+  display: inline-block;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+/* 图池过大提示：warning 语义色，不抢主信息的视线 */
+.mcmodder-bg-pool-warn {
+  color: var(--mcmodder-color-warning);
 }
 
 /* 出现频率步进钮：原生 number spinner 无样式化通道且跨浏览器形态不一
