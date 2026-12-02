@@ -172,7 +172,7 @@ const slot: "day" | "night" = props.id.includes("backgroundPoolNight") ? "night"
 const slotLabel = slot === "day" ? "白天" : "夜间";
 
 const frames = computed(() =>
-  images.value.map((image) => ({ type: image.type, url: image.dataUrl })),
+  images.value.map((image) => ({ type: image.type, url: image.dataUrl, name: image.name })),
 );
 const subtexts = computed(() => images.value.map((image) => `×${image.weight ?? 1}`));
 
@@ -485,7 +485,11 @@ defineExpose<InputControlRef<number>>({
 }
 
 .mcmodder-bg-pool-imagelist {
-  --mcmodder-imagelist-thumb-size: 56px;
+  /* 壁纸是 16:10：缩略图按同比例出框，同样高度下可见面积约为方框的 3 倍，且不裁切
+     （图在框内 contain，非 16:10 的图等比留白）。高度 72 是「认得出图」与「一排别
+     太挤」的折中；池上限 20 张，横向滚动承担宽度增长。 */
+  --mcmodder-imagelist-thumb-size: 72px;
+  --mcmodder-imagelist-thumb-width: calc(var(--mcmodder-imagelist-thumb-size) * 1.6);
   --mcmodder-imagelist-preview-max-height: 200px;
   --mcmodder-imagelist-image-rendering: auto;
 }

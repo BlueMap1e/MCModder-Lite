@@ -110,11 +110,7 @@
           </button>
         </div>
       </div>
-      <div
-        ref="imageFramesRef"
-        class="mcmodder-imagelist-imageframes"
-        title="点击查看；Ctrl/⌘ 点击多选，Shift 点击连选"
-      >
+      <div ref="imageFramesRef" class="mcmodder-imagelist-imageframes">
         <button
           v-for="(frame, index) in frames"
           :key="index"
@@ -124,11 +120,12 @@
             current: index === currentIndex,
             selected: selected.has(index),
           }"
+          :title="frame.name || undefined"
           @pointerdown="onFramePointerdown(index, $event)"
           @keydown="onFrameKeydown($event)"
         >
           <div class="mcmodder-imagelist-imagecontainer">
-            <img :src="frame.url" :alt="`#${index + 1}`" />
+            <img :src="frame.url" :alt="frame.name || `#${index + 1}`" />
           </div>
           <span class="mcmodder-imagelist-imagetime">{{ subtexts[index] }}</span>
         </button>
@@ -320,6 +317,8 @@ interface Props {
   frames: {
     type: "link" | "local";
     url: string;
+    /** 展示名（文件名 / 外链文件名）；有值时作为该格的 tooltip 与 img alt */
+    name?: string;
   }[];
   /** 显示在图片选择栏中每张图片下方的附加文本 */
   subtexts: string[];
@@ -1186,11 +1185,13 @@ const emit = defineEmits<{
 }
 
 .mcmodder-imagelist-imagecontainer {
-  width: var(--mcmodder-imagelist-thumb-size, 32px);
+  /* 高度用 --thumb-size，宽度默认同高（方框）；调用方可用 --thumb-width 改成别的比例
+     （背景图池按 16:10 出框，避免壁纸缩略图上下永久留白） */
+  width: var(--mcmodder-imagelist-thumb-width, var(--mcmodder-imagelist-thumb-size, 32px));
   height: var(--mcmodder-imagelist-thumb-size, 32px);
   border-radius: 4px;
-  /* 不铺「透明棋盘」（上游 GIF 帧用）：壁纸缩略图放进方格里必然留边，棋盘会在每条
-     缩略图上下各铺一条。这里留透明、让卡片底色自然透出即可。 */
+  /* 不铺「透明棋盘」（上游 GIF 帧用）：壁纸缩略图留边时，棋盘会在每条缩略图上下各铺
+     一条。这里留透明、让卡片底色自然透出即可。 */
   overflow: hidden;
 }
 
