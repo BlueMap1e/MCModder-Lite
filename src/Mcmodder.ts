@@ -64,6 +64,8 @@ export class Mcmodder {
   private hoverPreviewAnchor?: HTMLAnchorElement;
   private readonly elementColorDictionary: Map<HTMLElement, string> = new Map();
   private readonly elementColorCache: Map<string, string> = new Map();
+  /** 夜间皮肤清除：从混合样式块里剔掉表格规则后，原文缓存（切回日间恢复） */
+  private readonly purgedStyleText = new WeakMap<HTMLStyleElement, string>();
 
   constructor() {
     this.isV4 = typeof fuc_topmenu_v4 === "function";
@@ -670,10 +672,42 @@ export class Mcmodder {
     const purge =
       this.configRepository.getSettings("nightPurgePageSkin") === true && this.isNightMode;
     for (const node of document.querySelectorAll<HTMLStyleElement>("style")) {
+      const cached = this.purgedStyleText.get(node);
+      if (!purge) {
+        if (cached !== undefined) {
+          // 混合块：把原文写回去，表格规则随日间恢复
+          node.textContent = cached;
+          this.purgedStyleText.delete(node);
+        } else {
+          node.disabled = false;
+        }
+        continue;
+      }
+      if (cached !== undefined) continue;
       const text = node.textContent ?? "";
-      if (text.includes("--mcmodder-color") || text.includes("body{background")) continue;
+      if (text.includes("--mcmodder-color")) continue;
       if (!/\.item-list-table\.item-list-table-\d+-\d+/.test(text)) continue;
-      node.disabled = purge;
+      if (!/\bbody\s*\{\s*background/.test(text)) {
+        // 纯表格皮肤块：整块禁用
+        node.disabled = true;
+        continue;
+      }
+      // 混合块（整页壁纸 + 表格皮肤写在同一个 <style>，如 Create 资料列表）：
+      // 整块禁用会把壁纸一起关掉（违反「日间与背景图不受影响」），只从 CSSOM
+      // 里剔除表格规则，其余规则原样保留；原文缓存供切回日间恢复。
+      const sheet = node.sheet;
+      if (!sheet) continue;
+      try {
+        const rules = Array.from(sheet.cssRules);
+        const kept = rules
+          .filter((rule) => !rule.cssText.includes(".item-list-table"))
+          .map((rule) => rule.cssText);
+        if (kept.length === rules.length) continue;
+        this.purgedStyleText.set(node, text);
+        node.textContent = kept.join("\n");
+      } catch {
+        // 读不到 cssRules（异常样式表）就保持原样，不阻塞其余页面
+      }
     }
   }
 
