@@ -21,6 +21,14 @@ keep code identifiers and paths verbatim.
   a violation.
 - Timidity is a failure mode. Moving fast on the requirement outranks procedural caution;
   the defaults below exist to prevent _released_ damage, not to slow down drafts.
+- **Do not expand scope.** Do what the user named, nothing more. Every delivery classifies its
+  changes into 「你要求的 / 规格里我替你定的 / 我顺手加的」; the third category is not done
+  without asking first (2026-12-02: an unrequested `object-fit: cover` on thumbnails and an
+  unrequested auto-select after list edits both shipped inside "fix" rounds and were reverted).
+  A specification the user approved covers what it says — not "obvious improvements" around it.
+- **Never claim an action without doing and verifying it.** "Rewrote the document" means the
+  file's mtime/lines changed and you can show it; "fixed and verified" means a command or probe
+  output exists in that turn (2026-12-02: two false "已重写" claims, user had to catch them).
 - Do not touch anything the user has frozen; when frozen, wait for the trigger.
 
 A trimmed hard fork of [Mcmodder](https://github.com/Charcoal-Black/Mcmodder) (AGPL-3.0).
@@ -293,7 +301,11 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   Dexie/IndexedDB, switched by the `itemRepository` setting under 数据存储). It feeds the
   auto-link local search in `src/vue/components/AutoLink.vue`.
 - **Self-contained feature modules** -> own top-level `src/<name>/` directory with
-  its own storage, decision logic and a `__logic-test.cjs` runnable with plain node.
+  its own storage, decision logic and its own test surface: either a `__logic-test.cjs`
+  runnable with plain node, or a `scripts/logic-tests/<name>.ts` suite importing the real
+  source through the GM memory stub (`npx tsx --tsconfig tsconfig.test.json …`; the stub's
+  `GM_getValue`/`GM_setValue` are a real in-memory store now — `background-repository.ts` /
+  `background-pool.ts` are the exemplars).
   Host-DOM rewriting / host-element restyling breaks that contract — the coupling is what
   killed TabEditInit (PROJECT-HISTORY 2026-11-21). Cross-domain data goes through GM storage —
   IndexedDB is origin-isolated. (Exemplar: `src/background/`.)
