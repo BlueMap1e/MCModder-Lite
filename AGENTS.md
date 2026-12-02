@@ -42,7 +42,7 @@ A trimmed hard fork of [Mcmodder](https://github.com/Charcoal-Black/Mcmodder) (A
 Removed modules (attitudes/Supabase, GIF editor, ECharts dashboards, achievements, GTCEu,
 structure editor, entertainment extras) stay removed unless the user explicitly asks.
 **JSON 导入辅助 / 请求队列族是例外**：它们在 2026-11-28 ~ 12-02 被重做并从零重建（见
-HANDOFF §二 与 `Repos\JSON-GUI-SPEC.md`），不是死代码，别按旧清单删掉。
+HANDOFF §二 与 `Repos\archive\JSON-GUI-SPEC.md`），不是死代码，别按旧清单删掉。
 Campaign histories, closed campaigns and post-mortems live in `Repos\PROJECT-HISTORY.md`
 (next to HANDOFF.md, outside the repo).
 
@@ -177,8 +177,8 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   naming the page. Layout flips go through the draft-screenshot loop, which surfaces
   night-mode fallout before release.
 - **Informational text walls on site pages (banners, notes, usage hints) are condensable
-  or removable under an opt-in gate** — they are content, not workflow. The workflow
-  red line protects functional controls, not text.
+  or removable under an opt-in gate** — they are content, not workflow; the red lines
+  protect functional controls, not text.
 - Avoid full-DOM `getComputedStyle` passes; prefilter with `[style]`.
 - Gate always-on observers by page / selector and give them a timeout (the SPA exception
   is in Technical facts).
@@ -193,154 +193,115 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   fails silently if the site changes them; off by default;
   `Values.ueditorFileAccept` lists every extension the description promises.
 - ConfigInteractor passes input components the **`mcmodder-setting-` prefixed DOM id**
-  (uBO collision fix), not the raw config id — components deriving identity from
-  `props.id` with strict equality silently misroute (the background pool's day/night
-  slot routing shipped every upload into the day slot, f738acc). Derive with
-  `includes`, or have the parent pass an explicit raw-id prop.
+  (uBO collision fix), not the raw config id — components deriving identity from `props.id`
+  with strict equality silently misroute (background pool's day/night routing shipped every
+  upload into the day slot, f738acc). Derive with `includes` or take an explicit raw-id prop.
 - **Night-mode icon fixes on bbs use CSS mask + inline data-URI SVG** (no FontAwesome sheet
   there; GIF/PNG sprites are 1-bit hard transparency): `::before` with
   `mask: url("data:image/svg+xml;utf8,...") center / contain no-repeat` +
   `background-color: currentColor`, hand-drawn SVGs on a unified bounding box. Avoid flex
   on containers that also hold non-item children.
-- **Toolbar/control wording: a button's label names the action or the target mode, never the
-  current state.** Current-state labels ("矿词精简" when compact is already on) force the user
-  to invert them, and noun pairs without an inherent direction (标准↔更多, 省略↔完整) have no
-  direction to invert from — 2026-12-02 user report: three adjacent toggles used three
-  different conventions in one row (one target-state, two current-state, one whose `title`
-  contradicted its label). For "choose between two named modes" use a **segmented control**
-  (`[ 标准 │ 更多 ]`, both options visible, active one filled, `aria-pressed`); for a real
-  on/off use a stable-label checkbox; use a plain target-state label only when the word pair
-  has an obvious direction (开/关, 展开/收起). Keep label width stable (no reflow on toggle) and
-  give interactive groups stable `data-*` hooks so probes do not click by copy text.
-  **When a control does not fit, re-group the layout — never shrink copy to fit.** Labels are
-  the requirement, width is the constraint (the same 2026-12-02 report: a draft compressed
-  labels to two characters to keep one row; the user rejected it — a first-time user reads
-  「标准/更多/精简/全显/省略/完整」 and learns nothing).
-- **Buttons inside Lite's own popovers/dialogs use plain `.btn`** so the skin layer colors them
-  with the user's theme; `btn-success`/`btn-warning`/`btn-danger` are fixed semantic colors and
-  belong only where the semantics matter (destructive action). Upstream Mcmodder's `btn-success`
-  is a fixed green — transplanting it verbatim leaves one odd green button in a themed row
-  (2026-12-02 user report: 导入外链 + 应用; also unify a single row — 「五颜六色」).
-- **A dialog that re-renders while the user drags a control must have fixed geometry**: give the
-  preview stage a locked width/height and give the title a `min-height`; otherwise the popup
-  reflows on every slider tick / batch step (2026-12-02 user report: 「整菜单拉伸再回位」).
-  Batch operations get one stable progress state instead of swapping the per-item preview.
-- **List panels need a visible bulk-select entry** (全选/取消全选) — Ctrl/Shift click exists in
-  `ImageList` but is undiscoverable, and "delete one by one" is the report that follows
+- **Toolbar/control wording names the action or the target mode, never the current state.**
+  Two named modes → segmented control (`[ 标准 │ 更多 ]`, both visible, active filled,
+  `aria-pressed`); on/off → stable-label checkbox; a plain target-state label only where the
+  pair has an obvious direction (开/关, 展开/收起). Keep label width stable and give interactive
+  groups `data-*` hooks so probes don't click by copy text. **Never shrink copy to fit — re-group
+  the layout**; labels are the requirement, width is the constraint (2026-12-02: three adjacent
+  toggles used three conventions, one `title` contradicting its own label; a draft compressed
+  six labels to two characters and the user rejected it).
+- **Buttons inside Lite's own popovers/dialogs use plain `.btn`** so the skin layer themes
+  them; `btn-success`/`btn-warning`/`btn-danger` are fixed semantic colors and belong only
+  where the semantics matter (destructive action). Upstream's fixed green leaves one odd
+  button in a themed row (2026-12-02: 导入外链 + 应用).
+- **A dialog that re-renders while the user drags a control needs fixed geometry** — lock the
+  preview stage's width/height and give the title a `min-height`, or the popup reflows on
+  every slider tick / batch step (2026-12-02: 「整菜单拉伸再回位」). Batch operations get one
+  stable progress state, not a swapped per-item preview.
+- **List panels need a visible bulk-select entry** (全选/取消全选): Ctrl/Shift click in
+  `ImageList` is undiscoverable, and "delete one by one" is the report that follows
   (2026-12-02, 背景图池).
 - **Selection follows platform semantics and has ONE visual state**: plain click = select
-  exactly one (it must enter the selection set, not merely move a "current" pointer), Ctrl/⌘
-  click = toggle that one without touching the others, Shift click = range from the last anchor
-  (Ctrl click moves the anchor). Do **not** give "preview focus" and "selected" two different
-  looks — no OS distinguishes them, and two looks make the same state read differently depending
-  on how you got there (2026-12-02: over-designed border-vs-fill, user called it out). One style:
-  border + **opaque** fill (base color + alpha gradient); a translucent fill lets the panel's
-  backdrop texture show through and reads as a grid.
-- **Do not put `.mcmodder-iconbg` (the transparency checker) on wallpaper previews/thumbnails**:
-  it is a GIF-frame affordance, and on letterboxed 16:10 thumbnails or a full-width centred
-  preview it paints checker bars everywhere (2026-12-02: 「整个页面图片全是网格底」). Remove the
-  checker and let the image `object-fit: contain` — **never crop a wallpaper thumbnail**
-  (`cover` cut the sides off and made the list unreadable; user rejected it the same day).
-- **Alignment in a column is decided by design, not by text length**: text labels in a column go
-  **left**-aligned (CJK labels differ by a glyph; right-aligning leaves a one-character hole at
-  the left edge — 2026-12-02 report on 压缩面板), numbers/amounts go right-aligned (comparable
-  digits). A label column keeps a fixed width and its value column shares one left edge; lock it
-  with a probe (`getBoundingClientRect().left` deduped === 1), not with eyeballs.
-- **Dialogs inside host pages build their own structure**: sections with a fixed spacing scale
-  (8/14px, dividers only at real boundaries), headings 14px/600, descriptions 13px muted, and
-  our own footer buttons — not swal's buttons, `<hr>`, or the site's `.title` class (their
-  spacing is inherited from the host and reads as random). Avoid semantic container tags
-  (`footer`/`header`/`nav`) in injected UI: the host CSS claims them (a `<footer>` footer picked
-  up the site's white footer background, 2026-12-02). swal auto-focuses its cancel button when it
-  is the only button, so a two-entry dialog must not rely on it (Enter closed the panel).
+  exactly one; Ctrl/⌘ click = toggle that one; Shift click = range from the last anchor
+  (Ctrl moves the anchor). Do not give "preview focus" and "selected" two looks — no OS
+  distinguishes them (2026-12-02: over-designed border-vs-fill). One style: border +
+  **opaque** fill; a translucent fill lets the panel backdrop show through and reads as a grid.
+- **No `.mcmodder-iconbg` (transparency checker) on wallpaper previews/thumbnails** — it is a
+  GIF-frame affordance and paints checker bars across letterboxed previews (2026-12-02:
+  「整个页面图片全是网格底」). Let the image `object-fit: contain`; **never crop a wallpaper
+  thumbnail** (`cover` cut the sides off and the user rejected it the same day).
+- **Column alignment is decided by design, not text length**: text labels left-aligned (CJK
+  labels differ by a glyph; right-aligning leaves a one-character hole — 2026-12-02 压缩面板),
+  numbers/amounts right-aligned. A label column keeps a fixed width and its value column shares
+  one left edge; lock it with a probe (`getBoundingClientRect().left` deduped === 1), not eyes.
+- **Dialogs inside host pages build their own structure**: fixed spacing scale (8/14px, dividers
+  only at real boundaries), headings 14px/600, descriptions 13px muted, our own footer buttons —
+  not swal's buttons, `<hr>`, or the site's `.title` class (their spacing reads as random).
+  Avoid `footer`/`header`/`nav` in injected UI: the host CSS claims them. swal auto-focuses its
+  only button, so a two-entry dialog must not rely on Enter.
 - Conventions live here (rules) and in HANDOFF.md (environment facts) — a rule recorded
   anywhere else is a rule nobody can find.
 
 ## Where to change what
 
 - **Page-specific feature** -> new `Init` subclass in `src/init/` (`canRun()` = URL/DOM gate,
-  `run()` = DOM work), registered in `src/loader/InitLoader.ts`. `src/main.ts` is the
-  bootstrap — page logic lives in Init subclasses.
-- **Eval-time early injection** (document-start level, bypasses InitLoader) -> leaf module
-  following the `earlySplash.ts` / `CodeBrushInit.ts` pattern: only the `$` alias imported,
-  host-side logic injected as page-context script text in `String.raw` (no backticks, no
-  `${` in the content). Justification for bypassing InitLoader lives in each module's header.
+  `run()` = DOM work), registered in `src/loader/InitLoader.ts`. `src/main.ts` is the bootstrap.
+- **Eval-time early injection** (document-start, bypasses InitLoader) -> leaf module like
+  `earlySplash.ts` / `CodeBrushInit.ts`: only the `$` alias imported, host-side logic injected
+  as page-context script text in `String.raw` (no backticks, no `${`); justify the bypass in
+  the module header.
 - **SPA-like pages** (center, admin) -> sub-inits in `src/init/center/` / `src/init/admin/`
-  dispatched by `MutationObserver`, following `CenterInit` / `AdminInit`. `AdminBaseInit`
-  subclasses are matched by their `h1.title` and run on every navigation: repeatable
-  rendering in `run()`, one-time listeners/timers in `firstRun()`.
-- **bbs.mcmod.cn features** -> leaf modules installed from the `main.ts` bbs branch:
-  the bbs domain never constructs `Mcmodder`/`InitLoader`/`ConfigRepository`, settings
-  are read raw via `GM_getValue("mcmodderSettings")`, and a missing key means the panel
-  default applies (gate with `!== false` semantics). Module body goes in `src/init/`
-  with a header note explaining the bypass (precedent: `BbsImageAspectFix.ts`).
+  dispatched by `MutationObserver` (`CenterInit` / `AdminInit`). `AdminBaseInit` subclasses
+  match their `h1.title` and run on every navigation: repeatable rendering in `run()`,
+  one-time listeners/timers in `firstRun()`.
+- **bbs.mcmod.cn features** -> leaf modules installed from the `main.ts` bbs branch (the domain
+  never constructs `Mcmodder`/`InitLoader`/`ConfigRepository`; settings read raw via
+  `GM_getValue("mcmodderSettings")`, missing key = panel default, gate with `!== false`).
+  Precedent: `BbsImageAspectFix.ts`.
 - **Editor behavior** -> `src/ueditor/`: `UEditor` (DOM unwrap, styles, table-wall
-  normalization, dialog styling) and `AdvancedUEditor` (Markdown/HTML editors, stats,
-  autolink, tools). `Mcmodder.editorLoad()` instantiates them; there is no `Init` subclass
-  for the editor.
-  - **Table-wall watchdog invariants** (`UEditor.init` / `scheduleBodySync`):
-    `contentChange` and the body `MutationObserver` are "content really changed" signals →
-    `scheduleBodySync(true)`; `selectionchange` and the 1.5 s watchdog → `scheduleBodySync()`
-    (cheap, idempotent trailing-paragraph check only). `updateEditorStats()` serializes the
-    whole body and forces layout — it stays off the cheap path.
-  - `ensureTrailingParagraph()` returns whether it changed the DOM, is idempotent, and does
-    not rebuild the trailing paragraph's `innerHTML` (UEditor bookmarks/caret live there):
-    add a `<br>`, strip `nowrap` declarations, leave other nodes alone.
-- **New setting** -> add the key to `Settings` (`src/types/types.d.ts`), add one declarative
-  entry to the `settings` array in `src/loader/ConfigLoader.ts` (id, title, description, type,
-  default, optional `visible`), and reuse the matching control in `src/vue/components/input/`.
-  Add the reader in the same change. Place the entry by page/workflow domain (合成表
-  features -> the 合成表 section, review-list items -> 后台管理), never by mechanism —
-  mixed-domain sections defeat the panel hierarchy; sections render folded by default.
-  Internal keys may live in `Settings` without a panel row (precedent: `markdownIt`,
-  `lastRequestTime`) — they still need a reader.
+  normalization, dialog styling) and `AdvancedUEditor` (Markdown/HTML, stats, autolink, tools);
+  `Mcmodder.editorLoad()` instantiates them, no `Init` subclass.
+  - Watchdog invariants: `contentChange` + body `MutationObserver` = real changes →
+    `scheduleBodySync(true)`; `selectionchange` + 1.5 s watchdog → `scheduleBodySync()` (cheap
+    trailing-paragraph check). `updateEditorStats()` serializes the body — never on that path.
+  - `ensureTrailingParagraph()` returns whether it changed the DOM, is idempotent, and never
+    rebuilds the trailing paragraph's `innerHTML` (UEditor bookmarks live there).
+- **New setting** -> key in `Settings` (`src/types/types.d.ts`) + one declarative entry in
+  `ConfigLoader.settings` (id/title/description/type/default/`visible`) plus the matching
+  control and its reader, all in one change. Place by page/workflow domain (合成表 feature ->
+  合成表 section), never by mechanism; sections render folded. Internal keys may skip the panel
+  row (`markdownIt`, `lastRequestTime`) but still need a reader.
 - **Persisted state / context-bound helpers** -> `ConfigRepository` (`getSettings`/`setSettings`,
-  reactive `getSettingsRef`/`get*WritableRef`, number-list variants, `*Profile` per uid,
-  `*Class` per classID, keybinding matching, class-name maps, item-type lookups). Prefer it
-  over raw `GM_*Value` calls for keys it covers.
-- **Network requests** -> `WebFetchUtils`: call `mcmodder.web.createRequest(...)` (see
-  Technical facts for what that layer carries).
+  `getSettingsRef`/`get*WritableRef`, number-list variants, `*Profile`/`*Class`, keybinding
+  matching, class-name maps, item-type lookups) over raw `GM_*Value`.
+- **Network requests** -> `WebFetchUtils`: `mcmodder.web.createRequest(...)` (see Technical facts).
 - **Pure static helpers** -> `Utils`.
-- **Reactive/storage-cached keys** -> register with `StorageBuffer.addCacheableItem` in
-  `src/loader/StorageBufferLoader.ts`; global config-to-behavior watchers (night mode, page
-  width) live in `Mcmodder.watchRef()`.
-- **Scheduled tasks** -> `src/schedulerequest/` (only auto check-in remains). Add a
-  `ScheduleRequestType` in `src/schedulerequest/types/` and register it in
-  `src/loader/ScheduleRequestLoader.ts`.
+- **Reactive/storage-cached keys** -> `StorageBuffer.addCacheableItem` in
+  `src/loader/StorageBufferLoader.ts`; global config-to-behavior watchers in `Mcmodder.watchRef()`.
+- **Scheduled tasks** -> `src/schedulerequest/` (only auto check-in remains): a
+  `ScheduleRequestType` in `src/schedulerequest/types/` registered in `ScheduleRequestLoader`.
 - **JSON storage layer** -> `src/jsonframe/repository/` (`ItemRepository`: GM storage vs
-  Dexie/IndexedDB, switched by the `itemRepository` setting under 数据存储). It feeds the
-  auto-link local search in `src/vue/components/AutoLink.vue`.
-- **Self-contained feature modules** -> own top-level `src/<name>/` directory with
-  its own storage, decision logic and its own test surface: either a `__logic-test.cjs`
-  runnable with plain node, or a `scripts/logic-tests/<name>.ts` suite importing the real
-  source through the GM memory stub (`npx tsx --tsconfig tsconfig.test.json …`; the stub's
-  `GM_getValue`/`GM_setValue` are a real in-memory store now — `background-repository.ts` /
-  `background-pool.ts` are the exemplars).
-  Host-DOM rewriting / host-element restyling breaks that contract — the coupling is what
-  killed TabEditInit (PROJECT-HISTORY 2026-11-21). Cross-domain data goes through GM storage —
-  IndexedDB is origin-isolated. (Exemplar: `src/background/`.)
-- **Vue components** -> not an SPA: mount ad hoc into host DOM nodes with
-  `createApp(Component, { parent: mcmodder })`; components take a `parent: Mcmodder` prop.
-- **Plain-DOM widgets** -> `src/widget/*` (`MainText`, draggable/compare frames,
-  `Swiper`, `TimerUtils`). **Editable tables** -> `src/table/*`, command/undo pattern
-  (`Command` + `src/table/command/`). **Field indexes** -> `src/fieldindex/`.
-- **Popovers** -> `src/widget/popover/`: `PopoverController.ts` is the type-agnostic
-  machinery, `InputListPopoverController.ts` is the remaining singleton subclass. Vue side
-  shared through `src/vue/composables/usePopoverHost.ts`. Popover.vue positions itself
-  with `position: absolute` + document coords (`Utils.getAbsolutePos`) — the offset
-  parent must be `body`: controllers mount into `createPopoverContainer()`, Vue hosts
-  wrap in `<Teleport to="body">`; in-tree mounting lets positioned ancestors (`.center`
-  and friends are all `position:relative`) reinterpret the coordinates into a constant
-  offset.
-- **Global CSS** -> `src/css/*.css`, collected by `src/loader/StyleLoader.ts` into the
-  `--mcmodder-*` palette plus one injected `<style>`. Component CSS is auto-collected by the
-  `cssSideEffects` hook into `<style data-mcmodder-vue-css>`. UEditor dialog iframes get the
-  same `parent.css` injected after their `<html>` is tagged with the
-  `mcmodder-ueditor-dialog` marker class; dialog-specific rules live in `base.css` scoped by
-  that class.
-- **`bbs.css` is not in `StyleLoader`.** It is imported raw by `src/main.ts` and injected only
-  when `initBbsDarkMode()` runs (bbs domain + `bbsNightMode` on). Rules in it never apply on
-  the main site — night rules for main-site DOM belong in `base.css`.
+  Dexie/IndexedDB, switched by `itemRepository` under 数据存储); feeds AutoLink local search.
+- **Self-contained feature modules** -> own `src/<name>/` with its own storage, decision logic
+  and test surface (`scripts/logic-tests/<name>.ts` via the GM memory stub, or a plain-node
+  `__logic-test.cjs`; `src/background/` is the exemplar). Host-DOM rewriting breaks that
+  contract (TabEditInit, PROJECT-HISTORY 2026-11-21); cross-domain data goes through GM storage
+  (IndexedDB is origin-isolated).
+- **Vue components** -> not an SPA: mount ad hoc into host DOM with
+  `createApp(Component, { parent: mcmodder })`.
+- **Plain-DOM widgets** -> `src/widget/*`; **editable tables** -> `src/table/*` (command/undo);
+  **field indexes** -> `src/fieldindex/`.
+- **Popovers** -> `src/widget/popover/` (`PopoverController.ts` is the machinery,
+  `InputListPopoverController.ts` the remaining subclass); Vue hosts share
+  `usePopoverHost.ts`. Positioning uses document coords, so the offset parent must be `body`
+  (controllers mount into `createPopoverContainer()`, hosts wrap in `<Teleport to="body">`) —
+  `.center` and friends are `position:relative` and would reinterpret the coordinates.
+- **Global CSS** -> `src/css/*.css` collected by `StyleLoader` into the `--mcmodder-*` palette
+  plus one `<style>`; component CSS auto-collected by `cssSideEffects` into
+  `<style data-mcmodder-vue-css>`. UEditor dialog iframes get `parent.css` once their `<html>`
+  carries `mcmodder-ueditor-dialog`; dialog rules live in `base.css` scoped by it.
+- **`bbs.css` is not in `StyleLoader`** — imported raw by `src/main.ts` and injected only when
+  `initBbsDarkMode()` runs (bbs domain + `bbsNightMode` on); its rules never apply on the main
+  site, so main-site night rules belong in `base.css`.
 
 ## Key files
 
