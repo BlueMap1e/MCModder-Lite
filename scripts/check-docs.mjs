@@ -11,7 +11,7 @@
  *     dist 存在时顺带核对 @version（构建可能落后，只警告）。
  *  2. 文档里的绝对路径是否存在（HANDOFF/TODO 硬失败，PROJECT-HISTORY 只警告）。
  *  3. AGENTS/HANDOFF 里提到的仓库相对路径是否存在。
- *  4. 文档里的 7 位 commit 短哈希能否在 Lite 或上游克隆里解析。
+ *  4. 文档里的 7 位 commit 短哈希能否在 Lite / 上游克隆 / 活档仓库里解析。
  *  5. HANDOFF 在册的探针脚本是否还在 e2e 工作区。
  *  6. docs/*.md 是否被仓库或活档引用（未引用 = 疑似该归档的历史档案）。
  *  7. 「N 笔未推」与 git 实际领先数是否一致。
@@ -133,6 +133,7 @@ for (const docName of ["AGENTS.md", ...(hasDocs ? LIVE_DOCS : [])]) {
 // ---- 4. commit 短哈希 ----------------------------------------------------
 const hashRe = /`([0-9a-f]{7})`/g;
 const upstreamOk = existsSync(join(upstreamRoot, ".git"));
+const docsRepoOk = existsSync(join(docsRoot, ".git"));
 /** 一次 git 进程批量解析一堆短哈希（避免每个哈希一个子进程）。 */
 function resolveCommits(hashes, cwd) {
   const found = new Set();
@@ -163,14 +164,17 @@ if (hasDocs) {
   const all = [...new Set(perDoc.flatMap((d) => d.hashes))];
   const localFound = resolveCommits(all, repoRoot);
   const upstreamFound = upstreamOk ? resolveCommits(all, upstreamRoot) : new Set();
+  const docsFound = docsRepoOk ? resolveCommits(all, docsRoot) : new Set();
   for (const { name, hashes } of perDoc) {
     for (const h of hashes) {
-      if (localFound.has(h) || upstreamFound.has(h)) {
+      if (localFound.has(h) || upstreamFound.has(h) || docsFound.has(h)) {
         ok();
-      } else if (!upstreamOk) {
-        warn(`${name} 的 ${h} 在 Lite 缺失，且上游克隆不在 ${upstreamRoot}，无法判定`);
+      } else if (!upstreamOk || !docsRepoOk) {
+        warn(
+          `${name} 的 ${h} 在 Lite 缺失，且仓库不齐（upstream=${upstreamOk} docs=${docsRepoOk}），无法判定`,
+        );
       } else {
-        fail(`${name} 引用的 commit ${h} 在两个仓库都不存在`);
+        fail(`${name} 引用的 commit ${h} 在三个仓库都不存在`);
       }
     }
   }
