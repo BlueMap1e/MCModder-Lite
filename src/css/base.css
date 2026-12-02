@@ -753,6 +753,37 @@ html.dark .btn-link.text-dark:hover,
 html.dark .btn-link.text-dark.active {
   background-color: var(--mcmodder-color-accent-background);
 }
+/* 合成表编辑页「记忆」面板的两枚分页（站点原生 #item-used-item-btn /
+   #item-used-itemtags-btn）：站点日间没有选中态（两枚同为默认样式）；夜间走上面
+   全局规则时选中底 = accent-background（#060d23），与面板底 rgba(33,33,33,.8)
+   （≈#202020）对比仅 1.2:1，肉眼难辨（2026-12-03 用户两次报告）。统一改为
+   「主题色文字 + 2px 主题色下划线」：日间取 accent-dark2（#234cd1，白底约 7:1），
+   夜间取 accent（#5172e1，面板底约 3.8:1）。仅这两个站点 ID，不扩散到其它分页。 */
+#item-used-item-btn.active,
+#item-used-itemtags-btn.active {
+  position: relative;
+  background-color: transparent;
+  color: var(--mcmodder-color-accent-dark2) !important;
+}
+#item-used-item-btn.active::after,
+#item-used-itemtags-btn.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(--mcmodder-color-accent-dark2);
+}
+html.dark #item-used-item-btn.active,
+html.dark #item-used-itemtags-btn.active {
+  color: var(--mcmodder-color-accent) !important;
+}
+html.dark #item-used-item-btn.active::after,
+html.dark #item-used-itemtags-btn.active::after {
+  background-color: var(--mcmodder-color-accent);
+}
 input,
 .form-control:focus,
 .waifu .waifu-tips,
