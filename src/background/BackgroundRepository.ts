@@ -1,4 +1,5 @@
 import { GM_getValue, GM_setValue } from "$";
+import type { ConfigRepository } from "../config/ConfigRepository";
 import { Utils } from "../Utils";
 
 /** 一张背景图的来源：本地图片（data URL）或外链（https URL） */
@@ -58,6 +59,9 @@ export class BackgroundRepository {
   /** 可调质量上限 */
   static readonly MAX_QUALITY = 1;
 
+  /** 旧版配置只迁移一次（同一个实例内；清键后重入也是零副作用） */
+  private migrated = false;
+
   /** 某个 slot 的透明填充色：PNG/GIF 转 JPEG 会变黑底，按昼夜铺底 */
   static fillColor(slot: "day" | "night"): string {
     return slot === "night" ? "#111" : "#fff";
@@ -81,6 +85,68 @@ export class BackgroundRepository {
   /** 写全部（同步） */
   private writeAll(data: Record<"day" | "night", BackgroundImageRow[]>): void {
     GM_setValue(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  /** 下一个可用的自增 id（全局唯一，白天 / 夜间共用） */
+  private static nextId(data: Record<"day" | "night", BackgroundImageRow[]>): number {
+    return [...data.day, ...data.night].reduce((max, row) => Math.max(max, row.id ?? 0), 0) + 1;
+  }
+
+  /**
+   * 把旧版「默认背景 / 默认夜间背景」两个手填 URL 迁入对应图池。
+   *
+   * 迁移规则：
+   * - 未设置 / 空串 / `none`（用户主动禁用）→ 不动，也不清键；
+   * - 合法绝对 https → 追加一条 `type: "link"` 记录（同 URL 已在池里则只清键）；
+   * - 非法值（相对路径、http、脏串）→ 跳过且**不清键**，由 `BackgroundPool.fallback`
+   *   继续兜底——迁移绝不因为「格式不合规」而让用户丢背景。
+   *
+   * **先写池、后清键**：写库失败（GM 配额等）时键还在，下次启动重试；反过来会
+   * 出现「键已清、池没写成」的永久丢失。
+   *
+   * 由 `BackgroundPool.init` 调用；同一实例内只跑一次，清键后重入自然零副作用。
+   *
+   * @returns 实际迁移（含去重命中）的条目数。
+   */
+  migrateLegacy(configs: ConfigRepository): number {
+    if (this.migrated) return 0;
+    this.migrated = true;
+
+    const entries = [
+      { slot: "day", key: "defaultBackground", name: "默认背景" },
+      { slot: "night", key: "defaultNightBackground", name: "默认夜间背景" },
+    ] as const;
+
+    const data = this.readRaw();
+    let changed = false;
+    const cleared: (typeof entries)[number]["key"][] = [];
+    for (const { slot, key, name } of entries) {
+      const legacy = configs.getSettings(key)?.trim();
+      if (legacy === undefined || legacy === "" || legacy === "none") continue;
+      const url = BackgroundRepository.normalizeLink(legacy);
+      if (url === null) continue;
+      if (!data[slot].some((row) => BackgroundRepository.sameUrl(row.dataUrl, url))) {
+        data[slot].push({
+          id: BackgroundRepository.nextId(data),
+          slot,
+          name,
+          type: "link",
+          dataUrl: url,
+          order: data[slot].reduce((max, row) => Math.max(max, row.order + 1), 0),
+          addedAt: Date.now(),
+          weight: 1,
+        });
+        changed = true;
+      }
+      cleared.push(key);
+    }
+
+    // 先写池
+    if (changed) this.writeAll(data);
+    // 写成功后才清键（用 setSettings(undefined) 而不是删除 GM 值：前者同时让
+    // 内存里的 mcmodderSettings 缓存失效，同页回退逻辑才不会继续读旧值）
+    for (const key of cleared) configs.setSettings(key, undefined);
+    return cleared.length;
   }
 
   /**

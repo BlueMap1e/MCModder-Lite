@@ -1,3 +1,4 @@
+import { BackgroundPool } from "../background/BackgroundPool";
 import { Values } from "../Values";
 import { Utils } from "../Utils";
 import { CenterCardInit } from "./center/CenterCardInit";
@@ -186,7 +187,9 @@ export class CenterInit extends Init {
       .replace('")', "");
     const suffix = bgImg.split(".").pop()?.toLowerCase();
     if (
-      bgImg !== this.configs.getSettings("defaultBackground") &&
+      // 本脚本自己设置的背景（图池任一图 / 未迁移的旧版手填值）不算「个人中心背景」，
+      // 不给用户一个指向自己设的图的链接
+      !BackgroundPool.isOwnImage(bgImg, this.configs) &&
       suffix &&
       Values.supportedImageSuffix.includes(suffix)
     ) {

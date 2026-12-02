@@ -87,6 +87,12 @@ export class Mcmodder {
     this.configRepository = new ConfigRepository(this);
     this.web = new WebFetchUtils(this.configRepository);
 
+    // 背景图池要在 StyleLoader 生成 CSS 之前读进内存（那里是同步流程）；顺带把
+    // 旧版「默认背景 / 默认夜间背景」两个手填 URL 迁入图池并清键（幂等）。
+    BackgroundPool.init(this.configRepository);
+    // 图池变化（同页增删图 / 跨标签页改池）→ 重算页面背景标记
+    BackgroundPool.subscribe(() => this.applyBackground());
+
     // 计划任务调度器：注册全部定时任务（目前仅自动签到），按最近到期时间挂单次
     // setTimeout，到点由 check 重排。
     // 这行曾在 lite.2 移除预编辑轮询时被连带删除，导致自动签到静默失效——勿再删除。
@@ -591,6 +597,31 @@ export class Mcmodder {
     }
   }
 
+  /**
+   * 重算页面背景标记（`html.mcmodder-bg-*`）。
+   *
+   * 消费端全部在 base.css：覆盖开 → `mcmodder-bg-override`（`!important` 规则，
+   * 站点壁纸 JS / 其他脚本管理器的后写内联碾不掉）；覆盖关 → 只在 body 本来没有
+   * 背景图的页面挂 `mcmodder-bg-plain`（壁纸页与带站点底图的页面让位，保守语义）。
+   *
+   * 启动时调一次；图池变化（设置面板增删图、跨标签页改池）经
+   * `BackgroundPool.subscribe` 再调——删光图池时标记会被摘掉，加第一张图时当前页
+   * 立即可见，不必刷新。
+   */
+  applyBackground() {
+    if (document.body == null) return;
+    const root = document.documentElement;
+    // 先摘标记再判断：覆盖关时读的是 body 的「真实」背景（否则会读到我们上一轮
+    // 挂上去的那张图，把「站点本来有背景」误判成「没有」）
+    root.classList.remove("mcmodder-bg-override", "mcmodder-bg-plain");
+    if (!BackgroundPool.anyAvailable(this.configRepository)) return;
+    if (this.configRepository.getSettings("backgroundOverrideExisting") === true) {
+      root.classList.add("mcmodder-bg-override");
+    } else if (getComputedStyle(document.body).backgroundImage === "none") {
+      root.classList.add("mcmodder-bg-plain");
+    }
+  }
+
   /** 夜间图片调暗（主站）：把用户设定的强度写入根元素变量。base.css 的内容图规则
    *  以 `brightness(var(--mcmodder-img-dim, 1))` 链在各自精调值之后，变量缺省 = 1 =
    *  与历史观感一致；0 = 移除变量。仅夜间规则消费该变量，日间不受影响。 */
@@ -835,21 +866,9 @@ export class Mcmodder {
     $(".common-nav .line").html('<i class="fa fa-chevron-right" />');
     $(".oredict-ad, .worldgen-list-ad").remove();
     // 本地背景消费端 = base.css 的 html.mcmodder-bg-* 规则（变量随昼夜分流）。
-    // 这里只负责挂标记：覆盖开 → mcmodder-bg-override（!important 规则，站点壁纸
-    // JS 与其他脚本管理器的后写内联碾不掉）；覆盖关 → 仅在启动时 body 无背景图
-    // 的页面挂 mcmodder-bg-plain（bgon 壁纸页与带站点底图的页面让位，保守语义）。
-    // 旧实现是 jQuery 一次性内联，后写内联会碾掉它，「覆盖页面自带背景」形同虚设。
-    const overrideExisting =
-      this.configRepository.getSettings("backgroundOverrideExisting") === true;
-    const hasLocalBackground =
-      BackgroundPool.getImages("day").length > 0 || BackgroundPool.getImages("night").length > 0;
-    if (hasLocalBackground || this.configRepository.getSettings("defaultBackground") != "none") {
-      if (overrideExisting) {
-        document.documentElement.classList.add("mcmodder-bg-override");
-      } else if (getComputedStyle(document.body).backgroundImage === "none") {
-        document.documentElement.classList.add("mcmodder-bg-plain");
-      }
-    }
+    // 标记的挂/摘见 applyBackground；旧实现是 jQuery 一次性内联，站点壁纸 JS 与
+    // 其他脚本管理器的后写内联会碾掉它，「覆盖页面自带背景」形同虚设。
+    this.applyBackground();
 
     // 个人菜单（旧「UI 美化」开关已移除，以下行为恒启用）
     const insertPos = $(".header-user .header-layer-block:first-child");

@@ -247,6 +247,77 @@ check(
 repo.clear("day");
 check("clear：只清指定槽", repo.list("day").length === 0 && repo.count("night") === 0);
 
+// ── ⑤ 旧版手填 URL 迁移 ──
+/** 最小 ConfigRepository 假体：只需要 getSettings / setSettings 两个面 */
+function makeConfigs(initial: Record<string, unknown>) {
+  const values = new Map(Object.entries(initial));
+  return {
+    getSettings: (key: string) => values.get(key),
+    setSettings: (key: string, value: unknown) => {
+      values.set(key, value);
+    },
+    peek: (key: string) => values.get(key),
+  };
+}
+type FakeConfigs = ReturnType<typeof makeConfigs>;
+const asConfigs = (configs: FakeConfigs) =>
+  configs as unknown as Parameters<BackgroundRepository["migrateLegacy"]>[0];
+
+reset();
+const migrateConfigs = makeConfigs({
+  defaultBackground: "https://example.com/legacy.jpg",
+  defaultNightBackground: "none",
+});
+const freshRepo = new BackgroundRepository();
+const movedCount = freshRepo.migrateLegacy(asConfigs(migrateConfigs));
+const migratedRows = freshRepo.list("day");
+check(
+  "migrateLegacy：合法 https 迁入白天池并成为外链条目",
+  movedCount === 1 &&
+    migratedRows.length === 1 &&
+    migratedRows[0].type === "link" &&
+    migratedRows[0].dataUrl === "https://example.com/legacy.jpg" &&
+    migratedRows[0].name === "默认背景",
+  migratedRows,
+);
+check(
+  "migrateLegacy：迁完清键（值置 undefined，不残留旧值）",
+  migrateConfigs.peek("defaultBackground") === undefined &&
+    migrateConfigs.peek("defaultNightBackground") === "none",
+  {
+    day: migrateConfigs.peek("defaultBackground"),
+    night: migrateConfigs.peek("defaultNightBackground"),
+  },
+);
+
+reset();
+const dedupeConfigs = makeConfigs({ defaultBackground: "https://example.com/same.jpg" });
+const dedupeRepo = new BackgroundRepository();
+dedupeRepo.add("day", "已有", "link", "https://example.com/same.jpg");
+const dedupeMoved = dedupeRepo.migrateLegacy(asConfigs(dedupeConfigs));
+check(
+  "migrateLegacy：同 URL 已在池内时不重复添加，但仍然清键",
+  dedupeMoved === 1 && dedupeRepo.list("day").length === 1,
+  dedupeRepo.list("day"),
+);
+
+reset();
+const invalidConfigs = makeConfigs({ defaultBackground: "http://example.com/legacy.jpg" });
+const invalidMoved = new BackgroundRepository().migrateLegacy(asConfigs(invalidConfigs));
+check(
+  "migrateLegacy：非法值不迁移、也不清键（留给 fallback 兜底）",
+  invalidMoved === 0 &&
+    invalidConfigs.peek("defaultBackground") === "http://example.com/legacy.jpg",
+  invalidConfigs.peek("defaultBackground"),
+);
+
+reset();
+const repeatedConfigs = makeConfigs({ defaultBackground: "https://example.com/once.jpg" });
+const repeatedRepo = new BackgroundRepository();
+repeatedRepo.migrateLegacy(asConfigs(repeatedConfigs));
+repeatedRepo.migrateLegacy(asConfigs(repeatedConfigs));
+check("migrateLegacy：同实例重入零副作用", repeatedRepo.list("day").length === 1);
+
 // ── 压缩守卫（canvas 依赖不可在 Node 下运行，只测前置校验） ──
 check(
   "compress：超过解码上限的文件在解码前就被拒",

@@ -51,39 +51,23 @@ export const settings = [
         label: "背景",
         settings: [
           {
-            id: "defaultBackground",
-            title: "默认背景",
-            description:
-              "输入一个图片链接 URL。若当前页面没有设置背景，则自动使用此背景。图像加载可能会拖慢页面载入时间，可输入 <code>none</code> 以禁用此特性。",
-            type: "text",
-            value: "none",
-          },
-          {
-            id: "defaultNightBackground",
-            title: "默认夜间背景",
-            description:
-              "输入一个图片链接 URL，在夜间模式下此背景会覆盖默认背景。输入 <code>none</code> 以禁用此特性。",
-            type: "text",
-            value: "none",
-          },
-          {
             id: "backgroundPoolDay",
-            title: "白天本地背景",
-            description: `从本机选择一张或多张图片作为白天背景。此配置将优先于「默认背景」与「默认夜间背景」配置。${backgroundPoolLimitText}`,
+            title: "白天背景",
+            description: `非夜间模式下使用的背景图池，可放本机图片或外链。${backgroundPoolLimitText}`,
             type: "backgroundPool",
             value: 0,
           },
           {
             id: "backgroundPoolNight",
-            title: "夜间本地背景",
-            description: `从本机选择一张或多张图片作为夜间背景，此配置将优先于「默认背景」与「默认夜间背景」配置，且夜间模式下将优先使用这里的图片。${backgroundPoolLimitText}`,
+            title: "夜间背景",
+            description: `夜间模式下使用的背景图池，可放本机图片或外链；夜间优先使用这里的图片。${backgroundPoolLimitText}`,
             type: "backgroundPool",
             value: 0,
           },
           {
             id: "backgroundPoolRotateMode",
-            title: "本地背景轮换方式",
-            description: "多张本地背景时的取图方式。",
+            title: "背景轮换方式",
+            description: "图池中有多张图片时的取图方式。",
             type: "dropdownMenu",
             value: 0,
             range: {
@@ -116,7 +100,7 @@ export const settings = [
             id: "backgroundOverrideExisting",
             title: "覆盖页面自带背景",
             description:
-              "启用后，本地背景会覆盖页面已有背景，包括用户自行设置的个人页背景，以及部分模组区域下资料的背景。",
+              "启用后，背景图池会覆盖页面已有背景，包括用户自行设置的个人页背景，以及部分模组区域下资料的背景。",
             type: "checkbox",
             value: false,
             visible: (ctx) =>

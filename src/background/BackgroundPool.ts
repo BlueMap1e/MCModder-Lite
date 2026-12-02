@@ -33,22 +33,30 @@ export class BackgroundPool {
   /** 本页已选的图片（同一页面内不再变化） */
   private static readonly picked: Partial<Record<"day" | "night", string>> = {};
   private static initialized = false;
+  /** 图池变化订阅者（样式重算 / 页面背景标记重算）；进程内常驻，不做解绑 */
+  private static readonly listeners = new Set<() => void>();
 
   private static repo() {
     BackgroundPool.repository ??= new BackgroundRepository();
     return BackgroundPool.repository;
   }
 
-  /** 把两个 slot 的图片读进内存（同步） */
-  static init(): void {
+  /**
+   * 把两个 slot 的图片读进内存（同步），并把旧版手填 URL 迁入图池。
+   *
+   * 必须在 `StyleLoader` 生成 CSS 之前、`ConfigRepository` 就绪之后调用
+   * （`Mcmodder` 构造器里）。
+   */
+  static init(configs: ConfigRepository): void {
     if (BackgroundPool.initialized) return;
     BackgroundPool.initialized = true;
     const repo = BackgroundPool.repo();
+    repo.migrateLegacy(configs);
     BackgroundPool.cache.day = repo.list("day");
     BackgroundPool.cache.night = repo.list("night");
   }
 
-  /** 重新载入（配置面板增删图片后调用） */
+  /** 重新载入（配置面板增删图片后调用）：作废本页已选缓存并通知订阅者 */
   static reload(slot?: "day" | "night"): void {
     const repo = BackgroundPool.repo();
     if (slot === "day" || slot === undefined) {
@@ -57,11 +65,81 @@ export class BackgroundPool {
     if (slot === "night" || slot === undefined) {
       BackgroundPool.cache.night = repo.list("night");
     }
+    BackgroundPool.resetPicked();
+    for (const listener of BackgroundPool.listeners) listener();
+  }
+
+  /**
+   * 订阅图池变化。
+   *
+   * 同页变化（设置面板增删图 → `reload`）与跨标签页变化（GM 监听 → `reload`）
+   * 都走这一条通道；跨页那条由 `StyleLoader` 里的 `GM_addValueChangeListener` 触发。
+   * 订阅者随页面生命周期常驻，不提供解绑。
+   */
+  static subscribe(listener: () => void): void {
+    BackgroundPool.listeners.add(listener);
   }
 
   /** 当前缓存的图片列表（同步，供配置面板展示） */
   static getImages(slot: "day" | "night"): BackgroundImageRow[] {
     return BackgroundPool.cache[slot];
+  }
+
+  /**
+   * 解析某个 slot 当前应该使用的背景地址。
+   *
+   * 图池优先；池为空时回落到旧版手填 URL（未迁移的非法值 / `none` 之外的残留）。
+   *
+   * @returns 图片地址；没有可用背景时返回 `null`。
+   */
+  static resolve(slot: "day" | "night", configs: ConfigRepository): string | null {
+    return (
+      BackgroundPool.pick(slot, BackgroundPool.readMode(configs)) ??
+      BackgroundPool.fallback(slot, configs)
+    );
+  }
+
+  /**
+   * 图池为空时的兜底地址：旧版手填 URL。
+   *
+   * 正常情况下这些值已被 {@link BackgroundRepository.migrateLegacy} 迁走并清键；
+   * 只有「填了非法值」或「填了 none」两种残留会走到这里。`none` = 用户主动禁用。
+   */
+  static fallback(slot: "day" | "night", configs: ConfigRepository): string | null {
+    const legacy = configs
+      .getSettings(slot === "day" ? "defaultBackground" : "defaultNightBackground")
+      ?.trim();
+    if (legacy === undefined || legacy === "" || legacy === "none") return null;
+    return legacy;
+  }
+
+  /** 页面当前是否有可用背景（任一槽有图，或旧版手填值还在兜底） */
+  static anyAvailable(configs: ConfigRepository): boolean {
+    return (
+      BackgroundPool.cache.day.length > 0 ||
+      BackgroundPool.cache.night.length > 0 ||
+      BackgroundPool.fallback("day", configs) !== null ||
+      BackgroundPool.fallback("night", configs) !== null
+    );
+  }
+
+  /** 某个地址是否来自本脚本（图池或旧版手填值），用于区分页面自带背景 */
+  static isOwnImage(url: string, configs: ConfigRepository): boolean {
+    const trimmed = url.trim();
+    if (trimmed.length === 0) return false;
+    if (
+      [...BackgroundPool.cache.day, ...BackgroundPool.cache.night].some((row) =>
+        BackgroundRepository.sameUrl(row.dataUrl, trimmed),
+      )
+    ) {
+      return true;
+    }
+    const day = BackgroundPool.fallback("day", configs);
+    const night = BackgroundPool.fallback("night", configs);
+    return (
+      (day !== null && BackgroundRepository.sameUrl(day, trimmed)) ||
+      (night !== null && BackgroundRepository.sameUrl(night, trimmed))
+    );
   }
 
   /**

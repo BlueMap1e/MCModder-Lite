@@ -179,11 +179,17 @@ interface Settings {
   classDataTypesetting: boolean;
   fastCopyName: boolean;
   autoCheckin: boolean;
-  defaultBackground: string;
-  defaultNightBackground: string;
-  /** 白天本地图池（仅记录数量，图片实体在 GM storage） */
+  /**
+   * @deprecated 旧版「默认背景」手填 URL。已不进设置面板：首次启动时迁入
+   * `backgroundPoolDay`（外链条目）并清空；迁移只认绝对 https 地址，其余值留在
+   * 这里由 `BackgroundPool.fallback` 继续兜底。不要新增写入点。
+   */
+  defaultBackground?: string;
+  /** @deprecated 同 {@link Settings.defaultBackground}，夜间槽的旧版手填 URL。 */
+  defaultNightBackground?: string;
+  /** 白天图池（仅记录数量，图片实体在 GM storage） */
   backgroundPoolDay: number;
-  /** 夜间本地图池（仅记录数量，图片实体在 GM storage） */
+  /** 夜间图池（仅记录数量，图片实体在 GM storage） */
   backgroundPoolNight: number;
   /**
    * 轮换预设：

@@ -530,43 +530,29 @@ export class StyleLoader {
       ),
     );
 
-    // 本地图池优先：池为空时回落到手填 URL（Lite 无内置默认图，回落 none）。
-    // 图池响应式：面板增删图（center 域写 GM）→ 监听器重载缓存并强制重选，
-    // 内容页免刷新换背景（旧写法 pick 一次静态捕获，上传后必须刷新才生效）。
-    const bgMode = BackgroundPool.readMode(configs);
+    // 背景图池优先：池为空时回落到旧版手填 URL（Lite 无内置默认图，回落 none）。
+    // 两条失效通道都收敛到 BackgroundPool.reload → 订阅回调：
+    // 跨标签页（GM 监听）与同页（设置面板增删图直接调 reload）。
     const poolVersion = ref(0);
-    GM_addValueChangeListener("mcmodderBackgroundPool", () => {
-      BackgroundPool.reload();
-      BackgroundPool.resetPicked();
+    BackgroundPool.subscribe(() => {
       poolVersion.value += 1;
     });
-    const bg = computed(() => {
-      void poolVersion.value;
-      return (
-        BackgroundPool.pick("day", bgMode) ??
-        (configs.getSettingsRef("defaultBackground", "none").value || "none")
-      );
+    GM_addValueChangeListener("mcmodderBackgroundPool", () => {
+      BackgroundPool.reload();
     });
-    const bgNight = computed(() => {
+    /** data URL 含 base64 的 `+/=`，外链可能含括号/空格/引号：统一加引号并转义 */
+    const toCssUrl = (value: string | null) => {
+      if (value === null || value === "" || value === "none") return "none";
+      const escaped = value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+      return `url("${escaped}") fixed`;
+    };
+    const backgroundCss = computed(() => {
       void poolVersion.value;
-      return (
-        BackgroundPool.pick("night", bgMode) ??
-        (configs.getSettingsRef("defaultNightBackground", "none").value || "none")
-      );
+      return {
+        day: `--mcmodder-image-background: ${toCssUrl(BackgroundPool.resolve("day", configs))};`,
+        night: `--mcmodder-image-background: ${toCssUrl(BackgroundPool.resolve("night", configs))};`,
+      };
     });
-    /** data URL 含 base64 的 `+/=`，统一加引号避免 CSS 解析歧义 */
-    const toCssUrl = (value: string) =>
-      value === "none" ? "none" : `url(${value.startsWith("data:") ? `"${value}"` : value}) fixed`;
-    const otherCss = computed(
-      () => `
-      --mcmodder-image-background: ${toCssUrl(bg.value)};
-    `,
-    );
-    const otherNightCss = computed(
-      () => `
-      --mcmodder-image-background: ${toCssUrl(bgNight.value)};
-    `,
-    );
 
     const css = computed(() => ({
       themeColor: `
@@ -577,7 +563,7 @@ export class StyleLoader {
         ${highlightPaletteCss}
         ${codemirrorPaletteCss}
         ${otherPaletteBaseCss.value}
-        ${otherCss.value}
+        ${backgroundCss.value.day}
       }
       :root.dark {
         ${nightPaletteBackgroundCss}
@@ -585,7 +571,7 @@ export class StyleLoader {
         ${themePaletteNightCss.value}
         ${codemirrorPaletteNightCss}
         ${otherPaletteNightCss.value}
-        ${otherNightCss.value}
+        ${backgroundCss.value.night}
       }`,
       base: baseCss,
       mcmodderUI: mcmodderUICss,
