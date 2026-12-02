@@ -123,6 +123,7 @@
           :class="{
             current: index === currentIndex,
             selected: selected.has(index),
+            'selected-fill': selected.has(index) && showSelectedFill(index),
           }"
           @pointerdown="onFramePointerdown(index, $event)"
           @keydown="onFrameKeydown($event)"
@@ -477,6 +478,19 @@ function getEditTargets(): number[] {
 const allSelected = computed(
   () => frames.value.length > 0 && selected.value.size === frames.value.length,
 );
+
+/**
+ * 这一张要不要显示「选中」底色。
+ *
+ * 只有「批量选择」才铺底色：选中集合里不止一张，或者选中的不是当前预览项。
+ * 只选中当前这一张时不铺——那只是单击选了一张（Windows 语义），
+ * 预览焦点用描边表达就够了；铺底色会让人以为「点一下就卡在选中态、再点取不回来」
+ * （2026-12-02 真机反馈：单选的蓝底既多余、又和描边重复）。
+ */
+function showSelectedFill(index: number): boolean {
+  if (selected.value.size > 1) return true;
+  return index !== currentIndex.value;
+}
 
 /**
  * 全选 / 取消全选。
@@ -1175,9 +1189,17 @@ const emit = defineEmits<{
 
 .mcmodder-imagelist-imageframe.selected {
   border: 2px solid var(--mcmodder-color-primary);
-  /* primary-background 在亮色主题里几乎就是白色（#fafcff），选中与「当前」仅靠描边
-     区分不出来；选中用带 alpha 的 primary 铺底，缩略图周围的留白与 ×N 一行会明显染色 */
-  background-color: var(--mcmodder-color-primary-transparent1);
+}
+
+/* 批量选中才铺底。底色必须**不透明**：半透明填充会把面板背后的纹理透出来，真机上
+   读成「蓝底 + 网格」；这里用不透明底 + 一层主题色 alpha 渐变复合出选中色，
+   昼夜都由调色板派生，且不依赖 color-mix。 */
+.mcmodder-imagelist-imageframe.selected-fill {
+  background-color: var(--mcmodder-color-background);
+  background-image: linear-gradient(
+    var(--mcmodder-color-primary-transparent1),
+    var(--mcmodder-color-primary-transparent1)
+  );
 }
 
 .mcmodder-imagelist-imagecontainer {
