@@ -4163,12 +4163,59 @@ html.mcmodder-tab-compact #item-table-gui-frame > .gui {
 html.mcmodder-tab-compact #item-table-gui-frame > p {
   grid-area: 4 / 1;
 }
+/* GUI 注意事项：紧凑态不再把它留在表单网格里（站点提示不该由 Lite 自绘控件承载，
+   2026-12-03 用户裁定）——原 DIV 隐藏，全文收进左栏「编辑帮助」，点链接展开。 */
 html.mcmodder-tab-compact #item-table-gui-frame > div:not(.gui) {
-  /* 注意事项墙 = 无类名 DIV，站点侧 display 声明特异性更高，需 !important 反制 */
   display: none !important;
+}
+/* 左栏提示行：沿用站点帮助文字排版（不新造卡片、不加 Lite 边框） */
+html.mcmodder-tab-compact .mcmodder-tab-gui-tip {
+  margin: 0 0 4px;
+  line-height: 20px;
+}
+html.mcmodder-tab-compact .mcmodder-tab-gui-tip-toggle {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+html.mcmodder-tab-compact .mcmodder-tab-gui-tip-toggle::before {
+  content: "▸ ";
+  color: var(--mcmodder-color-accent);
+}
+html.mcmodder-tab-compact .mcmodder-tab-gui-tip-open .mcmodder-tab-gui-tip-toggle::before {
+  content: "▾ ";
+}
+html.mcmodder-tab-compact .mcmodder-tab-gui-tip-toggle:focus {
+  outline: none !important;
+}
+html.mcmodder-tab-compact .mcmodder-tab-gui-tip-toggle:focus-visible {
+  outline: 1px solid var(--mcmodder-color-accent) !important;
+  outline-offset: 2px;
+}
+html.mcmodder-tab-compact .mcmodder-tab-gui-tip-body {
+  display: block;
+  padding-left: 12px;
+  white-space: pre-line;
+}
+html.mcmodder-tab-compact .mcmodder-tab-gui-tip-body[hidden] {
+  display: none;
+}
+html:not(.mcmodder-tab-compact) .mcmodder-tab-gui-tip {
+  display: none;
 }
 html.mcmodder-tab-compact #item-table-gui-frame > hr {
   display: none !important;
+}
+/* 紧凑态藏站点页脚（同 /json 页先例）：1600×947 实测页高 1428→947，正好一屏
+   （2026-12-03 用户裁定；1366×768 表单自身超屏，页脚不是窄屏瓶颈） */
+html.mcmodder-tab-compact footer {
+  display: none;
 }
 html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li {
   width: auto;
