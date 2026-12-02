@@ -338,7 +338,7 @@ export const settings = [
           {
             id: "sandboxSidebarRemoval",
             title: "沙盒页移除侧栏",
-            description: "移除沙盒页左侧的提示栏并加宽右侧编辑区，默认关闭。",
+            description: "移除沙盒页左侧的提示栏并加宽右侧编辑区。",
             type: "checkbox",
             value: false,
           },
@@ -422,21 +422,21 @@ export const settings = [
             id: "tabFillFocusQty",
             title: "选择后自动聚焦数量框",
             description:
-              "在合成表页落槽后（点选记忆栏 / 搜索结果 / 自定义矿词），自动聚焦对应的数量输入框，直接键入数量即可。数量默认 1 的合成表用不到，默认关闭。",
+              "在合成表页落槽后（点选记忆栏 / 搜索结果 / 自定义矿词），自动聚焦对应的数量输入框，直接键入数量即可。数量本就为 1 的合成表用不到。",
             type: "checkbox",
           },
           {
             id: "tabCompactLayout",
             title: "合成表页紧凑布局",
             description:
-              "把合成表编辑页压缩为单屏：隐藏说明性文字，数量框移到合成表右侧，记忆栏过长时在框内滚动。默认关闭。",
+              "把合成表编辑页压缩为单屏：隐藏说明性文字，数量框移到合成表右侧，记忆栏过长时在框内滚动。",
             type: "checkbox",
           },
           {
             id: "tabQtyKeyNav",
             title: "合成表数量框键盘增强",
             description:
-              "在数量 / 概率输入框中：↑/↓ 数量 ±1（空值取默认值），Shift+↑/↓ 翻倍 / 减半，Enter/Shift+Enter 跳到同列上 / 下一行。开启后左栏编辑帮助末尾会追加一行速记。默认关闭。",
+              "在数量 / 概率输入框中：↑/↓ 数量 ±1（空值取默认值），Shift+↑/↓ 翻倍 / 减半，Enter/Shift+Enter 跳到同列上 / 下一行。开启后左栏编辑帮助末尾会追加一行速记。",
             type: "checkbox",
           },
         ],
@@ -533,14 +533,14 @@ export const settings = [
             id: "linkCheck",
             title: "Fandom 旧链接检测",
             description:
-              "在资料正文中高亮仍指向 minecraft.fandom.com 的旧链接（应尝试迁移至 zh.minecraft.wiki），命中处以红框标记。默认关闭。",
+              "在资料正文中高亮仍指向 minecraft.fandom.com 的旧链接（应尝试迁移至 zh.minecraft.wiki），命中处以红框标记。",
             type: "checkbox",
           },
           {
             id: "linkMark",
             title: "资料链接标注",
             description:
-              "在资料正文和后台审核的所有链接旁就地标注链接目标：站内链接显示对应资料编号 / 矿词条，站外链接显示 URL。默认关闭。",
+              "在资料正文和后台审核的所有链接旁就地标注链接目标：站内链接显示对应资料编号 / 矿词条，站外链接显示 URL。",
             type: "checkbox",
           },
           {
@@ -559,7 +559,7 @@ export const settings = [
             id: "autoFoldTableEnabled",
             title: "启用表格自动折叠",
             description:
-              "自动折叠资料页正文中超过设定行数的表格。默认关闭，以避免正常的长表格被误折叠。",
+              "自动折叠资料页正文中超过设定行数的表格；正常的长表格可能被误折叠，按需开启。",
             type: "checkbox",
           },
           {
@@ -627,7 +627,7 @@ export const settings = [
             id: "classDataTypesetting",
             title: "模组页双栏排版",
             description:
-              "在模组页 / 整合包页启用 Lite 的现代化双栏排版：基本信息列与正文并排，便于编辑者对照审查模组基本信息。默认关闭。",
+              "在模组页 / 整合包页启用 Lite 的现代化双栏排版：基本信息列与正文并排，便于编辑者对照审查模组基本信息。",
             type: "checkbox",
             value: false,
           },
@@ -682,7 +682,7 @@ export const settings = [
             id: "crawlMinInterval",
             title: "爬取发包间隔",
             description:
-              "「从模组导入」批量抓取时相邻请求的最小间隔，单位 ms。默认为保守值且仍在标定中，不懂请勿调小——过密会触发站点限流（表现为 429 或「页面重载开启」页）。实际节奏还会被「杂项 → 最短发包间隔」全局键托底（两层取较大者）。",
+              "「从模组导入」批量抓取时相邻请求的最小间隔，单位 ms。当前值偏保守且仍在标定中，不懂请勿调小——过密会触发站点限流（表现为 429 或「页面重载开启」页）。实际节奏还会被「杂项 → 最短发包间隔」全局键托底（两层取较大者）。",
             type: "number",
             value: 750,
             range: [500, null],
@@ -692,7 +692,7 @@ export const settings = [
             id: "crawlConcurrency",
             title: "爬取并发数",
             description:
-              "「从模组导入」批量抓取时同时排队/在飞的请求上限。<b>它不决定速度</b>——发包由全局队列串行调度，速度只由上面的「爬取发包间隔」决定；只有站点响应明显变慢（超过间隔）时，它才用来填补空档。默认 6 够用，调大不会更快，不懂请勿调大。",
+              "「从模组导入」批量抓取时同时排队/在飞的请求上限。<b>它不决定速度</b>——发包由全局队列串行调度，速度只由上面的「爬取发包间隔」决定；只有站点响应明显变慢（超过间隔）时，它才用来填补空档。6 够用，调大不会更快，不懂请勿调大。",
             type: "number",
             value: 6,
             range: [1, 10],
@@ -702,7 +702,7 @@ export const settings = [
             id: "jfWasdScroll",
             title: "WASD 滚动表格",
             description:
-              "在 /json 页面用 W/S 上下滚动页面、A/D 左右滚动表格（「更多列」的横向浏览），方向键行为不受影响，按住可连发。焦点在输入框/编辑单元格或弹窗打开时不生效，避免干扰打字。默认关闭，留给左手键位另有安排的用户；开启即生效。",
+              "在 /json 页面用 W/S 上下滚动页面、A/D 左右滚动表格（「更多列」的横向浏览），方向键行为不受影响，按住可连发。焦点在输入框/编辑单元格或弹窗打开时不生效，避免干扰打字。留给左手键位另有安排的用户；开启即生效。",
             type: "checkbox",
             value: false,
             visible: (ctx) => ctx.configs.getSettings("enableJsonHelper"),
@@ -711,7 +711,7 @@ export const settings = [
             id: "jfSearchPinyin",
             title: "搜索支持拼音",
             description:
-              "JSON 管理表格的页内搜索额外按拼音匹配名称与注册名（全拼或首字母，如 liangzi / lz），中文名不必切输入法。开启后每次输入要遍历整表，超大文件会略慢；默认关闭。",
+              "JSON 管理表格的页内搜索额外按拼音匹配名称与注册名（全拼或首字母，如 liangzi / lz），中文名不必切输入法。开启后每次输入要遍历整表，超大文件会略慢。",
             type: "checkbox",
             value: false,
             visible: (ctx) => ctx.configs.getSettings("enableJsonHelper"),
@@ -873,7 +873,7 @@ export const settings = [
           {
             id: "keybindFastLink",
             title: "自动链接",
-            description: `在此可修改打开本脚本所提供“自动链接”功能的快捷键。默认 Alt+X；编辑页站点的全部自动链接入口（原生键位 Alt+X / Alt+A 与「相关链接搜索按钮」）。旧默认 Alt+C 与原生「快速排版设置」（Alt+C / Alt+Q）冲突，启动时自动迁移。`,
+            description: `在此可修改打开本脚本所提供“自动链接”功能的快捷键。编辑页站点的全部自动链接入口（原生键位 Alt+X / Alt+A 与「相关链接搜索按钮」）。旧默认 Alt+C 与原生「快速排版设置」（Alt+C / Alt+Q）冲突，启动时自动迁移。`,
             type: "keybind",
             value: { altKey: true, key: "X", keyCode: 88 },
             visible: (ctx) => !ctx.mobile,
@@ -947,7 +947,7 @@ export const settings = [
             id: "minimumRequestInterval",
             title: "最短发包间隔",
             description:
-              "限制脚本所有网络请求（含实时通知轮询、自动展开等批量操作）发往百科的最短间隔，单位为 ms，避免请求过于密集。保持默认即可；调大会使批量操作变慢。",
+              "限制脚本所有网络请求（含实时通知轮询、自动展开等批量操作）发往百科的最短间隔，单位为 ms，避免请求过于密集。通常不用改；调大会使批量操作变慢。",
             type: "number",
             value: 750,
             range: [500, null],
