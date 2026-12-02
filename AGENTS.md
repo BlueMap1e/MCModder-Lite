@@ -210,15 +210,18 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
 - **List panels need a visible bulk-select entry** (全选/取消全选) — Ctrl/Shift click exists in
   `ImageList` but is undiscoverable, and "delete one by one" is the report that follows
   (2026-12-02, 背景图池).
-- **Selection follows platform semantics**: plain click = select exactly one (it must enter the
-  selection set, not merely move a "current" pointer), Ctrl/⌘ click = toggle that one without
-  touching the others, Shift click = range from the last anchor (Ctrl click moves the anchor).
-  Keep "current/preview target" and "selected" on **different visual channels** — border for
-  current, fill for selected — and **only fill in batch contexts** (multi-selection, or a
-  selected item that is not the current one): filling a plain single click reads as 「卡在选中
-  态、再点也回不去」 (2026-12-02). The fill must be **opaque** (base color + alpha gradient):
-  a translucent fill lets the panel's backdrop texture show through and reads as a grid
-  (2026-12-02 regression; `primary-background` is near-white so it cannot serve as the tint).
+- **Selection follows platform semantics and has ONE visual state**: plain click = select
+  exactly one (it must enter the selection set, not merely move a "current" pointer), Ctrl/⌘
+  click = toggle that one without touching the others, Shift click = range from the last anchor
+  (Ctrl click moves the anchor). Do **not** give "preview focus" and "selected" two different
+  looks — no OS distinguishes them, and two looks make the same state read differently depending
+  on how you got there (2026-12-02: over-designed border-vs-fill, user called it out). One style:
+  border + **opaque** fill (base color + alpha gradient); a translucent fill lets the panel's
+  backdrop texture show through and reads as a grid.
+- **Do not put `.mcmodder-iconbg` (the transparency checker) on wallpaper previews/thumbnails**:
+  it is a GIF-frame affordance, and on letterboxed 16:10 thumbnails or a full-width centred
+  preview it paints checker bars everywhere (2026-12-02: 「整个页面图片全是网格底」). Give the
+  thumbnail container a neutral surface and let the image `object-fit: cover`.
 - **Alignment in a column is decided by design, not by text length**: text labels in a column go
   **left**-aligned (CJK labels differ by a glyph; right-aligning leaves a one-character hole at
   the left edge — 2026-12-02 report on 压缩面板), numbers/amounts go right-aligned (comparable
