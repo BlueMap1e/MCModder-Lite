@@ -1677,7 +1677,6 @@ footer,
 .swal2-popup,
 .popover,
 .center-card-view,
-.common-center .right .class-info .class-info-left .author li .member,
 .common-center .left,
 .class-info-right:not(.mcmodder-disable-modern),
 .class-text,
@@ -4523,4 +4522,11 @@ html.mcmodder-bg-plain body:not(.bgon) {
 html.mcmodder-bg-override body {
   background: var(--mcmodder-image-background) !important;
   background-size: cover !important;
+}
+
+/* 模组页作者/成员卡：站点原生 .member 是浅底浅框（#fafafa / #e9e9e9）。恢复原生
+   布局后夜间必须压暗，否则浅底浅字（2026-12-03 恢复原生时实测）。日间保持站点原样。 */
+html.dark .common-center .right .class-info .class-info-left .author li .member {
+  background-color: var(--mcmodder-color-background-dark1);
+  border-color: var(--mcmodder-color-background-dark2);
 }

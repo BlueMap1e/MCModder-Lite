@@ -373,35 +373,10 @@ body .header-layer {
 .center-content.lv-info .lv-bar .progress-bar {
   background: linear-gradient(90deg, var(--mcmodder-color-primary), var(--mcmodder-color-accent));
 }
-.common-center .right .class-info .class-info-left .author li {
-  height: 60px;
-}
-.common-center .right .class-info .class-info-left .author li .avatar {
-  width: 55px;
-  height: 55px;
-  background-color: var(--mcmodder-color-background-dark2);
-}
-.common-center .right .class-info .class-info-left .author li .member {
-  padding: 5px 10px;
-  border: unset;
-  border-radius: unset;
-  max-width: 160px;
-}
-.common-center .right .class-info .class-info-left .author li a {
-  font-size: 14px;
-}
-.common-center .right .class-info .class-info-left .author li .avatar img {
-  width: 55px;
-  height: 55px;
-  padding: 5px;
-  border-radius: 50%;
-}
-.common-center .right .class-info .class-info-left .author .frame {
-  height: unset;
-}
-.common-center .right .class-info .class-info-left .author li .member .name {
-  max-width: 245px;
-}
+/* 模组页作者/成员列表恢复站点原生：早期「现代卡片」皮肤把 li 改成 60px 卡片、
+   给成员名/职位套 padding 卡、并把 .frame 的高度限制解除——结果 ① 一屏全展开，
+   ② 「显示更多成员」点了没反应（auto 与全展开同高），③ 日间观感比原站还差。
+   2026-12-03 用户报告后整块移除，行高、头像、折叠全部交回站点 CSS/JS。 */
 .common-center .right .class-info .class-info-lest .tag li {
   margin: 2px 5px 2px 0;
 }
