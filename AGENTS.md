@@ -214,9 +214,11 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   selection set, not merely move a "current" pointer), Ctrl/⌘ click = toggle that one without
   touching the others, Shift click = range from the last anchor (Ctrl click moves the anchor).
   Keep "current/preview target" and "selected" on **different visual channels** — border for
-  current, fill for selected. Sharing one channel made Ctrl-deselect invisible and read as
-  「点了没用」(2026-12-02 背景图池; `primary-background` is near-white, so the fill must use an
-  alpha palette entry).
+  current, fill for selected — and **only fill in batch contexts** (multi-selection, or a
+  selected item that is not the current one): filling a plain single click reads as 「卡在选中
+  态、再点也回不去」 (2026-12-02). The fill must be **opaque** (base color + alpha gradient):
+  a translucent fill lets the panel's backdrop texture show through and reads as a grid
+  (2026-12-02 regression; `primary-background` is near-white so it cannot serve as the tint).
 - **Alignment in a column is decided by design, not by text length**: text labels in a column go
   **left**-aligned (CJK labels differ by a glyph; right-aligning leaves a one-character hole at
   the left edge — 2026-12-02 report on 压缩面板), numbers/amounts go right-aligned (comparable
