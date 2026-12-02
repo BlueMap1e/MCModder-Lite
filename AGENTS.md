@@ -210,6 +210,11 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
 - **List panels need a visible bulk-select entry** (全选/取消全选) — Ctrl/Shift click exists in
   `ImageList` but is undiscoverable, and "delete one by one" is the report that follows
   (2026-12-02, 背景图池).
+- **Alignment in a column is decided by design, not by text length**: text labels in a column go
+  **left**-aligned (CJK labels differ by a glyph; right-aligning leaves a one-character hole at
+  the left edge — 2026-12-02 report on 压缩面板), numbers/amounts go right-aligned (comparable
+  digits). A label column keeps a fixed width and its value column shares one left edge; lock it
+  with a probe (`getBoundingClientRect().left` deduped === 1), not with eyeballs.
 - Conventions live here (rules) and in HANDOFF.md (environment facts) — a rule recorded
   anywhere else is a rule nobody can find.
 
