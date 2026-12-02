@@ -215,6 +215,13 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   the left edge — 2026-12-02 report on 压缩面板), numbers/amounts go right-aligned (comparable
   digits). A label column keeps a fixed width and its value column shares one left edge; lock it
   with a probe (`getBoundingClientRect().left` deduped === 1), not with eyeballs.
+- **Dialogs inside host pages build their own structure**: sections with a fixed spacing scale
+  (8/14px, dividers only at real boundaries), headings 14px/600, descriptions 13px muted, and
+  our own footer buttons — not swal's buttons, `<hr>`, or the site's `.title` class (their
+  spacing is inherited from the host and reads as random). Avoid semantic container tags
+  (`footer`/`header`/`nav`) in injected UI: the host CSS claims them (a `<footer>` footer picked
+  up the site's white footer background, 2026-12-02). swal auto-focuses its cancel button when it
+  is the only button, so a two-entry dialog must not rely on it (Enter closed the panel).
 - Conventions live here (rules) and in HANDOFF.md (environment facts) — a rule recorded
   anywhere else is a rule nobody can find.
 
