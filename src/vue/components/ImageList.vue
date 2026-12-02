@@ -201,38 +201,51 @@
           </div>
           <img v-else class="mcmodder-imagelist-compresspreview" :src="compressedImage" />
         </div>
-        <p>
-          压缩质量:
-          <SliderInput
-            title="压缩质量"
-            :value="quality"
-            :range="QUALITY_RANGE"
-            :precision="0.01"
-            :on-successful-change="onSuccessfulChange"
-          />
-        </p>
-        <p class="mcmodder-imagelist-compress-range">
-          {{ QUALITY_RANGE[0].toFixed(1) }}（体积最小）—
-          {{ QUALITY_RANGE[1].toFixed(1) }}（画质最高）
-        </p>
-        <p>
-          压缩后体积:
-          <abbr
-            v-if="compressedImage !== null"
-            :title="`${compressedSize.toLocaleString()} 字节（含 Base64 开销）`"
-            >{{ Utils.getFormattedSize(compressedSize) }}</abbr
-          >
-          <span v-else class="mcmodder-imagelist-compress-pending">计算中…</span>
-          <template v-if="compressedImage !== null && originalSize > 0">
-            ({{ compressRatio }}%)
-          </template>
-        </p>
-        <p>
-          原始体积:
-          <abbr :title="`${originalSize.toLocaleString()} 字节`">{{
-            Utils.getFormattedSize(originalSize)
-          }}</abbr>
-        </p>
+        <!-- 表单区：标签列 + 值列对齐（旧版把「压缩质量: [框] 滑杆」塞进一个 <p>，
+             数字框按基线落在 6px 细滑杆旁边，又高又挤） -->
+        <div class="mcmodder-imagelist-compress-fields">
+          <div class="mcmodder-imagelist-compress-field">
+            <span class="mcmodder-imagelist-compress-label">压缩质量</span>
+            <div class="mcmodder-imagelist-compress-value mcmodder-imagelist-compress-quality">
+              <SliderInput
+                title="压缩质量"
+                :value="quality"
+                :range="QUALITY_RANGE"
+                :precision="0.01"
+                :on-successful-change="onSuccessfulChange"
+              />
+            </div>
+          </div>
+          <div class="mcmodder-imagelist-compress-hint">
+            {{ QUALITY_RANGE[0].toFixed(1) }}（体积最小）—
+            {{ QUALITY_RANGE[1].toFixed(1) }}（画质最高）
+          </div>
+          <div class="mcmodder-imagelist-compress-field">
+            <span class="mcmodder-imagelist-compress-label">压缩后体积</span>
+            <div class="mcmodder-imagelist-compress-value">
+              <abbr
+                v-if="compressedImage !== null"
+                :title="`${compressedSize.toLocaleString()} 字节（含 Base64 开销）`"
+                >{{ Utils.getFormattedSize(compressedSize) }}</abbr
+              >
+              <span v-else class="mcmodder-imagelist-compress-pending">计算中…</span>
+              <span
+                v-if="compressedImage !== null && originalSize > 0"
+                class="mcmodder-imagelist-compress-ratio"
+              >
+                （{{ compressRatio }}%）
+              </span>
+            </div>
+          </div>
+          <div class="mcmodder-imagelist-compress-field">
+            <span class="mcmodder-imagelist-compress-label">原始体积</span>
+            <div class="mcmodder-imagelist-compress-value">
+              <abbr :title="`${originalSize.toLocaleString()} 字节`">{{
+                Utils.getFormattedSize(originalSize)
+              }}</abbr>
+            </div>
+          </div>
+        </div>
         <div class="mcmodder-imagelist-compress-actions">
           <button
             class="btn"
@@ -1255,10 +1268,67 @@ const emit = defineEmits<{
   line-height: 1.25rem;
 }
 
+.mcmodder-imagelist-compress {
+  /* 占满 swal 内容区即可：固定 520px 会撑出弹窗内边距（实测内容区 480 / 弹窗 512），
+     表单左缘反而比预览更靠外 */
+  width: 100%;
+}
+
 .mcmodder-imagelist-compress .form-control {
   display: inline-block;
+  width: 72px;
+  height: 32px;
+  padding: 0 8px;
+  font-size: 14px;
   text-align: center;
-  width: 100px;
+}
+
+/* 表单区：左标签列固定宽、右值列铺满，行距 12px —— 让「质量 / 体积」两列数值对齐，
+   不再是一串挤在一起的 <p> */
+.mcmodder-imagelist-compress-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+
+.mcmodder-imagelist-compress-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mcmodder-imagelist-compress-label {
+  flex: 0 0 5em;
+  color: var(--mcmodder-color-text-dark2);
+  font-size: 14px;
+  text-align: right;
+  line-height: 32px;
+}
+
+.mcmodder-imagelist-compress-value {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 32px;
+}
+
+/* 质量行：数字框 + 滑杆同一行垂直居中（旧版按基线对齐，框高杆细，视觉错位） */
+.mcmodder-imagelist-compress-quality {
+  gap: 10px;
+}
+
+.mcmodder-imagelist-compress-quality .mcmodder-slider-container {
+  flex: 1;
+  width: auto;
+  min-width: 120px;
+}
+
+.mcmodder-imagelist-compress-ratio {
+  color: var(--mcmodder-color-text-dark3);
 }
 
 .mcmodder-imagelist-compress-title {
@@ -1274,14 +1344,19 @@ const emit = defineEmits<{
 }
 
 /* 固定尺寸舞台：预览图宽高比各异，舞台尺寸锁死，弹窗在拖质量滑杆 / 切图 / 批量
-   压缩的整个过程中不重排（2026-12-02 用户真机报告「整菜单拉伸再回位」） */
+   压缩的整个过程中不重排（2026-12-02 用户真机报告「整菜单拉伸再回位」）
+   背景 + 圆角让它读作一块「预览画布」，图片在画布内等比留白，而不是浮在表单上方 */
 .mcmodder-imagelist-compress-stage {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: min(520px, 82vw);
+  box-sizing: border-box;
+  width: 100%;
   height: 240px;
-  margin: 0 auto 8px;
+  padding: 8px;
+  margin: 0 auto 10px;
+  border-radius: var(--mcmodder-width-radius);
+  background-color: var(--mcmodder-color-background-transparent);
 }
 
 .mcmodder-imagelist-compresspreview {
@@ -1306,22 +1381,28 @@ const emit = defineEmits<{
   color: var(--mcmodder-color-text-dark2);
 }
 
-/* 滑杆区间提示：端点写出来，避免「0.85 的滑块位置看着像 0.7」 */
-.mcmodder-imagelist-compress-range {
-  margin-top: -4px;
+/* 滑杆区间提示：与值列左缘对齐，端点写出来，避免「0.85 的滑块位置看着像 0.7」 */
+.mcmodder-imagelist-compress-hint {
+  margin: -4px 0 0 calc(5em + 12px);
   color: var(--mcmodder-color-text-dark3);
   font-size: 12px;
+  line-height: 1.4;
 }
 
 .mcmodder-imagelist-compress-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
   justify-content: center;
+  /* 数据区与动作区之间加一条分隔线留呼吸，不要挤成一团 */
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--mcmodder-color-background-dark2);
 }
 
 .mcmodder-imagelist-compress-actions > .btn {
   margin: 0;
+  min-width: 76px;
 }
 
 .mcmodder-imagelist-convert-progress {
