@@ -5,7 +5,7 @@
         <div class="mcmodder-imagelist-preview-info">
           <slot name="info" />
         </div>
-        <div class="mcmodder-imagelist-preview-imgcontainer mcmodder-iconbg">
+        <div class="mcmodder-imagelist-preview-imgcontainer">
           <img v-if="previewFrame()" :src="previewFrame()!" alt="预览" />
         </div>
         <div class="mcmodder-imagelist-preview-controls">
@@ -123,12 +123,11 @@
           :class="{
             current: index === currentIndex,
             selected: selected.has(index),
-            'selected-fill': selected.has(index) && showSelectedFill(index),
           }"
           @pointerdown="onFramePointerdown(index, $event)"
           @keydown="onFrameKeydown($event)"
         >
-          <div class="mcmodder-imagelist-imagecontainer mcmodder-iconbg">
+          <div class="mcmodder-imagelist-imagecontainer">
             <img :src="frame.url" :alt="`#${index + 1}`" />
           </div>
           <span class="mcmodder-imagelist-imagetime">{{ subtexts[index] }}</span>
@@ -461,9 +460,10 @@ function resetSelection() {
 }
 
 function setSelection(index: number) {
-  selected.value = new Set();
   const clamped =
     frames.value.length === 0 ? 0 : Math.max(0, Math.min(index, frames.value.length - 1));
+  // 只有一个「选中」状态：光标落到哪一张，就选中哪一张（预览与选中永远一致）
+  selected.value = frames.value.length === 0 ? new Set() : new Set([clamped]);
   currentIndex.value = clamped;
   previousSelected.value = clamped;
   previousSelectedWithShiftKey.value = clamped;
@@ -478,19 +478,6 @@ function getEditTargets(): number[] {
 const allSelected = computed(
   () => frames.value.length > 0 && selected.value.size === frames.value.length,
 );
-
-/**
- * 这一张要不要显示「选中」底色。
- *
- * 只有「批量选择」才铺底色：选中集合里不止一张，或者选中的不是当前预览项。
- * 只选中当前这一张时不铺——那只是单击选了一张（Windows 语义），
- * 预览焦点用描边表达就够了；铺底色会让人以为「点一下就卡在选中态、再点取不回来」
- * （2026-12-02 真机反馈：单选的蓝底既多余、又和描边重复）。
- */
-function showSelectedFill(index: number): boolean {
-  if (selected.value.size > 1) return true;
-  return index !== currentIndex.value;
-}
 
 /**
  * 全选 / 取消全选。
@@ -1183,18 +1170,13 @@ const emit = defineEmits<{
    - selected（多选集合）看底色 + 描边。
    旧实现把底色给了 current、selected 只有描边，二者同为 2px primary——对当前项
    Ctrl 取消选中时外观几乎不变，读起来就是「点了没用」（2026-12-02 实测反馈）。 */
-.mcmodder-imagelist-imageframe.current {
-  border: 2px solid var(--mcmodder-color-primary);
-}
-
+/* 只有一种「选中」外观（和资源管理器一致）：描边 + 不透明铺底。
+   底色必须不透明——半透明会把面板背纹透出来，真机读成「蓝底+网格」；
+   用不透明底 + 一层主题色 alpha 渐变复合，昼夜都由调色板派生，不依赖 color-mix。
+   `current`（预览焦点）不再单独描边：同一张图「被点开」和「被选中」在用户眼里
+   是同一件事，给它两种外观只会制造「怎么又变了」的困惑（2026-12-02 真机反馈）。 */
 .mcmodder-imagelist-imageframe.selected {
   border: 2px solid var(--mcmodder-color-primary);
-}
-
-/* 批量选中才铺底。底色必须**不透明**：半透明填充会把面板背后的纹理透出来，真机上
-   读成「蓝底 + 网格」；这里用不透明底 + 一层主题色 alpha 渐变复合出选中色，
-   昼夜都由调色板派生，且不依赖 color-mix。 */
-.mcmodder-imagelist-imageframe.selected-fill {
   background-color: var(--mcmodder-color-background);
   background-image: linear-gradient(
     var(--mcmodder-color-primary-transparent1),
@@ -1206,6 +1188,10 @@ const emit = defineEmits<{
   width: var(--mcmodder-imagelist-thumb-size, 32px);
   height: var(--mcmodder-imagelist-thumb-size, 32px);
   border-radius: 4px;
+  /* 壁纸缩略图不需要「透明棋盘」：16:10 的图放进方格里必然留边，棋盘会在每条缩略图
+     上下各铺一条，读作「整个列表都是网格底」。给一块中性底色即可。 */
+  background-color: var(--mcmodder-color-background-dark1);
+  overflow: hidden;
 }
 
 .mcmodder-imagelist-imagecontainer img {
@@ -1213,7 +1199,9 @@ const emit = defineEmits<{
   width: 100%;
   height: 100%;
   margin: auto;
-  object-fit: contain;
+  /* 缩略图裁切铺满：壁纸比例各异，contain 会在方格里留出上下底边，
+     一排缩略图看着就是一条条底色带；56px 的识别用缩略图用 cover 即可。 */
+  object-fit: cover;
 }
 
 .mcmodder-imagelist-imagetime {
