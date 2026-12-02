@@ -24,6 +24,8 @@ const { chromium } = require("playwright");
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(HERE, "..", "dist", "mcmodder-lite.user.js");
 const PAYLOAD = '<img src=x onerror="window.__xss=1">';
+/** 导入 JSON 的矿词名：引号若能逃出 href 属性，就会挂上 onmouseover */
+const EVIL_OREDICT = 'x" onmouseover="window.__xss=1" x="';
 
 function readBundle() {
   const bundle = readFileSync(DIST, "utf8");
@@ -262,6 +264,57 @@ await runScenario(
     check("类目页站外链接：payload 未执行", state.xss === 0, `xss=${state.xss}`);
   },
   { waitFor: ".class-info-left", settings: { disableClassDataTypesetting: false } },
+);
+
+/* 5. 导入 JSON 的矿词徽标：OredictList 里的引号不能逃出 href 属性。
+ * 走真实用户路径（从本地导入 → 表格渲染），不种 GM 存储。 */
+await runScenario(
+  "JSON 管理：矿词徽标属性注入",
+  "https://www.mcmod.cn/json",
+  async (page) => {
+    await page.evaluate(() => {
+      window.__xss = 0;
+    });
+  },
+  async (page) => {
+    await page.waitForSelector("button.mcmodder-jf-btn", { timeout: 20000 });
+    await page.setInputFiles('input[type="file"]', {
+      name: "smoke-oredict.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(
+        JSON.stringify({ id: 1, name: "smoke", OredictList: `[${EVIL_OREDICT}]` }) + "\n",
+      ),
+    });
+    await page.waitForSelector(".mcmodder-jf-oredict", { timeout: 20000 });
+    const state = await page.evaluate(() => {
+      const anchor = document.querySelector(".mcmodder-jf-oredict");
+      // 真注入时事件处理器已挂上，派发 mouseover 就会执行
+      anchor?.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+      return {
+        xss: window.__xss,
+        attr: anchor?.getAttribute("onmouseover") ?? null,
+        href: anchor?.getAttribute("href") ?? "",
+        text: anchor?.textContent ?? "",
+      };
+    });
+    check(
+      "JSON 管理：矿词徽标未生成事件属性",
+      state.attr === null,
+      `onmouseover=${state.attr}`,
+    );
+    check("JSON 管理：payload 未执行", state.xss === 0, `xss=${state.xss}`);
+    check(
+      "JSON 管理：href 仍指向站内矿词页",
+      state.href.startsWith("https://www.mcmod.cn/oredict/"),
+      state.href.slice(0, 90),
+    );
+    check(
+      "JSON 管理：payload 以字面量显示",
+      state.text.includes("onmouseover="),
+      state.text.slice(0, 70),
+    );
+  },
+  { waitFor: "body" },
 );
 
 const failed = results.filter((r) => !r.ok && !r.skipped);
