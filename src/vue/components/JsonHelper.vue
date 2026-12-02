@@ -1190,10 +1190,6 @@ function onGlobalSlash(e: KeyboardEvent) {
 // 换文件 / 换列集（重挂载）后搜索状态与高亮都失效，统一复位
 watch([activeFileName, showAllColumns], () => resetSearch());
 
-function oredictBadgeHTML(entry: string) {
-  return `<a class="mcmodder-jf-oredict mcmodder-monospace" target="_blank" href="${Utils.getOredictURL(entry)}">${Utils.escapeHTML(entry)}</a>`;
-}
-
 function parseOredictEntries(data: string) {
   return parseOredictList(data); // 数据面单源（4e31a74 容错解析：缺括号/逗号后空格均可）
 }
@@ -1259,10 +1255,10 @@ function oredictBadges(data: string | undefined) {
   if (!data || data.charAt(0) !== "[") return data || EMPTY_MARK;
   const entries = parseOredictEntries(data);
   if (oredictFull.value || entries.length <= 1) {
-    return entries.map((entry) => oredictUnitHTML(oredictBadgeHTML(entry))).join("");
+    return entries.map((entry) => oredictUnitHTML(Utils.oredictBadgeHTML(entry))).join("");
   }
   return oredictUnitHTML(
-    oredictBadgeHTML(entries[0]) +
+    Utils.oredictBadgeHTML(entries[0]) +
       `<span class="mcmodder-jf-oredict-more">+${entries.length - 1}</span>`,
   );
 }

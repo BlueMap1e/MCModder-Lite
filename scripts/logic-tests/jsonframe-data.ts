@@ -25,6 +25,7 @@ import {
   purifyData,
   type JsonFrameRepo,
 } from "../../src/jsonframe/JsonFrameData.ts";
+import { Utils } from "../../src/Utils.ts";
 import { Values } from "../../src/Values.ts";
 
 let passed = 0;
@@ -439,6 +440,19 @@ if (!existsSync(CORPUS)) {
       passed++;
     }
   }
+}
+
+/* 矿词徽标 HTML：entry 来自用户 JSON（OredictList），href 与文本都必须转义
+   （2026-12-03 实证属性注入：引号逃出 href 可挂 onmouseover）。 */
+{
+  const evil = 'x" onmouseover="window.__xss=1" x="';
+  const badge = Utils.oredictBadgeHTML(evil);
+  ok(!badge.includes('" onmouseover="'), "矿词徽标：引号不能逃出 href 属性");
+  ok(
+    badge.includes(`href="${Values.hostname}/oredict/x&quot;`),
+    "矿词徽标：href 仍是站内矿词 URL 且引号已转义",
+  );
+  ok(badge.includes("&quot; onmouseover=&quot;"), "矿词徽标：文本以转义实体显示");
 }
 
 console.log(`jsonframe 数据面逻辑测试：${passed} 断言全通过`);

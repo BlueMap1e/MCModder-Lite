@@ -484,6 +484,18 @@ export class Utils {
     return `${Values.hostname}/oredict/${oredict}-1.html`;
   }
 
+  /**
+   * 生成矿词徽标 HTML。
+   *
+   * `entry` 可能来自导入的 JSON（`OredictList`），是不可信数据：href 与文本都必须转义，
+   * 否则引号能逃出 `href` 属性、注入事件处理器（2026-12-03 实证：注入成立）。
+   * URL 只做 HTML 属性转义、不做百分号编码——矿词名里的 `:` / `/` 是站点路由的一部分。
+   */
+  static oredictBadgeHTML(entry: string) {
+    const href = Utils.escapeHTML(Utils.getOredictURL(entry));
+    return `<a class="mcmodder-jf-oredict mcmodder-monospace" target="_blank" href="${href}">${Utils.escapeHTML(entry)}</a>`;
+  }
+
   /** 生成用户个人中心页 URL */
   static getCenterURL(id: number) {
     return `https://center.mcmod.cn/${id}/`;
