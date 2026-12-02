@@ -25,9 +25,11 @@ keep code identifiers and paths verbatim.
 
 A trimmed hard fork of [Mcmodder](https://github.com/Charcoal-Black/Mcmodder) (AGPL-3.0).
 Removed modules (attitudes/Supabase, GIF editor, ECharts dashboards, achievements, GTCEu,
-request queues, JSON import UI, structure editor, entertainment extras) stay removed unless
-the user explicitly asks. Campaign histories, closed campaigns and post-mortems live in
-`Repos\PROJECT-HISTORY.md` (next to HANDOFF.md, outside the repo).
+structure editor, entertainment extras) stay removed unless the user explicitly asks.
+**JSON 导入辅助 / 请求队列族是例外**：它们在 2026-11-28 ~ 12-02 被重做并从零重建（见
+HANDOFF §二 与 `Repos\JSON-GUI-SPEC.md`），不是死代码，别按旧清单删掉。
+Campaign histories, closed campaigns and post-mortems live in `Repos\PROJECT-HISTORY.md`
+(next to HANDOFF.md, outside the repo).
 
 ## T0 — hard red lines (never violate; everything else is a default)
 
@@ -92,7 +94,7 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   settings win. Forcing everyone over needs a one-off migration.
 - The cycle gate (`scripts/check-cycles.mjs`, verify's 4th step): a cycle is benign iff at
   least one edge is a pure `import type`; all-value-import cycles fail the gate.
-- The shipped bundle is ~1.7 MB; `?raw` CSS is comment/whitespace-stripped at build by the
+- The shipped bundle is ~1.8 MB; `?raw` CSS is comment/whitespace-stripped at build by the
   `minifyRawCss` plugin in `vite.config.ts` — deliberately NOT esbuild CSS minify, whose
   cross-position rule merging rewrites cascade order.
 - The script runs at `document-start` inside mcmod.cn pages. Host globals (`$`/jQuery,
