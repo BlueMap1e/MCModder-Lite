@@ -2826,6 +2826,12 @@ html .item-list-filter {
   max-height: 500px;
   margin-bottom: 0.5em;
 }
+/* 合成表编辑页「记忆」面板 · 物品标签分页：标签名 span.name 被站点写死 #555，
+   夜间压在深色面板上对比约 2.2:1（2026-12-03 用户报告「可读性很低」）。只修这个
+   面板内的标签链接，日间维持站点原色。 */
+html.dark .item-used-frame a.oredict-table-hover span.name {
+  color: var(--mcmodder-color-text);
+}
 .mcmodder-horizontal-divider {
   position: absolute;
   height: 100%;
