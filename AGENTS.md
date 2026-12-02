@@ -42,8 +42,8 @@ A trimmed hard fork of [Mcmodder](https://github.com/Charcoal-Black/Mcmodder) (A
 Removed modules (attitudes/Supabase, GIF editor, ECharts dashboards, achievements, GTCEu,
 structure editor, entertainment extras) stay removed unless the user explicitly asks.
 **JSON 导入辅助 / 请求队列族是例外**：它们在 2026-11-28 ~ 12-02 被重做并从零重建（见
-HANDOFF §二 与 `Repos\archive\JSON-GUI-SPEC.md`），不是死代码，别按旧清单删掉。
-Campaign histories, closed campaigns and post-mortems live in `Repos\PROJECT-HISTORY.md`
+HANDOFF §二 与 `..\archive\JSON-GUI-SPEC.md`），不是死代码，别按旧清单删掉。
+Campaign histories, closed campaigns and post-mortems live in `..\PROJECT-HISTORY.md`
 (next to HANDOFF.md, outside the repo).
 
 ## T0 — hard red lines (never violate; everything else is a default)
