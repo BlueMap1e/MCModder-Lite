@@ -29,6 +29,13 @@ keep code identifiers and paths verbatim.
 - **Never claim an action without doing and verifying it.** "Rewrote the document" means the
   file's mtime/lines changed and you can show it; "fixed and verified" means a command or probe
   output exists in that turn (2026-12-02: two false "已重写" claims, user had to catch them).
+- **Outward submission is allowed with a short, readable summary** (2026-12-02 ruling,
+  replaces the 2026-11-30 blanket ban): site forms / 词条提交 and upstream PR / issue
+  comments may be submitted on the user's behalf. The edit summary or comment states what
+  changed in one or two plain sentences — no boilerplate, no process narrative. 「看不懂
+  （细节）」「你定」 or an explicit go-ahead counts as authorization; when the submission is
+  uncertain or risky (irreversible, involves other people, wide public visibility) hold it
+  and say why. Probes still fill only, never submit.
 - Do not touch anything the user has frozen; when frozen, wait for the trigger.
 
 A trimmed hard fork of [Mcmodder](https://github.com/Charcoal-Black/Mcmodder) (AGPL-3.0).
@@ -46,11 +53,14 @@ Campaign histories, closed campaigns and post-mortems live in `Repos\PROJECT-HIS
    sink). Validate URLs with `Utils.safeURL` before writing `href`/`src`.
 2. **Identity**: never change the userscript `namespace`
    (`https://github.com/BlueMap1e/MCModder-Lite`) — it orphans every install's settings.
-3. **Upstream boundary**: `Charcoal-Black/Mcmodder` is read-only — never merge; nothing
-   lands in upstream space (push / PR / issue / comment) without the user's explicit
-   instruction. PRs: branch from `upstream/dev`, one topic per branch, only where the
-   upstream counterpart is structurally identical — never a Lite-only feature, a module
-   removal, or a branding/doc change.
+3. **Upstream boundary**: `Charcoal-Black/Mcmodder` is a reference and a PR target, not a
+   merge source — never merge it into `main` (no `git merge upstream/*`; port by hand).
+   The upstream channel is live and productive (8 PRs merged as of 2026-12-02), so a bug
+   shared by both sides may be fixed on a branch cut from `upstream/dev` and offered
+   upstream. Nothing lands in upstream space (push / PR / issue / comment) without the
+   user's explicit instruction. One topic per branch, only where the upstream counterpart
+   is structurally identical — never a Lite-only feature, a module removal, or a
+   branding/doc change.
 4. **No cross-repo issue references** in commit messages (`owner/repo#N`): GitHub's push
    scan posts a permanent `referenced` event that survives force push. Write 「上游 issue N」.
 5. **Never read or write `_uuid`**; multi-account stays out (the browser's job).
