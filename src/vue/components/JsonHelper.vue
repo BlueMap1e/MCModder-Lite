@@ -399,6 +399,7 @@ onBeforeUnmount(() => {
   document.removeEventListener("keydown", onGlobalSlash);
   window.removeEventListener("resize", updateTableHeight);
   jfResizeObserver?.disconnect();
+  if (scrollRaf) cancelAnimationFrame(scrollRaf);
   window.clearTimeout(jfPopoverTimer);
   cancelJfPopoverCloseFuse();
 });
@@ -1035,14 +1036,20 @@ function onWasdKeydown(e: KeyboardEvent) {
 // ——窗口极矮时宁可让页面滚，也不把表格挤成一条缝。 ──
 const showBackToTop = ref(false);
 
+/** 滚动处理经 rAF 合并：一帧内的多次滚动事件只量一次布局、只写一次状态 */
+let scrollRaf = 0;
 function onTableScroll() {
-  const wrap = tableWrap.value;
-  if (!wrap) return;
-  showBackToTop.value = wrap.scrollTop > 400;
-  syncOverlayScrollbarClass();
-  // 悬停弹层是 absolute + 文档坐标定位，锚点随内容移动后位置即失效——一滚就收，
-  // 比让它追着锚点跑更稳（弹层覆盖的是「看一眼」场景，不是「边滚边看」）
-  dismissJfPopover();
+  if (scrollRaf) return;
+  scrollRaf = requestAnimationFrame(() => {
+    scrollRaf = 0;
+    const wrap = tableWrap.value;
+    if (!wrap) return;
+    showBackToTop.value = wrap.scrollTop > 400;
+    syncOverlayScrollbarClass();
+    // 悬停弹层是 absolute + 文档坐标定位，锚点随内容移动后位置即失效——一滚就收，
+    // 比让它追着锚点跑更稳（弹层覆盖的是「看一眼」场景，不是「边滚边看」）
+    dismissJfPopover();
+  });
 }
 
 function scrollTableToTop() {

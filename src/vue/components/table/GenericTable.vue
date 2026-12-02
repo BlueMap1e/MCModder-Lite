@@ -434,7 +434,8 @@ function onScroll() {
       renderingRows.value.r = newRows.r;
     }
     void nextTick(() => {
-      Utils.updateAllTooltip();
+      // 只刷新本表范围内的 tooltip：滚动重渲染时不再整页重扫
+      Utils.updateAllTooltip(root.value ?? document);
     });
   });
 }

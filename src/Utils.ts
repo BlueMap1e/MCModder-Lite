@@ -1157,14 +1157,21 @@ export class Utils {
     });
   }
 
-  /** 刷新页面上所有 `data-toggle="tooltip"` 元素的 tooltip */
-  static updateAllTooltip() {
-    return $().tooltip
-      ? $('[data-toggle="tooltip"]').tooltip({
-          // animation: false,
-          // delay: { show: 200 }
-        })
-      : null;
+  /**
+   * 刷新 `data-toggle="tooltip"` 元素的 tooltip。
+   *
+   * `root` 限定扫描范围：表格滚动重渲染时只处理表格内元素，而不是整页所有 tooltip
+   * （JSON 表全量渲染时，整页重扫是渲染区间每次变化的主线程开销）。
+   * 已初始化的元素跳过（Bootstrap 3 以 jQuery data `bs.tooltip` 记录实例），
+   * 避免同一元素在每次滚动里反复走插件初始化。
+   */
+  static updateAllTooltip(root: Element | Document = document) {
+    if (!$().tooltip) return null;
+    const $elements = $('[data-toggle="tooltip"]', root);
+    $elements.each((_, element) => {
+      if (!$(element).data("bs.tooltip")) $(element).tooltip({});
+    });
+    return $elements;
   }
 
   /** 从模组页 DOM 中解析模组信息，返回节点与 `classData` */
