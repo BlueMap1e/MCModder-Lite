@@ -155,7 +155,8 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   matching the existing style.
 - **`CHANGELOG.md` is the public release history**: user-facing behavior changes only — no
   internal process or decision narrative (HANDOFF / PROJECT-HISTORY / commit messages).
-  Version bumps, release timing and the announcement post stay the user's call.
+  Version bumps and release timing stay the user's call. The announcement post is
+  retired (2026-12-03: assume zero users; do not bring it up).
 - **Settings discipline**: every panel key is read by code (dead toggles were a known
   regression); new user-visible features default ON but are killable; bug fixes, startup
   plumbing and security pipelines may be unswitched — a tweak too small for a key gets a
