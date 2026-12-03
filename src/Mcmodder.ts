@@ -588,7 +588,10 @@ export class Mcmodder {
     if (this.configRepository.getSettings("preferredWiderScreen")) {
       this.preferredWiderScreen = true;
       Utils.addStyle(
-        `.col-lg-12.mcmodder-class-page, .col-lg-12.common-center {width: 100%; margin: 0; margin-top: calc(6 * var(--mcmodder-width-padding-1));}`,
+        // 只清左右外边距让宽屏铺满；上下交给站点原生（旧规则给 margin-top:
+        // 6×padding = 96px，叠加皮肤面包屑的 4em，类页顶部白块约 +100px，
+        // 2026-12-03 用户报告）
+        `.col-lg-12.mcmodder-class-page, .col-lg-12.common-center {width: 100%; margin-left: 0; margin-right: 0;}`,
         "mcmodder-pagewidth-controller",
       );
       icon.attr("class", "fa fa-compress");
