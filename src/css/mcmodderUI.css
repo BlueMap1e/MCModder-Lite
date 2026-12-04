@@ -87,6 +87,22 @@
     var(--mcmodder-color-danger-transparent1)
   );
 }
+/* 登录页提交钮 #login-action-btn：站点给它挂了 btn-success（成功语义绿），但「登录
+   百科」是主操作，不是成功反馈。这里只把它的底色换回主题渐变（与 .btn:not(.btn-link)
+   模板一致，和脚本自己的按钮同色）——ID 选择器直接压过 success 家族。
+   padding / 圆角 / 尺寸一律不动（2026-12-04 用户裁定：只修这一个按钮的颜色，
+   不做全站改动）。 */
+#login-action-btn {
+  background: linear-gradient(
+    45deg,
+    var(--mcmodder-color-primary-light),
+    var(--mcmodder-color-accent-light)
+  );
+}
+#login-action-btn:not(:disabled):not(.disabled):hover {
+  background-color: var(--mcmodder-color-accent-background);
+  background-image: none;
+}
 .btn:not(:disabled):not(.disabled):active,
 .btn-dark:not(:disabled):not(.disabled):active,
 .btn-light:not(:disabled):not(.disabled):active,
