@@ -3391,6 +3391,27 @@ footer .copyright a,
 footer .copyleft a {
   color: var(--mcmodder-color-copyright-text);
 }
+/* ── 主站首页页脚（.under）夜间文字可读性（2026-12-05 用户报告，同日定稿）
+   站点主样式把导航链接写死日间灰 #888（main.css 的 .un_info li a），版权行备案
+   链接写死 #555（页内内联样式 .copyright a），夜间没有规则压它们，昼夜同值；压在
+   body 的 #111 底上对比度仅 5.3:1 / 2.5:1。暗底上同样的比值比亮底更费眼（8.4:1
+   的悬停色用户仍嫌暗），所以链接直接提到 dark1（约 10:1）；栏目标题跟着从 dark2
+   提到 text（约 13.9:1），保住「标题 > 链接 > 版权行」的亮度层级；悬停取 text——
+   原通用悬停色 accent-dark2（约 8.4:1）会低于提亮后的常态。悬停必须显式写：链接
+   规则 (0,2,2) 压得过 .un_info li a:hover (0,2,1)，与 body .copyright a:hover
+   (0,2,2) 同特异性且靠源顺序胜出——不写的话两类链接悬停都不再变色。.under 是首页
+   页脚（抽查的类页用 <footer>，归上面 footer .copyright a 那组管）；版权行正文
+   （dark3，约 4.4:1）不是链接，用户未裁定，不动。变量驱动随主题；故意不设开关——
+   纯夜间可读性修正。 */
+html.dark .under a {
+  color: var(--mcmodder-color-text-dark1);
+}
+html.dark .under a:hover {
+  color: var(--mcmodder-color-text);
+}
+html.dark .un_info li strong {
+  color: var(--mcmodder-color-text);
+}
 .top-main .info .login a.qq {
   margin-left: 1em;
   display: inline-block;
