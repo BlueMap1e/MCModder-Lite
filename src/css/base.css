@@ -4551,3 +4551,86 @@ html.dark .common-center .right .class-info .class-info-left .author li .member 
   background-color: var(--mcmodder-color-background-dark1);
   border-color: var(--mcmodder-color-background-dark2);
 }
+
+/* ── 寿星日历（/tools/birthday/）夜间适配 ─────────────────────────────
+   2026-12-06。v2.4.4 上游 c0df8d2 的作用域化 Lite 版（Lite 未移植该提交；
+   本节按 PR #145 的容器作用域结构重写，并加 html.dark 门控——白天保持站点
+   原生。上游原版为裸选择器靠变量翻转，正是其 issue #144 全站白框的根因）。
+   作用域：tools-birthday-top / -layout / -upcoming / calendar-modal 为本页
+   专属容器，birthday.js 渲染的动态 DOM（#cal-grid 日格、#people-list 人物、
+   #birthday-upcoming-list、#calendar-month-grid）经 HTML 祖先链核实全部落在
+   其中，规则不外泄。颜色全部走调色板变量（与上游同名，已核对存在），
+   色阶与上游原版一致。 */
+
+html.dark
+  :is(.tools-birthday-top, .tools-birthday-layout, .tools-birthday-upcoming, .calendar-modal)
+  :is(.day, .person) {
+  background-color: var(--mcmodder-color-background-dark1);
+  border-color: var(--mcmodder-color-background-dark2);
+}
+html.dark .tools-birthday-layout .day.selected {
+  background-color: var(--mcmodder-color-primary-background);
+  border-color: var(--mcmodder-color-primary);
+}
+html.dark .tools-birthday-layout .day.today .date-num {
+  background-color: var(--mcmodder-color-primary-dark1);
+}
+html.dark .tools-birthday-layout .more {
+  background-color: var(--mcmodder-color-background);
+  color: var(--mcmodder-color-text-dark1);
+}
+html.dark .tools-birthday-layout .person-info a {
+  color: var(--mcmodder-color-text);
+}
+html.dark :is(.tools-birthday-layout .day, .tools-birthday-layout .person):hover {
+  background-color: var(--mcmodder-color-accent-background);
+  border-color: var(--mcmodder-color-accent);
+}
+html.dark .tools-birthday-top .stats {
+  border-color: transparent;
+}
+html.dark .tools-birthday-top .stat-card b {
+  color: var(--mcmodder-color-text-dark1);
+}
+html.dark
+  :is(
+    .tools-birthday-top .stat-card,
+    .tools-birthday-upcoming .up-card,
+    .tools-birthday-top .month-nav
+  ),
+html.dark .calendar-modal {
+  background-color: var(--mcmodder-color-background);
+}
+html.dark :is(.tools-birthday-layout, .tools-birthday-upcoming) .avatar {
+  border-color: var(--mcmodder-color-background);
+}
+html.dark .tools-birthday-upcoming .up-card .date {
+  color: var(--mcmodder-color-text-dark1);
+}
+html.dark .tools-birthday-upcoming .up-card .name a {
+  color: var(--mcmodder-color-text);
+}
+html.dark
+  :is(
+    .tools-birthday-upcoming .up-card .days,
+    .tools-birthday-layout .week-head div,
+    .tools-birthday-layout .day-count,
+    .tools-birthday-layout .side-sub,
+    .tools-birthday-layout .side-panel .meta
+  ) {
+  color: var(--mcmodder-color-text-dark1);
+}
+html.dark :is(#calendar-prev, #calendar-next, #calendar-picker-prev-y, #calendar-picker-next-y) {
+  border-color: var(--mcmodder-color-background);
+}
+html.dark .calendar-modal .month-grid button {
+  color: var(--mcmodder-color-text-dark1);
+  background-color: var(--mcmodder-color-background-dark1);
+  border-color: var(--mcmodder-color-background-dark2);
+}
+html.dark .calendar-modal .month-grid button.cur {
+  background-color: var(--mcmodder-color-primary-transparent1);
+}
+html.dark .calendar-modal .month-grid button:hover {
+  background-color: var(--mcmodder-color-accent-transparent1);
+}
