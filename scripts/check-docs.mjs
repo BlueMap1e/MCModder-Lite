@@ -12,7 +12,8 @@
  *  2. 文档里的绝对路径是否存在（HANDOFF/TODO 硬失败，PROJECT-HISTORY 只警告）。
  *  3. AGENTS/HANDOFF 里提到的仓库相对路径是否存在。
  *  4. 文档里的 7 位 commit 短哈希能否在 Lite / 上游克隆 / 活档仓库里解析。
- *  5. HANDOFF 在册的探针脚本是否还在 e2e 工作区。
+ *  5. HANDOFF 在册的探针脚本是否还在 e2e 工作区，以及在 e2e 仓的提交态
+ *     （未入库 / 有未提交改动 → 警告；e2e 于 2026-12-06 起为白名单制本地 git 仓）。
  *  6. docs/*.md 是否被仓库或活档引用（未引用 = 疑似该归档的历史档案）。
  *  7. 「N 笔未推」与 git 实际领先数是否一致。
  *
@@ -204,9 +205,39 @@ if (hasDocs && existsSync(e2eRoot)) {
     }
   };
   walk(e2eRoot, 0);
+  // e2e 已是 git 仓（2026-12-06 白名单制 .gitignore 即在册资产清单）：在册探针出现在
+  // git status = 未入库或在库有未提交改动——「改了没存就跑探针」正是假绿两型之一。
+  let dirtyByBase = null;
+  try {
+    // 不能走上面 trim 过的 git() 助手——porcelain 首行的前导空格是状态列的一部分
+    const out = execFileSync("git", ["status", "--porcelain"], {
+      cwd: e2eRoot,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    dirtyByBase = new Map();
+    for (const line of out.split(/\r?\n/)) {
+      if (line.length < 4) continue;
+      const path = line
+        .slice(3)
+        .trim()
+        .replaceAll("\\", "/")
+        .split(" -> ")
+        .pop();
+      dirtyByBase.set(path.split("/").pop(), line.slice(0, 2));
+    }
+  } catch {
+    console.log("info  e2e 工作区还不是 git 仓，跳过在册探针提交态检查");
+  }
   for (const n of names) {
-    if (onDisk.has(n)) ok();
-    else warn(`HANDOFF 在册的探针不在 e2e 工作区：${n}`);
+    if (!onDisk.has(n)) {
+      warn(`HANDOFF 在册的探针不在 e2e 工作区：${n}`);
+      continue;
+    }
+    const st = dirtyByBase?.get(n);
+    if (st === undefined) ok();
+    else if (st.includes("?")) warn(`HANDOFF 在册探针未入库（不在 e2e 白名单/未 commit）：${n}`);
+    else warn(`HANDOFF 在册探针有未提交改动（e2e git status=${st.trim()}）：${n}`);
   }
   const rootProbes = readdirSync(e2eRoot, { withFileTypes: true }).filter(
     (e) => e.isFile() && e.name.endsWith(".mjs"),
