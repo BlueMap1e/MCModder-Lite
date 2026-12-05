@@ -46,7 +46,11 @@ keep code identifiers and paths verbatim.
   open upstream PR (maintainer replies, CI, merge decisions) runs through the same gate
   and is passive: report when encountered or asked, zero proactive polling. The logged-in `gh` CLI is the user's identity: every act
   through it on upstream-facing repos (fork pushes included) is an outward act. This
-  gate outranks the 「timidity is a failure mode」 speed default.
+  gate outranks the 「timidity is a failure mode」 speed default. The principle
+  underneath (user's framing, 2026-12-06): technical tinkering is cheap — the user's
+  own repos are free-tinker zones; what stays rare is anything that puts the user in
+  front of other people to explain or take responsibility for agent work. When in
+  doubt whether an act belongs to that class, treat it as belonging.
 - Do not touch anything the user has frozen; when frozen, wait for the trigger.
 
 A trimmed hard fork of [Mcmodder](https://github.com/Charcoal-Black/Mcmodder) (AGPL-3.0).
