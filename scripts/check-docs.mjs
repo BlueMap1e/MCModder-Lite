@@ -166,16 +166,20 @@ if (hasDocs) {
   const localFound = resolveCommits(all, repoRoot);
   const upstreamFound = upstreamOk ? resolveCommits(all, upstreamRoot) : new Set();
   const docsFound = docsRepoOk ? resolveCommits(all, docsRoot) : new Set();
+  // e2e 自 2026-12-06 起是本地 git 仓，文档会引用其探针提交哈希
+  const e2eFound = existsSync(join(e2eRoot, ".git"))
+    ? resolveCommits(all, e2eRoot)
+    : new Set();
   for (const { name, hashes } of perDoc) {
     for (const h of hashes) {
-      if (localFound.has(h) || upstreamFound.has(h) || docsFound.has(h)) {
+      if (localFound.has(h) || upstreamFound.has(h) || docsFound.has(h) || e2eFound.has(h)) {
         ok();
       } else if (!upstreamOk || !docsRepoOk) {
         warn(
           `${name} 的 ${h} 在 Lite 缺失，且仓库不齐（upstream=${upstreamOk} docs=${docsRepoOk}），无法判定`,
         );
       } else {
-        fail(`${name} 引用的 commit ${h} 在三个仓库都不存在`);
+        fail(`${name} 引用的 commit ${h} 在各仓库都不存在`);
       }
     }
   }
