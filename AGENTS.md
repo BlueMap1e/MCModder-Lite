@@ -29,13 +29,24 @@ keep code identifiers and paths verbatim.
 - **Never claim an action without doing and verifying it.** "Rewrote the document" means the
   file's mtime/lines changed and you can show it; "fixed and verified" means a command or probe
   output exists in that turn (2026-12-02: two false "已重写" claims, user had to catch them).
-- **Outward submission is allowed with a short, readable summary** (2026-12-02 ruling,
-  replaces the 2026-11-30 blanket ban): site forms / 词条提交 and upstream PR / issue
-  comments may be submitted on the user's behalf. The edit summary or comment states what
-  changed in one or two plain sentences — no boilerplate, no process narrative. 「看不懂
-  （细节）」「你定」 or an explicit go-ahead counts as authorization; when the submission is
-  uncertain or risky (irreversible, involves other people, wide public visibility) hold it
-  and say why. Probes still fill only, never submit.
+- **Outward submission, wiki forms / 词条提交** (2026-12-02 ruling, replaces the
+  2026-11-30 blanket ban): allowed with a short, readable summary — what changed in one
+  or two plain sentences, no boilerplate, no process narrative. 「看不懂（细节）」「你定」
+  or an explicit go-ahead counts as authorization; when the submission is uncertain or
+  risky (irreversible, involves other people, wide public visibility) hold it and say
+  why. Probes still fill only, never submit.
+- **Upstream PRs / issues are never auto-submitted** (2026-12-06 ruling, after PR #145;
+  tightens the 2026-12-02 ruling and restates T0-3): the agent may prepare a fix branch,
+  the diff, and a draft title/body — then MUST stop and present all three, plus what was
+  and was not verified (harness ≠ 真机), for review. Push, PR, issue and comment happen
+  only on the user's explicit per-action go-ahead; 「帮他们修了」「顺手修」 authorize the
+  fix draft, never the submission, and 「你定」 never covers the upstream direction.
+  PR drafts follow the user's format (`docs/pr-template.md`: 问题 / 原因 / 修复 / 验证 /
+  备注；标题 `fix: …` — the user's finalized version wins). The follow-up queue on an
+  open upstream PR (maintainer replies, CI, merge decisions) runs through the same gate
+  and is passive: report when encountered or asked, zero proactive polling. The logged-in `gh` CLI is the user's identity: every act
+  through it on upstream-facing repos (fork pushes included) is an outward act. This
+  gate outranks the 「timidity is a failure mode」 speed default.
 - Do not touch anything the user has frozen; when frozen, wait for the trigger.
 
 A trimmed hard fork of [Mcmodder](https://github.com/Charcoal-Black/Mcmodder) (AGPL-3.0).
