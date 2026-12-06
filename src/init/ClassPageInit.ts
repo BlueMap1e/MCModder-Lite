@@ -252,8 +252,11 @@ export class ClassPageInit extends Init {
     // 自动同步自定义资料类型
     // （字符串 → 默认列表的旧键迁移由 Mcmodder.main() 在全部 Init 之前统一做过，此处
     //   曾有一份重复迁移分支，实际走不到——审计 B18，2026-12-06 删除）
-    const itemCustomTypeList: ItemCustomTypeList =
-      this.configs.getSettings("itemCustomTypeList") ?? [];
+    // getSettings 返回活缓存对象（AGENTS 技术事实）：先拷贝再改，避免就地 push 污染缓存
+    //（此前改的就是缓存本体，未出事只是因为下一行立刻 setSettings 写回——审计 B18）
+    const itemCustomTypeList: ItemCustomTypeList = [
+      ...(this.configs.getSettings("itemCustomTypeList") ?? []),
+    ];
     $(".class-item-type li")
       .filter((_, e) => !e.className.includes("mold-"))
       .each((_, e) => {
