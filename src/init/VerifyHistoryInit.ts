@@ -52,10 +52,16 @@ export class VerifyHistoryInit extends Init {
               .toArray()
               .map((tr) => tr.outerHTML)
               .join("");
-            $(sanitizeHTML(`<table><tbody>${rowsHtml}</tbody></table>`))
+            const inserted = $(sanitizeHTML(`<table><tbody>${rowsHtml}</tbody></table>`))
               .find("tbody")
               .children()
               .appendTo(".verify-list-list-table tbody");
+            // 追加行到场时站点的 tooltip 初始化早已跑过（main.js 一次性选中既有元素，
+            // 无事件委托），按站点同款参数补绑——否则附言/时间戳的全文 hover 渠道在
+            // 追加行上是死的
+            inserted
+              .find("[data-toggle='tooltip']")
+              .tooltip({ animation: false, delay: { show: 200 } });
             Utils.commonMsg(`成功加载第 ${id} / ${maxPage} 页~`);
             if (id < maxPage && !this.stopExpand) setTimeout(() => getHistoryPage(++id), 1e3);
             else new VerifyPageInit(this.parent).run();

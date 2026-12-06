@@ -1179,6 +1179,31 @@ body .edui-default .edui-toolbar .edui-for-mcmodderupload.mcmodder-edui-uploadin
 }
 .verify-list-list td p {
   max-width: unset;
+  /* 站点钳制形态 = 单行 220px + nowrap + 20px 高度盖（verify.frame.css）。只解除
+     宽度会把 nowrap 和高度盖留给整张表——2026-12-07 真机 3484px 失控列即此叠加。
+     折行可读形态须同时放掉单行与高度盖，配合下方固定布局的声明列宽 */
+  white-space: normal;
+  max-height: none;
+  overflow: visible;
+}
+/* 待审列表展开（autoExpandPage）：auto 布局在数百页追加规模下每秒全表重测、列宽
+   随最长附言反复重分配（真机「整表重构感」抖动）。固定布局 + 声明列宽使列宽恒定、
+   插入重排只算列。紧凑重建（compactedVerifylist）是另一套 7 列结构，用 :has(第5列)
+   排除，避免 4 列宽度声明错配到 7 列表 */
+.verify-list-list-table:not(:has(thead th:nth-child(5))) {
+  table-layout: fixed;
+}
+.verify-list-list-table:not(:has(thead th:nth-child(5))) thead th:nth-child(1) {
+  width: 12%;
+}
+.verify-list-list-table:not(:has(thead th:nth-child(5))) thead th:nth-child(2) {
+  width: 32%;
+}
+.verify-list-list-table:not(:has(thead th:nth-child(5))) thead th:nth-child(3) {
+  width: 10%;
+}
+.verify-list-list-table:not(:has(thead th:nth-child(5))) thead th:nth-child(4) {
+  width: 46%;
 }
 .verify-list-list .slidetips {
   display: block;
