@@ -27,14 +27,21 @@ export class EditHistoryPageInit extends Init {
         }
         // 不依赖油猴的 responseXML（不同实现/版本对 HTML 响应是否填充行为不一），
         // 统一用 responseText 自行解析，确定性执行。搬运的行是远程页面片段（含其他
-        // 编辑者可控的记录文本），逐行过 DOMPurify 白名单再进本文档——同族
-        // VerifyHistoryInit 在 11-20 加固轮已改，此处当时漏防（审计 B16）
+        // 编辑者可控的记录文本），整批过 DOMPurify 白名单再进本文档——同族
+        // VerifyHistoryInit 在 11-20 加固轮已改，此处当时漏防（审计 B16）。行是
+        // <li>，正文语境解析合法存活（verify 的 <tr> 必须包表格语境，见该文件），
+        // 仍统一包 <ul> 整批清洗 + 一次插入，避免逐行搬运的加载期重排
         const d = $(new DOMParser().parseFromString(resp.responseText, "text/html"));
-        d.find(".history-list-frame ul")
+        const itemsHtml = d
+          .find(".history-list-frame ul")
           .children()
-          .each((_, li) => {
-            $(sanitizeHTML((li as HTMLElement).outerHTML)).appendTo(".history-list-frame ul");
-          });
+          .toArray()
+          .map((li) => li.outerHTML)
+          .join("");
+        $(sanitizeHTML(`<ul>${itemsHtml}</ul>`))
+          .find("ul")
+          .children()
+          .appendTo(".history-list-frame ul");
         Utils.commonMsg(`成功加载第 ${id} / ${maxPage} 页~`);
         if (id < maxPage && !this.stopExpand)
           setTimeout(() => this.getHistoryPage(++id, maxPage), 1e3);
