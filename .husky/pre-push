@@ -1,7 +1,8 @@
-npm run verify
-
 # T0-4 闸（2026-12-06 PR #145 案）：完整性 → 毒化态 → 待推送 message（含正文）三连检。
 # 任何一项不过即中止推送；上游 issue 一律写「上游 issue N」。
+# （历史说明：本钩子首行曾挂 npm run verify——5a7cdd6 husky 初装旧行李，单次 52s、
+#  每次推送全额支付，2026-12-07 用户裁定移除。verify 兜底不丢：CI build 每推必跑
+#  verify 全套，发版五步另有 npm run check；本钩子只保留秒级 T0-4 三连检。）
 . /d/Project-Files/Web-Front-End/Repos/MCModder/gate/lib.sh
 sh "$GATE_DIR/check.sh" || exit 1
 if t04_is_poisoned; then
