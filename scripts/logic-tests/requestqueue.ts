@@ -538,17 +538,22 @@ const miss: RequestResult = { index: 0, success: true, value: null };
   ok(q4.getResult()![0]?.id === 7, "重发成功后结果正常回收");
   ok(q4.throttleCounts.rate429 === 1, "遥测计数：429 一次");
 
-  // 4e. 断网类（TypeError rejection）→ 同样 30 倍退避
+  // 4e. 断网类 → 同样 30 倍退避。注入生产形态的网络层 Error（WebFetchUtils.createRequest
+  // 一律以 Error 拒绝：断网 onerror / 超时 ontimeout / 排队超限——审计 F2：旧实现只重试
+  // TypeError，与生产形态零交集，此前的注入恰是生产不会有的类型）
   const clock5 = new Clock();
   const web5 = new FakeWeb(clock5);
   const { ctx: ctx5 } = makeCtx(clock5, web5);
   const q5 = new SimpleQueue(ctx5, "netQ", 1, 10);
-  web5.on(`${HOST}/item/edit/8/`, [{ reject: new TypeError("Failed to fetch") }, { status: 200 }]);
+  web5.on(`${HOST}/item/edit/8/`, [
+    { reject: new Error("getaddrinfo ENOTFOUND www.mcmod.cn") },
+    { status: 200 },
+  ]);
   await driveUntil(
     q5.setQueue([{ config: { url: `${HOST}/item/edit/8/`, method: "GET" } }]).execute(),
     clock5,
   );
-  ok(web5.response(`${HOST}/item/edit/8/`) === 2, "断网类 rejection 30 倍退避重发");
+  ok(web5.response(`${HOST}/item/edit/8/`) === 2, "断网类（Error）rejection 30 倍退避重发");
 
   // 4f. 非目标态码（404）→ 弃单不重试，槽位留空；偏离⑫：走普通日志不走错误通道
   const clock6 = new Clock();
@@ -588,6 +593,39 @@ const miss: RequestResult = { index: 0, success: true, value: null };
     missErr.length === 0,
     "偏离⑫：404 零 error 通道（推断档大批落空不刷红）",
     JSON.stringify(missErr),
+  );
+
+  // 4g. 解析钩子抛错 → 就地弃单不重试（F2 修复的另一半：只有网络层 Error 才退避重发，
+  // 解析失败重发同一份响应只会再炸一次；旧实现两种错混在 .catch 里无法区分）
+  const clock7 = new Clock();
+  const web7 = new FakeWeb(clock7);
+  const { ctx: ctx7 } = makeCtx(clock7, web7);
+  class BoomQueue extends RequestQueue {
+    protected onCallback(): unknown {
+      throw new Error("解析钩子炸了");
+    }
+  }
+  const boomErr: string[] = [];
+  const boomLogger: Logger = {
+    log: () => {},
+    warn: () => {},
+    success: () => {},
+    error: (m) => boomErr.push(m),
+    fatal: () => {},
+    key: () => {},
+    scrollToBottom: () => {},
+  };
+  const q7 = new BoomQueue(ctx7, "boomQ", 1, 10, boomLogger);
+  await driveUntil(
+    q7.setQueue([{ config: { url: `${HOST}/item/edit/10/`, method: "GET" } }]).execute(),
+    clock7,
+  );
+  ok(web7.response(`${HOST}/item/edit/10/`) === 1, "解析失败弃单不重发");
+  ok(q7.getResult()![0] === undefined, "解析失败槽位留空");
+  ok(
+    boomErr.some((m) => m.includes("解析失败")),
+    "解析失败走 error 通道且点明弃单",
+    JSON.stringify(boomErr),
   );
 }
 

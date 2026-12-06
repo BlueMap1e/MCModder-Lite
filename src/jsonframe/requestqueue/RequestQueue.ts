@@ -241,8 +241,15 @@ export abstract class RequestQueue {
           return result;
         }
         if (resp.status === 200 || resp.status === 301) {
-          result.success = true;
-          result.value = this.onCallback(resp, index, this.execution!.queue);
+          // 解析钩子的异常就地分流：网络失败走下方 .catch 的退避重试（重发有意义），
+          // 解析失败重发同一份响应只会再炸一次——就地弃单、槽位留空（审计 F2 拆分的另一半）
+          try {
+            result.value = this.onCallback(resp, index, this.execution!.queue);
+            result.success = true;
+          } catch (error) {
+            this.logger?.error(`解析失败，本条弃单：${String(error)}`);
+            console.error(error);
+          }
         } else if (resp.status === 404) {
           // 偏离⑫：404 =「资料不存在/已失效」的正常语义（推断档落空掉头、详查档弃单
           // 留空）——不走错误通道：大批落空时红色 error 行会淹没日志面板（上游 error +
@@ -266,13 +273,17 @@ export abstract class RequestQueue {
         if (this.aborted) {
           return result;
         }
-        if (err instanceof TypeError) {
-          // 断网类错误：同样退避 30 倍后重发
+        // 网络层的全部失败都以 Error 形态拒绝（WebFetchUtils.createRequest：断网 onerror /
+        // 超时 ontimeout / 排队超限上限哨兵，一律 `new Error`）——都是环境性的、可随时间
+        // 恢复，一律退避 30 倍重发。旧判断 `instanceof TypeError` 与生产形态零交集，断网/
+        // 超时/超限曾全部记「未知错误」弃单（审计 F2；在案断网测试注入的恰是生产不会有的
+        // TypeError）。解析钩子的异常已在上方 .then 分流，到不了这里。
+        if (err instanceof Error) {
           console.error(err);
-          this.logger?.error("网络连接失败，等待重试");
+          this.logger?.error("请求失败（断网/超时/排队超限），等待重试");
           void this.create(index, baseInterval * 30, baseInterval);
         } else {
-          // 其它异常多半来自解析逻辑或网络层排队超限，重试也没用，直接放弃
+          // 非 Error 形态的裸抛（reject() 无参 / 字符串）：无从判断可否恢复，直接放弃
           this.logger?.error("未知错误");
           console.error(err);
         }
