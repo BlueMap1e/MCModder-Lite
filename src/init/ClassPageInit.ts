@@ -1,5 +1,4 @@
 import { Utils } from "../Utils";
-import { Values } from "../Values";
 import { Init } from "./Init";
 import svgPlarformForge from "../assets/platform/forge.svg";
 import svgPlatformFabric from "../assets/platform/fabric.svg";
@@ -251,12 +250,10 @@ export class ClassPageInit extends Init {
     $(".subscribe").click(() => void this.syncSubscribeList(nClassID));
 
     // 自动同步自定义资料类型
-    let itemCustomTypeList: ItemCustomTypeList =
+    // （字符串 → 默认列表的旧键迁移由 Mcmodder.main() 在全部 Init 之前统一做过，此处
+    //   曾有一份重复迁移分支，实际走不到——审计 B18，2026-12-06 删除）
+    const itemCustomTypeList: ItemCustomTypeList =
       this.configs.getSettings("itemCustomTypeList") ?? [];
-    if (typeof itemCustomTypeList === "string") {
-      this.configs.setSettings("itemCustomTypeList", Values.itemCustomTypeList);
-      itemCustomTypeList = Values.itemCustomTypeList;
-    }
     $(".class-item-type li")
       .filter((_, e) => !e.className.includes("mold-"))
       .each((_, e) => {
