@@ -422,8 +422,9 @@ export const settings = [
             id: "tabFillFocusQty",
             title: "选择后自动聚焦数量框",
             description:
-              "在合成表页落槽后（点选记忆栏 / 搜索结果 / 自定义矿词），自动聚焦对应的数量输入框，直接键入数量即可。数量本就为 1 的合成表用不到。",
+              "在合成表页落槽后（点选记忆栏 / 搜索结果 / 自定义矿词），自动聚焦对应的数量输入框，直接键入数量即可。数量本就为 1 的合成表用不到。仅在「合成表页紧凑布局」开启时显示与生效：非紧凑布局下数量框在视口外，聚焦不滚动页面，没有意义。",
             type: "checkbox",
+            visible: (ctx) => !!ctx.configs.getSettings("tabCompactLayout"),
           },
           {
             id: "tabCompactLayout",
