@@ -30,7 +30,9 @@ export class EditHistoryPageInit extends Init {
         // 编辑者可控的记录文本），整批过 DOMPurify 白名单再进本文档——同族
         // VerifyHistoryInit 在 11-20 加固轮已改，此处当时漏防（审计 B16）。行是
         // <li>，正文语境解析合法存活（verify 的 <tr> 必须包表格语境，见该文件），
-        // 仍统一包 <ul> 整批清洗 + 一次插入，避免逐行搬运的加载期重排
+        // 仍统一包 <ul> 整批清洗 + 一次插入，避免逐行搬运的加载期重排。
+        // 注意必须 .children() 而非 .find("ul")：直解析后集合根就是 <ul> 本身，
+        // find 只搜后代必空（799f87e 曾因此整批展开静默零行，2026-12-07 真机回归）
         const d = $(new DOMParser().parseFromString(resp.responseText, "text/html"));
         const itemsHtml = d
           .find(".history-list-frame ul")
@@ -39,13 +41,14 @@ export class EditHistoryPageInit extends Init {
           .map((li) => li.outerHTML)
           .join("");
         $(sanitizeHTML(`<ul>${itemsHtml}</ul>`))
-          .find("ul")
           .children()
           .appendTo(".history-list-frame ul");
-        Utils.commonMsg(`成功加载第 ${id} / ${maxPage} 页~`);
         if (id < maxPage && !this.stopExpand)
           setTimeout(() => this.getHistoryPage(++id, maxPage), 1e3);
         else {
+          // 逐页成功 toast 已移除：数百页场景下 1s/条连弹是噪音（2026-12-07 用户
+          // 点名），进度由列表本身增长可见，收尾一次总结
+          Utils.commonMsg(`展开${this.stopExpand ? "中止" : "完成"}，已加载 ${id - 1} 页~`);
           $(
             '<input id="mcmodder-history-search" class="form-control" placeholder="输入编辑记录内容以筛选...">',
           )

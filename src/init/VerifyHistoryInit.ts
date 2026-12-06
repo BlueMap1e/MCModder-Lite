@@ -68,9 +68,13 @@ export class VerifyHistoryInit extends Init {
             inserted
               .find("[data-toggle='tooltip']")
               .tooltip({ animation: false, delay: { show: 200 } });
-            Utils.commonMsg(`成功加载第 ${id} / ${maxPage} 页~`);
             if (id < maxPage && !this.stopExpand) setTimeout(() => getHistoryPage(++id), 1e3);
-            else new VerifyPageInit(this.parent).run();
+            else {
+              // 逐页成功 toast 已移除：数百页场景 1s/条连弹是噪音（2026-12-07 用户
+              // 点名，与 history 同批），进度由表格本身增长可见，收尾一次总结
+              Utils.commonMsg(`展开${this.stopExpand ? "中止" : "完成"}，已加载 ${id - 1} 页~`);
+              new VerifyPageInit(this.parent).run();
+            }
           });
       };
       Utils.commonMsg("准备自动展开，可随时按 Ctrl + C 取消~");
