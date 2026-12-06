@@ -311,7 +311,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import Pinyin from "pinyin-match";
-import { Mcmodder } from "../../Mcmodder";
+import type { Mcmodder } from "../../Mcmodder";
 import { Utils } from "../../Utils.ts";
 import { Values } from "../../Values.ts";
 import { GM_openInTab } from "$";

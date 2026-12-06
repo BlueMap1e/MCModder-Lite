@@ -89,6 +89,10 @@ const result = spawnSync(process.execPath, [
   "--warning", "false",
   "--circular", "false",
   "--tree", "false",
+  // 显式带上 .vue（默认扩展名单里没有）：dpdm 不解析 .vue 内 import 的盲区实证存在
+  //（审计 B8）——不传时环图对 .vue 边不可见，下一个在 SFC 里真正用到根对象运行时值
+  // 的改动不会被拦。逗号分隔整体替换默认名单，故带全默认项。
+  "--extensions", ".ts,.tsx,.mjs,.js,.jsx,.json,.vue",
   ENTRY,
 ], { encoding: "utf8" });
 
