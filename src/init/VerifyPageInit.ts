@@ -347,11 +347,13 @@ export class VerifyPageInit extends Init {
   runMetaLine() {
     if (!document.documentElement.classList.contains("mcmodder-verify-meta-line")) {
       document.documentElement.classList.add("mcmodder-verify-meta-line");
+      // 退回次数段不缩小字号：12px 弱化段与 14px 邻段基线对齐后呈现 2px 盒顶差 +
+      // ::before 分隔点随段字号缩水（用户实机观感「没对齐」，双引擎度量实证基线
+      // 本对齐、效应来自 CJK 无升降部的尺寸台阶）——弱化语义由最末位 + 灰色承担
       Utils.addStyle(
         ".mcmodder-verify-meta-line .verify-list-list td .mcmodder-meta-line { display: flex; align-items: baseline; column-gap: 12px; row-gap: 3px; flex-wrap: wrap; margin: 2px 0; } " +
           ".mcmodder-verify-meta-line .verify-list-list td .mcmodder-meta-line p { margin: 0; } " +
-          ".mcmodder-verify-meta-line .verify-list-list td .mcmodder-meta-line p + p::before { content: '· '; color: var(--mcmodder-color-background-dark3); } " +
-          ".mcmodder-verify-meta-line .verify-list-list td .mcmodder-meta-line p.mcmodder-returns-seg { font-size: 12px; }",
+          ".mcmodder-verify-meta-line .verify-list-list td .mcmodder-meta-line p + p::before { content: '· '; color: var(--mcmodder-color-background-dark3); }",
       );
     }
     const poll = (left = 20) => {
