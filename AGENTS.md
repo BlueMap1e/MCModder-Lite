@@ -33,21 +33,19 @@ keep code identifiers and paths verbatim.
   or an explicit go-ahead counts as authorization; when the submission is uncertain or
   risky (irreversible, involves other people, wide public visibility) hold it and say
   why. Probes still fill only, never submit.
-- **Upstream PRs / issues are never auto-submitted** (2026-12-06 裁定): the agent may prepare a fix branch,
-  the diff, and a draft title/body — then MUST stop and present all three, plus what was
-  and was not verified (harness ≠ 真机), for review. Push, PR, issue and comment happen
-  only on the user's explicit per-action go-ahead; 「帮他们修了」「顺手修」 authorize the
-  fix draft, never the submission, and 「你定」 never covers the upstream direction.
-  PR drafts follow the user's format (`docs/pr-template.md`: 问题 / 原因 / 修复 / 验证 /
-  备注；标题 `fix: …` — the user's finalized version wins). The follow-up queue on an
-  open upstream PR (maintainer replies, CI, merge decisions) runs through the same gate
-  and is passive: report when encountered or asked, zero proactive polling. The logged-in `gh` CLI is the user's identity: every act
-  through it on upstream-facing repos (fork pushes included) is an outward act. This
-  gate outranks the 「timidity is a failure mode」 speed default. The principle
-  underneath (user's framing): technical tinkering is cheap — the user's
-  own repos are free-tinker zones; what stays rare is anything that puts the user in
-  front of other people to explain or take responsibility for agent work. When in
-  doubt whether an act belongs to that class, treat it as belonging.
+- **Upstream PRs / issues are never auto-submitted** (2026-12-06 裁定): the agent may
+  prepare a fix branch, the diff, and a draft title/body — then MUST stop and present all
+  three, plus what was and was not verified (harness ≠ 真机), for review. Push, PR, issue
+  and comment happen only on the user's explicit per-action go-ahead; 「帮他们修了」
+  「顺手修」 authorize the fix draft, never the submission, and 「你定」 never covers the
+  upstream direction. PR drafts follow `docs/pr-template.md` (the file is the format; the
+  user's finalized version wins). Follow-ups on an open upstream PR go through the same
+  gate, passive: report when encountered or asked, zero proactive polling. The logged-in
+  `gh` CLI is the user's identity: every act through it on upstream-facing repos (fork
+  pushes included) is an outward act, and this gate outranks the 「timidity is a failure
+  mode」 speed default. The principle (user's framing): own repos are free-tinker zones;
+  what stays rare is anything that puts the user in front of other people to explain or
+  take responsibility for agent work — when in doubt, treat it as belonging.
 - Do not touch anything the user has frozen; when frozen, wait for the trigger.
 
 A trimmed hard fork of [Mcmodder](https://github.com/Charcoal-Black/Mcmodder) (AGPL-3.0).
@@ -76,17 +74,13 @@ Campaign histories, closed campaigns and post-mortems live in `..\PROJECT-HISTOR
    branding/doc change.
 4. **No issue references (`#N`) anywhere in a commit message — subject AND body both
    count** (owner/repo#N or a bare `#N`, which in a PR branch resolves against the base
-   repo). GitHub posts a permanent `referenced` event per pushed generation; force push
-   does not retract it, and every re-push generation posts a fresh one — a clean subject
-   is not compliance (先例 = 上游 #144，PROJECT-HISTORY 2026-12-06 勘误条目). Write
-   「上游 issue N」 in prose. Before any upstream-facing push:
-   `git log --format=%B <commits> | grep -E '#[0-9]'` must be empty. Never re-amend to
-   "clean" an already-pushed reference — that pushes another generation and adds another
-   permanent entry. Upstream-facing pushes go ONLY from the clones that carry the
-   mechanical T0-4 gate (`..\gate\` 互锁 + 两仓钩子; current shape in HANDOFF §一);
-   a bare clone has no tripwire. A server-side commit-message ruleset is unavailable on
-   a free-plan fork (probed 2026-12-06; ready-made JSON in PROJECT-HISTORY) — revisit
-   when a paid plan exists.
+   repo). Every pushed generation posts a permanent `referenced` event — force push does
+   not retract it and every re-push posts a fresh one, so a clean subject is not compliance
+   (先例 = 上游 #144，PROJECT-HISTORY 2026-12-06 勘误条目). Write 「上游 issue N」 in
+   prose. Before any upstream-facing push `git log --format=%B <commits> | grep -E
+'#[0-9]'` must be empty; never re-amend to "clean" a pushed reference (another
+   generation = another entry). Push only from clones carrying the T0-4 mechanical gate
+   (current shape: HANDOFF §一; a bare clone has no tripwire).
 5. **Never read or write `_uuid`**; multi-account stays out (the browser's job).
 6. **No `@require`, no runtime remote loads** — everything bundles at build time
    (`package.json` + `import`).
@@ -156,9 +150,8 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   1.7.2, list pages 2.1.0) — shared code stays jQuery-1.7-compatible. mcmod.cn's own
   libraries (jQuery, `swal`, Bootstrap, UEditor, `echarts`) are the API; they are not
   replaced with npm packages.
-- `pangu` is evaluated inside the content iframe: its `spacingPage` XPath binds to the
-  evaluating realm's global `document`, so a bundled module would silently space the wrong
-  document.
+- `pangu` must stay out of the bundle: it is evaluated inside the content iframe, and a
+  bundled module silently spaces the wrong document (机理 = KB.md §五).
 - Dynamic `import()` requires `inlineDynamicImports` (already set in `vite.config.ts`) —
   without it the dynamic chunk becomes a separate file a single-file userscript cannot
   carry. The GM-shim harness cannot reproduce this; loading-structure changes get clicked
@@ -228,25 +221,22 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
 - **Warnings for destructive actions belong ON the destructive action, shown once**;
   persisted one-time hints / hover text / setting descriptions are the passive channels;
   recurring modals are the last resort.
-- `uploadFileButton` rides on undocumented UEditor endpoints (`uploadfile`/`listfile`) —
-  fails silently if the site changes them; off by default;
-  `Values.ueditorFileAccept` lists every extension the description promises.
+- `uploadFileButton` off by default (undocumented UEditor endpoints `uploadfile`/`listfile`;
+  失效风险与保留裁定 = KB.md §四); `Values.ueditorFileAccept` lists every extension the
+  description promises.
 - ConfigInteractor passes input components the **`mcmodder-setting-` prefixed DOM id**
   (uBO collision fix), not the raw config id — components deriving identity from `props.id`
   with strict equality silently misroute (先例 = 背景图池昼夜路由错投，`f738acc`).
   Derive with `includes` or take an explicit raw-id prop.
-- **Night-mode icon fixes on bbs use CSS mask + inline data-URI SVG** (no FontAwesome sheet
-  there; GIF/PNG sprites are 1-bit hard transparency): `::before` with
-  `mask: url("data:image/svg+xml;utf8,...") center / contain no-repeat` +
-  `background-color: currentColor`, hand-drawn SVGs on a unified bounding box. Avoid flex
-  on containers that also hold non-item children.
+- **Night-mode icon fixes on bbs use CSS mask + inline data-URI SVG, never sprite sheets**
+  (no FontAwesome sheet there; GIF/PNG sprites are 1-bit hard transparency) — hand-drawn-SVG
+  method = KB.md §五.
 - **Toolbar/control wording names the action or the target mode, never the current state.**
-  Two named modes → segmented control (`[ 标准 │ 更多 ]`, both visible, active filled,
-  `aria-pressed`); on/off → stable-label checkbox; a plain target-state label only where the
-  pair has an obvious direction (开/关, 展开/收起). Keep label width stable and give interactive
-  groups `data-*` hooks so probes don't click by copy text. **Never shrink copy to fit —
-  re-group the layout**; labels are the requirement, width is the constraint (先例 =
-  PROJECT-HISTORY 2026-12-02「五轮真机 UI 修」).
+  Two named modes → segmented control (both visible, active filled, `aria-pressed`); on/off →
+  stable-label checkbox; plain target-state label only for pairs with an obvious direction
+  (开/关, 展开/收起). Stable label width; `data-*` hooks on interactive groups (probes never
+  click by copy text); **never shrink copy to fit — re-group the layout**: labels are the
+  requirement, width is the constraint (先例 = PROJECT-HISTORY 2026-12-02「五轮真机 UI 修」).
 - **Buttons inside Lite's own popovers/dialogs use plain `.btn`** so the skin layer themes
   them; `btn-success`/`btn-warning`/`btn-danger` are fixed semantic colors and belong only
   where the semantics matter (destructive action). Upstream's fixed green leaves one odd
@@ -259,10 +249,10 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   `ImageList` is undiscoverable, and "delete one by one" is the report that follows
   (2026-12-02, 背景图池).
 - **Selection follows platform semantics and has ONE visual state**: plain click = select
-  exactly one; Ctrl/⌘ click = toggle that one; Shift click = range from the last anchor
-  (Ctrl moves the anchor). Do not give "preview focus" and "selected" two looks — no OS
-  distinguishes them (2026-12-02: over-designed border-vs-fill). One style: border +
-  **opaque** fill; a translucent fill lets the panel backdrop show through and reads as a grid.
+  exactly one, Ctrl/⌘ = toggle that one, Shift = range from the last anchor (Ctrl moves it).
+  No "preview focus" vs "selected" two looks — no OS distinguishes them; one style: border +
+  **opaque** fill, translucent reads as a grid against the panel backdrop (先例 =
+  PROJECT-HISTORY 2026-12-02).
 - **No `.mcmodder-iconbg` (transparency checker) on wallpaper previews/thumbnails** — it is a
   GIF-frame affordance and paints checker bars across letterboxed previews (2026-12-02:
   「整个页面图片全是网格底」). Let the image `object-fit: contain`; **never crop a wallpaper
@@ -298,7 +288,8 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   Precedent: `BbsImageAspectFix.ts`.
 - **Editor behavior** -> `src/ueditor/`: `UEditor` (DOM unwrap, styles, table-wall
   normalization, dialog styling) and `AdvancedUEditor` (Markdown/HTML, stats, autolink, tools);
-  `Mcmodder.editorLoad()` instantiates them, no `Init` subclass.
+  `Mcmodder.editorLoad()` instantiates them, no `Init` subclass; item/class/tab edit rules
+  live in `src/editrule/`.
   - Watchdog invariants: `contentChange` + body `MutationObserver` = real changes →
     `scheduleBodySync(true)`; `selectionchange` + 1.5 s watchdog → `scheduleBodySync()` (cheap
     trailing-paragraph check). `updateEditorStats()` serializes the body — never on that path.
@@ -313,9 +304,11 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   `getSettingsRef`/`get*WritableRef`, number-list variants, `*Profile`/`*Class`, keybinding
   matching, class-name maps, item-type lookups) over raw `GM_*Value`.
 - **Network requests** -> `WebFetchUtils`: `mcmodder.web.createRequest(...)` (see Technical facts).
-- **Pure static helpers** -> `Utils`.
+- **Pure static helpers** -> `Utils`. **Constants** (hostname, asset URLs, menu commands,
+  defaults) -> `src/Values.ts`.
 - **Reactive/storage-cached keys** -> `StorageBuffer.addCacheableItem` in
-  `src/loader/StorageBufferLoader.ts`; global config-to-behavior watchers in `Mcmodder.watchRef()`.
+  `src/loader/StorageBufferLoader.ts` (GM key -> Vue `shallowRef` cache, cross-tab sync via
+  `GM_addValueChangeListener`); global config-to-behavior watchers in `Mcmodder.watchRef()`.
 - **Scheduled tasks** -> `src/schedulerequest/` (only auto check-in remains): a
   `ScheduleRequestType` in `src/schedulerequest/types/` registered in `ScheduleRequestLoader`.
 - **JSON storage layer** -> `src/jsonframe/repository/` (`ItemRepository`: GM storage vs
@@ -342,25 +335,6 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
 - **`bbs.css` is not in `StyleLoader`** — imported raw by `src/main.ts` and injected only when
   `initBbsDarkMode()` runs (bbs domain + `bbsNightMode` on); its rules never apply on the main
   site, so main-site night rules belong in `base.css`.
-
-## Key files
-
-- `src/main.ts` — `document-start` bootstrap: anti-flash overlay, `bbs.mcmod.cn` night mode,
-  waits for host jQuery, then constructs `Mcmodder`.
-- `src/init/CodeBrushInit.ts` — eval-time leaf module (see "Eval-time early injection"):
-  code-highlight registration / preview bridge / language self-detection.
-- `src/Mcmodder.ts` — composition root: services, `InitLoader`, `StyleLoader`, `main()`.
-- `src/loader/*` — `ConfigLoader`, `StyleLoader`, `StorageBufferLoader`,
-  `ScheduleRequestLoader`, `MenuCommandLoader`, `InitLoader`.
-- `src/config/` — `ConfigUtils` (option registration) and `ConfigRepository` (typed GM-storage
-  facade plus context-bound helpers: keybinding matching, class-name maps, item-type lookups).
-- `src/WebFetchUtils.ts` — stateful network layer, constructed once as `Mcmodder.web`.
-- `src/StorageBuffer.ts` — GM key -> Vue `shallowRef` cache with cross-tab sync via
-  `GM_addValueChangeListener`.
-- `src/types/types.d.ts` — global types: `AppStorage`, `Settings`, `Profile`, `Class`, `Item`,
-  table types; `src/types/props.d.ts` / `emits.d.ts` hold component contracts.
-- `src/Values.ts` — constants: hostname, asset URLs, menu commands, defaults.
-- `src/editrule/` — item/class/tab edit rules used by the editor init flow.
 
 ## Versioning and release
 
