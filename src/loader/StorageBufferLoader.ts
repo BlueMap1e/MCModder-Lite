@@ -9,10 +9,6 @@ import { StorageBuffer } from "../StorageBuffer";
  */
 export class StorageBufferLoader {
   static run(buffer: StorageBuffer) {
-    /* if (window.location.href.includes("/admin.mcmod.cn/") && $(".model-backdrop").length && this.configs.get("verifyScreenSplit")) {
-        document.body.classList.remove("mcmodder-screen-split");
-      } */
-
     buffer
       .addCacheableItem("mcmodderSettings")
       .addCacheableItem("scheduleRequestList", () => [])
