@@ -450,6 +450,12 @@ export class StyleLoader {
             basePalette.background,
             backgroundAlpha.value,
           ),
+          // 行悬停高亮档（待审列表 tr:hover 引用）：半档透明度。引用方此前指向从未
+          // 生成过的 --mcmodder-color-background-transparent1，高亮恒空操作（审计 B13）
+          "background-transparent1": Utils.setColorAlpha(
+            basePalette.background,
+            backgroundAlpha.value * 0.5,
+          ),
         },
         [],
       ),
@@ -523,6 +529,12 @@ export class StyleLoader {
             Utils.adjustColorBrightness(nightPalette.background, 1.05),
             nightPalette.background,
             backgroundAlpha.value,
+          ),
+          // 行悬停高亮档：与日间侧同理取半档（引用方此前指向从未生成过的变量，审计 B13）
+          "background-transparent1": StyleLoader.alphaBlendTo(
+            Utils.adjustColorBrightness(nightPalette.background, 1.05),
+            nightPalette.background,
+            backgroundAlpha.value * 0.5,
           ),
           "text-shadow": Utils.setColorAlpha(nightPalette.background, textShadowAlpha.value),
         },

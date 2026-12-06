@@ -76,14 +76,17 @@ html:not(.dark) .mcmodder-format-color {
 .mcmodder-format-underline.mcmodder-format-strikethrough {
   text-decoration: line-through underline;
 }
+/* obfuscated / placeholder 的衬底：原 var(--mcmodder-tca3) 全仓无定义（上游同病遗留，
+   审计 B13），background-color 恒解析为透明空操作——改用调色板中档灰，日夜两态都是
+   中性衬底 */
 .mcmodder-format-obfuscated {
-  background-color: var(--mcmodder-tca3);
+  background-color: var(--mcmodder-color-background-dark2);
 }
 .mcmodder-format-formatter {
   opacity: 0.5;
 }
 .mcmodder-format-placeholder {
-  background-color: var(--mcmodder-tca3);
+  background-color: var(--mcmodder-color-background-dark2);
 }
 :root {
   /* 中文显式回退到无衬线：Firefox/Zen 下 monospace 泛型的 CJK 回退是宋体系
