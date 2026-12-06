@@ -158,9 +158,10 @@ await runScenario("首页", "https://www.mcmod.cn/", {
 });
 
 /* 公共资料页：页头夜间开关挂载，点击后整页进入夜间模式
-   （夜间开关在 `adaptableNightMode` 开启时会隐藏，故显式关掉它） */
+   （种子用现行的三态偏好=日间；旧 adaptableNightMode 布尔只剩迁移源键语义，
+    审计 B14：种已迁移掉的机制靠迁移路径碰巧生效，注释与种子一并纠正） */
 await runScenario("资料页", "https://www.mcmod.cn/item/440.html", {
-  settings: { adaptableNightMode: false },
+  settings: { nightModePreference: 1 },
   after: async (page) => {
     await page.waitForSelector("#mcmodder-night-switch", { timeout: 20000 });
     await page.click("#mcmodder-night-switch");
@@ -173,7 +174,7 @@ await runScenario("资料页", "https://www.mcmod.cn/item/440.html", {
 
 /* 公共模组页：以配置直接进入夜间模式，类目页增强与雷达图重主题化生效 */
 await runScenario("模组类目页", "https://www.mcmod.cn/class/1.html", {
-  settings: { nightMode: true, adaptableNightMode: false },
+  settings: { nightModePreference: 2 },
   after: async (page) => {
     await page.waitForFunction(() => document.documentElement.classList.contains("dark"), null, {
       timeout: 15000,

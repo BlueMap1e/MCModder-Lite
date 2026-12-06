@@ -282,7 +282,6 @@ import { installBbsImageAspectFix } from "./init/BbsImageAspectFix";
           "beforeend",
           `
           <br><a target="_blank" href="https://www.mcmod.cn/login/">登录 (主网址)</a>
-          <br><a target="_blank" href="https://www1.mcmod.cn/login/">登录 (备用网址)</a>
         `,
         );
       }

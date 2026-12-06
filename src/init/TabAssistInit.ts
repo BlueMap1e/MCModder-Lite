@@ -6,7 +6,8 @@ import { Init } from "./Init";
  * 背景：用户填表姿势 = 右手鼠标在记忆栏/搜索结果点选物品落槽，左手键盘录入
  * 数量。原生流程落槽后焦点留在候选格，左手必须先找到滚动线下方的数量框才能
  * 开录。本辅助在落槽发生后把焦点送到对应数量框（.slot-text-N）；聚焦同时触发
- * 站点原生 mouseenter/focus 配对高亮（.active）。开关 tabFillFocusQty（默认开）。
+ * 站点原生 mouseenter/focus 配对高亮（.active）。开关 tabFillFocusQty（默认关，
+ * opt-in——ConfigLoader 未声明 value，面板默认不勾选）。
  *
  * 另含配对高亮拆绑（unswitched）：站点按 slot-text-N 类名 + data-type 成对打
  * .active，产出槽的数量/概率字段捆绑同亮（子字段跟着来源字段一起亮，语义反直觉）
@@ -40,8 +41,10 @@ export class TabAssistInit extends Init {
     this.bindPairingRefine();
     // 多功能 Init 的门控一律逐功能 if——早退 return 会吞掉其后所有无关功能
     //（2026-11-22 实爆：tabFillFocusQty 的早退把其后新增的键盘增强整段饿死）。
-    // 「未落盘 = 默认开」语义：TM 沙箱下新键读不到默认值时别用 !x 误关
-    if (this.configs.getSettings("tabFillFocusQty") !== false) this.bindFillFocus();
+    // 落槽聚焦默认关（opt-in）：ConfigLoader 未声明 value，getSettings 裸读对从未落盘
+    // 的键返回 undefined——旧的「!== false」默认开门禁会把未落盘误判成开（面板显示
+    // 未勾选、特性却在跑，审计 B22），按文档口径（HANDOFF §四.7 opt-in 默认关）改显式开门禁
+    if (this.configs.getSettings("tabFillFocusQty") === true) this.bindFillFocus();
     // 键盘增强默认关：显式 opt-in（=== true），与默认开门禁的「!== false」语义相反
     if (this.configs.getSettings("tabQtyKeyNav") === true) {
       this.bindQtyKeyNav();
