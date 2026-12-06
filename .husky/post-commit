@@ -1,0 +1,11 @@
+# T0-4 后哨：post-commit 不受 --no-verify 影响——扫描全部未推送提交，有脏引用即毒化
+#（毒化后一切提交与推送冻结，直到 gate/resolve.sh 确认干净）。这把「故意双重绕过」
+#（commit --no-verify + push --no-verify）的代价钉死：下一笔正常 commit 就引爆冻结。
+. /d/Project-Files/Web-Front-End/Repos/MCModder/gate/lib.sh
+sh "$GATE_DIR/check.sh" || exit 0
+if t04_scan_unpushed; then
+  printf '%s dirty-unpushed (%s)\n' "$(date +%Y-%m-%dT%H:%M:%S)" "$(git rev-parse --short HEAD 2>/dev/null)" >> "$GATE_DIR/POISON"
+  echo "✖✖ T0-4 后哨：未推送历史存在脏引用（#数字）——闸已毒化，提交与推送全部冻结。" >&2
+  echo "   跑 bash $GATE_DIR/resolve.sh 查看脏源与处置指令。" >&2
+fi
+exit 0

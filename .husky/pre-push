@@ -1,8 +1,13 @@
 npm run verify
 
-# T0-4 闸（2026-12-06 PR #145 案）：待推送提交的 message（含正文）不得含 issue 引用
-# （#数字）——命中即中止推送。上游 issue 一律写「上游 issue N」。
-# 机制依据：GitHub 对 PR 分支每代推送各发一条永久 referenced 事件，force push 不回收。
+# T0-4 闸（2026-12-06 PR #145 案）：完整性 → 毒化态 → 待推送 message（含正文）三连检。
+# 任何一项不过即中止推送；上游 issue 一律写「上游 issue N」。
+. /d/Project-Files/Web-Front-End/Repos/MCModder/gate/lib.sh
+sh "$GATE_DIR/check.sh" || exit 1
+if t04_is_poisoned; then
+  echo "✖✖ T0-4 闸毒化中：推送冻结。跑 bash $GATE_DIR/resolve.sh 解除。" >&2
+  exit 1
+fi
 zero=0000000000000000000000000000000000000000
 while read local_ref local_sha remote_ref remote_sha; do
   [ "$local_sha" = "$zero" ] && continue
@@ -12,7 +17,6 @@ while read local_ref local_sha remote_ref remote_sha; do
     range=$(git log --format=%B "$remote_sha..$local_sha" 2>/dev/null)
   fi
   if printf '%s\n' "$range" | grep -Eq '#[0-9]'; then
-    echo "" >&2
     echo "✖✖ T0-4 拦截：待推送提交的 message 含 issue 引用（#数字）——推送已中止。" >&2
     echo "   上游 issue 写「上游 issue N」；自查：git log --format=%B --not --remotes | grep -nE '#[0-9]'" >&2
     exit 1

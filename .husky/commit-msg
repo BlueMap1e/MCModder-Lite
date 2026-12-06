@@ -1,0 +1,13 @@
+# T0-4 闸：提交信息（git 清理会剥掉的注释行除外）不得含 issue 引用（#数字）。
+# 上游 issue 一律写「上游 issue N」。
+. /d/Project-Files/Web-Front-End/Repos/MCModder/gate/lib.sh
+sh "$GATE_DIR/check.sh" || exit 1
+if t04_is_poisoned; then
+  echo "✖✖ T0-4 闸毒化中：提交冻结。跑 bash $GATE_DIR/resolve.sh 解除（脚本会给出脏源与处置指令）。" >&2
+  exit 1
+fi
+if [ -f "$1" ] && t04_scan_file "$1"; then
+  echo "✖✖ T0-4 拦截：提交信息含 issue 引用（#数字）。上游 issue 写「上游 issue N」。" >&2
+  exit 1
+fi
+exit 0
