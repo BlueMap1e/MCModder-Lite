@@ -893,6 +893,16 @@ function saveAll() {
   unsaved.value = false;
 }
 
+/** 本次未保存改动的单元格计数（各行 edited 映射累加；saveAll 后归零）。
+ * 供宿主反馈「改动 X 格」——行删除 / 插入类结构改动不计入，由宿主用行数表述。 */
+function getEditedCellCount() {
+  let count = 0;
+  currentData.value.forEach((data) => {
+    if (data.edited) count += Object.keys(data.edited).length;
+  });
+  return count;
+}
+
 /**
  * 设置单行选中态（并维护 `selectedRowCount` 计数）。直接改 `content` 的浅层包装对象，
  * 随后 `triggerRef` 强制视图更新（因 `currentData` 是 shallowRef）。
@@ -1210,6 +1220,7 @@ defineExpose({
   getEditorRowData,
   getSelection,
   saveAll,
+  getEditedCellCount,
   loadingProgress,
   unsaved,
   root: root.value!,

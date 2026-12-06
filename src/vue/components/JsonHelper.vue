@@ -172,7 +172,9 @@
           >数据仅存浏览器本地（存储可在设置面板切换），不向站点发送</span
         >
       </div>
-      <div v-if="statusText" class="mcmodder-jf-status" :class="{ danger: statusIsError }">
+      <!-- 状态行常驻固定槽（2026-12-06 核验）：v-if 按需出现会让整个面板重排抖动；
+           空文本占位同高，文本就地替换 -->
+      <div class="mcmodder-jf-status" :class="{ danger: statusIsError }">
         {{ statusText }}
       </div>
       <div v-if="crawlRunning || crawlLogOpen" class="mcmodder-jf-logpanel">
@@ -777,10 +779,13 @@ async function onSave() {
     return;
   }
   try {
+    // 改动格数在 saveAll 前读（saveAll 会清空 edited 映射）；行删除/插入类结构改动
+    // 不计入格数，行数以「全表」标注避免被误读为改动数（2026-12-06 核验）
+    const changed = table.value!.getEditedCellCount();
     table.value!.saveAll();
     const rows = table.value!.getAllData();
     await repo.write(name, rows);
-    setStatus(`已保存 ${name}（${rows.length} 行）。`);
+    setStatus(`已保存 ${name}：改动 ${changed} 格 / 全表 ${rows.length} 行。`);
   } catch (error) {
     console.error("[JSON导入辅助] 保存失败：", error);
     setStatus(`保存 ${name} 失败：${String(error)}。详情见控制台。`, true);
@@ -1731,6 +1736,9 @@ html.mcmodder-json-page footer {
   margin-bottom: 12px;
 }
 .mcmodder-jf-status {
+  /* 常驻固定槽：min-height 锁住单行文本高度，空态与有话可说时几何一致（消 CLS） */
+  min-height: 18px;
+  line-height: 18px;
   padding: 4px 8px;
   margin: 4px 0;
   font-size: 13px;
