@@ -238,10 +238,26 @@ export class ScheduleRequestUtils {
         e.time <= now &&
         (e.userID === undefined || e.userID <= 0 || e.userID === this.parent.currentUID),
     );
-    const idList = todoList.map((e) => e.id);
+    // 到点但不属于当前登录用户的待办（登出后 currentUID = 0 的情形同样命中）：
+    // 既不能执行，也**不能无限留着**——留着会让 scheduleNext 永远按「已到点」把延迟
+    // 夹到 0，setTimeout(0) 逐次空转打满 GM 读（审计 F1，登出/换账号即触发）。
+    // 到期即清；属主下次登录时 init() 会重新排期，对用户行为等价。
+    const staleIdList = scheduleRequestList
+      .filter(
+        (e) =>
+          e.time <= now &&
+          e.userID !== undefined &&
+          e.userID > 0 &&
+          e.userID !== this.parent.currentUID,
+      )
+      .map((e) => e.id);
+    const idList = [...todoList.map((e) => e.id), ...staleIdList];
     if (todoList.length) {
       todoList.sort((a, b) => a.priority - b.priority);
       todoList.forEach((e) => this.run(e.todo));
+    }
+    if (idList.length) {
+      // run() 内部可能已排好下一轮（重新读取再过滤，见 @warning）；他账号到期待办一并清掉
       scheduleRequestList = this.get().filter((e) => !idList.includes(e.id));
       this.set(scheduleRequestList);
     }
