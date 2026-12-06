@@ -41,15 +41,21 @@ export class VerifyHistoryInit extends Init {
             }
             // 不依赖油猴的 responseXML（不同实现/版本对 HTML 响应是否填充行为不一），
             // 统一用 responseText 自行解析，确定性执行。搬运的行是远程页面片段（含
-            // 提交者可控的附言文本），逐行过 DOMPurify 白名单再进本文档
+            // 提交者可控的附言文本），整批过 DOMPurify 白名单再进本文档。注意行是
+            // <tr>：裸 <tr>/<td> 片段会在 DOMPurify 的正文语境解析中被 HTML 解析器
+            // 直接丢弃（白名单无辜，2026-12-07 真机崩溃 + 探针实证），必须整批包进
+            // <table><tbody> 语境清洗；行集合经一次 fragment 插入落位，不做逐行搬运
             const d = $(new DOMParser().parseFromString(resp.responseText, "text/html"));
-            d.find(".verify-list-list-table tbody")
+            const rowsHtml = d
+              .find(".verify-list-list-table tbody")
               .children()
-              .each((_, tr) => {
-                $(sanitizeHTML((tr as HTMLElement).outerHTML)).appendTo(
-                  ".verify-list-list-table tbody",
-                );
-              });
+              .toArray()
+              .map((tr) => tr.outerHTML)
+              .join("");
+            $(sanitizeHTML(`<table><tbody>${rowsHtml}</tbody></table>`))
+              .find("tbody")
+              .children()
+              .appendTo(".verify-list-list-table tbody");
             Utils.commonMsg(`成功加载第 ${id} / ${maxPage} 页~`);
             if (id < maxPage && !this.stopExpand) setTimeout(() => getHistoryPage(++id), 1e3);
             else new VerifyPageInit(this.parent).run();
