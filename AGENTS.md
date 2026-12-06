@@ -316,7 +316,8 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   Dexie/IndexedDB, switched by `itemRepository` under 数据存储); feeds AutoLink local search.
 - **Self-contained feature modules** -> own `src/<name>/` with its own storage, decision logic
   and test surface (`scripts/logic-tests/<name>.ts` via the GM memory stub, or a plain-node
-  `__logic-test.cjs`; `src/background/` is the exemplar). Host-DOM rewriting breaks that
+  `.cjs` sibling there — `background-rotation.cjs` is the plain-node example; `src/` itself
+  stays test-free). Host-DOM rewriting breaks that
   contract (TabEditInit, PROJECT-HISTORY 2026-11-21); cross-domain data goes through GM storage
   (IndexedDB is origin-isolated).
 - **Vue components** -> not an SPA: mount ad hoc into host DOM with

@@ -2,7 +2,7 @@
  * 逻辑回归测试：把 BackgroundPool 的五种轮换模式抽出来跑，验证行为符合预期。
  *
  * 不依赖浏览器：GM_getValue / GM_setValue 用内存 Map 模拟。
- * 运行：node src/background/__logic-test.cjs
+ * 运行：node scripts/logic-tests/background-rotation.cjs
  */
 const assert = require("node:assert");
 
