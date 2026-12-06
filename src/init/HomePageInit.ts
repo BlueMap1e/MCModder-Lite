@@ -100,6 +100,24 @@ export class HomePageInit extends Init {
       if (page >= maxPage) page = 0;
       this.renderRecentlyVisitedMods(contentNode, recentlyVisitedMods, page);
     });
+
+    // 自动聚焦（2026-12-07 用户裁定，三护栏）：开关开启且记录非空时，主页加载即停在
+    // 「最近浏览」标签。① 继承 rememberVisitedMods 单一开关——本函数仅在开关下被调用，
+    // 刻意不另设设置项；② 空列表不聚焦——上方 maxPage === 0 已早退，走不到这里；
+    // ③ 跳过点击动画路径——直接落位（无 250ms 延迟/fadeIn/hover 滑动动画），
+    // 上方点击路径保持原样不动。
+    const activeClass = v4 ? "active" : "on";
+    textContainer.find("li").removeClass(activeClass);
+    titleNode.addClass(activeClass);
+    contentContainer.children(".recent-list, .blcok_frame").hide();
+    buttonContainer.children("a").hide();
+    if (maxPage > 1) {
+      moreNode.show();
+    }
+    this.renderRecentlyVisitedMods(contentNode, recentlyVisitedMods, 0);
+    loaded = true;
+    contentNode.show();
+    hoverNode.stop().css({ left: 222 }); // 与点击动画同终点：0 -> 73 -> 148 -> 222
   }
 
   private renderRecentlyVisitedMods(content: JQuery, list: RecentlyVisited[], page: number) {
