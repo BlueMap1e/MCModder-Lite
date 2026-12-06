@@ -77,8 +77,15 @@ private `BlueMap1e/MCModder-Notes` repo, commit + push after substantive edits).
    user's explicit instruction. One topic per branch, only where the upstream counterpart
    is structurally identical — never a Lite-only feature, a module removal, or a
    branding/doc change.
-4. **No cross-repo issue references** in commit messages (`owner/repo#N`): GitHub's push
-   scan posts a permanent `referenced` event that survives force push. Write 「上游 issue N」.
+4. **No issue references (`#N`) anywhere in a commit message — subject AND body both
+   count** (owner/repo#N or a bare `#N`, which in a PR branch resolves against the base
+   repo). GitHub posts a permanent `referenced` event per pushed generation; force push
+   does not retract it, and every re-push generation posts a fresh one (2026-12-06
+   incident: two permanent entries on upstream #144 from 「issue #144 报告的形态」 in a
+   commit **body** — a clean subject is not compliance). Write 「上游 issue N」 in prose.
+   Before any upstream-facing push: `git log --format=%B <commits> | grep -E '#[0-9]'`
+   must be empty. Never re-amend to "clean" an already-pushed reference — that pushes
+   another generation and adds another permanent entry.
 5. **Never read or write `_uuid`**; multi-account stays out (the browser's job).
 6. **No `@require`, no runtime remote loads** — everything bundles at build time
    (`package.json` + `import`).
