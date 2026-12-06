@@ -42,7 +42,7 @@
             :data-key="key"
             :class="{
               'mcmodder-table-pointerover-td': key === hoveringKey,
-              'mcmodder-table-unsaved-td': currentData[index].edited?.[key],
+              'mcmodder-table-unsaved-td': currentData[index].edited?.[key] != null,
             }"
             @pointerenter="unitOnPointerenter(index, key)"
             @pointerleave="unitOnPointerleave(index, key)"
@@ -770,20 +770,36 @@ function deleteMultipleRow(selection: TableRowSelection) {
 }
 
 /**
+ * 编辑值的相等判定：保留旧的宽松相等语义（字符串原值与数字输入互认，`"3" == 3` 视为
+ * 未改），但排除 `""` / `0` / `false` 之间的跨类型强制相等（`0 == ""`、`false == ""`、
+ * `0 == false` 在宽松比较下全为 true）——否则「清空」「改成 0」会被误判成「改回原值」，
+ * 改动在记录端就被丢掉（审计 F5 同链）。`null`/`undefined` 原值与 `""` 仍视为未改
+ * （维持旧 `|| ""` 归一语义）。
+ */
+function editValueEqual(original: unknown, newValue: unknown) {
+  if (original === newValue) return true;
+  if ((original === undefined || original === null) && newValue === "") return true;
+  const falsyCoercion = (v: unknown) => v === "" || v === 0 || v === false;
+  if (falsyCoercion(original) && falsyCoercion(newValue)) return false;
+  return original == newValue;
+}
+
+/**
  * 编辑单元格（`EditCommand` 的唯一写入面，自身直接可逆）：
- * 改动不为 undefined 且与原值不同时写入行 `edited`；改回原值时清除该字段的未保存标记。
- * 不落 `content`，待 `saveAll` 才真正提交。
+ * 改动与原值不相等（见 {@link editValueEqual}）时写入行 `edited`；改回原值时清除该字段
+ * 的未保存标记。不落 `content`，待 `saveAll` 才真正提交。
  */
 function editData(index: number, key: keyof T, newValue: unknown) {
   let data = currentData.value[index] || "";
-  let original = data.content[key] || "";
-  if (original != newValue) {
+  let original = data.content[key];
+  if (!editValueEqual(original, newValue)) {
     if (!data.edited) data.edited = {};
     (data.edited as Partial<Record<keyof T, unknown>>)[key] = newValue;
     triggerRef(currentData);
     unsaved.value = true;
   } else {
-    if (data.edited && data.edited[key]) {
+    // 改回原值：按键存在性清标记，不用真值——改成 "" / 0 / false 后改回，标记也得删得掉
+    if (data.edited && key in data.edited) {
       delete data.edited[key];
       triggerRef(currentData);
     }
@@ -861,14 +877,14 @@ function insertMultipleRowWithDataMap(dataMap: TableDataMap<T>) {
   unsaved.value = true;
 }
 
-/** 保存全部未存编辑：把每行 `edited` 里改动过的字段写回 `content` 并清空 `edited`，复位 `unsaved` */
+/** 保存全部未存编辑：把每行 `edited` 里的字段写回 `content` 并清空 `edited`，复位 `unsaved`。
+ * 字段进了 `edited` 即改动，写入不再做真值过滤——空串 / 0 / false 的改动曾在这里被
+ * 静默丢弃（审计 F5）。 */
 function saveAll() {
   currentData.value.forEach((data) => {
     if (!data.edited) return;
     (Object.keys(data.edited) as (keyof T)[]).forEach((key) => {
-      if (data.edited && data.edited[key]) {
-        data.content[key] = data.edited[key];
-      }
+      data.content[key] = data.edited![key] as T[keyof T];
     });
     delete data.edited;
   });
