@@ -1188,13 +1188,11 @@ body .edui-default .edui-toolbar .edui-for-mcmodderupload.mcmodder-edui-uploadin
   display: inline-block;
 }
 .verify-list-list td p {
+  /* 渐进披露（2026-12-07 用户裁定单行贴原生）：保留站点单行钳制形态（nowrap +
+     20px 高度盖 + 省略号，verify.frame.css），只解除 220px 宽度上限——截断发生在
+     固定布局的状态列宽（约 46% ≈ 540px）处，预览比原生多约一倍半；截断部分由
+     追加行补绑的 hover 全文提示接住。此前折行形态（0b1fb21）已按裁定撤回 */
   max-width: unset;
-  /* 站点钳制形态 = 单行 220px + nowrap + 20px 高度盖（verify.frame.css）。只解除
-     宽度会把 nowrap 和高度盖留给整张表——2026-12-07 真机 3484px 失控列即此叠加。
-     折行可读形态须同时放掉单行与高度盖，配合下方固定布局的声明列宽 */
-  white-space: normal;
-  max-height: none;
-  overflow: visible;
 }
 /* 待审列表展开（autoExpandPage）：auto 布局在数百页追加规模下每秒全表重测、列宽
    随最长附言反复重分配（真机「整表重构感」抖动）。固定布局 + 声明列宽使列宽恒定、
