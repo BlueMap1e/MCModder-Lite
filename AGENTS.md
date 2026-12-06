@@ -106,7 +106,7 @@ npm run format   # prettier --write src
 npm run verify   # lint + lint:config + format:check + cycle gate (the static local gate)
 npm run check    # full gate: verify + build + public smoke + security smoke (read-only, ~2 min)
 npm run test:logic  # logic tests for pure-decision modules (plain node via tsx, no site)
-npm run check:docs  # doc fact check: version triple, doc paths/hashes, HANDOFF probe list vs e2e (read-only; warnings don't fail)
+npm run check:docs  # doc fact check: version triple, doc paths/hashes, HANDOFF+KB probe list vs e2e (read-only; warnings don't fail)
 npm run smoke:public    # public-page smoke only (Chromium + GM shim, no login)
 npm run smoke:security  # XSS regression only (payload injected as page text before the script)
 GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
@@ -120,8 +120,8 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   live there, NOT in `src/`: `src/` stays browser-pure (no module-scope
   `window`/`document`, no unguarded `import.meta.glob`).
 - Manual-only checks: the user release procedure is `docs/release-checklist.md`; the
-  agent-side manual surfaces (editor dialogs, night mode, BBS) are listed in `HANDOFF.md`
-  §五. The logged-in E2E harness is **not** committed (lives outside the repo) and its GM
+  agent-side manual surfaces (editor dialogs, night mode, BBS) are listed in the Notes
+  repo's `KB.md` §三. The logged-in E2E harness is **not** committed (lives outside the repo) and its GM
   shim is not Tampermonkey's sandbox (no Xray, no HttpOnly cookies, no `@connect`
   enforcement, no cross-tab sync) — changes on those faces passing the harness prove
   nothing; verify dist metadata or a real browser.
@@ -284,8 +284,9 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   not swal's buttons, `<hr>`, or the site's `.title` class (their spacing reads as random).
   Avoid `footer`/`header`/`nav` in injected UI: the host CSS claims them. swal auto-focuses its
   only button, so a two-entry dialog must not rely on Enter.
-- Conventions live here (rules) and in HANDOFF.md (environment facts) — a rule recorded
-  anywhere else is a rule nobody can find.
+- Conventions live here (rules); live state in the Notes repo's `HANDOFF.md`; stable
+  knowledge (environment / verification / site anatomy / methods) in the Notes repo's
+  `KB.md` — a rule recorded anywhere else is a rule nobody can find.
 
 ## Where to change what
 

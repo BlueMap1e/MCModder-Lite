@@ -31,7 +31,7 @@ const e2eRoot =
   process.env.MCMODDER_E2E ?? "E:/Dev/DSH-Workspace/projects/mcmodder-e2e";
 const upstreamRoot = join(docsRoot, "Mcmodder");
 
-const LIVE_DOCS = ["HANDOFF.md", "TODO.md"];
+const LIVE_DOCS = ["HANDOFF.md", "TODO.md", "KB.md"];
 const HISTORY_DOC = "PROJECT-HISTORY.md";
 
 let passed = 0;
@@ -185,9 +185,9 @@ if (hasDocs) {
   }
 }
 
-// ---- 5. HANDOFF 探针清单 ↔ e2e 磁盘 -------------------------------------
+// ---- 5. HANDOFF+KB 探针清单 ↔ e2e 磁盘（2026-12-07 起在册清单拆 KB.md，双源合并）-----
 if (hasDocs && existsSync(e2eRoot)) {
-  const handoff = read(join(docsRoot, "HANDOFF.md"));
+  const handoff = read(join(docsRoot, "HANDOFF.md")) + (existsSync(join(docsRoot, "KB.md")) ? read(join(docsRoot, "KB.md")) : "");
   const names = new Set();
   for (const m of handoff.matchAll(/`([A-Za-z0-9_.\-/]+\.(?:mjs|cjs))`/g)) {
     // 仓库内路径（src/… / scripts/…）由第 3 项检查，不按 e2e 探针找
