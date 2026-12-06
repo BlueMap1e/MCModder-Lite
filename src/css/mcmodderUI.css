@@ -406,7 +406,6 @@ body .header-layer {
 }
 .tooltip-inner,
 body .edui-default .edui-bubble .edui-popup-content {
-  max-width: unset;
   border-radius: 1rem;
   padding: 1em 2em;
   animation:
@@ -416,6 +415,17 @@ body .edui-default .edui-bubble .edui-popup-content {
   position: relative;
   box-shadow: 0 0 10px var(--mcmodder-color-box-shadow);
   background-color: var(--mcmodder-color-background);
+}
+body .edui-default .edui-bubble .edui-popup-content {
+  max-width: unset;
+}
+/* 长提示中间态：bootstrap 原生 200px 窄栏（长文坠成高柱）与无界宽度（长文摊成
+   全屏横条，2026-12-07 verify 附言提示实证）两端都不可读；有界宽度 + 左对齐折行
+   是可读形态。.tooltip-inner 是全站通用类，宽度即页面密度乘子，动它前已核对过
+   verify 附言/时间戳提示的真实形态 */
+.tooltip-inner {
+  max-width: min(520px, 90vw);
+  text-align: left;
 }
 .swiper-wrapper.page-ul {
   position: relative;
