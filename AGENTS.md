@@ -85,7 +85,13 @@ private `BlueMap1e/MCModder-Notes` repo, commit + push after substantive edits).
    commit **body** — a clean subject is not compliance). Write 「上游 issue N」 in prose.
    Before any upstream-facing push: `git log --format=%B <commits> | grep -E '#[0-9]'`
    must be empty. Never re-amend to "clean" an already-pushed reference — that pushes
-   another generation and adds another permanent entry.
+   another generation and adds another permanent entry. Upstream-facing pushes go ONLY
+   from the clones that carry the pre-push T0-4 gate (currently the `Mcmodder` reference
+   clone's hook and this repo's husky pre-push); a bare clone has no tripwire. A
+   server-side commit-message ruleset was probed on 2026-12-06 and is unavailable on a
+   free-plan fork (all pattern rules 422 "Invalid rule" while non-pattern rules create
+   fine) — the exact ready-made JSON is archived in PROJECT-HISTORY for the day a paid
+   plan exists.
 5. **Never read or write `_uuid`**; multi-account stays out (the browser's job).
 6. **No `@require`, no runtime remote loads** — everything bundles at build time
    (`package.json` + `import`).
