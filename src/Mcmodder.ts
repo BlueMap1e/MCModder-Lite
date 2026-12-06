@@ -1108,16 +1108,17 @@ export class Mcmodder {
       );
 
     // 单个 Init 的异常只记日志不中断循环：document-start 时页面 DOM 残缺，
-    // 任何 init 都可能踩到未就绪的结构，不能让一个 init 带死其余全部功能
-    this.initList
-      .filter((init) => init.canRun())
-      .forEach((init) => {
-        try {
-          init.run();
-        } catch (e) {
-          console.error(`[MCModder-Lite] ${init.constructor.name}.run() 异常：`, e);
-        }
-      });
+    // 任何 init 都可能踩到未就绪的结构，不能让一个 init 带死其余全部功能。
+    // canRun() 一并收进 try（审计 B22：canRun 在分发器 try 之外求值，任何一个实现的
+    // 异常会连 main() 其后逻辑一起中断——今天没有会抛的实现，属结构性加固）
+    this.initList.forEach((init) => {
+      try {
+        if (!init.canRun()) return;
+        init.run();
+      } catch (e) {
+        console.error(`[MCModder-Lite] ${init.constructor.name} 异常：`, e);
+      }
+    });
 
     const areaLeft = $(".left");
     const areaRight = $(".class-info-right");
