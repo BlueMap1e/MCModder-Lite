@@ -56,6 +56,12 @@ export class VerifyHistoryInit extends Init {
               .find("tbody")
               .children()
               .appendTo(".verify-list-list-table tbody");
+            // 元数据行模式：追加行逐批同款变换（原生行由页面加载时的 runMetaLine 变换，
+            // 见 run() 展开分支）；tooltip 补绑在变换之后，移动过的节点照常被选中
+            if (this.configs.getSettings("verifyMetaLine"))
+              inserted
+                .get()
+                .forEach((tr) => VerifyPageInit.transformMetaLineRow(tr as HTMLElement));
             // 追加行到场时站点的 tooltip 初始化早已跑过（main.js 一次性选中既有元素，
             // 无事件委托），按站点同款参数补绑——否则附言/时间戳的全文 hover 渠道在
             // 追加行上是死的
@@ -75,6 +81,9 @@ export class VerifyHistoryInit extends Init {
       });
       getHistoryPage(2);
       $(".pagination").remove();
+      // 元数据行模式：原生行随页面加载即变换，不等展开结束（run() 会在展开完成后
+      // 再次进入 meta-line 分支，逐行幂等只补漏）
+      if (this.configs.getSettings("verifyMetaLine")) new VerifyPageInit(this.parent).runMetaLine();
     } else {
       new VerifyPageInit(this.parent).run();
     }

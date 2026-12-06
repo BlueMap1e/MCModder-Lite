@@ -232,6 +232,7 @@ interface Settings {
   compactedChild: boolean;
   // compactedTablist: boolean,
   compactedVerifylist: boolean;
+  verifyMetaLine: boolean;
   advancedRanklist: boolean;
   advancedOredictPage: boolean;
   rememberVisitedMods: boolean;

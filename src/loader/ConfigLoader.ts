@@ -315,6 +315,14 @@ export const settings = [
             type: "checkbox",
           },
           {
+            id: "verifyMetaLine",
+            title: "审核状态元数据行",
+            description:
+              "把待审列表审核状态列重排成图标状态加横排元数据行，提高信息密度（与紧凑化待审列表互斥，开启时以本项为准）。",
+            type: "checkbox",
+            value: false,
+          },
+          {
             id: "advancedRanklist",
             title: "贡献榜重排版",
             description: "把贡献榜重排成卡片布局，字数/次数显示与占比可视化。",

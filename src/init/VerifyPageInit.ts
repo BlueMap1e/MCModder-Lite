@@ -25,6 +25,12 @@ export class VerifyPageInit extends Init {
 
     if ($("p.empty").length) return;
 
+    // 审核状态元数据行：与紧凑化互斥（同为单元格重排，双开互相打架），开启时以本项为准
+    if (this.configs.getSettings("verifyMetaLine")) {
+      this.runMetaLine();
+      return;
+    }
+
     // 紧凑式待审列表
     if (this.configs.getSettings("compactedVerifylist")) {
       // 列结构重构必须先于样式注入：历史上样式先行 + 重构失败（或站点 swiper
@@ -327,5 +333,78 @@ export class VerifyPageInit extends Init {
 
     // 更新工具提示
     this.parent.updateItemTooltip();
+  }
+
+  /**
+   * 审核状态元数据行（verifyMetaLine，opt-in）：状态纯化为「fa 图标 + 彩色词」，
+   * 审核人/最后审核/退回次数横排进元数据行（退回次数剥标签降为弱化尾段），
+   * 附言保持独行截断——布局骨架（皮肤层固定布局）不动，只重排单元格内部。
+   *
+   * 样式与标记类只落一次（幂等），行变换逐行幂等：展开结束后的二次 run() 只补漏，
+   * 不重复注入。轮询/空态/超时语义与紧凑化同款（站点 JS 异步渲染，行未出现时
+   * 重构会全部空转）。
+   */
+  runMetaLine() {
+    if (!document.documentElement.classList.contains("mcmodder-verify-meta-line")) {
+      document.documentElement.classList.add("mcmodder-verify-meta-line");
+      Utils.addStyle(
+        ".mcmodder-verify-meta-line .verify-list-list td .mcmodder-meta-line { display: flex; align-items: baseline; column-gap: 12px; row-gap: 3px; flex-wrap: wrap; margin: 2px 0; } " +
+          ".mcmodder-verify-meta-line .verify-list-list td .mcmodder-meta-line p { margin: 0; } " +
+          ".mcmodder-verify-meta-line .verify-list-list td .mcmodder-meta-line p + p::before { content: '· '; color: var(--mcmodder-color-background-dark3); } " +
+          ".mcmodder-verify-meta-line .verify-list-list td .mcmodder-meta-line p.mcmodder-returns-seg { font-size: 12px; }",
+      );
+    }
+    const poll = (left = 20) => {
+      const rows = document.querySelectorAll(".verify-list-list-table tbody tr");
+      if (rows.length) {
+        rows.forEach((tr) => VerifyPageInit.transformMetaLineRow(tr as HTMLElement));
+        return;
+      }
+      if ($("p.empty").length) return; // 无待审项：站点渲染空态而非表格
+      if (left <= 0) {
+        console.error(
+          "[MCModder-Lite] 待审列表迟迟未渲染，元数据行模式已放弃（站点原生表格不受影响）",
+        );
+        return;
+      }
+      setTimeout(() => poll(left - 1), 300);
+    };
+    poll();
+  }
+
+  /** 单行变换；幂等（已变换行跳过）。供页面加载全量变换与展开追加行逐批复用。 */
+  static transformMetaLineRow(tr: HTMLElement) {
+    const td = tr.querySelector("td:last-child");
+    if (!td || td.querySelector(".mcmodder-meta-line")) return;
+    const ps = [...td.querySelectorAll<HTMLParagraphElement>(":scope > p")];
+    if (!ps.length) return;
+    const find = (pre: string) => ps.find((p) => (p.textContent || "").startsWith(pre));
+    const status = ps.find(
+      (p) => !/^(退回次数|当前附言|审核人|最后审核)/.test((p.textContent || "").trim()),
+    );
+    if (!status) return;
+    // 状态纯化：站点 fa 词表（紧凑化同款），常量串注入不触碰远端内容
+    const t = (status.textContent || "").trim();
+    const icon = t.includes("通过")
+      ? "fa-check"
+      : t.includes("退回")
+        ? "fa-close"
+        : t.includes("待审")
+          ? "fa-spinner fa-pulse"
+          : t.includes("撤回")
+            ? "fa-mail-reply"
+            : "";
+    if (icon) status.insertAdjacentHTML("afterbegin", `<i class="fa ${icon}"></i> `);
+    const back = find("退回次数");
+    if (back) {
+      const n = (back.textContent.match(/\d+/) || [""])[0];
+      back.textContent = `退回${n}次`; // 剥「退回次数: 」标签，降为弱化尾段
+      back.classList.add("mcmodder-returns-seg");
+    }
+    const meta = document.createElement("div");
+    meta.className = "mcmodder-meta-line";
+    for (const seg of [status, find("审核人"), find("最后审核"), back])
+      if (seg) meta.appendChild(seg);
+    td.prepend(meta);
   }
 }
