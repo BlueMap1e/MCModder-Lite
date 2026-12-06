@@ -349,16 +349,26 @@ export class VerifyPageInit extends Init {
       document.documentElement.classList.add("mcmodder-verify-meta-line");
       // 退回次数段不缩小字号：12px 弱化段与 14px 邻段基线对齐后呈现 2px 盒顶差 +
       // ::before 分隔点随段字号缩水（用户实机观感「没对齐」，双引擎度量实证基线
-      // 本对齐、效应来自 CJK 无升降部的尺寸台阶）——弱化语义由最末位 + 灰色承担
+      // 本对齐、效应来自 CJK 无升降部的尺寸台阶）——弱化语义由最末位 + 灰色承担。
+      // 列宽覆盖（操作 32→35 / 时间 10→7）只属于本形态：7% 窄列的前提是表头缩为
+      // 四字「最后审核」（改名见 poll），默认形态六字表头在 7% 列会折行，故不可
+      // 上移到皮肤层。宽度给操作列 = 直接买行高（多数行唯一能撑高单元格的就是
+      // 操作列换行），给状态列只买到附言截断点后移
       Utils.addStyle(
         ".mcmodder-verify-meta-line .verify-list-list td .mcmodder-meta-line { display: flex; align-items: baseline; column-gap: 12px; row-gap: 3px; flex-wrap: wrap; margin: 2px 0; } " +
           ".mcmodder-verify-meta-line .verify-list-list td .mcmodder-meta-line p { margin: 0; } " +
-          ".mcmodder-verify-meta-line .verify-list-list td .mcmodder-meta-line p + p::before { content: '· '; color: var(--mcmodder-color-background-dark3); }",
+          ".mcmodder-verify-meta-line .verify-list-list td .mcmodder-meta-line p + p::before { content: '· '; color: var(--mcmodder-color-background-dark3); } " +
+          ".mcmodder-verify-meta-line .verify-list-list-table:not(:has(thead th:nth-child(5))) thead th:nth-child(2) { width: 35%; } " +
+          ".mcmodder-verify-meta-line .verify-list-list-table:not(:has(thead th:nth-child(5))) thead th:nth-child(3) { width: 7%; }",
       );
     }
     const poll = (left = 20) => {
       const rows = document.querySelectorAll(".verify-list-list-table tbody tr");
       if (rows.length) {
+        // 表头缩名（紧凑化同款先例）：四字才装得下本形态的 7% 窄列；文本守卫天然幂等
+        const timeHeader = document.querySelector(".verify-list-list-table thead th:nth-child(3)");
+        if (timeHeader && timeHeader.textContent?.includes("最后审核时间"))
+          timeHeader.textContent = "最后审核";
         rows.forEach((tr) => VerifyPageInit.transformMetaLineRow(tr as HTMLElement));
         return;
       }
