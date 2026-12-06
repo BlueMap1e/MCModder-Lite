@@ -23,20 +23,17 @@ keep code identifiers and paths verbatim.
   the defaults below exist to prevent _released_ damage, not to slow down drafts.
 - **Do not expand scope.** Do what the user named, nothing more. Every delivery classifies its
   changes into 「你要求的 / 规格里我替你定的 / 我顺手加的」; the third category is not done
-  without asking first (2026-12-02: an unrequested `object-fit: cover` on thumbnails and an
-  unrequested auto-select after list edits both shipped inside "fix" rounds and were reverted).
+  without asking first (先例 = PROJECT-HISTORY 2026-12-02「两次未授权改动与回退」).
   A specification the user approved covers what it says — not "obvious improvements" around it.
 - **Never claim an action without doing and verifying it.** "Rewrote the document" means the
   file's mtime/lines changed and you can show it; "fixed and verified" means a command or probe
-  output exists in that turn (2026-12-02: two false "已重写" claims, user had to catch them).
-- **Outward submission, wiki forms / 词条提交** (2026-12-02 ruling, replaces the
-  2026-11-30 blanket ban): allowed with a short, readable summary — what changed in one
+  output exists in that turn (先例 = PROJECT-HISTORY 2026-12-02「两次未授权改动与回退」).
+- **Outward submission, wiki forms / 词条提交** (2026-12-02 裁定): allowed with a short, readable summary — what changed in one
   or two plain sentences, no boilerplate, no process narrative. 「看不懂（细节）」「你定」
   or an explicit go-ahead counts as authorization; when the submission is uncertain or
   risky (irreversible, involves other people, wide public visibility) hold it and say
   why. Probes still fill only, never submit.
-- **Upstream PRs / issues are never auto-submitted** (2026-12-06 ruling, after PR #145;
-  tightens the 2026-12-02 ruling and restates T0-3): the agent may prepare a fix branch,
+- **Upstream PRs / issues are never auto-submitted** (2026-12-06 裁定): the agent may prepare a fix branch,
   the diff, and a draft title/body — then MUST stop and present all three, plus what was
   and was not verified (harness ≠ 真机), for review. Push, PR, issue and comment happen
   only on the user's explicit per-action go-ahead; 「帮他们修了」「顺手修」 authorize the
@@ -47,7 +44,7 @@ keep code identifiers and paths verbatim.
   and is passive: report when encountered or asked, zero proactive polling. The logged-in `gh` CLI is the user's identity: every act
   through it on upstream-facing repos (fork pushes included) is an outward act. This
   gate outranks the 「timidity is a failure mode」 speed default. The principle
-  underneath (user's framing, 2026-12-06): technical tinkering is cheap — the user's
+  underneath (user's framing): technical tinkering is cheap — the user's
   own repos are free-tinker zones; what stays rare is anything that puts the user in
   front of other people to explain or take responsibility for agent work. When in
   doubt whether an act belongs to that class, treat it as belonging.
@@ -56,11 +53,11 @@ keep code identifiers and paths verbatim.
 A trimmed hard fork of [Mcmodder](https://github.com/Charcoal-Black/Mcmodder) (AGPL-3.0).
 Removed modules (attitudes/Supabase, GIF editor, ECharts dashboards, achievements, GTCEu,
 structure editor, entertainment extras) stay removed unless the user explicitly asks.
-**JSON 导入辅助 / 请求队列族是例外**：它们在 2026-11-28 ~ 12-02 被重做并从零重建（见
-HANDOFF §二 与 `..\archive\JSON-GUI-SPEC.md`），不是死代码，别按旧清单删掉。
+**JSON 导入辅助 / 请求队列族是例外**：2026-11-28 ~ 12-02 重做从零重建（工作知识 =
+`..\KB.md` §四；规格 = `..\archive\JSON-GUI-SPEC.md`），不是死代码，别按旧清单删掉。
 Campaign histories, closed campaigns and post-mortems live in `..\PROJECT-HISTORY.md`
-(next to HANDOFF.md; the root docs — HANDOFF/TODO/PROJECT-HISTORY — are versioned in the
-private `BlueMap1e/MCModder-Notes` repo, commit + push after substantive edits).
+(the root docs — HANDOFF / TODO / KB / PROJECT-HISTORY — are versioned in the private
+`BlueMap1e/MCModder-Notes` repo; commit + push after substantive edits).
 
 ## T0 — hard red lines (never violate; everything else is a default)
 
@@ -71,7 +68,7 @@ private `BlueMap1e/MCModder-Notes` repo, commit + push after substantive edits).
    (`https://github.com/BlueMap1e/MCModder-Lite`) — it orphans every install's settings.
 3. **Upstream boundary**: `Charcoal-Black/Mcmodder` is a reference and a PR target, not a
    merge source — never merge it into `main` (no `git merge upstream/*`; port by hand).
-   The upstream channel is live and productive (8 PRs merged as of 2026-12-02), so a bug
+   The upstream channel is live and productive, so a bug
    shared by both sides may be fixed on a branch cut from `upstream/dev` and offered
    upstream. Nothing lands in upstream space (push / PR / issue / comment) without the
    user's explicit instruction. One topic per branch, only where the upstream counterpart
@@ -80,18 +77,16 @@ private `BlueMap1e/MCModder-Notes` repo, commit + push after substantive edits).
 4. **No issue references (`#N`) anywhere in a commit message — subject AND body both
    count** (owner/repo#N or a bare `#N`, which in a PR branch resolves against the base
    repo). GitHub posts a permanent `referenced` event per pushed generation; force push
-   does not retract it, and every re-push generation posts a fresh one (2026-12-06
-   incident: two permanent entries on upstream #144 from 「issue #144 报告的形态」 in a
-   commit **body** — a clean subject is not compliance). Write 「上游 issue N」 in prose.
-   Before any upstream-facing push: `git log --format=%B <commits> | grep -E '#[0-9]'`
-   must be empty. Never re-amend to "clean" an already-pushed reference — that pushes
-   another generation and adds another permanent entry. Upstream-facing pushes go ONLY
-   from the clones that carry the pre-push T0-4 gate (currently the `Mcmodder` reference
-   clone's hook and this repo's husky pre-push); a bare clone has no tripwire. A
-   server-side commit-message ruleset was probed on 2026-12-06 and is unavailable on a
-   free-plan fork (all pattern rules 422 "Invalid rule" while non-pattern rules create
-   fine) — the exact ready-made JSON is archived in PROJECT-HISTORY for the day a paid
-   plan exists.
+   does not retract it, and every re-push generation posts a fresh one — a clean subject
+   is not compliance (先例 = 上游 #144，PROJECT-HISTORY 2026-12-06 勘误条目). Write
+   「上游 issue N」 in prose. Before any upstream-facing push:
+   `git log --format=%B <commits> | grep -E '#[0-9]'` must be empty. Never re-amend to
+   "clean" an already-pushed reference — that pushes another generation and adds another
+   permanent entry. Upstream-facing pushes go ONLY from the clones that carry the
+   mechanical T0-4 gate (`..\gate\` 互锁 + 两仓钩子; current shape in HANDOFF §一);
+   a bare clone has no tripwire. A server-side commit-message ruleset is unavailable on
+   a free-plan fork (probed 2026-12-06; ready-made JSON in PROJECT-HISTORY) — revisit
+   when a paid plan exists.
 5. **Never read or write `_uuid`**; multi-account stays out (the browser's job).
 6. **No `@require`, no runtime remote loads** — everything bundles at build time
    (`package.json` + `import`).
@@ -135,8 +130,7 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
 - `Utils.addStyle` injects CSS through jQuery `.html()`, which parses the text as HTML —
   pass bare CSS, never a literal `<style>` tag string (it would split the stylesheet in two).
 - `canRun()` alone never proves a file dead — pair it with a zero-reference check before
-  declaring anything dead (2026-12-06: the `ItemTabInit` empty shell — `run()` fully
-  commented, yet instantiated by `ItemPageInit` / `OredictPageInit` — was removed).
+  declaring anything dead (先例 = `ItemTabInit` 空壳，PROJECT-HISTORY 2026-12-06).
 - Editor globals / UEditor DOM may be absent on 404 or restricted pages — guard `editor`,
   wrap `init()` in try/catch, skip rather than throw.
 - Changing a setting's `value:` default only affects users who never toggled it — persisted
@@ -222,9 +216,8 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   protect functional controls, not text.
 - **Guidance that can change submission correctness is not decoration.** A compact mode may
   move a host hint into the host's own help surface (or collapse it behind one clear link),
-  never drop it; and host copy stays host copy — don't re-style a site hint as a Lite control
-  (2026-12-03: 合成表 GUI 注意事项 was hidden by the compact layout, then re-hosted in 编辑帮助
-  as a plain expandable link after the user called the in-form widget a foreign object).
+  never drop it; and host copy stays host copy — don't re-style a site hint as a Lite
+  control (先例 = 合成表 GUI 注意事项，PROJECT-HISTORY 2026-12-03).
 - Avoid full-DOM `getComputedStyle` passes; prefilter with `[style]`.
 - Gate always-on observers by page / selector and give them a timeout (the SPA exception
   is in Technical facts).
@@ -240,8 +233,8 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   `Values.ueditorFileAccept` lists every extension the description promises.
 - ConfigInteractor passes input components the **`mcmodder-setting-` prefixed DOM id**
   (uBO collision fix), not the raw config id — components deriving identity from `props.id`
-  with strict equality silently misroute (background pool's day/night routing shipped every
-  upload into the day slot, f738acc). Derive with `includes` or take an explicit raw-id prop.
+  with strict equality silently misroute (先例 = 背景图池昼夜路由错投，`f738acc`).
+  Derive with `includes` or take an explicit raw-id prop.
 - **Night-mode icon fixes on bbs use CSS mask + inline data-URI SVG** (no FontAwesome sheet
   there; GIF/PNG sprites are 1-bit hard transparency): `::before` with
   `mask: url("data:image/svg+xml;utf8,...") center / contain no-repeat` +
@@ -251,10 +244,9 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   Two named modes → segmented control (`[ 标准 │ 更多 ]`, both visible, active filled,
   `aria-pressed`); on/off → stable-label checkbox; a plain target-state label only where the
   pair has an obvious direction (开/关, 展开/收起). Keep label width stable and give interactive
-  groups `data-*` hooks so probes don't click by copy text. **Never shrink copy to fit — re-group
-  the layout**; labels are the requirement, width is the constraint (2026-12-02: three adjacent
-  toggles used three conventions, one `title` contradicting its own label; a draft compressed
-  six labels to two characters and the user rejected it).
+  groups `data-*` hooks so probes don't click by copy text. **Never shrink copy to fit —
+  re-group the layout**; labels are the requirement, width is the constraint (先例 =
+  PROJECT-HISTORY 2026-12-02「五轮真机 UI 修」).
 - **Buttons inside Lite's own popovers/dialogs use plain `.btn`** so the skin layer themes
   them; `btn-success`/`btn-warning`/`btn-danger` are fixed semantic colors and belong only
   where the semantics matter (destructive action). Upstream's fixed green leaves one odd
