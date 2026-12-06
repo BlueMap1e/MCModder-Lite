@@ -1,7 +1,6 @@
 import { Utils } from "../Utils";
 import { MainText } from "../widget/MainText";
 import { Init } from "./Init";
-import { ItemTabInit } from "./ItemTabInit";
 
 export class ItemPageInit extends Init {
   canRun() {
@@ -160,8 +159,6 @@ export class ItemPageInit extends Init {
     $(".item-content").each((_, e) => {
       new MainText(this.parent, e);
     });
-
-    new ItemTabInit(this.parent).run();
   }
 
   private renderEname(ename: string) {

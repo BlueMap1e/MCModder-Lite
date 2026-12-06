@@ -1,6 +1,5 @@
 import { Utils } from "../Utils";
 import { Init } from "./Init";
-import { ItemTabInit } from "./ItemTabInit";
 
 export class OredictPageInit extends Init {
   canRun() {
@@ -89,6 +88,5 @@ export class OredictPageInit extends Init {
         });
       });
     });
-    new ItemTabInit(this.parent).run();
   }
 }

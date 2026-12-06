@@ -121,8 +121,9 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   (`[...arr].reverse()`).
 - `Utils.addStyle` injects CSS through jQuery `.html()`, which parses the text as HTML —
   pass bare CSS, never a literal `<style>` tag string (it would split the stylesheet in two).
-- `ItemTabInit` is instantiated directly by `ItemPageInit` / `OredictPageInit` even though
-  `canRun()` returns false — `canRun()` alone never proves a file dead.
+- `canRun()` alone never proves a file dead — pair it with a zero-reference check before
+  declaring anything dead (2026-12-06: the `ItemTabInit` empty shell — `run()` fully
+  commented, yet instantiated by `ItemPageInit` / `OredictPageInit` — was removed).
 - Editor globals / UEditor DOM may be absent on 404 or restricted pages — guard `editor`,
   wrap `init()` in try/catch, skip rather than throw.
 - Changing a setting's `value:` default only affects users who never toggled it — persisted
