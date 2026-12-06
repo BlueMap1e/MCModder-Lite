@@ -674,7 +674,8 @@ export const settings = [
           {
             id: "rememberVisitedMods",
             title: "最近浏览模组追踪",
-            description: "自动记录我最近浏览的模组。这些模组会显示在主页。",
+            description:
+              "自动记录最近浏览的模组，在主页「最近」区块新增「最近浏览」标签页，点击查看。",
             type: "checkbox",
           },
         ],
