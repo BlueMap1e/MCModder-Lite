@@ -1,5 +1,5 @@
 <template>
-  <div class="center-setting-block">
+  <div class="center-setting-block" :class="{ 'mcmodder-setting-sub': isSub }">
     <div class="setting-item">
       <span v-if="type !== 'checkbox'">
         <MatchedText :text="titleText" :ranges="matchedRanges?.title" />
@@ -120,6 +120,9 @@ const props = withDefaults(defineProps<Props>(), {
 });
 const configOption = shallowRef(props.cfgutils.options[props.id]);
 const type = ref<Readonly<InputType>>(configOption.value.type);
+// 子选项标记：ConfigurableSettings 是注册字面量的派生联合，只有注册带 sub 的条目
+// 类型上才有该属性，联合访问必须收敛断言（ConfigLoader 的 tabFillFocusQty，2026-12-06）
+const isSub = computed(() => !!(configOption.value as { sub?: boolean }).sub);
 const title = computed(() => configOption.value.title);
 
 /** DOM id 一律加 mcmodder 前缀：配置 id 是通用词（如 blockAds），裸用会被

@@ -376,6 +376,9 @@ interface ConfigParamsBase<T extends ConfigurableSettings["id"], V, R> {
   range?: R;
   /** 可见性，缺省为始终可见 */
   visible?: (ctx: ConfigVisibilityContext) => boolean | undefined;
+  /** 子选项标记：面板缩进渲染，呈现与紧邻其上父选项的从属层级（仅视觉；逻辑联动走
+   *  visible 与运行时门控）。注册时须紧随父选项。 */
+  sub?: boolean;
 }
 
 /** 复选框类配置项 */

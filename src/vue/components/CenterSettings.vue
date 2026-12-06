@@ -718,6 +718,11 @@ onBeforeUnmount(() => treeObserver?.disconnect());
   overflow-clip-margin: 5px;
 }
 
+/* 子选项（ConfigLoader 注册带 sub）：缩进渲染，呈现与紧邻其上父选项的从属层级 */
+.center-block-section .center-setting-block.mcmodder-setting-sub {
+  margin-left: 24px;
+}
+
 .center-block-section-container {
   margin-top: var(--mcmodder-width-padding-2);
 }

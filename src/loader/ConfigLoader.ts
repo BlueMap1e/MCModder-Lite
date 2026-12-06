@@ -419,19 +419,20 @@ export const settings = [
         label: "合成表",
         settings: [
           {
-            id: "tabFillFocusQty",
-            title: "选择后自动聚焦数量框",
-            description:
-              "在合成表页落槽后（点选记忆栏 / 搜索结果 / 自定义矿词），自动聚焦对应的数量输入框，直接键入数量即可。数量本就为 1 的合成表用不到。仅在「合成表页紧凑布局」开启时显示与生效：非紧凑布局下数量框在视口外，聚焦不滚动页面，没有意义。",
-            type: "checkbox",
-            visible: (ctx) => !!ctx.configs.getSettings("tabCompactLayout"),
-          },
-          {
             id: "tabCompactLayout",
             title: "合成表页紧凑布局",
             description:
               "把合成表编辑页压缩为单屏：隐藏说明性文字，数量框移到合成表右侧，记忆栏过长时在框内滚动；该 GUI 的注意事项收进左栏「编辑帮助」，可展开阅读；同时隐藏站点页脚。",
             type: "checkbox",
+          },
+          {
+            id: "tabFillFocusQty",
+            title: "选择后自动聚焦数量框",
+            description:
+              "落槽后（点选记忆栏 / 搜索结果 / 自定义矿词）自动聚焦对应的数量输入框，直接键入数量即可。数量本就为 1 的合成表用不到。仅在紧凑布局下生效：非紧凑布局数量框在视口外，聚焦不滚动页面，没有意义。",
+            type: "checkbox",
+            sub: true,
+            visible: (ctx) => !!ctx.configs.getSettings("tabCompactLayout"),
           },
           {
             id: "tabQtyKeyNav",
