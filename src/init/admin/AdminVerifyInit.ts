@@ -1442,9 +1442,11 @@ export class AdminVerifyInit extends AdminBaseInit {
       .filter((_, e) => Utils.isTextNode(e))
       .toArray() as unknown[] as Text[];
     for (const text of texts) {
-      const data = text.data;
-      if (data.match(/\[🔍被退回\d+次\]/)) {
-        return Number(data.match(/.d+/));
+      // 旧写法 Number(data.match(/.d+/)) 的正则少一个反斜杠，匹配的是字面量「d」，
+      // 被退回次数恒为 0（上游同病，审计 B10；本面真机不可达，按不可达面方针静态修复）
+      const m = text.data.match(/\[🔍被退回(\d+)次\]/);
+      if (m) {
+        return Number(m[1]);
       }
     }
     return 0;
@@ -1545,7 +1547,8 @@ export class AdminVerifyInit extends AdminBaseInit {
           this.renderOpinions(changed, true).appendTo(rendered.children());
           currentElement.addClass("mcmodder-verify-newopinion");
         }
-        currentElement.removeClass(".mcmodder-verify-deletedentry");
+        // jQuery removeClass 收类名不带点；带点写法删不掉类（上游同病，审计 B10）
+        currentElement.removeClass("mcmodder-verify-deletedentry");
       }
     });
     currentMap.forEach((_, id) => {
