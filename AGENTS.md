@@ -170,8 +170,7 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   matching the existing style.
 - **`CHANGELOG.md` is the public release history**: user-facing behavior changes only — no
   internal process or decision narrative (HANDOFF / PROJECT-HISTORY / commit messages).
-  Version bumps and release timing stay the user's call. The announcement post is
-  retired (2026-12-03: assume zero users; do not bring it up).
+  Version bumps and release timing stay the user's call.
 - **Settings discipline**: every panel key is read by code (dead toggles were a known
   regression); new user-visible features default ON but are killable; bug fixes, startup
   plumbing and security pipelines may be unswitched — a tweak too small for a key gets a
@@ -186,6 +185,14 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
 - `eslint.config.ts` exemptions are closed lists — new files don't get added to silence
   code.
 - Refactoring is allowed when the task calls for it; keep the diff explainable by the task.
+- **Unreachable surfaces** (admin.mcmod.cn and anything the user's account cannot reach):
+  maintain them the ordinary way — the bar is 「能跑通」(static gates pass: vue-tsc / build /
+  logic tests, structurally faithful to upstream); real-page verification stays impossible,
+  never claim it. Port upstream changes in these areas by direct imitation (照猫画虎)；
+  fix rather than mirror where upstream itself is known-buggy. A genuinely dangerous
+  change — silent breakage no one could observe, or leakage into shared startup paths /
+  reachable pages (AdminInit constructs its sub-Inits on every mcmod.cn page) — gets
+  shelved with a one-line note (TODO §四) instead (2026-12-06 ruling).
 - `import type` for type-only imports (`verbatimModuleSyntax`); unused locals/parameters
   fail the build.
 - Default: no bulk CSS deletes — deviate with CSS-coverage evidence and before/after
