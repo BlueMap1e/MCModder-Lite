@@ -250,6 +250,7 @@ export const settings = [
             type: "slider",
             value: 0,
             range: [0, 80],
+            sub: true,
             // 子选项：只在本域夜间模式开启时有意义（渐进披露）
             visible: (ctx) => ctx.configs.getSettings("bbsNightMode") !== false,
           },
@@ -571,6 +572,7 @@ export const settings = [
             type: "number",
             value: 10,
             range: [0, null],
+            sub: true,
             visible: (ctx) => ctx.configs.getSettings("autoFoldTableEnabled"),
           },
           {
@@ -617,6 +619,7 @@ export const settings = [
               1: "Modrinth",
               2: "GitHub",
             },
+            sub: true,
             visible: (ctx) => ctx.configs.getSettings("versionHelper"),
           },
         ],

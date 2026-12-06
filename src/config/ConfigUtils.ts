@@ -67,6 +67,7 @@ export class ConfigUtils {
       ...("range" in params && { range: params.range }),
       ...("suggestion" in params && { suggestion: params.suggestion }),
       ...("visible" in params && { visible: params.visible }),
+      ...("sub" in params && { sub: params.sub }),
     } as ConfigurableSettingsOption<ConfigurableSettings["id"]>;
     this.setOption(data as ConfigurableSettingsOptions, id, option);
     if (this.configs.getSettings(id) === undefined) {
