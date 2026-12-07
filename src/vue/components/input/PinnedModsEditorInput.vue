@@ -155,42 +155,57 @@ function move(i: number, dir: -1 | 1) {
 </script>
 
 <style scoped>
+/* 编辑器是 setting-item 的第二个 flex 子项：占满标签列之后的整条控件列，
+   列表 / 输入框 / 提示共享同一左缘；行内用 name(flex) + id(定宽右对齐) + 三钮 */
 .mcmodder-pinned-editor {
+  flex: 1 1 0%;
+  min-width: 0;
   font-size: 13px;
+  text-align: left;
 }
 .mcmodder-pinned-editor-empty {
   margin: 0;
   color: var(--mcmodder-color-text-dark2);
 }
 .mcmodder-pinned-editor-rows {
+  width: 100%;
   margin-bottom: 8px;
 }
 .mcmodder-pinned-editor-row {
   display: flex;
   align-items: center;
   gap: 6px;
+  width: 100%;
   padding: 3px 0;
   border-bottom: 1px solid var(--mcmodder-color-background-dark2);
 }
 .mcmodder-pinned-editor-name {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--mcmodder-color-text);
 }
 .mcmodder-pinned-editor-id {
+  flex: 0 0 auto;
+  min-width: 3.5ch;
   color: var(--mcmodder-color-text-dark2);
   font-size: 12px;
+  text-align: right;
 }
 .mcmodder-pinned-editor-btn {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 20px;
+  padding: 0;
   border: 1px solid var(--mcmodder-color-background-dark3);
   border-radius: 3px;
   background: var(--mcmodder-color-background);
   color: var(--mcmodder-color-text-dark1);
   font-size: 12px;
-  line-height: 16px;
-  padding: 1px 6px;
+  line-height: 18px;
+  text-align: center;
   cursor: pointer;
 }
 .mcmodder-pinned-editor-btn:disabled {
@@ -207,10 +222,12 @@ function move(i: number, dir: -1 | 1) {
 .mcmodder-pinned-editor-add {
   display: flex;
   gap: 6px;
+  width: 100%;
   margin-top: 8px;
 }
 .mcmodder-pinned-editor-addinput {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   border: 1px solid var(--mcmodder-color-background-dark3);
   border-radius: 3px;
   background: var(--mcmodder-color-background);
@@ -219,6 +236,7 @@ function move(i: number, dir: -1 | 1) {
   padding: 3px 8px;
 }
 .mcmodder-pinned-editor-addbtn {
+  flex: 0 0 auto;
   border: 1px solid var(--mcmodder-color-background-dark3);
   border-radius: 3px;
   background: var(--mcmodder-color-background);
