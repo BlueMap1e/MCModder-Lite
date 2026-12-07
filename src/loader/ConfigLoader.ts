@@ -695,12 +695,17 @@ export const settings = [
             visible: (ctx) => ctx.configs.getSettings("pinnedMods"),
           },
           {
-            id: "homeTabFocus",
-            title: "主页自动聚焦",
+            id: "homeFocusTarget",
+            title: "主页默认标签页",
             description:
-              "主页加载时自动停在你的标签页：优先「最近浏览」，没有记录时停在「置顶模组」；两者都不可用时保持站点默认。",
-            type: "checkbox",
-            value: true,
+              "主页加载时优先停在该标签页；所选标签不可用时回落到另一个 Lite 标签，两者都不可用时保持百科默认。",
+            type: "dropdownMenu",
+            value: 1,
+            range: {
+              0: "百科默认（随便看看）",
+              1: "最近浏览",
+              2: "置顶模组",
+            },
             visible: (ctx) =>
               ctx.configs.getSettings("rememberVisitedMods") ||
               ctx.configs.getSettings("pinnedMods"),

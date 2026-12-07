@@ -1,10 +1,13 @@
 import { Utils } from "../Utils";
 import { Init } from "./Init";
+import { homeFocusOrder, normalizeHomeFocus } from "./homeFocus";
 import { isPinned, parsePinnedIds, togglePinnedId } from "./pinnedMods";
 
 export class HomePageInit extends Init {
   /** 置顶面板（v3 专用）；null = 未建 */
   private pinnedContentNode: JQuery | null = null;
+  /** 最近浏览首屏是否已渲染（点击/自动聚焦共用，避免重复渲染） */
+  private recentsRendered = false;
 
   canRun() {
     return (
@@ -45,28 +48,18 @@ export class HomePageInit extends Init {
         this.handlePinToggle($(e.currentTarget));
       });
     }
-    // 主页自动聚焦：最近浏览优先（在 initRecentlyVisitedMods 内处理）；
-    // 没有最近浏览 tab 时回落到置顶，且只在置顶集非空时接管。
-    if (
-      this.configs.getSettings("homeTabFocus") &&
-      this.getPinnedIds().length > 0 &&
-      $('.news_block .left .text li[i="recent"]').length === 0
-    ) {
-      this.focusPinnedTab();
-    }
+    // 主页默认标签页：按偏好顺序取第一个可用标签（最近浏览 / 置顶），
+    // 都不可用则保持站点默认。
+    this.applyHomeFocus();
   }
 
   private initRecentlyVisitedMods() {
     const v4 = this.parent.isV4;
-    // 反转必须在副本上进行：getSettings 返回的是 StorageBuffer 缓存的活数组，
-    // 原地 reverse() 会污染同页后续读取
-    const recentlyVisitedMods = [
-      ...(this.configs.getSettings("recentlyVisitedMods") ?? []),
-    ].reverse();
+    const recentlyVisitedMods = this.getRecentList();
     const maxPage = Math.ceil(recentlyVisitedMods.length / 10);
     if (maxPage === 0) return;
     let page = 0;
-    let loaded = false;
+    this.recentsRendered = false;
     const container = $(v4 ? ".recent-block" : ".news_block .left");
     const textContainer = container.find(v4 ? "> .recent-buttons > ul" : ".text");
     const contentContainer = v4 ? container.children(".recent-chunks") : container;
@@ -105,9 +98,9 @@ export class HomePageInit extends Init {
           if (maxPage > 1) {
             moreNode.show();
           }
-          if (!loaded) {
+          if (!this.recentsRendered) {
             this.renderRecentlyVisitedMods(contentNode, recentlyVisitedMods, 0);
-            loaded = true;
+            this.recentsRendered = true;
           }
         }, 250);
       }
@@ -122,23 +115,6 @@ export class HomePageInit extends Init {
       if (page >= maxPage) page = 0;
       this.renderRecentlyVisitedMods(contentNode, recentlyVisitedMods, page);
     });
-
-    // 自动聚焦：独立开关 homeTabFocus（默认开，保留 2026-12-07 已验收行为）。
-    // 记录非空时主页加载即停在「最近浏览」；跳过点击动画路径直接落位。
-    if (this.configs.getSettings("homeTabFocus")) {
-      const activeClass = v4 ? "active" : "on";
-      textContainer.find("li").removeClass(activeClass);
-      titleNode.addClass(activeClass);
-      contentContainer.children(".recent-list, .blcok_frame").hide();
-      buttonContainer.children("a").hide();
-      if (maxPage > 1) {
-        moreNode.show();
-      }
-      this.renderRecentlyVisitedMods(contentNode, recentlyVisitedMods, 0);
-      loaded = true;
-      contentNode.show();
-      hoverNode.stop().css({ left: 222 }); // 与点击动画同终点：0 -> 73 -> 148 -> 222
-    }
   }
 
   private renderRecentlyVisitedMods(
@@ -260,6 +236,72 @@ export class HomePageInit extends Init {
     textContainer.children("a").hide();
     container.children(".hover").stop().css({ left: titleNode.position().left });
     this.renderPinnedMods();
+  }
+
+  /** 按偏好顺序取第一个可用的 Lite 标签；都不可用则保持站点默认 */
+  private applyHomeFocus() {
+    const pref = normalizeHomeFocus(this.configs.getSettings("homeFocusTarget"));
+    for (const target of homeFocusOrder(pref)) {
+      if (target === "recents" && this.canFocusRecents()) {
+        this.focusRecentsTab();
+        return;
+      }
+      if (target === "pinned" && this.canFocusPinned()) {
+        this.focusPinnedTab();
+        return;
+      }
+    }
+  }
+
+  private canFocusRecents(): boolean {
+    if (this.getRecentList().length === 0) return false;
+    return (
+      $(
+        '.news_block .left .text li[i="recent"], .recent-block .recent-buttons li[data-id="recent"]',
+      ).length > 0
+    );
+  }
+
+  private canFocusPinned(): boolean {
+    return this.pinnedContentNode !== null && this.getPinnedIds().length > 0;
+  }
+
+  /** 直接落位「最近浏览」（跳过 250ms 点击动画；首屏未渲染时补渲染） */
+  private focusRecentsTab() {
+    const v4 = this.parent.isV4;
+    const container = $(v4 ? ".recent-block" : ".news_block .left");
+    const textContainer = container.find(v4 ? "> .recent-buttons > ul" : ".text");
+    const titleNode = v4
+      ? textContainer.children('[data-id="recent"]')
+      : textContainer.children('li[i="recent"]');
+    const contentNode = v4 ? $('.recent-list[data-id="recent"]') : $("#indexNew_recent");
+    if (!titleNode.length || !contentNode.length) return;
+    const activeClass = v4 ? "active" : "on";
+    textContainer.find("li").removeClass(activeClass);
+    titleNode.addClass(activeClass);
+    const contentContainer = v4 ? container.children(".recent-chunks") : container;
+    contentContainer.children(".recent-list, .blcok_frame").hide();
+    const list = this.getRecentList();
+    if (!this.recentsRendered || !contentNode.children().length) {
+      this.renderRecentlyVisitedMods(contentNode, list, 0);
+      this.recentsRendered = true;
+    }
+    contentNode.show();
+    const buttonContainer = v4 ? textContainer.parent() : textContainer;
+    buttonContainer.children("a").hide();
+    if (list.length > 10) {
+      if (v4) buttonContainer.children(".recent-refresh").show();
+      else $("#recent_more").show();
+    }
+    if (!v4) {
+      container.find("> .hover").stop().css({ left: 222 }); // 与点击动画同终点
+    }
+  }
+
+  private getRecentList(): RecentlyVisited[] {
+    // 反转必须在副本上进行：getSettings 返回的是 StorageBuffer 缓存的活数组，
+    // 原地 reverse() 会污染同页后续读取
+    return [...(this.configs.getSettings("recentlyVisitedMods") ?? [])].reverse();
   }
 
   /** 重画置顶面板：空集显示引导，不拆 tab */
