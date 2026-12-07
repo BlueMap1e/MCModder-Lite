@@ -133,7 +133,7 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   settings win. Forcing everyone over needs a one-off migration.
 - The cycle gate (`scripts/check-cycles.mjs`, verify's 4th step): a cycle is benign iff at
   least one edge is a pure `import type`; all-value-import cycles fail the gate.
-- The shipped bundle is ~1.8 MB; `?raw` CSS is comment/whitespace-stripped at build by the
+- The shipped bundle is ~1.84 MB; `?raw` CSS is comment/whitespace-stripped at build by the
   `minifyRawCss` plugin in `vite.config.ts` — deliberately NOT esbuild CSS minify, whose
   cross-position rule merging rewrites cascade order.
 - The script runs at `document-start` inside mcmod.cn pages. Host globals (`$`/jQuery,
@@ -175,7 +175,9 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   internal process or decision narrative (HANDOFF / PROJECT-HISTORY / commit messages).
   Version bumps and release timing stay the user's call.
 - **Settings discipline**: every panel key is read by code (dead toggles were a known
-  regression); new user-visible features default ON but are killable; bug fixes, startup
+  regression); new user-visible features default ON but are killable (a workbench that adds
+  a permanent surface may default OFF by the user's call, with a clear first-run entry);
+  bug fixes, startup
   plumbing and security pipelines may be unswitched — a tweak too small for a key gets a
   "deliberately unswitched" comment. **Descriptions must not restate the default**: the panel
   appends `（默认：…）` for every non-`dropdownMenu` type, and the `settings-contract` logic
@@ -206,6 +208,10 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   page types a rule touches; single-page exemptions use compound selectors with a comment
   naming the page. Layout flips go through the draft-screenshot loop, which surfaces
   night-mode fallout before release.
+- **CSS splits follow selector ownership, not file relocation** (2026-12-08 restart; read
+  `archive/MCModderUI-SPLIT-2026-12-04` + KB §四 first; plan = TODO §三). Preserve
+  `StyleLoader` injection order and cascade; no bulk deletes; verify day/night and
+  `mcmodderUISkin` on/off for every affected page.
 - **Informational text walls on site pages (banners, notes, usage hints) are condensable
   or removable under an opt-in gate** — they are content, not workflow; the red lines
   protect functional controls, not text.
