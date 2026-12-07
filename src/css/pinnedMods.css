@@ -1,7 +1,7 @@
 /* pinnedMods 置顶模组工作台（v3 主页专用）。
    规则挂 <html> 的 mcmodder-pinned 标记类（run() 在功能开启且非 v4 时添加）。
-   图钉用主题色系：未置顶弱灰、已置顶石墨蓝（--mcmodder-color-primary），
-   取消前置 hover 用深一档的蓝 + 图标微旋；不引入金色/红色，避免第二个强调色。 */
+   图钉用主题色系：未置顶弱灰、已置顶石墨蓝（--mcmodder-color-primary）。
+   取消前置 hover 去强调：中性底 + 图标压暗（不引入金色/红色，避免第二个强调色）。 */
 
 /* 卡片容器需要成为定位基准：图钉覆盖右上角 */
 html.mcmodder-pinned .news_block .left .block {
@@ -22,10 +22,13 @@ html.mcmodder-pinned .mcmodder-pin-toggle {
   border: none;
   border-radius: 3px;
   /* 半透明小底：封面颜色不可控，纯图标在亮/花封面上会消失 */
-  background: var(--mcmodder-color-background-transparent1);
+  background: var(--mcmodder-color-background-transparent2);
   color: var(--mcmodder-color-text-dark2);
   cursor: pointer;
   box-shadow: 0 1px 2px var(--mcmodder-color-box-shadow);
+  transition:
+    background-color 120ms ease,
+    filter 120ms ease;
 }
 
 html.mcmodder-pinned .mcmodder-pin-toggle:hover {
@@ -33,24 +36,24 @@ html.mcmodder-pinned .mcmodder-pin-toggle:hover {
   background: var(--mcmodder-color-background-dark2);
 }
 
-/* 已置顶：主题色（石墨蓝），和标签激活态同色系 */
+/* 已置顶：主题色（石墨蓝）只落在图标上，底色保持中性——灰阶皮肤里不额外加一块蓝 */
 html.mcmodder-pinned .mcmodder-pin-toggle.mcmodder-pin-active {
   color: var(--mcmodder-color-primary);
-  background: var(--mcmodder-color-primary-transparent1);
+  background: var(--mcmodder-color-background-transparent2);
 }
 
+/* 已置顶 hover = 将要取消：去强调（中性底）并把图标压暗，而不是提亮 */
 html.mcmodder-pinned .mcmodder-pin-toggle.mcmodder-pin-active:hover {
-  color: var(--mcmodder-color-primary-dark2);
-  background: var(--mcmodder-color-primary-transparent1);
+  color: var(--mcmodder-color-primary);
+  background: var(--mcmodder-color-background-dark2);
+  filter: brightness(0.82);
 }
 
 html.mcmodder-pinned .mcmodder-pin-toggle svg {
   display: block;
-  transition: transform 120ms ease;
-}
-
-/* 已置顶 hover = 将要取消：图标轻微拔出，文案由 title 承担 */
-html.mcmodder-pinned .mcmodder-pin-toggle.mcmodder-pin-active:hover svg {
+  width: 18px;
+  height: 18px;
+  /* 针尖朝左下 45°；旋转后的外接框接近铺满按钮区域 */
   transform: rotate(45deg);
 }
 
