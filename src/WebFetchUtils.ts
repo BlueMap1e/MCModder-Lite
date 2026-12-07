@@ -134,7 +134,9 @@ export class WebFetchUtils {
    *
    * @param config 请求配置
    * @param message 本次请求的用途说明，会写入请求日志
-   * @param silent 历史参数：旧版「网络请求监控」已移除，当前无实际效果；保留以兼容既有调用方
+   * @param silent 为 true 时失败不叠加站点 Toast——调用方自带失败反馈面（如爬取链的日志区 /
+   *   状态行，规格 §13-Q2 零 Toast）；控制台与 mcmodderLogger 记录保留。队满丢弃的提示
+   *   （见上 @warning）不受本参数控制
    * @param log 为 false 时不写请求日志；含认证 key 等敏感数据的内部请求应关闭
    */
   createRequest<R extends GmResponseType = "text">(
