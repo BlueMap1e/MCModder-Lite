@@ -262,17 +262,17 @@ export class ClassPageInit extends Init {
       .each((_, e) => {
         const t = $(e).find(".text .title").text(),
           p = $(e).find(".iconfont i");
+        const href = $(e).find("a").attr("href");
+        const iconClass = p.attr("class");
+        // 审计 B18①：列表项缺锚点/图标时 attr 为 undefined，紧跟着的 split/slice
+        // 会直接抛——分发器按 Init 整体 catch，一抛就放大成「本页后续全部特性静默
+        // 不跑」。缺就跳过该项，其余照常。
+        if (!href || !iconClass) return;
         const data: ItemType = {
           classID: nClassID,
-          typeID: Number(
-            $(e)
-              .find("a")
-              .attr("href")
-              .split(classID + "-")[1]
-              ?.split(".html")[0],
-          ),
+          typeID: Number(href.split(classID + "-")[1]?.split(".html")[0]),
           text: t,
-          icon: p.attr("class").slice(4),
+          icon: iconClass.slice(4),
           color: Utils.rgbToHex(p.css("color")),
         };
         if (
@@ -516,8 +516,11 @@ export class ClassPageInit extends Init {
       $(".class-text .comment-ad").insertAfter($(".class-text > *").last());
     }
 
-    // 展开高级信息
-    if (this.parent.currentUID && classID) {
+    // 展开高级信息。挂载锚点 = `.col-lg-6`，由上方双栏排版重建（classDataTypesetting）
+    // 的 col-lg-4→6 改写产生——该设置关闭时锚点不存在，insertAfter 空集是 jQuery 静默
+    // no-op，按钮永远不出现（2026-12-08 用户真机 + 探针 20094/606 实证，默认态全灭）。
+    // 隐含依赖收窄为显式同门门控。
+    if (this.configs.getSettings("classDataTypesetting") && this.parent.currentUID && classID) {
       $(`<a class="btn mcmodder-class-info-fold btn-outline-secondary mcmodder-content-block">
         <i class="fas fa-chevron-down"></i>
         <span>展开高级信息</span>
@@ -527,6 +530,12 @@ export class ClassPageInit extends Init {
           button.addClass("disabled");
           button.find("span").text("努力加载中...");
           button.find("i").attr("class", "fa fa-pulse fa-spinner");
+          // 按钮归位（失败/空响应共用）；失败 Toast 由 createRequest 统一弹
+          const restoreFoldButton = () => {
+            button.removeClass("disabled");
+            button.find("span").text("展开高级信息");
+            button.find("i").attr("class", "fas fa-chevron-down");
+          };
           void this.parent.web
             .createRequest(
               {
@@ -536,15 +545,19 @@ export class ClassPageInit extends Init {
               "展开模组高级信息",
             )
             .then((resp) => {
-              if (!resp.responseXML) return;
-              const doc = $(resp.responseXML);
+              // 不依赖 responseXML（不同实现/版本填充行为不一，同族 EditHistoryPageInit
+              // 已统一 responseText 自行解析）；空响应同样归位——审计 B17：空响应与
+              // reject 两条路都曾把按钮永久留在「努力加载中...」
+              if (!resp.responseText) {
+                restoreFoldButton();
+                return;
+              }
+              const doc = $(new DOMParser().parseFromString(resp.responseText, "text/html"));
               if (doc.find(".edit-unlogining").length) {
                 if (doc.find(".edit-unlogining").text().includes("登录"))
                   Utils.commonMsg("请重新登录后再操作~", false);
                 else Utils.commonMsg("受本模组/整合包区域限制，无法直接获取高级信息...", false);
-                button.removeClass("disabled");
-                button.find("span").text("展开高级信息");
-                button.find("i").attr("class", "fas fa-chevron-down");
+                restoreFoldButton();
                 return;
               }
               const infoModID = this.isClassPage ? doc.find("#class-modid").val() : undefined;
@@ -580,6 +593,10 @@ export class ClassPageInit extends Init {
                   "MRID ",
                 );
               button.remove();
+            })
+            .catch(() => {
+              // 审计 B17：reject 曾无 catch，按钮永久卡在「努力加载中...」+ 转圈
+              restoreFoldButton();
             });
         })
         .insertAfter($(".col-lg-6").last());

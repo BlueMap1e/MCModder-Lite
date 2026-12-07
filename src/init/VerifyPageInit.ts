@@ -319,6 +319,14 @@ export class VerifyPageInit extends Init {
                   setTimeout(() => doUrge(verifyList[++index]), 3e2);
                   return;
                 } else b.html(`一键催审 (${t}项已处理)`);
+              })
+              .catch(() => {
+                // 断网/超时/队满：失败 Toast 由 createRequest 统一弹；本项跳过、链条
+                // 继续、末尾按钮归位（审计 B17：reject 曾无 catch，按钮永久停在
+                // 「处理中」且后续项不再继续——与上方「非 JSON 继续后续项」同语义）
+                if (verifyList.length > index + 1) {
+                  setTimeout(() => doUrge(verifyList[++index]), 3e2);
+                } else b.html(`一键催审 (${t}项已处理)`);
               });
           };
           if (verifyList[0]) doUrge(verifyList[0]);

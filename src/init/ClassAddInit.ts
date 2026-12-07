@@ -15,26 +15,41 @@ export class ClassAddInit extends Init {
       .append(` (${crashList.find(".text-danger").length.toLocaleString()})`);
   }
 
-  private async runCrashProtector() {
-    $("#mcmodder-crash-protector").html("[刷新中...]");
-    const resp = await this.parent.web.createRequest(
-      {
-        url: `${this.parent.hostname}/class/add/`,
-        method: "GET",
-      },
-      "防撞车",
-    );
-    if (!resp.responseXML) return;
-    const doc = $(resp.responseXML);
-    // 远端 class/add 页片段（含其他编辑者正在填写的模组名）过白名单再写入
-    $("div.common-rowlist-block:nth-child(2) > div:nth-child(2)").html(
-      sanitizeHTML(
-        doc.find("div.common-rowlist-block:nth-child(2) > div:nth-child(2)").html() ?? "",
-      ),
-    );
-    $("#mcmodder-crash-protector").html("[刷新]");
-    Utils.commonMsg("刷新成功！");
-    this.refreshCrashList();
+  private runCrashProtector() {
+    const button = $("#mcmodder-crash-protector");
+    button.html("[刷新中...]");
+    void this.parent.web
+      .createRequest(
+        {
+          url: `${this.parent.hostname}/class/add/`,
+          method: "GET",
+        },
+        "防撞车",
+      )
+      .then((resp) => {
+        // 不依赖 responseXML（不同实现/版本对 HTML 响应是否填充行为不一，同族
+        // EditHistoryPageInit 已统一 responseText 自行解析——审计 B17 点名的依赖点）；
+        // 空响应同样归位按钮（审计 B17：reject 与空响应两条路都曾把按钮永久停在加载态）
+        if (!resp.responseText) {
+          button.html("[刷新]");
+          return;
+        }
+        const doc = $(new DOMParser().parseFromString(resp.responseText, "text/html"));
+        // 远端 class/add 页片段（含其他编辑者正在填写的模组名）过白名单再写入
+        $("div.common-rowlist-block:nth-child(2) > div:nth-child(2)").html(
+          sanitizeHTML(
+            doc.find("div.common-rowlist-block:nth-child(2) > div:nth-child(2)").html() ?? "",
+          ),
+        );
+        button.html("[刷新]");
+        Utils.commonMsg("刷新成功！");
+        this.refreshCrashList();
+      })
+      .catch(() => {
+        // 失败 Toast 由 createRequest 统一弹；这里只把按钮放回可重试态
+        // （审计 B17：reject 曾无 catch，async 函数一抛按钮永久停在「[刷新中...]」）
+        button.html("[刷新]");
+      });
   }
 
   run() {
@@ -42,7 +57,7 @@ export class ClassAddInit extends Init {
     $('<a id="mcmodder-crash-protector">[刷新]</a>')
       .appendTo($("div.text-danger").first())
       .click(() => {
-        void this.runCrashProtector();
+        this.runCrashProtector();
       });
     this.refreshCrashList();
 
