@@ -1022,6 +1022,18 @@ export class Utils {
   }
 
   /**
+   * 撤遮罩淡入：向遮罩元素写入 body 的 0.3s 淡入动画，动画结束后移除节点。
+   * 启动期三份同字面量片段（主站 StyleLoader 收尾 / 主站无 jQuery 早退路径 /
+   * bbs clearScreenCover）的合并（审计 B14）。首帧时序属 harness 盲区，改动
+   * 须真机冷加载对照：淡入平滑 / 遮罩无残留 / 无白闪。
+   */
+  static fadeOutSplash(splash: HTMLElement | undefined | null) {
+    if (!splash) return;
+    splash.textContent = `body { animation: mcmodder-fadein .3s ease forwards; } @keyframes mcmodder-fadein { from { opacity: 0; } to { opacity: 1; } }`;
+    setTimeout(() => splash.remove(), 300);
+  }
+
+  /**
    * 向指定位置注入 `<script>`（内联 `content` 或外部 `src`），不等待加载结果。
    *
    * @param loc 挂载 `<script>` 的宿主元素。

@@ -678,10 +678,6 @@ export class StyleLoader {
     );
 
     parent.updateNightMode();
-    const splashScreen = document.getElementById("mcmodder-splash-screen");
-    if (splashScreen) {
-      splashScreen.textContent = `body { animation: mcmodder-fadein .3s ease forwards; } @keyframes mcmodder-fadein { from { opacity: 0; } to { opacity: 1; } }`;
-      setTimeout(() => splashScreen.remove(), 300);
-    }
+    Utils.fadeOutSplash(document.getElementById("mcmodder-splash-screen"));
   }
 }

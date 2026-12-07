@@ -5,6 +5,7 @@ import { nightMode, splashStyle } from "./earlySplash";
 import "./devCheck";
 import { GM_getValue, GM_addValueChangeListener } from "$";
 import { Mcmodder } from "./Mcmodder";
+import { Utils } from "./Utils";
 import bbsCss from "./css/bbs.css?raw";
 import { installCodeBrushEarly } from "./init/CodeBrushInit";
 import { installBbsImageAspectFix } from "./init/BbsImageAspectFix";
@@ -247,8 +248,7 @@ import { installBbsImageAspectFix } from "./init/BbsImageAspectFix";
     clearScreenCover();
   };
   const clearScreenCover = () => {
-    splashStyle.textContent = `body { animation: mcmodder-fadein .3s ease forwards; } @keyframes mcmodder-fadein { from { opacity: 0; } to { opacity: 1; } }`;
-    setTimeout(() => splashStyle.remove(), 300);
+    Utils.fadeOutSplash(splashStyle);
   };
   const init = () => {
     if (window.location.hostname === "bbs.mcmod.cn") {
@@ -285,8 +285,7 @@ import { installBbsImageAspectFix } from "./init/BbsImageAspectFix";
         `,
         );
       }
-      splashStyle.textContent = `body { animation: mcmodder-fadein .3s ease forwards; } @keyframes mcmodder-fadein { from { opacity: 0; } to { opacity: 1; } }`;
-      setTimeout(() => splashStyle.remove(), 300);
+      Utils.fadeOutSplash(splashStyle);
     } else {
       try {
         // 独立站点（MOD特性警示）没有页面 Init，用根类名给 nightImageDim 规则做作用域，
