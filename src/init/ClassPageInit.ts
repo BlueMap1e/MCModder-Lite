@@ -10,6 +10,7 @@ import svgPlatformNilLoader from "../assets/platform/nilloader.svg";
 import svgPlatformJavaAgent from "../assets/platform/javaagent.svg";
 import svgPlatformDefault from "../assets/platform/default.svg";
 import { MainText } from "../widget/MainText";
+import { chartAccent, chartNight } from "../chart/night";
 
 export class ClassPageInit extends Init {
   static readonly maxRecentlyVisitedLength = 50;
@@ -43,9 +44,6 @@ export class ClassPageInit extends Init {
     }
   }
 
-  /** 各雷达图容器在首次夜间改写前捕获的原始 option 片段（日间还原用） */
-  private chartOriginalOptions = new Map<HTMLElement, string>();
-
   /**
    * 夜间模式下的评分雷达图重主题化：站点建图代码把 ECharts 的 backgroundColor 硬编码为
    * "#FFF"、数据多边形为深灰 `#555`、填充为黑色半透明（canvas 绘制，CSS 无法覆盖），
@@ -55,68 +53,21 @@ export class ClassPageInit extends Init {
    * 图例文字（`legend.textStyle.color: "#333"`）与 tooltip 全部写成日间配色，弹窗在
    * 夜间模式下对比度极低。
    *
-   * 时序要点：`_echarts_instance_` 属性在 `echarts.init()` 时就会出现，而站点自己的
-   * `setOption`（携带日间配色）在其后异步到达——若只应用一次会被覆盖。因此夜间应用后
-   * 还要在若干延时点复检背景是否仍为夜间值，被覆盖就重新应用；日间按首次捕获的
-   * 原始 option 片段（`getOption()` 已有内容时）原样还原，尚无内容时什么都不做
-   * （站点随后到达的 setOption 本身就是日间样式）。`html` 的 `dark` 类切换同样触发。
-   * 贡献统计的图表在弹窗首次打开时才创建，同样被属性观察者接住。
+   * 时序要点（观察者/补打/捕获基建由 src/chart/night.ts 共享提供）：
+   * `_echarts_instance_` 属性在 `echarts.init()` 时就会出现，而站点自己的 `setOption`
+   * （携带日间配色）在其后异步到达——若只应用一次会被覆盖，因此夜间应用后由有界队列
+   * 复检补打；日间按首次捕获的原始 option 片段原样还原，尚无内容时什么都不做。
+   * 贡献统计的图表在弹窗首次打开时才创建，同样被共享观察者接住。
    */
   private setupNightChartFix() {
-    /** 雷达图是否已是夜间配色（幂等标记） */
-    const isRadarNight = (chart: ReturnType<typeof echarts.getInstanceByDom>) =>
-      chart.getOption()?.backgroundColor === "transparent";
-    /** 饼图是否已是夜间配色（幂等标记） */
-    const isPieNight = (chart: ReturnType<typeof echarts.getInstanceByDom>) =>
-      chart.getOption()?.legend?.[0]?.textStyle?.color === "#999";
-
-    const applyChart = (
-      id: string,
-      isNightStyle: (chart: ReturnType<typeof echarts.getInstanceByDom>) => boolean,
-      applyNightStyle: (chart: NonNullable<ReturnType<typeof echarts.getInstanceByDom>>) => void,
-      // 捕获片段必须是 JSON 安全的纯数据：饼图的 itemStyle.color 是图案节点（内含 DOM 引用），
-      // 整份 getOption() 直接 stringify 会失败，只能按需摘字段
-      captureFragment: (chart: NonNullable<ReturnType<typeof echarts.getInstanceByDom>>) => object,
-    ) => {
-      const el = document.getElementById(id);
-      if (!el || typeof echarts === "undefined") return;
-      const chart = echarts.getInstanceByDom(el);
-      if (!chart) return;
-      const night = document.documentElement.classList.contains("dark");
-      if (night) {
-        if (isNightStyle(chart)) return;
-        const current = chart.getOption();
-        if (current && !this.chartOriginalOptions.has(el)) {
-          this.chartOriginalOptions.set(el, JSON.stringify(captureFragment(chart)));
-        }
-        applyNightStyle(chart);
-        // 站点的日间 option 可能晚于我们到达（见时序说明），安排复检补打
-        for (const delay of [100, 300, 800, 2000]) {
-          setTimeout(() => {
-            if (document.documentElement.classList.contains("dark") && !isNightStyle(chart)) {
-              applyNightStyle(chart);
-            }
-          }, delay);
-        }
-      } else {
-        const original = this.chartOriginalOptions.get(el);
-        if (original) {
-          chart.setOption(JSON.parse(original));
-          this.chartOriginalOptions.delete(el);
-        }
-      }
-    };
-
-    const apply = () => {
-      applyChart(
-        "class-rating",
-        isRadarNight,
-        (chart) => {
-          // 强调色取自用户当前主题（夜档），线条与填充随之联动取色器
-          const accent =
-            getComputedStyle(document.documentElement)
-              .getPropertyValue("--mcmodder-color-accent")
-              .trim() || "#35c1fd";
+    const night = chartNight();
+    // 评分雷达图：夜间配色跟随用户主题 accent（线条与填充联动取色器）
+    night.register({
+      containerId: "class-rating",
+      adapter: {
+        isNightStyled: (chart) => chart.getOption()?.backgroundColor === "transparent",
+        applyNight: (chart) => {
+          const accent = chartAccent();
           chart.setOption({
             backgroundColor: "transparent",
             color: [accent],
@@ -136,21 +87,27 @@ export class ClassPageInit extends Init {
             ],
           });
         },
-        (chart) => {
+        captureDay: (chart) => {
+          // 捕获片段必须是 JSON 安全的纯数据：整份 getOption() 含图案节点（内含 DOM
+          // 引用）直接 stringify 会失败，只能按需摘字段
           const current = chart.getOption();
-          return {
+          return JSON.stringify({
             backgroundColor: current.backgroundColor,
             color: current.color,
             radar: current.radar,
             series: current.series,
-          };
+          });
         },
-      );
-      for (const id of ["chart-edit", "chart-word"]) {
-        applyChart(
-          id,
-          isPieNight,
-          (chart) => {
+        restoreDay: (chart, captured) => chart.setOption(JSON.parse(captured)),
+      },
+    });
+    // 用户贡献饼图（弹窗内懒创建）
+    for (const id of ["chart-edit", "chart-word"]) {
+      night.register({
+        containerId: id,
+        adapter: {
+          isNightStyled: (chart) => chart.getOption()?.legend?.[0]?.textStyle?.color === "#999",
+          applyNight: (chart) => {
             // 夜间配色与上游 EChartsUtils.setClassUserChartNightStyle 一致
             chart.setOption({
               title: [
@@ -164,30 +121,19 @@ export class ClassPageInit extends Init {
               series: [{ itemStyle: { borderColor: "#000" } }],
             });
           },
-          (chart) => {
+          captureDay: (chart) => {
             const current = chart.getOption();
-            return {
+            return JSON.stringify({
               title: current.title,
               legend: current.legend,
               tooltip: current.tooltip,
               series: [{ itemStyle: { borderColor: current.series[0].itemStyle.borderColor } }],
-            };
+            });
           },
-        );
-      }
-    };
-    // 图表创建：站点给容器打上 _echarts_instance_ 属性（attributeFilter 过滤后触发极廉价）
-    new MutationObserver(apply).observe(document.documentElement, {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["_echarts_instance_"],
-    });
-    // 夜间开关：dark 类切换时重新应用
-    new MutationObserver(apply).observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-    apply();
+          restoreDay: (chart, captured) => chart.setOption(JSON.parse(captured)),
+        },
+      });
+    }
   }
 
   run() {
