@@ -291,7 +291,8 @@ export class CommentInit extends Init {
   run() {
     if (this.configs.getSettings("commentExpandHeight")) {
       // 设置值经配置导入进入，必须是有限正数才拼进样式串（addStyle 内部按 HTML
-      // 解析，字符串形式的值可能携带标签序列）
+      // 解析，字符串形式的值可能携带标签序列）。动态值无法预编译进门控样式表；
+      // 单次 run + 设置门控，刷新生效符合站点规范（审计 B20 定性豁免，不改造）
       const height = Number(this.configs.getSettings("commentExpandHeight"));
       if (Number.isFinite(height) && height > 0)
         Utils.addStyle(`.comment-row-text {max-height: ${height}px;}`);

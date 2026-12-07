@@ -101,8 +101,10 @@ export class VerifyPageInit extends Init {
           // 全局 td nowrap 是旧版挤压灾难的根源。横线化 + 行悬浮替代 bootstrap
           // 全网格硬边（现代表格风格）。
           Utils.addStyle(
-            ".table-bordered thead td, .table-bordered thead th {text-align: center; min-width: 3em;} " +
-              ".btn-group-sm > .btn, .btn-sm {padding: .0rem .5rem} " +
+            // 容器内两条款是审计 B20 实修点：裸写 `.table-bordered thead` 与 `.btn-sm`
+            // 会波及页面上站点原生的表格与按钮
+            ".verify-list-list .table-bordered thead td, .verify-list-list .table-bordered thead th {text-align: center; min-width: 3em;} " +
+              ".verify-list-list .btn-group-sm > .btn, .verify-list-list .btn-sm {padding: .0rem .5rem} " +
               ".verify-list-list .table > tbody > tr > td:nth-child(4) > p {display: inline;} " +
               ".verify-list-list td {text-overflow: ellipsis; overflow: hidden; white-space: nowrap; vertical-align: top;} " +
               ".verify-list-list th {white-space: nowrap;} " +

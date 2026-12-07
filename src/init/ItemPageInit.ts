@@ -126,7 +126,8 @@ export class ItemPageInit extends Init {
     }
 
     if (isCompactable && this.configs.getSettings("compactedChild")) {
-      // 综合子资料紧凑化
+      // 综合子资料紧凑化。配套样式仅当前页文档生效，与下方 DOM 手术同生共死——
+      // 单次 run + 设置门控，无 toggle 时序问题（审计 B20 定性豁免，不门控化）
       Utils.addStyle("table.table-bordered.righttable td {padding: 0rem;}");
       $(".col-lg-12.right > hr").remove();
       $("table.table-bordered.righttable").each((_, e) => {
