@@ -13,6 +13,8 @@
   --mcmodder-color-primary-dark1: #1b9100;
   --mcmodder-color-primary-dark2: #0f5500;
   --mcmodder-color-bbs-white: #ffffff;
+  /* 站点原生强调蓝（forum.css .pg strong / .ttp 活跃态用色），日夜间同值 */
+  --mcmodder-color-bbs-blue: #0a89da;
   --mcmodder-color-bbs-shadow: rgba(0, 0, 0, 0.2);
   --mcmodder-color-bbs-editor-filter: invert(0);
   --mcmodder-color-font-green: #006600;
@@ -34,6 +36,8 @@
   --mcmodder-color-primary-dark1: #1b9100;
   --mcmodder-color-primary-dark2: #0f5500;
   --mcmodder-color-bbs-white: #ffffff;
+  /* 站点原生强调蓝（forum.css .pg strong / .ttp 活跃态用色），日夜间同值 */
+  --mcmodder-color-bbs-blue: #0a89da;
   --mcmodder-color-bbs-shadow: rgba(0, 0, 0, 0.6);
   --mcmodder-color-bbs-editor-filter: invert(0.8);
   --mcmodder-color-font-green: #81c784;
@@ -492,24 +496,27 @@ html.dark .pn:hover {
   background-color: var(--mcmodder-color-primary-dark2);
 }
 
+/* 分页（.pg/.pgb）：5-24 初版活跃页码琥珀实底，与站点原生蓝冲突（forum.css
+   `.pg strong` = #0a89da 实底白字，2026-12-08 用户报告）。页码 = 扁平暗 chip
+   （原生日间即无边框 #f1eff0 平板，去边框贴齐原生），激活页 = 站点蓝实底白字，
+   悬停字变蓝（原生 hover 语义 = 字变蓝）。 */
 html.dark .pg a,
 html.dark .pg strong,
 html.dark .pgb a {
   background-color: var(--mcmodder-color-background-dark2);
-  border: 1px solid var(--mcmodder-color-background-dark3);
+  border: none;
   color: var(--mcmodder-color-text-dark2);
 }
 
 html.dark .pg a:hover,
 html.dark .pgb a:hover {
   background-color: var(--mcmodder-color-background-dark3);
-  color: var(--mcmodder-color-text);
+  color: var(--mcmodder-color-bbs-blue);
 }
 
 html.dark .pg strong {
-  background-color: var(--mcmodder-color-accent-dark2);
-  border-color: var(--mcmodder-color-accent-dark2);
-  color: var(--mcmodder-color-background);
+  background-color: var(--mcmodder-color-bbs-blue);
+  color: var(--mcmodder-color-bbs-white);
 }
 
 html.dark #ft {
@@ -726,25 +733,38 @@ html.dark .ttp {
   border: 1px solid var(--mcmodder-color-background-dark3);
 }
 
+/* 标签栏（.ttp，论坛筛选栏/个人中心面板共用）：5-24 初版把标签 chip 化（每项加
+   底色 + 边框）、活跃态琥珀实底，与站点原生设计语言冲突（原生 forum.css = 扁平
+   纯文字，活跃态蓝字 + 2px 蓝下划线、hover 变蓝，2026-12-08 用户报告 fid=31）。
+   按原生形态重写：无底无框纯文字，活跃/悬停 = 站点蓝；容器底色保留压暗。琥珀
+   accent 不动（其余 hover 强调面不在本报告范围）。 */
 html.dark .ttp a {
   background-image: none;
+  background-color: transparent;
   color: var(--mcmodder-color-text-dark1);
-  background-color: var(--mcmodder-color-background-dark2);
-  border: 1px solid var(--mcmodder-color-background-dark3);
+  border: none;
 }
 
 html.dark .ttp a:hover {
   background-image: none;
-  background-color: var(--mcmodder-color-background-dark3);
-  color: var(--mcmodder-color-text);
+  background-color: transparent;
+  color: var(--mcmodder-color-bbs-blue);
 }
 
 html.dark .ttp .a a,
 html.dark .ttp li.a a {
   background-image: none;
-  background-color: var(--mcmodder-color-accent-dark2);
-  color: var(--mcmodder-color-background);
-  border-color: var(--mcmodder-color-accent-dark2);
+  background-color: transparent;
+  color: var(--mcmodder-color-bbs-blue);
+  border-bottom: 2px solid var(--mcmodder-color-bbs-blue);
+  font-weight: normal;
+}
+
+/* 活跃标签内的计数徽章 (N) 跟随标签文字色：原生 .ttp .a .num 语义 = 同色继承；
+   上方全局 xg1 反制（!important 灰字）会把它压回灰色，同强度收紧恢复继承 */
+html.dark .ttp .a a .xg1,
+html.dark .ttp li.a a .xg1 {
+  color: inherit !important;
 }
 
 html.dark .tf {
@@ -1032,22 +1052,25 @@ html.dark body#nv_forum .sd .yb_brgyboxb li a:hover {
   color: var(--mcmodder-color-accent-dark2);
 }
 
+/* fid 页筛选栏与上方通用 .ttp 块同一语言（id 作用域兜底压过站点残留；双层结构
+   沿用 5-24 初版布局，避免单层漏改） */
 html.dark body#nv_forum .ttp li a {
   color: var(--mcmodder-color-text-dark1);
-  background-color: var(--mcmodder-color-background-dark2);
-  border: 1px solid var(--mcmodder-color-background-dark3);
+  background-color: transparent;
+  border: none;
 }
 
 html.dark body#nv_forum .ttp li a:hover {
-  background-color: var(--mcmodder-color-background-dark3);
-  color: var(--mcmodder-color-text);
+  background-color: transparent;
+  color: var(--mcmodder-color-bbs-blue);
 }
 
 html.dark body#nv_forum .ttp li.a a,
 html.dark body#nv_forum .ttp li.a a:hover {
-  background-color: var(--mcmodder-color-accent-dark2);
-  color: var(--mcmodder-color-background);
-  border-color: var(--mcmodder-color-accent-dark2);
+  background-color: transparent;
+  color: var(--mcmodder-color-bbs-blue);
+  border-bottom: 2px solid var(--mcmodder-color-bbs-blue);
+  font-weight: normal;
 }
 
 html.dark body#nv_forum .tf a,
@@ -2043,6 +2066,25 @@ html.dark .post_act li span {
   opacity: 0.45;
   cursor: not-allowed;
 }
+/* 版块规则「收起/展开」钮（span.o > img，src 为 collapsed_no/collapsed_yes.gif
+   ——实为 PNG，模板命名误导；日间浅灰圆 + 白标，夜间原样保留过亮，2026-12-08
+   用户报告 fid=31）。img 本体重着色：brightness(0) invert() 把图案压成统一灰阶
+   （点亮面/光标/title 均在 img 上，元素不隐藏则点击面不受影响），mask 内联手绘
+   SVG 只留图形轮廓（圆环 + −/+，与 post_act 图标族同语言），方形居中对齐原图
+   （17x17 图标 viewBox 16 等比缩放）；折叠/展开切换时站点 JS 换 src，属性选择器
+   自动跟随 −/+ 两态。仅夜间；日间外观维持原状。 */
+html.dark span.o img[src*="collapsed_"] {
+  filter: brightness(0) invert(0.55);
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'><circle cx='8' cy='8' r='6.3'/><path d='M5.2 8 H10.8'/></svg>")
+    center / contain no-repeat;
+}
+html.dark span.o img[src*="collapsed_"]:hover {
+  filter: brightness(0) invert(0.8);
+}
+html.dark span.o img[src*="collapsed_yes"] {
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'><circle cx='8' cy='8' r='6.3'/><path d='M8 5.2 V10.8 M5.2 8 H10.8'/></svg>");
+}
+
 /* 富文本编辑器 iframe 元素自身的底色（内容文档由 main.ts 注入处理） */
 html.dark iframe#e_iframe {
   background-color: var(--mcmodder-color-background-dark2);
