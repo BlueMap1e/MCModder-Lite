@@ -282,6 +282,8 @@ interface Settings {
   recentlyVisitedMods: RecentlyVisited[];
   /** 置顶模组工作台：逗号分隔的模组 ID 串，顺序即置顶顺序 */
   pinnedModsList: string;
+  /** 主页加载时自动停在 Lite 的标签页（最近浏览优先，其次置顶） */
+  homeTabFocus: boolean;
   jsonDatabase_v2: Record<0 | 1, string[]>;
   markdownIt: boolean;
   htmlEditor: boolean;

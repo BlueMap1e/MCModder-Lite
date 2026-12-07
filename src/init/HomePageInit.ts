@@ -45,6 +45,15 @@ export class HomePageInit extends Init {
         this.handlePinToggle($(e.currentTarget));
       });
     }
+    // 主页自动聚焦：最近浏览优先（在 initRecentlyVisitedMods 内处理）；
+    // 没有最近浏览 tab 时回落到置顶，且只在置顶集非空时接管。
+    if (
+      this.configs.getSettings("homeTabFocus") &&
+      this.getPinnedIds().length > 0 &&
+      $('.news_block .left .text li[i="recent"]').length === 0
+    ) {
+      this.focusPinnedTab();
+    }
   }
 
   private initRecentlyVisitedMods() {
@@ -114,23 +123,22 @@ export class HomePageInit extends Init {
       this.renderRecentlyVisitedMods(contentNode, recentlyVisitedMods, page);
     });
 
-    // 自动聚焦（2026-12-07 用户裁定，三护栏）：开关开启且记录非空时，主页加载即停在
-    // 「最近浏览」标签。① 继承 rememberVisitedMods 单一开关——本函数仅在开关下被调用，
-    // 刻意不另设设置项；② 空列表不聚焦——上方 maxPage === 0 已早退，走不到这里；
-    // ③ 跳过点击动画路径——直接落位（无 250ms 延迟/fadeIn/hover 滑动动画），
-    // 上方点击路径保持原样不动。
-    const activeClass = v4 ? "active" : "on";
-    textContainer.find("li").removeClass(activeClass);
-    titleNode.addClass(activeClass);
-    contentContainer.children(".recent-list, .blcok_frame").hide();
-    buttonContainer.children("a").hide();
-    if (maxPage > 1) {
-      moreNode.show();
+    // 自动聚焦：独立开关 homeTabFocus（默认开，保留 2026-12-07 已验收行为）。
+    // 记录非空时主页加载即停在「最近浏览」；跳过点击动画路径直接落位。
+    if (this.configs.getSettings("homeTabFocus")) {
+      const activeClass = v4 ? "active" : "on";
+      textContainer.find("li").removeClass(activeClass);
+      titleNode.addClass(activeClass);
+      contentContainer.children(".recent-list, .blcok_frame").hide();
+      buttonContainer.children("a").hide();
+      if (maxPage > 1) {
+        moreNode.show();
+      }
+      this.renderRecentlyVisitedMods(contentNode, recentlyVisitedMods, 0);
+      loaded = true;
+      contentNode.show();
+      hoverNode.stop().css({ left: 222 }); // 与点击动画同终点：0 -> 73 -> 148 -> 222
     }
-    this.renderRecentlyVisitedMods(contentNode, recentlyVisitedMods, 0);
-    loaded = true;
-    contentNode.show();
-    hoverNode.stop().css({ left: 222 }); // 与点击动画同终点：0 -> 73 -> 148 -> 222
   }
 
   private renderRecentlyVisitedMods(
@@ -235,6 +243,22 @@ export class HomePageInit extends Init {
       }, 250);
     });
 
+    this.renderPinnedMods();
+  }
+
+  /** 主页自动聚焦回落到置顶：无最近浏览 tab 且置顶集非空时，直接落位置顶面板 */
+  private focusPinnedTab() {
+    const container = $(".news_block .left");
+    const textContainer = container.children(".text");
+    const titleNode = textContainer.children('li[i="mcmodder-pinned"]');
+    const contentNode = this.pinnedContentNode;
+    if (!titleNode.length || !contentNode) return;
+    textContainer.children("li").removeClass("on");
+    titleNode.addClass("on");
+    container.children(".blcok_frame").hide();
+    contentNode.show();
+    textContainer.children("a").hide();
+    container.children(".hover").stop().css({ left: titleNode.position().left });
     this.renderPinnedMods();
   }
 
