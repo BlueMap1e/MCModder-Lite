@@ -678,6 +678,22 @@ export const settings = [
               "自动记录最近浏览的模组，在主页「最近」区块新增「最近浏览」标签页，点击查看。",
             type: "checkbox",
           },
+          {
+            id: "pinnedMods",
+            title: "置顶模组工作台",
+            description:
+              "在主页新增「置顶模组」标签页：常驻展示你手工挑选的模组，不被最近浏览的流水挤动。在最近浏览的卡片右上角即可置顶或取消。",
+            type: "checkbox",
+          },
+          {
+            id: "pinnedModsList",
+            title: "置顶模组列表",
+            description:
+              "置顶集的内容与顺序可在此直接编辑：支持添加模组 ID、删除与上移/下移调序；主页「最近浏览」的卡片右上角也可就地置顶。按 ID 添加的模组会自动解析名称与封面。",
+            type: "pinnedModsEditor",
+            value: "",
+            visible: (ctx) => ctx.configs.getSettings("pinnedMods"),
+          },
         ],
       },
       {

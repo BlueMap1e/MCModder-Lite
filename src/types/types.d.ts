@@ -236,6 +236,7 @@ interface Settings {
   advancedRanklist: boolean;
   advancedOredictPage: boolean;
   rememberVisitedMods: boolean;
+  pinnedMods: boolean;
   unlockComment: boolean;
   uploadFileButton: boolean;
   ignoreEmptyLine: boolean;
@@ -279,6 +280,8 @@ interface Settings {
   lastRequestTime: number;
   itemCustomTypeList: ItemType[];
   recentlyVisitedMods: RecentlyVisited[];
+  /** 置顶模组工作台：逗号分隔的模组 ID 串，顺序即置顶顺序 */
+  pinnedModsList: string;
   jsonDatabase_v2: Record<0 | 1, string[]>;
   markdownIt: boolean;
   htmlEditor: boolean;
@@ -328,6 +331,7 @@ type InputType =
   | "dropdownTextMenu"
   | "themepack"
   | "backgroundPool"
+  | "pinnedModsEditor"
   // 「radioGroup」当前无配置项使用（轮换方式已改 dropdownMenu，渲染分支与组件已删），
   // 但类型痕迹必须保留：删除会打破 ConfigLoader `satisfies SettingsCategory[]` 的
   // 环形类型推导（ConfigParamsBase 泛型约束 ⇄ typeof settings 自引用），ConfigLoader
@@ -448,6 +452,11 @@ interface BackgroundPoolConfigParams extends ConfigParamsBase<
   type: "backgroundPool";
 }
 
+/** 置顶模组列表编辑器类配置项（ID 逗号串存储，编辑器组件解析为行） */
+interface PinnedModsEditorConfigParams extends ConfigParamsBase<"pinnedModsList", string, never> {
+  type: "pinnedModsEditor";
+}
+
 /** 单选按钮组式的枚举值选择器（选项少、需平铺可见时用；无使用方，保留理由见 InputType 内注释） */
 interface RadioGroupConfigParams extends ConfigParamsBase<
   KeysOfType<Required<Settings>, number>,
@@ -498,6 +507,7 @@ type ConfigParams =
   | DropdownTextConfigParams
   | ThemePackConfigParams
   | BackgroundPoolConfigParams
+  | PinnedModsEditorConfigParams
   | RadioGroupConfigParams;
 
 /** 用于决定配置项是否显示的上下文 */

@@ -15,6 +15,7 @@ export class ConfigUtils {
     dropdownTextMenu: "",
     themepack: "graphite",
     backgroundPool: 0,
+    pinnedModsEditor: "",
     radioGroup: 0,
   } as const satisfies Record<InputType, unknown>;
 

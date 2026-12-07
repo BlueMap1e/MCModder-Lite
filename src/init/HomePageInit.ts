@@ -1,7 +1,11 @@
 import { Utils } from "../Utils";
 import { Init } from "./Init";
+import { isPinned, parsePinnedIds, togglePinnedId } from "./pinnedMods";
 
 export class HomePageInit extends Init {
+  /** 置顶面板（v3 专用）；null = 未建 */
+  private pinnedContentNode: JQuery | null = null;
+
   canRun() {
     return (
       this.parent.href === `${this.parent.hostname}/` ||
@@ -31,6 +35,15 @@ export class HomePageInit extends Init {
 
     if (this.configs.getSettings("rememberVisitedMods")) {
       this.initRecentlyVisitedMods();
+    }
+    // 置顶模组工作台：只在 v3 默认主页做；v4 是遗留路由，不碰。
+    if (!this.parent.isV4 && this.configs.getSettings("pinnedMods")) {
+      $("html").addClass("mcmodder-pinned");
+      this.initPinnedMods();
+      // 一个委托 handler 同时覆盖最近浏览卡片与置顶面板里的图钉
+      $(".news_block .left").on("click.mcmodder-pinned", ".mcmodder-pin-toggle", (e) => {
+        this.handlePinToggle($(e.currentTarget));
+      });
     }
   }
 
@@ -120,14 +133,25 @@ export class HomePageInit extends Init {
     hoverNode.stop().css({ left: 222 }); // 与点击动画同终点：0 -> 73 -> 148 -> 222
   }
 
-  private renderRecentlyVisitedMods(content: JQuery, list: RecentlyVisited[], page: number) {
+  private renderRecentlyVisitedMods(
+    content: JQuery,
+    list: RecentlyVisited[],
+    page: number,
+    mode: "recents" | "pinned" = "recents",
+  ) {
     content.empty();
     const v4 = this.parent.isV4;
     const length = list.length;
-    const maxItem = Math.min(length, (page + 1) * 10);
-    for (let i = page * 10; i < maxItem; i++) {
+    const maxItem = mode === "pinned" ? length : Math.min(length, (page + 1) * 10);
+    const start = mode === "pinned" ? 0 : page * 10;
+    // 图钉只在 v3 出现；置顶面板一律显示（供取消），最近浏览面板在功能开启时显示（供置顶）
+    const showPin = mode === "pinned" || (this.configs.getSettings("pinnedMods") && !v4);
+    // 最近浏览路径不读置顶列表：置顶数据损坏/形态异常时不能拖垮 recents
+    const pinnedIds = showPin ? new Set(this.getPinnedIds()) : new Set<number>();
+    for (let i = start; i < maxItem; i++) {
       const { id, time } = list[i];
-      const data = this.configs.getAllClass(id);
+      // 快照可能缺失（设置编辑器按 ID 添加的未访问模组）：名称/封面回退默认值
+      const data = this.configs.getAllClass(id) ?? {};
       const link = Utils.getClassURL(id);
       const card = $(v4 ? '<div class="recent-item">' : '<div class="block">').appendTo(content);
       const block = v4 ? $('<div class="recent-card">').appendTo(card) : card;
@@ -143,23 +167,112 @@ export class HomePageInit extends Init {
       }
       const now = Date.now();
       // 资料名与封面都来自站点数据，按不可信文本处理：名称转义、封面先过 safeURL
-      const coverSrc = Utils.safeURL(data.cover);
+      const coverSrc = Utils.safeURL(
+        data.cover ?? "https://www.mcmod.cn/pages/class/images/none.jpg",
+      );
       $(
         `<img class="img" src="${Utils.escapeHTML(coverSrc)}" onerror="this.src='https://www.mcmod.cn/pages/class/images/none.jpg'">`,
       ).appendTo(cover);
-      $(`
-        <div class="${v4 ? "content" : "info"}">
-          <${v4 ? "span" : "div"} class="${v4 ? "primary" : "name"}">
-            <a target="_blank" href="${link}">${Utils.escapeHTML(data.name)}</a>
-          </${v4 ? "span" : "div"}>
+      // 置顶卡片无时间语义：时间行仅在最近浏览模式渲染
+      const timeBlock =
+        mode === "pinned"
+          ? ""
+          : `
           <${v4 ? "span" : "div"} class="${v4 ? "secondary" : "info"}">
             <${v4 ? "span" : "div"} title="最近浏览时间: ${Utils.getFormattedDateTime(new Date(time))}" class="time">
               <i${v4 ? ' class="fa fa-clock-o"' : ""}></i>
               ${Utils.getFormattedChineseTime(time - now)}
             </${v4 ? "span" : "div"}>
-          </${v4 ? "span" : "div"}>
-        </div>  
+          </${v4 ? "span" : "div"}>`;
+      $(`
+        <div class="${v4 ? "content" : "info"}">
+          <${v4 ? "span" : "div"} class="${v4 ? "primary" : "name"}">
+            <a target="_blank" href="${link}">${Utils.escapeHTML(data.name ?? `模组 ${id}`)}</a>
+          </${v4 ? "span" : "div"}>${timeBlock}
+        </div>
       `).appendTo(block);
+      if (showPin) {
+        // 图钉盖在卡片右上角：卡片本体是链接，钮必须是卡的子元素而非锚内元素。
+        // 图标用内联 SVG（currentColor）——v3 主页不加载 FontAwesome，fa-* 类在真页是空白。
+        const pinnedNow = pinnedIds.has(id);
+        $(
+          `<button type="button" class="mcmodder-pin-toggle${pinnedNow ? " mcmodder-pin-active" : ""}" data-mcmodder-pin-id="${id}" title="${pinnedNow ? "点击取消置顶" : "置顶"}" aria-pressed="${pinnedNow}"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M8 2a2 2 0 0 1 2 2v2.5l2 2.5v1H8.6v3.2l-.6 1.3-.6-1.3V10H4V9l2-2.5V4a2 2 0 0 1 2-2z"/></svg></button>`,
+        ).appendTo(block);
+      }
     }
+  }
+
+  /** 在 v3 主页「最近浏览」后面插一个「置顶模组」tab + 面板（空集也建，常驻） */
+  private initPinnedMods() {
+    if (this.pinnedContentNode) return;
+    const container = $(".news_block .left");
+    if (container.length === 0) return;
+    const textContainer = container.children(".text");
+    const hoverNode = container.children(".hover");
+    const recentsTitle = textContainer.children('li[i="recent"]');
+    const titleNode = $('<li title="置顶模组" i="mcmodder-pinned">置顶模组</li>');
+    if (recentsTitle.length > 0) {
+      recentsTitle.after(titleNode);
+    } else {
+      titleNode.insertAfter(textContainer.children('li[i="edit"]'));
+    }
+    const contentNode = $('<div id="mcmodder-pinned-list" class="blcok_frame">')
+      .hide()
+      .appendTo(container);
+    this.pinnedContentNode = contentNode;
+
+    titleNode.on("click.mcmodder-pinned", () => {
+      if (titleNode.hasClass("on")) return;
+      // v3 站点只认三个原生 tab，自有 tab 自己补同一套三动作（照抄最近浏览）
+      textContainer.children("li").removeClass("on");
+      titleNode.addClass("on");
+      setTimeout(() => {
+        container.children(".blcok_frame").hide();
+        contentNode.fadeIn(100);
+        hoverNode.stop().animate({ left: titleNode.position().left });
+        textContainer.children("a").hide();
+        this.renderPinnedMods();
+      }, 250);
+    });
+
+    this.renderPinnedMods();
+  }
+
+  /** 重画置顶面板：空集显示引导，不拆 tab */
+  private renderPinnedMods() {
+    const content = this.pinnedContentNode;
+    if (!content) return;
+    const ids = this.getPinnedIds();
+    if (ids.length === 0) {
+      const hint = $('.news_block .left .text li[i="recent"]').length
+        ? "还没有置顶模组。在「最近浏览」卡片右上角点图钉，或在设置 →「置顶模组列表」里添加模组 ID。"
+        : "还没有置顶模组。在设置 →「置顶模组列表」里添加模组 ID。";
+      content.empty();
+      $('<div class="mcmodder-pinned-empty"></div>').text(hint).appendTo(content);
+      return;
+    }
+    this.renderRecentlyVisitedMods(
+      content,
+      ids.map((id) => ({ id, time: Date.now() })),
+      0,
+      "pinned",
+    );
+  }
+
+  /** 图钉点击：切换置顶集，更新同 ID 的所有图钉，重画置顶面板 */
+  private handlePinToggle(button: JQuery) {
+    const id = Number(button.attr("data-mcmodder-pin-id"));
+    if (!Number.isInteger(id) || id <= 0) return;
+    const nowPinned = !isPinned(this.getPinnedIds(), id);
+    this.configs.setSettings("pinnedModsList", togglePinnedId(this.getPinnedIds(), id).join(","));
+    $(`.mcmodder-pin-toggle[data-mcmodder-pin-id="${id}"]`)
+      .toggleClass("mcmodder-pin-active", nowPinned)
+      .attr("title", nowPinned ? "点击取消置顶" : "置顶")
+      .attr("aria-pressed", String(nowPinned));
+    this.renderPinnedMods();
+  }
+
+  private getPinnedIds(): number[] {
+    return parsePinnedIds(this.configs.getSettings("pinnedModsList"));
   }
 }

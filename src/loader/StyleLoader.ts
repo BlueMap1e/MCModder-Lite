@@ -156,6 +156,7 @@ export class StyleLoader {
     const tableThemeColorCss = importCSS("tableThemeColor");
     const tableLeftAlignCss = importCSS("tableLeftAlign");
     const splitScreenOnVerifyCss = importCSS("splitScreenOnVerify");
+    const pinnedModsCss = importCSS("pinnedMods");
     const codemirrorCss = importCSS("codemirror");
     const reducedMotionCss = importCSS("reducedMotion");
 
@@ -590,6 +591,7 @@ export class StyleLoader {
       tableThemeColor: tableThemeColorCss,
       tableLeftAlign: tableLeftAlignCss,
       splitScreenOnVerify: splitScreenOnVerifyCss,
+      pinnedModsCss: pinnedModsCss,
       codemirrorCss: codemirrorCss,
       // 末尾追加：减弱动效规则需要压过同选择器的静态样式
       reducedMotion: reducedMotionCss,
@@ -632,6 +634,10 @@ export class StyleLoader {
       // 这条 CSS 却会隐藏站点原生审核窗，形成「样式生效、功能没挂」的半残状态
       if (configs.getSettings("splitScreenOnVerify") && !Utils.isMobileClient()) {
         result.push(styles.splitScreenOnVerify);
+      }
+      // 置顶模组工作台：规则挂在 run() 添加的 html 标记类下，这里只决定是否注入
+      if (configs.getSettings("pinnedMods")) {
+        result.push(styles.pinnedModsCss);
       }
       result.push(styles.codemirrorCss);
       result.push(styles.reducedMotion);

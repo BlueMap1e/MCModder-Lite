@@ -1,0 +1,63 @@
+/* pinnedMods 置顶模组工作台（v3 主页专用）。
+   规则挂 <html> 的 mcmodder-pinned 标记类（run() 在功能开启且非 v4 时添加）。
+   图钉用主题色系：未置顶弱灰、已置顶石墨蓝（--mcmodder-color-primary），
+   取消前置 hover 用深一档的蓝 + 图标微旋；不引入金色/红色，避免第二个强调色。 */
+
+/* 卡片容器需要成为定位基准：图钉覆盖右上角 */
+html.mcmodder-pinned .news_block .left .block {
+  position: relative;
+}
+
+html.mcmodder-pinned .mcmodder-pin-toggle {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  /* 半透明小底：封面颜色不可控，纯图标在亮/花封面上会消失 */
+  background: var(--mcmodder-color-background-transparent1);
+  color: var(--mcmodder-color-text-dark2);
+  cursor: pointer;
+  box-shadow: 0 1px 2px var(--mcmodder-color-box-shadow);
+}
+
+html.mcmodder-pinned .mcmodder-pin-toggle:hover {
+  color: var(--mcmodder-color-text);
+  background: var(--mcmodder-color-background-dark2);
+}
+
+/* 已置顶：主题色（石墨蓝），和标签激活态同色系 */
+html.mcmodder-pinned .mcmodder-pin-toggle.mcmodder-pin-active {
+  color: var(--mcmodder-color-primary);
+  background: var(--mcmodder-color-primary-transparent1);
+}
+
+html.mcmodder-pinned .mcmodder-pin-toggle.mcmodder-pin-active:hover {
+  color: var(--mcmodder-color-primary-dark2);
+  background: var(--mcmodder-color-primary-transparent1);
+}
+
+html.mcmodder-pinned .mcmodder-pin-toggle svg {
+  display: block;
+  transition: transform 120ms ease;
+}
+
+/* 已置顶 hover = 将要取消：图标轻微拔出，文案由 title 承担 */
+html.mcmodder-pinned .mcmodder-pin-toggle.mcmodder-pin-active:hover svg {
+  transform: rotate(45deg);
+}
+
+/* 空态引导：tab 常驻后第一次打开开关就能看到入口 */
+html.mcmodder-pinned .mcmodder-pinned-empty {
+  padding: 18px 4px;
+  color: var(--mcmodder-color-text-dark2);
+  font-size: 13px;
+  line-height: 1.7;
+}
