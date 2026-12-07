@@ -787,7 +787,7 @@ onBeforeUnmount(() => treeObserver?.disconnect());
 
 .mcmodder-menutree {
   padding: 0 1em 0 3em;
-  line-height: 1.6;
+  line-height: 1.5;
   max-height: calc(100vh - 70px);
   overflow-y: auto;
   position: sticky;
@@ -814,9 +814,9 @@ a.mcmodder-menutree-link {
   padding: 3px 6px;
   border-radius: 3px;
   color: var(--mcmodder-color-text-dark2);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.6;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
   transition:
     color 0.15s ease,
     background-color 0.15s ease;
@@ -841,7 +841,7 @@ a.mcmodder-menutree-link-section.active {
 /* 大类：更大更重、主文字色；激活只换色，不铺底 */
 a.mcmodder-menutree-link-category {
   color: var(--mcmodder-color-text);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
 }
 
@@ -853,6 +853,11 @@ a.mcmodder-menutree-link-category:hover {
 a.mcmodder-menutree-link-category.active {
   color: var(--mcmodder-color-primary);
   background: transparent;
+}
+
+/* 夜间激活项：主题色在夜间偏深，提亮一档保证对比 */
+:global(html.dark) a.mcmodder-menutree-link.active {
+  color: var(--mcmodder-color-primary-dark1);
 }
 
 /* 检索命中高亮：跟随主题配色，避免浏览器默认的黄色 mark 在夜间模式下刺眼 */
