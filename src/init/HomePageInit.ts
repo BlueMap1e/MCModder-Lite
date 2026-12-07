@@ -196,7 +196,7 @@ export class HomePageInit extends Init {
         // 图标用内联 SVG（currentColor）——v3 主页不加载 FontAwesome，fa-* 类在真页是空白。
         const pinnedNow = pinnedIds.has(id);
         $(
-          `<button type="button" class="mcmodder-pin-toggle${pinnedNow ? " mcmodder-pin-active" : ""}" data-mcmodder-pin-id="${id}" title="${pinnedNow ? "点击取消置顶" : "置顶"}" aria-pressed="${pinnedNow}"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M8 2a2 2 0 0 1 2 2v2.5l2 2.5v1H8.6v3.2l-.6 1.3-.6-1.3V10H4V9l2-2.5V4a2 2 0 0 1 2-2z"/></svg></button>`,
+          `<button type="button" class="mcmodder-pin-toggle${pinnedNow ? " mcmodder-pin-active" : ""}" data-mcmodder-pin-id="${id}" title="${pinnedNow ? "取消置顶" : "置顶"}" aria-pressed="${pinnedNow}"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 2a2 2 0 0 1 2 2v2.5l2 2.5v1H8.6v3.2l-.6 1.3-.6-1.3V10H4V9l2-2.5V4a2 2 0 0 1 2-2z"/></svg></button>`,
         ).appendTo(block);
       }
     }
@@ -267,7 +267,7 @@ export class HomePageInit extends Init {
     this.configs.setSettings("pinnedModsList", togglePinnedId(this.getPinnedIds(), id).join(","));
     $(`.mcmodder-pin-toggle[data-mcmodder-pin-id="${id}"]`)
       .toggleClass("mcmodder-pin-active", nowPinned)
-      .attr("title", nowPinned ? "点击取消置顶" : "置顶")
+      .attr("title", nowPinned ? "取消置顶" : "置顶")
       .attr("aria-pressed", String(nowPinned));
     this.renderPinnedMods();
   }
