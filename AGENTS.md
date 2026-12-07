@@ -11,12 +11,13 @@ keep code identifiers and paths verbatim.
 - When a default conflicts with the requirement, execute the requirement and state the
   deviation in the deliverable. **Never silently downscale a requirement** — either
   implement it, or come back with the tradeoff and let the user decide.
+- If the instruction rests on a wrong premise or is too vague to act on, say so and ask —
+  never guess what an ambiguous prompt "really" meant (2026-12-07 用户口径).
 - Drafts are cheap: settle the target composition before implementing (layout work: the
   user's real viewport + grep the site CSS constraints), then build + on/off screenshot +
   show. **Commits happen at approval, not later**: when the user signs off, commit in
-  that turn and report the hash; accepted work is never left uncommitted. **「看一下 /
-  盯一下 / 评估」 is read-only**: report, change nothing, propose fixes instead of
-  applying them. Full gates run once, after the user signs off, before a release.
+  that turn and report the hash; accepted work is never left uncommitted. Full gates run
+  once, after the user signs off, before a release.
   Breaking a draft and fixing it in the next screenshot round is the expected loop, not
   a violation.
 - Timidity is a failure mode. Moving fast on the requirement outranks procedural caution;
@@ -29,16 +30,17 @@ keep code identifiers and paths verbatim.
   file's mtime/lines changed and you can show it; "fixed and verified" means a command or probe
   output exists in that turn (先例 = PROJECT-HISTORY 2026-12-02「两次未授权改动与回退」).
 - **Outward submission, wiki forms / 词条提交** (2026-12-02 裁定): allowed with a short, readable summary — what changed in one
-  or two plain sentences, no boilerplate, no process narrative. 「看不懂（细节）」「你定」
-  or an explicit go-ahead counts as authorization; when the submission is uncertain or
-  risky (irreversible, involves other people, wide public visibility) hold it and say
-  why. Probes still fill only, never submit.
+  or two plain sentences, no boilerplate, no process narrative. Authorization = the
+  user's explicit go-ahead; hold and ask when a prompt's reach is unclear, and hold with
+  the reason stated when the submission is uncertain or risky (irreversible, involves
+  other people, wide public visibility). Probes still fill only, never submit.
 - **Upstream PRs / issues are never auto-submitted** (2026-12-06 裁定): the agent may
   prepare a fix branch, the diff, and a draft title/body — then MUST stop and present all
   three, plus what was and was not verified (harness ≠ 真机), for review. Push, PR, issue
-  and comment happen only on the user's explicit per-action go-ahead; 「帮他们修了」
-  「顺手修」 authorize the fix draft, never the submission, and 「你定」 never covers the
-  upstream direction. PR drafts follow `docs/pr-template.md` (the file is the format; the
+  and comment happen only on the user's explicit per-action go-ahead; casual fix-it or
+  convenience phrasing authorizes the fix draft only, never the submission, and blanket
+  delegated judgment never covers the upstream direction — when in doubt, stop and ask.
+  PR drafts follow `docs/pr-template.md` (the file is the format; the
   user's finalized version wins). Follow-ups on an open upstream PR go through the same
   gate, passive: report when encountered or asked, zero proactive polling. The logged-in
   `gh` CLI is the user's identity: every act through it on upstream-facing repos (fork
