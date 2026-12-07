@@ -787,7 +787,7 @@ onBeforeUnmount(() => treeObserver?.disconnect());
 
 .mcmodder-menutree {
   padding: 0 1em 0 3em;
-  line-height: 1.8em;
+  line-height: 1.6;
   max-height: calc(100vh - 70px);
   overflow-y: auto;
   position: sticky;
@@ -801,29 +801,58 @@ onBeforeUnmount(() => treeObserver?.disconnect());
 }
 
 .mcmodder-menutree-section {
-  padding-left: 0.6em;
+  padding-left: 20px;
+}
+
+/* 组间距：大类之间留出呼吸，但第一组不加上边距 */
+.mcmodder-menutree-category > li + li {
+  margin-top: 14px;
 }
 
 a.mcmodder-menutree-link {
-  color: var(--mcmodder-color-text-dark1);
+  display: block;
+  padding: 3px 6px;
+  border-radius: 3px;
+  color: var(--mcmodder-color-text-dark2);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
   transition:
-    color 0.5s ease,
-    padding 0.5s ease;
+    color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 a.mcmodder-menutree-link:hover {
-  padding-left: 5px;
-  color: var(--mcmodder-color-accent-dark2);
+  color: var(--mcmodder-color-text);
+  background: var(--mcmodder-color-background-dark1);
 }
 
+/* 子项激活：主线用主题色 + 左侧 2px 指示条；不移动文字位置 */
 a.mcmodder-menutree-link.active {
-  padding-left: 5px;
-  color: var(--mcmodder-color-primary-dark2);
+  color: var(--mcmodder-color-primary);
+  background: var(--mcmodder-color-primary-transparent2);
+  font-weight: 600;
 }
 
+a.mcmodder-menutree-link-section.active {
+  box-shadow: inset 2px 0 0 var(--mcmodder-color-primary);
+}
+
+/* 大类：更大更重、主文字色；激活只换色，不铺底 */
 a.mcmodder-menutree-link-category {
-  color: var(--mcmodder-color-text-dark2);
-  font-weight: bold;
+  color: var(--mcmodder-color-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+a.mcmodder-menutree-link-category:hover {
+  color: var(--mcmodder-color-primary);
+  background: transparent;
+}
+
+a.mcmodder-menutree-link-category.active {
+  color: var(--mcmodder-color-primary);
+  background: transparent;
 }
 
 /* 检索命中高亮：跟随主题配色，避免浏览器默认的黄色 mark 在夜间模式下刺眼 */
