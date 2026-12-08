@@ -102,6 +102,19 @@ html:not(.dark) .mcmodder-format-color {
   --mcmodder-width-padding-2: 0.8em;
   --mcmodder-width-padding-3: 0.6em;
 }
+/* 夜间滚动条用色（2026-12-09，B 切口）：滚动条由浏览器 UA 层绘制，全站未声明
+   color-scheme 时夜间按系统亮色出牌（Chrome on Windows 白条+箭头压暗底；Firefox
+   系靠 Zen 暗色默认碰巧兜住）。只上 scrollbar-color——纯滚动条绘制属性，不碰画布，
+   不会触发 color-scheme 落在透明 iframe 根元素上的 canvas 翻转陷阱（机理 = KB §五
+   2026-12-09 撤回案）；color-scheme 有意不声明，表单控件/下拉框面归 KB §五 逐容器
+   安全变体（待立项）。属性可继承，主文档全部滚动面（含 CodeMirror）一并生效；
+   UEditor 正文/弹窗 iframe 依既有 parent.css 注入路径整体携带（UEditor.ts:140/:423），
+   html.dark 类由 UEditor.ts:136 同步，翻面钩子 Mcmodder:559 跟随。轨道透明露出暗底。
+   刻意不设开关——属夜间主题对 UA 层的覆盖面，同撤销案口径。headless 不渲染滚动条，
+   观感验收 = 真机（computed ≠ painted 在册教训）。 */
+html.dark {
+  scrollbar-color: var(--mcmodder-color-background-dark3) transparent;
+}
 @media (max-width: 500px) {
   :root {
     --mcmodder-width-padding-1: 0.5em;
