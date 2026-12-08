@@ -870,6 +870,12 @@ export class AdvancedUEditor extends UEditor {
       "H5",
       "H6",
     ]);
+    // 摘除元素的纯空白直接子文本节点（列表标准化用，见下方说明）
+    const purgeBlankTextChildren = (el: Element) => {
+      Array.from(el.childNodes).forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE && !(node.textContent ?? "").trim()) node.remove();
+      });
+    };
     this.$document
       .find("ul, ol")
       .addClass("list-paddingleft-2")
@@ -909,6 +915,12 @@ export class AdvancedUEditor extends UEditor {
             flushInlineRun();
           }
         });
+        // 结构性空白文本节点整树摘除（2026-12-08 真机反馈）：markdown-it 的缩进换行
+        // 会在 ul/ol/li 的直接子级留下纯空白文本节点，UEditor 原生列表从不包含它们，
+        // 回车/退格的条目合并逻辑会因这些异质节点产出幽灵列表项（空条目 + 无法选中）。
+        // 只摘 ul/ol/li 的直接子级空白；段落内部词间空格不在处理范围内，不受影响。
+        purgeBlankTextChildren(ul);
+        ul.querySelectorAll("ul, ol, li").forEach(purgeBlankTextChildren);
       });
 
     this.saveScene();
