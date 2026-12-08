@@ -15,7 +15,7 @@ import defaultVerifyReasons from "./assets/json/input/VerifyReason.json";
  *   licenseName / siteMap（含各 reversed）
  * - MC 版本与模组属性枚举（~813）：mcVersionMap / modEnvironmentModeMap /
  *   modPlatformMap / modRelationTypeMap / modSourceMap / modStatusMap
- * - 搜索与物品类型（~941）：searchOption / nonItemTypeList / itemDefaultTypeList /
+ * - 搜索与物品类型（~941）：nonItemTypeList / itemDefaultTypeList /
  *   itemCustomTypeList
  * - 默认模板（~1166）：defaultTemplateList
  */
@@ -1001,33 +1001,6 @@ export class Values {
   static readonly reversedModStatusMap = this.reverseMap(this.modStatusMap);
 
   // ─── 搜索与物品类型 ───
-  static readonly searchOption = [
-    { reg: /^添加模组/, label: "添加模组", exclude: "中的" },
-    { reg: /^添加整合包/, label: "添加整合包", exclude: "中的" },
-    { reg: /^添加.+教程/, label: "添加教程" },
-    { reg: /^编辑模组/, label: "编辑模组", exclude: "中的" },
-    { reg: /^编辑整合包/, label: "编辑整合包", exclude: "中的" },
-    { reg: /^编辑.+个人作者\/开发团队。/, label: "编辑作者" },
-    { reg: /^编辑.+教程。/, label: "编辑教程" },
-    {
-      reg: /^在.+中添加.+/,
-      label: "添加资料",
-      exclude: "更新日志。",
-      exclude2: "合成表",
-    },
-    { reg: /^在.+中添加.+更新日志。/, label: "添加日志" },
-    {
-      reg: /^编辑.+中的.+/,
-      label: "编辑资料",
-      exclude: "更新日志。",
-      exclude2: "合成表",
-    },
-    { reg: /^编辑.+中的.+更新日志。/, label: "编辑日志" },
-    { reg: /^在资料.+中添加一张合成表。/, label: "添加合成表" },
-    { reg: /^编辑资料.+中的一张合成表。/, label: "编辑合成表" },
-    { reg: /^删除资料.+中的一张合成表。/, label: "删除合成表" },
-  ];
-
   static readonly nonItemTypeList = {
     // 综合类型
     class: { text: "模组", icon: "fa-cubes" },

@@ -231,7 +231,6 @@ interface Settings {
   removePostProtection: boolean;
   compactedChild: boolean;
   // compactedTablist: boolean,
-  compactedVerifylist: boolean;
   verifyMetaLine: boolean;
   advancedRanklist: boolean;
   advancedOredictPage: boolean;

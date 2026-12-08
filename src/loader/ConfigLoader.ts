@@ -309,16 +309,10 @@ export const settings = [
             type: "checkbox",
           },
           {
-            id: "compactedVerifylist",
-            title: "紧凑化待审列表",
-            description: "对待审列表重新排版。",
-            type: "checkbox",
-          },
-          {
             id: "verifyMetaLine",
-            title: "审核记录单行化",
+            title: "审核记录紧凑排版",
             description:
-              "每条审核记录压缩为一到两行：状态以图标显示，审核人与时间并为一行，附言独立成行（与紧凑化待审列表互斥，开启时以本项为准）。",
+              "把每条审核记录重排为元数据行加附言行：状态转为图标加彩色词，审核人、最后审核与退回次数并为一行，附言独立成行（超长自动截断）。",
             type: "checkbox",
             value: false,
           },
