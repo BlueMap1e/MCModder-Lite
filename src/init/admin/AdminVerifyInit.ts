@@ -1371,17 +1371,29 @@ export class AdminVerifyInit extends AdminBaseInit {
     ) {
       return;
     }
-    const resp = await this.parent.web.createRequest(
-      {
-        url: "https://admin.mcmod.cn/frame/pageVerifyMod-list/",
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+    const resp = await this.parent.web
+      .createRequest(
+        {
+          url: "https://admin.mcmod.cn/frame/pageVerifyMod-list/",
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+          },
+          data: $.param({ data: JSON.stringify(config) }),
         },
-        data: $.param({ data: JSON.stringify(config) }),
-      },
-      "更新待审列表",
-    );
+        "更新待审列表",
+      )
+      .catch((error) => {
+        // 不可达面（admin）静态收口（审计 B17）：网络层失败与下方 JSON/状态失败
+        // 同一用户提示口径；失败 Toast 已由 createRequest 弹出
+        console.error("[MCModder-Lite] 待审列表请求失败：", error);
+        Utils.commonMsg(
+          "待审列表自动更新失败，请检查登录状态和网络环境，或是检查控制台报错...",
+          false,
+        );
+        return undefined;
+      });
+    if (!resp) return;
     // 远程响应按不可信内容处理：JSON 解析失败与字段缺失都收口为「更新失败」，
     // html 片段过 DOMPurify 白名单后再进文档
     let parsed: { state?: number; html?: string };

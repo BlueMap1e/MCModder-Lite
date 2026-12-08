@@ -62,6 +62,13 @@ export class EditHistoryPageInit extends Init {
             });
           this.parent.updateItemTooltip();
         }
+      })
+      .catch(() => {
+        // 网络层失败（断网/超时/排队超限，审计 B17）：失败 Toast 由 createRequest
+        // 统一弹；自动展开链就地停止并告知（与空响应分支同一口径）
+        this.stopExpand = true;
+        Utils.commonMsg("加载历史编辑记录失败...", false);
+        console.error("[MCModder-Lite] 历史编辑记录分页请求失败");
       });
   }
 

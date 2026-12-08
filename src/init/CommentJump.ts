@@ -301,27 +301,36 @@ export class CommentJumpController {
     if (this.requests >= this.jumpLimit) throw new Error("COMMENT_JUMP_REQUEST_LIMIT");
     this.requests++;
     this.updateLoading(`正在定位短评（第 ${page} 页）…`);
-    const resp = await this.parent.web.createRequest(
-      {
-        url: `${this.parent.hostname}/frame/comment/CommentRow/`,
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-          "X-Requested-With": "XMLHttpRequest",
-          Referer: window.location.href.split("#")[0],
+    const resp = await this.parent.web
+      .createRequest(
+        {
+          url: `${this.parent.hostname}/frame/comment/CommentRow/`,
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+            "X-Requested-With": "XMLHttpRequest",
+            Referer: window.location.href.split("#")[0],
+          },
+          data: new URLSearchParams({
+            data: JSON.stringify({
+              type: comment_type,
+              channel: comment_channel,
+              doid: comment_container,
+              page,
+              selfonly: 0,
+            }),
+          }).toString(),
         },
-        data: new URLSearchParams({
-          data: JSON.stringify({
-            type: comment_type,
-            channel: comment_channel,
-            doid: comment_container,
-            page,
-            selfonly: 0,
-          }),
-        }).toString(),
-      },
-      `定位短评：第 ${page} 页`,
-    );
+        `定位短评：第 ${page} 页`,
+      )
+      .catch((error) => {
+        // 网络层失败（断网/超时/排队超限，审计 B17）：失败 Toast 由 createRequest
+        // 统一弹，这里收敛到本方法的 undefined 失败契约——各调用方已有 failJump /
+        // 静默分支，定位流程干净收场而非未处理拒绝
+        console.error("[MCModder-Lite] 短评分页请求失败：", error);
+        return undefined;
+      });
+    if (!resp) return undefined;
     if (this.isJumpStopped(token)) throw new Error("COMMENT_JUMP_ABORTED");
     if (resp.status !== 200 || !resp.responseText) return undefined;
     try {
@@ -345,21 +354,29 @@ export class CommentJumpController {
     if (this.requests >= this.jumpLimit) throw new Error("COMMENT_JUMP_REQUEST_LIMIT");
     this.requests++;
     this.updateLoading(`正在定位回复（第 ${page} 页）…`);
-    const resp = await this.parent.web.createRequest(
-      {
-        url: `${this.parent.hostname}/frame/comment/CommentReply/`,
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-          "X-Requested-With": "XMLHttpRequest",
-          Referer: window.location.href.split("#")[0],
+    const resp = await this.parent.web
+      .createRequest(
+        {
+          url: `${this.parent.hostname}/frame/comment/CommentReply/`,
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+            "X-Requested-With": "XMLHttpRequest",
+            Referer: window.location.href.split("#")[0],
+          },
+          data: new URLSearchParams({
+            data: JSON.stringify({ replyID: parentCid, page }),
+          }).toString(),
         },
-        data: new URLSearchParams({
-          data: JSON.stringify({ replyID: parentCid, page }),
-        }).toString(),
-      },
-      `定位短评回复：第 ${page} 页`,
-    );
+        `定位短评回复：第 ${page} 页`,
+      )
+      .catch((error) => {
+        // 网络层失败（断网/超时/排队超限，审计 B17）：同上方 CommentRow 口径，
+        // 收敛到 undefined 失败契约
+        console.error("[MCModder-Lite] 短评回复分页请求失败：", error);
+        return undefined;
+      });
+    if (!resp) return undefined;
     if (this.isJumpStopped(token)) throw new Error("COMMENT_JUMP_ABORTED");
     if (resp.status !== 200 || !resp.responseText) return undefined;
     try {

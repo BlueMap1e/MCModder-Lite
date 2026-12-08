@@ -75,6 +75,13 @@ export class VerifyHistoryInit extends Init {
               Utils.commonMsg(`展开${this.stopExpand ? "中止" : "完成"}，已加载 ${id - 1} 页~`);
               new VerifyPageInit(this.parent).run();
             }
+          })
+          .catch(() => {
+            // 网络层失败（断网/超时/排队超限，审计 B17）：失败 Toast 由 createRequest
+            // 统一弹；自动展开链就地停止并按中止口径收尾，不再静默
+            this.stopExpand = true;
+            Utils.commonMsg("加载历史审核记录失败，展开中止~", false);
+            console.error("[MCModder-Lite] 历史审核记录分页请求失败");
           });
       };
       Utils.commonMsg("准备自动展开，可随时按 Ctrl + C 取消~");
