@@ -1026,4 +1026,42 @@ const miss: RequestResult = { index: 0, success: true, value: null };
   ok(store11b.get("inferAbort_backup") === null, "续扫完成后备份清场");
 }
 
+// ── §11 F4：重试窗口内的备份必须包含在飞下标 ─────────────────────────────────
+// 旧实现 finally 无条件 delete(index)，会把 429/断网重试 create 刚同步登记的下标又摘掉
+// ——重试窗口（30 倍间隔）内落盘的备份缺此条，中断续跑后该条静默丢失。现行：requeued
+// 标记下 finally 跳过摘除，下标跨重试窗口保留
+{
+  console.log("§11 F4 重试窗口备份");
+  const clock = new Clock();
+  const web = new FakeWeb(clock);
+  const { ctx, store } = makeCtx(clock, web);
+  class SimpleQueue extends RequestQueue {
+    protected onCallback(resp: GmResponseEvent<"text", unknown>) {
+      return fakeParse()(resp);
+    }
+  }
+  const queue = new SimpleQueue(ctx, "f4Q", 1, 10);
+  web.on(`${HOST}/item/edit/11/`, [{ status: 429 }, { status: 200 }]);
+  queue.setQueue([{ config: { url: `${HOST}/item/edit/11/`, method: "GET" } }]);
+  const runPromise = queue.execute();
+  // 首发出去并收到 429：重试 create 已同步重登记下标；此刻推进一小步落在重试窗口中间
+  await clock.advance(50);
+  queue.tryBackup();
+  const saved = store.get("f4Q_backup") as
+    { queue: unknown[]; runningIndex: number[]; results: unknown[] } | undefined;
+  ok(
+    !!saved && Array.isArray(saved.runningIndex) && saved.runningIndex.includes(0),
+    "F4：重试窗口内的备份包含在飞下标 0",
+    JSON.stringify(saved?.runningIndex),
+  );
+  // 续跑语义：该下标的槽位无成功负载（尚未拿到），恢复后须凭 runningIndex 重发
+  ok(
+    !!saved && saved.results[0]?.success !== true,
+    "F4：同一下标的槽位无成功负载（尚未拿到，恢复后凭 runningIndex 重发）",
+  );
+  // 重试窗口走完 → 200 成功收尾
+  await driveUntil(runPromise, clock);
+  ok(web.response(`${HOST}/item/edit/11/`) === 2, "F4：重试后成功收尾");
+}
+
 console.log(`RequestQueue 族逻辑测试：${passed} 断言全通过`);

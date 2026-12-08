@@ -208,6 +208,11 @@ export abstract class RequestQueue {
       success: false,
       value: null,
     };
+    // 审计 F4：本尝试若触发退避重试（429 / 网络层 Error），重试 create 会同步把下标
+    // 重新登记进 runningIndex；下方 finally 若无条件 delete 会把刚登记的又摘掉——
+    // 重试窗口（30 倍间隔）内落盘的备份缺此条，中断续跑后该条静默丢失。requeued = true
+    // 时 finally 跳过摘除，下标跨重试窗口保留，由重试链自己的终态 finally 摘除
+    let requeued = false;
     const promise = new Promise<GmResponseEvent<"text", unknown>>((resolve) => {
       // 暂停等待在 pausing() 钩子里（偏离⑩，见其注释）：promise 此刻已登记进 running，
       // 并发闸把停車场计入，主循环不会因 progress 烧完而提前收账。
@@ -262,6 +267,7 @@ export abstract class RequestQueue {
           if (resp.status === 429) {
             // 被限流：间隔 30 倍后重发同一个下标（重发会走 `create` 重新登记进 running）
             this.logger?.error("等待重试");
+            requeued = true;
             void this.create(index, baseInterval * 30, baseInterval);
           }
           // 其它状态码视为「这一项本来就不存在」，直接放弃，对应结果槽位留空
@@ -281,6 +287,7 @@ export abstract class RequestQueue {
         if (err instanceof Error) {
           console.error(err);
           this.logger?.error("请求失败（断网/超时/排队超限），等待重试");
+          requeued = true;
           void this.create(index, baseInterval * 30, baseInterval);
         } else {
           // 非 Error 形态的裸抛（reject() 无参 / 字符串）：无从判断可否恢复，直接放弃
@@ -291,7 +298,8 @@ export abstract class RequestQueue {
       })
       .finally(() => {
         this.running!.delete(promise);
-        this.execution!.runningIndex.delete(index);
+        // F4：重试窗口内保留下标（见上方 requeued 注），重试链终态由其自身 finally 摘除
+        if (!requeued) this.execution!.runningIndex.delete(index);
       });
     this.running!.add(promise);
     // runningIndex 记录「在飞的下标」，它会被写进备份：中断后据此判断哪些结果尚未拿到

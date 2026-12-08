@@ -595,8 +595,12 @@ function refreshAll() {
   });
 }
 
-/** 清空全表数据（并复位选中计数 / 未保存标记），随后刷新 */
+/** 清空全表数据（并复位选中计数 / 未保存标记），随后刷新。
+ *  撤销历史一并清零（审计 F6）：栈里是上一份文件的命令，留着 Ctrl+Z 会把上一文件的
+ *  命令重放到当前文件——切换文件 = 历史语义归零，与 unsaved 复位同层。 */
 function empty() {
+  history.length = 0;
+  historyStage = 0;
   currentData.value = [];
   selectedRowCount.value = 0;
   unsaved.value = false;
