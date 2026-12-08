@@ -558,7 +558,10 @@ export class AdvancedUEditor extends UEditor {
                           const index = text.indexOf(result);
                           const mid = textNode.splitText(index);
                           mid.splitText(result.length);
-                          const title = document.createElement(`h${text.charAt(2)}`);
+                          // 级别取自匹配串本身（审计 U2）：取整段文本的 charAt(2) 在标记
+                          // 前有其他字符时会建出 <h介> 一类坏标签（标题静默拍平）甚至直接
+                          // 抛 INVALID_CHARACTER_ERR，冲断 onLoad 使 MD 编辑器灌不进内容。
+                          const title = document.createElement(`h${result.charAt(2)}`);
                           title.textContent = result.slice(4, -1);
                           mid.replaceWith(title);
                         });
@@ -850,6 +853,23 @@ export class AdvancedUEditor extends UEditor {
     }
 
     // 列表统一标准
+    // 站点正文语境下的块级元素（审计 U7 的内外联分界）；其余元素与文本节点按内联处理
+    const blockLevelTags = new Set([
+      "P",
+      "UL",
+      "OL",
+      "PRE",
+      "TABLE",
+      "BLOCKQUOTE",
+      "DIV",
+      "HR",
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+    ]);
     this.$document
       .find("ul, ol")
       .addClass("list-paddingleft-2")
@@ -857,11 +877,36 @@ export class AdvancedUEditor extends UEditor {
         ul.childNodes.forEach((li) => {
           if (li.nodeType === Node.ELEMENT_NODE && (li as HTMLElement).tagName === "LI") {
             const childNodes = Array.from(li.childNodes);
-            if (!childNodes.some((child) => Utils.isHTMLElement(child) && child.tagName === "P")) {
-              const p = document.createElement("p");
-              p.append(...childNodes);
-              li.appendChild(p);
+            if (childNodes.some((child) => Utils.isHTMLElement(child) && child.tagName === "P")) {
+              return; // 松散列表（项内已有 p）保持原语义不动
             }
+            // 审计 U7：只把「连续内联子节点」包进 <p>，块级子节点（嵌套 ul/ol、pre、
+            // table 等）留作 li 的直接子元素——旧实现全量包进会产生 <p><ul>…</ul></p>
+            // 非法嵌套，序列化再解析后每个带子列表的条目旁多出一个空段落。产出形如
+            // <li><p>文字</p><ul>…</ul></li>，仍满足百科「li > p」约束。
+            const liDocument = li.ownerDocument ?? document;
+            let inlineRun: Node[] = [];
+            const flushInlineRun = () => {
+              if (!inlineRun.length) return;
+              const hasContent = inlineRun.some(
+                (node) => node.nodeType === Node.ELEMENT_NODE || (node.textContent ?? "").trim(),
+              );
+              if (hasContent) {
+                const p = liDocument.createElement("p");
+                // 参照节点搬家前先插 p：insertBefore 的参照必须还是 li 的直接子节点
+                li.insertBefore(p, inlineRun[0]);
+                p.append(...inlineRun);
+              }
+              inlineRun = [];
+            };
+            for (const child of childNodes) {
+              if (Utils.isHTMLElement(child) && blockLevelTags.has(child.tagName)) {
+                flushInlineRun();
+              } else {
+                inlineRun.push(child);
+              }
+            }
+            flushInlineRun();
           }
         });
       });
@@ -950,13 +995,17 @@ export class AdvancedUEditor extends UEditor {
     if (!this.$body) return;
     let count = 0;
     this.$body.find("a").each((_, _e) => {
-      const e = $(_e);
-      const href = e.attr("href");
+      const href = $(_e).attr("href");
       if (!href) {
-        const text = e.text();
+        // 审计 U1：jQuery 的 replaceWith(string) 会把含 < 的串按 HTML 重新解析，
+        // 正文里已转义显示的文本会在此复活成活元素（T0-1 同族）——改做原位解包：
+        // 子节点原样搬出、摘掉链接壳，全程节点搬运不经任何解析。纯文本 <a> 的
+        // 效果与旧实现一致；包着 <img> 等元素的 <a> 不再被空文本串整删。
         const parent = _e.parentNode;
-        e.replaceWith(text);
-        parent?.normalize();
+        if (!parent) return;
+        while (_e.firstChild) parent.insertBefore(_e.firstChild, _e);
+        _e.remove();
+        parent.normalize();
         count++;
       }
     });
@@ -1025,61 +1074,67 @@ export class AdvancedUEditor extends UEditor {
     // 不出来（probe-spacing 的 B 组标记两侧空格用例即依赖它）。
     if (!(this.window as any).pangu) Utils.addScript(this.head, panguBrowserSource);
     (this.window as any).pangu.spacingPage();
-    if (isEditable === "true")
-      setTimeout(() => {
-        this.$body?.find(".mcmodder-tempnode").each((_, e) => {
-          const temp = e as HTMLAnchorElement;
-          const parent = temp.parentNode;
-          if (parent && temp.hasAttribute("data-name")) {
-            const name = temp.getAttribute("data-name")!;
-            const number = temp.getAttribute("data-number")!;
-            const text = temp.getAttribute("data-text")!;
-            let prependSpace = false;
-            let appendSpace = false;
-            let insertSpace = false;
-            const children = parent.childNodes;
-            const length = children.length;
-            for (let i = 0; i < length; i++) {
-              const node = children[i];
-              if (node === temp) {
-                const prev = children.item(i - 1) as Text;
-                const next = children.item(i + 1) as Text;
-                if (
-                  prev &&
-                  prev.nodeType === Node.TEXT_NODE &&
-                  !temp.hasAttribute("data-space-prev") &&
-                  /\s/.test(prev.data.slice(-1)) &&
-                  !/\s/.test(temp.text.slice(0))
-                ) {
-                  prependSpace = true;
-                }
-                if (
-                  next &&
-                  next.nodeType === Node.TEXT_NODE &&
-                  !temp.hasAttribute("data-space-next") &&
-                  /\s/.test(next.data.slice(0)) &&
-                  !/\s/.test(temp.text.slice(-1))
-                ) {
-                  appendSpace = true;
-                }
-                if (`${number} ${text}` === temp.text) {
-                  insertSpace = true;
-                }
-                const result = `${prependSpace ? " " : ""}[icon:${name}=${number},${insertSpace ? " " : ""}${text}]${
-                  appendSpace ? " " : ""
-                }`;
-                temp.replaceWith(result);
-                break;
-              }
-            }
-          }
-          temp.replaceWith(temp.title);
-          parent?.normalize();
-        });
+    // 还原无条件执行（审计 U3）：临时标记的替换不分场景，还原也必须不分场景——
+    // 旧实现把还原与编辑态复位一起锁在 isEditable === "true" 里，点击瞬间正文若
+    // 不处于可编辑态（站点只读/锁定形态），mcmodder-tempnode 就永留正文、保存即
+    // 污染。pangu 4.0.7 的 spacingPage 是同步方法（内部为同步 XPath 遍历），注入
+    // 的内联脚本在 appendChild 时同步求值——无需延迟，就地还原并复位编辑态。
+    this.restoreSpacingTempNodes();
+    this.body.contentEditable = isEditable;
+    this.saveScene();
+  }
 
-        this.body!.contentEditable = "true";
-        this.saveScene();
-      }, 1e2); // pangu.spacingPage 并不是同步方法，强制延迟 100ms 以保证执行时 pangu 已完成空格插入
+  /** 把 pangu 处理期间插下的 mcmodder-tempnode 临时节点还原回站点标记原文 */
+  private restoreSpacingTempNodes() {
+    this.$body?.find(".mcmodder-tempnode").each((_, e) => {
+      const temp = e as HTMLAnchorElement;
+      const parent = temp.parentNode;
+      if (parent && temp.hasAttribute("data-name")) {
+        const name = temp.getAttribute("data-name")!;
+        const number = temp.getAttribute("data-number")!;
+        const text = temp.getAttribute("data-text")!;
+        let prependSpace = false;
+        let appendSpace = false;
+        let insertSpace = false;
+        const children = parent.childNodes;
+        const length = children.length;
+        for (let i = 0; i < length; i++) {
+          const node = children[i];
+          if (node === temp) {
+            const prev = children.item(i - 1) as Text;
+            const next = children.item(i + 1) as Text;
+            if (
+              prev &&
+              prev.nodeType === Node.TEXT_NODE &&
+              !temp.hasAttribute("data-space-prev") &&
+              /\s/.test(prev.data.slice(-1)) &&
+              !/\s/.test(temp.text.slice(0))
+            ) {
+              prependSpace = true;
+            }
+            if (
+              next &&
+              next.nodeType === Node.TEXT_NODE &&
+              !temp.hasAttribute("data-space-next") &&
+              /\s/.test(next.data.slice(0)) &&
+              !/\s/.test(temp.text.slice(-1))
+            ) {
+              appendSpace = true;
+            }
+            if (`${number} ${text}` === temp.text) {
+              insertSpace = true;
+            }
+            const result = `${prependSpace ? " " : ""}[icon:${name}=${number},${insertSpace ? " " : ""}${text}]${
+              appendSpace ? " " : ""
+            }`;
+            temp.replaceWith(result);
+            break;
+          }
+        }
+      }
+      temp.replaceWith(temp.title);
+      parent?.normalize();
+    });
   }
 
   /** 编辑器是否处于锁定（他人正在编辑）状态 */
@@ -1163,47 +1218,62 @@ export class AdvancedUEditor extends UEditor {
       return;
     }
 
-    // 根据先前的正文数据计算字节变化量
-    const commonNav = $(".common-nav > ul");
+    // 根据先前的正文数据计算字节变化量。锁定态的三条失败路径（请求 reject / 响应体
+    // 为空 / 导航结构变了猜不到历史链接）都会让统计栏永远转圈（审计 U4），统一收口：
+    // 失败就地恢复占位符 + 一句提示，不再留未处理拒绝。
     this.changedTextNode.html(`<img src="${Values.assets.mcmod.loading}"></img>`);
-    const url = commonNav
-      .children()
-      .eq(commonNav.children().length - 3)
-      .children()
-      .first()
-      .attr("href");
-    const resp = await this.parent.web.createRequest(
-      {
-        url: url,
-        method: "GET",
-        headers: { "Content-Type": "text/html; charset=UTF-8" },
-        anonymous: true,
-      },
-      "获取资料原始正文",
-    );
-    if (!resp.responseXML) return;
-    const doc = $(resp.responseXML);
-    const textArea =
-      doc.find(".text-area.common-text").first() || doc.find(".item-content.common-text").first();
-    textArea.find(".figure").remove();
-    const t1 = textArea.children().filter((_, c) => this.isNodeCountableForBytes(c as HTMLElement));
-    const t2 = this.$body.children();
-    let ta = "",
-      tb = "";
-    this.originalTextLength = 0;
-    t1.each((_, e) => {
-      ta += e.textContent + "\n";
-      this.originalTextLength += Utils.getContextLength(e.textContent);
-    });
-    t2.each((_, e) => {
-      const t = Utils.clearContextFormatter(e.textContent);
-      if (t) tb += t + "\n";
-    });
-    this.updateTextLengthDisplay();
-    const comparatorFrame = $("<div>").insertBefore($(".tab-content").first());
-    createApp(TextComparator, { parent: this.parent, textA: ta, textB: tb }).mount(
-      comparatorFrame.get(0),
-    );
+    try {
+      const commonNav = $(".common-nav > ul");
+      const url = commonNav
+        .children()
+        .eq(commonNav.children().length - 3)
+        .children()
+        .first()
+        .attr("href");
+      if (!url) throw new Error("未定位到历史版本链接");
+      const resp = await this.parent.web.createRequest(
+        {
+          url: url,
+          method: "GET",
+          headers: { "Content-Type": "text/html; charset=UTF-8" },
+          anonymous: true,
+        },
+        "获取资料原始正文",
+      );
+      if (!resp.responseText) throw new Error("历史版本响应为空");
+      // GM 对 text/html 的 responseXML 填充行为不定（同族先例 = 审计 B17 的
+      // ClassAddInit），统一改用 responseText + DOMParser——惰性文档不执行任何
+      // 脚本，远端页面只被当作数据源读取文本。
+      const parsedDoc = new DOMParser().parseFromString(resp.responseText, "text/html");
+      const textArea =
+        parsedDoc.querySelector(".text-area.common-text") ??
+        parsedDoc.querySelector(".item-content.common-text");
+      if (!textArea) throw new Error("历史版本页面无正文结构");
+      textArea.querySelectorAll(".figure").forEach((figure) => figure.remove());
+      const t1 = Array.from(textArea.children).filter((c) =>
+        this.isNodeCountableForBytes(c as HTMLElement),
+      );
+      const t2 = this.$body.children();
+      let ta = "",
+        tb = "";
+      this.originalTextLength = 0;
+      t1.forEach((e) => {
+        ta += e.textContent + "\n";
+        this.originalTextLength += Utils.getContextLength(e.textContent);
+      });
+      t2.each((_, e) => {
+        const t = Utils.clearContextFormatter(e.textContent);
+        if (t) tb += t + "\n";
+      });
+      this.updateTextLengthDisplay();
+      const comparatorFrame = $("<div>").insertBefore($(".tab-content").first());
+      createApp(TextComparator, { parent: this.parent, textA: ta, textB: tb }).mount(
+        comparatorFrame.get(0),
+      );
+    } catch {
+      this.changedTextNode.html("--");
+      Utils.commonMsg("获取原始正文失败，编辑量暂不可用~");
+    }
   }
 
   /**
