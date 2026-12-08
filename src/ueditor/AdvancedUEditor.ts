@@ -540,6 +540,53 @@ export class AdvancedUEditor extends UEditor {
               },
               replacement: (content) => (content.trim() ? `**${content.trim()}**` : content),
             });
+            // 审计 U6：站点原生的三类结构 turndown 默认不识别，首开转换会静默降级——
+            // pre.brush:*（站点代码块形态）被拍平成普通文本、tbody 直排表格（站点
+            // 表格形态）退化成整段转义源码、<del> 输出的 ~x~ markdown-it 缺省不渲染。
+            // 三条补规则：围栏代码块（带语言词，与 performMarkdownIt 的 brush 映射对齐）、
+            // 任意表格转管道表（首行成为表头）、删除线转 ~~（markdown-it 缺省只认 ~~）。
+            this.turndownSurvice.addRule("mcmodderBrushPre", {
+              filter: (node) =>
+                node.nodeName === "PRE" && /(?:^|\s)brush:/i.test(node.getAttribute("class") ?? ""),
+              replacement: (_content, node) => {
+                const match = /(?:^|\s)brush:(\w+)/i.exec(node.getAttribute("class") ?? "");
+                const code = (node.textContent ?? "").replace(/\n$/, "");
+                const fence = /```/.test(code) ? "````" : "```";
+                return `\n\n${fence}${match ? match[1].toLowerCase() : ""}\n${code}\n${fence}\n\n`;
+              },
+            });
+            this.turndownSurvice.addRule("mcmodderStrikethrough", {
+              // <strike> 是废弃标签，不在 HTMLElementTagNameMap 里，用函数式过滤覆盖三个同义标签
+              // <strike> 是废弃标签，不在 HTMLElementTagNameMap 里，用函数式过滤；
+              // 且 UEditor 输入过滤会把 del/s/strike 改写成 line-through 样式的 span
+              //（2026-12-08 探针实证），span 分支才是站点正文的真实形态
+              filter: (node) =>
+                ["DEL", "S", "STRIKE"].includes(node.nodeName) ||
+                (node.nodeName === "SPAN" &&
+                  /text-decoration[^;]*line-through/i.test(node.getAttribute("style") ?? "")),
+              replacement: (content) => (content.trim() ? `~~${content.trim()}~~` : content),
+            });
+            this.turndownSurvice.addRule("mcmodderAnyTable", {
+              filter: (node) => node.nodeName === "TABLE",
+              replacement: (_content, node) => {
+                const rows = [...node.querySelectorAll("tr")];
+                const cellsOf = (tr: Element) =>
+                  [...tr.querySelectorAll("td, th")].map((cell) =>
+                    (cell.textContent ?? "").trim().replace(/\|/g, "\\|").replace(/\r?\n/g, " "),
+                  );
+                const width = Math.max(...rows.map((r) => cellsOf(r).length), 1);
+                const pad = (arr: string[]) => {
+                  while (arr.length < width) arr.push("");
+                  return arr;
+                };
+                const lines = [
+                  `| ${pad(cellsOf(rows[0])).join(" | ")} |`,
+                  `| ${Array(width).fill("---").join(" | ")} |`,
+                  ...rows.slice(1).map((r) => `| ${pad(cellsOf(r)).join(" | ")} |`),
+                ];
+                return `\n\n${lines.join("\n")}\n\n`;
+              },
+            });
             if (this.$body) {
               const content = this.$body.clone();
               content
@@ -715,7 +762,7 @@ export class AdvancedUEditor extends UEditor {
         .fire({
           type: "info",
           title: "Markdown → HTML",
-          html: "此操作会把当前 Markdown 源<strong>单向覆盖</strong>写入正文：正文随后的修改<strong>不会回流</strong> MD 源；对包含表格 / 样式文字的已有正文，转换会丢失这些结构。纯文本与外部 Markdown（Modrinth / CurseForge / GitHub 日志）不受影响。",
+          html: "此操作会把当前 Markdown 源<strong>单向覆盖</strong>写入正文：正文随后的修改<strong>不会回流</strong> MD 源。代码块、表格、删除线可正常转换（表格首行会成为表头）；颜色等纯样式文字与个别特殊结构会丢失。纯文本与外部 Markdown（Modrinth / CurseForge / GitHub 日志）不受影响。",
           showCancelButton: true,
           confirmButtonText: "转换",
           cancelButtonText: "取消",
@@ -1378,11 +1425,27 @@ export class AdvancedUEditor extends UEditor {
     if (!this.htmlEditor || !this.editor || !this.htmlEditorApp?.available()) return;
     const value = this.htmlEditor.getValue();
     if (value !== this.syncedHtml) {
+      // 冲突可见化（审计 U5）：置脏期间原生的外部改动（上传回填、远端日志回填等）
+      // 会被本次 setContent 整篇覆盖。不能依赖防抖拉取先觉察（写回与拉取是两个
+      // 300ms 防抖，写回可能先开火，拉取侧 pullPending 尚未置位）——就地比对当前
+      // 正文与上次同步点。窗口窄、外部改动源低频，不做自动合并也不设恢复入口，
+      // 只告知（刻意不设开关的修复）。
+      const currentNative = this.$body?.html() ?? "";
+      if (this.htmlEditorDirty && currentNative !== this.lastNativeHtml) {
+        Utils.commonMsg("源码编辑期间正文有外部改动，已被源码内容覆盖~");
+      }
       this.editor.setContent(value);
       // 写回成功后才更新状态：万一 setContent 抛错，下次仍会重试
       this.syncedHtml = value;
-      // 原生正文的实际结果（已被 UEditor 规范化），供后续拉取比对
+      // 原生正文的实际结果（已被 UEditor 规范化），供后续拉取比对。
+      // 此处同步记录一份，保证紧接着的暂缓拉取处理是空操作；再在宏任务里补记一份
+      //（审计 U5 尾段时序）：setContent 触发的基类微任务会在其后补尾随段落，
+      // 直接读 body 会早于它——源码以表格结尾时补出的尾随 <p> 会引发一次全篇
+      // 重拉、光标弹回开头。宏任务落点时微任务链（尾段修补 + 观察者调度）已结算。
       this.lastNativeHtml = this.$body?.html() ?? "";
+      setTimeout(() => {
+        this.lastNativeHtml = this.$body?.html() ?? "";
+      }, 0);
     }
     // 本地改动已写回（或本来就与原生编辑器一致）
     this.htmlEditorDirty = false;
@@ -1408,7 +1471,8 @@ export class AdvancedUEditor extends UEditor {
     const text = this.$body?.html() ?? "";
     if (text === this.lastNativeHtml) return; // 原生正文没变，别去动源码编辑器
     if (this.htmlEditorDirty) {
-      // 用户正在源码编辑器里编辑：不能覆盖，等本地改动写回后再同步
+      // 用户正在源码编辑器里编辑：不能覆盖，等本地改动写回后再同步（写回侧
+      // 就地比对冲突，见 doPushHtmlToNative）
       this.pullPending = true;
       return;
     }
