@@ -126,12 +126,15 @@ export class VerifyPageInit extends Init {
       // 四字「最后审核」（改名见 poll），默认形态六字表头在 7% 列会折行，故不可
       // 上移到皮肤层。宽度给操作列 = 直接买行高（多数行唯一能撑高单元格的就是
       // 操作列换行），给状态列只买到附言截断点后移
+      // 容器 = 块级 flex + wrap：元数据段横排；操作按钮入组后 margin-left:auto 钉
+      // 行尾固定坐标（见 transform），有附言时附言独行在容器之后（行序：元数据 +
+      // 按钮 → 附言）
       Utils.addStyle(
         ".mcmodder-verify-meta-line .verify-list-list td .mcmodder-meta-line { display: flex; align-items: baseline; column-gap: 12px; row-gap: 3px; flex-wrap: wrap; margin: 2px 0; } " +
           ".mcmodder-verify-meta-line .verify-list-list td .mcmodder-meta-line p { margin: 0; } " +
           ".mcmodder-verify-meta-line .verify-list-list td .mcmodder-meta-line p + p::before { content: '· '; color: var(--mcmodder-color-background-dark3); } " +
           ".mcmodder-verify-meta-line .verify-list-list-table:not(:has(thead th:nth-child(5))) thead th:nth-child(2) { width: 35%; } " +
-          ".mcmodder-verify-meta-line .verify-list-list-table:not(:has(thead th:nth-child(5))) thead th:nth-child(3) { width: 7%; }",
+          ".mcmodder-verify-meta-line .verify-list-list-table:not(:has(thead th:nth-child(5))):not(.mcmodder-verify-selfonly-time) thead th:nth-child(3) { width: 7%; }",
       );
     }
     const poll = (left = 20) => {
@@ -141,6 +144,12 @@ export class VerifyPageInit extends Init {
         const timeHeader = document.querySelector(".verify-list-list-table thead th:nth-child(3)");
         if (timeHeader && timeHeader.textContent?.includes("最后审核时间"))
           timeHeader.textContent = "最后审核";
+        // selfonly 变体标记：第三列 = 创建时间（+慎审徽章），7% 窄列装不下（「14天前
+        // 慎审」被吞）——打标记类让 7% 规则跳过本变体；默认视图表头不含此词，不误伤
+        if (timeHeader && timeHeader.textContent?.includes("创建时间"))
+          document
+            .querySelector(".verify-list-list-table")
+            ?.classList.add("mcmodder-verify-selfonly-time");
         rows.forEach((tr) => VerifyPageInit.transformMetaLineRow(tr as HTMLElement));
         return;
       }
@@ -189,6 +198,18 @@ export class VerifyPageInit extends Init {
     meta.className = "mcmodder-meta-line";
     for (const seg of [status, find("审核人"), find("最后审核"), back])
       if (seg) meta.appendChild(seg);
+    // 操作按钮入组 + 右缘钉死（2026-12-09 方向 A，用户裁定）：站点原生裸 <a.btn> 是
+    // td 直接子元素，容器外 = 被挤到第二行且 x 坐标随元数据长短漂移（v1 inline-flex
+    // 跟排形态被否：操作位置不稳定 + 与轻文本之间无间距系统 = 「贴上去」感）。入组后
+    // margin-left:auto 推到行尾固定坐标——数据表「行内操作右对齐」教条；元数据↔按钮
+    // 间距由 column-gap 接管；空间不够整体折到第二行右侧（退化形态也稳定）。按钮是
+    // 站点原生 <a>，搬移不碰点击行为（href/监听随节点走）；幂等由上方 meta-line 早退
+    // 守卫承担；按钮间的 &nbsp; 空文本节点留在 td 内不可见，无需清场。
+    const btns = [...td.querySelectorAll<HTMLAnchorElement>(":scope > a.btn")];
+    if (btns.length) {
+      btns[0].style.marginLeft = "auto";
+      for (const b of btns) meta.appendChild(b);
+    }
     td.prepend(meta);
   }
 }
