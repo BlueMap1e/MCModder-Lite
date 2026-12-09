@@ -1,0 +1,552 @@
+/* mcmodderUIDecor.css —— 装饰层（2026-12-10 拆层自 mcmodderUI.css；台账同上）。
+   由「界面皮肤」(mcmodderUISkin) 门控：站点 DOM 上的几何覆盖（容器/控件卡片组、
+   压扁组、头部几何簇、资料页浮块子系统、grid 重排族等）与日间换肤。
+   关闭后仅停用本层装饰；功能件、夜间/主题配色与承重几何在 mcmodderUIBase.css 常驻。
+   登录页胶囊/压扁四源（L667/697/711/1088）在本层，关即痊愈。 */
+.common-imglist a[rel="nofollow"] img,
+.sidebar .user-info img {
+  border-radius: 50%;
+}
+.common-center .maintext .itemname .name h5,
+.itemname h5,
+.common-center .post-row .postname .name h5,
+.common-center .right .class-title h3,
+.common-comment-block .comment-title,
+.modal-title,
+.tools-title {
+  text-decoration: underline 4px var(--mcmodder-color-primary);
+  text-underline-position: under;
+  position: relative;
+  line-height: 2;
+  font-size: 24px;
+  color: var(--mcmodder-color-text);
+}
+.header-layer .title,
+.center-content.admin-list .title,
+.modlist-filter-block .title,
+.common-center .right .tab-content ul.tab-ul p.title,
+.col-form-label {
+  text-decoration: underline 3px var(--mcmodder-color-primary);
+  text-underline-position: under;
+  position: relative;
+  line-height: 2;
+  font-size: 18px;
+  font-weight: unset;
+  color: var(--mcmodder-color-text);
+}
+.itemname h5 {
+  margin: 0 0 0.5em 0;
+}
+.class-title .short-name {
+  font-size: 18px;
+  font-weight: bold;
+  margin-right: 5px;
+  display: inline-block;
+}
+.class-title h3 {
+  font-size: 18px;
+  font-weight: bold;
+  display: inline-block;
+  margin: 0;
+}
+.class-title h4 {
+  font-size: 15px;
+  color: #777;
+  display: inline-block;
+  margin: 0 0 0 10px;
+}
+.common-center {
+  border: unset;
+  padding: 0.5em;
+  border-radius: 0px;
+  margin-left: 10%;
+  margin-right: 10%;
+  width: 80%;
+}
+/* 只收左右；上边距交还站点原生（60px）。旧的 6em=96px 曾在类页顶部叠出大白块 */
+.common-frame {
+  padding: 0px;
+  max-width: unset;
+}
+.center-total li .title {
+  overflow: unset;
+}
+.class-excount:not(.mcmodder-disable-modern) {
+  padding: 0;
+  border-radius: var(--mcmodder-width-radius);
+}
+.class-excount,
+.comment-dl-tips {
+  width: unset;
+}
+.common-center .maintext .item-give span {
+  font-size: 14px;
+  color: unset;
+  font-family: var(--mcmodder-font-monospace);
+}
+body .common-nav {
+  padding: 0 var(--mcmodder-width-padding-2);
+}
+.col-lg-6 {
+  padding: 0;
+  display: inline-block;
+}
+/* 皮肤层把 col-lg-6 改 inline-block 的历史行为压死了 bootstrap .input-group 的 display:flex——合成表页两个搜索框（物品搜索 / 自定义矿词）的输入框因此塌成 width:1% 的左半圆空壳（2026-11-21 真机报告「只剩一个左半圆」）。恢复该场景 的 flex 布局，其余 col-lg-6 场景的皮肤行为不变 */
+.col-lg-6.input-group {
+  display: flex;
+}
+.class-excount .star .fire i {
+  color: goldenrod;
+}
+.class-menu-page li,
+.class-menu-page li.active,
+.class-menu-page li:hover,
+.center-menu li a,
+.center-menu li.active a,
+.center-menu li:hover a,
+.common-menu-page li,
+.common-menu-page li.active,
+.common-menu-page li:hover {
+  border-top: 0;
+  border-bottom: 0;
+}
+/* 模组页作者/成员列表恢复站点原生：早期「现代卡片」皮肤把 li 改成 60px 卡片、 给成员名/职位套 padding 卡、并把 .frame 的高度限制解除——结果 ① 一屏全展开， ② 「显示更多成员」点了没反应（auto 与全展开同高），③ 日间观感比原站还差。 2026-12-03 用户报告后整块移除，行高、头像、折叠全部交回站点 CSS/JS。 */
+.common-center .right .class-info .class-info-lest .tag li {
+  margin: 2px 5px 2px 0;
+}
+.header-search form {
+  border-width: 1px;
+  animation: var(--mcmodder-animation-shinyborder);
+}
+.common-fuc-group .action {
+  padding: 2px;
+}
+.news_block .left .hover,
+.topic_block .title .hover,
+.star_block .title .hover {
+  height: 100%;
+  width: 50px;
+  background-image: linear-gradient(
+    90deg,
+    var(--mcmodder-color-primary-dark1),
+    var(--mcmodder-color-accent-dark1)
+  );
+  border-radius: 1.5px;
+  transition: margin-left 0.3s;
+}
+body .news_block .left .hover {
+  width: 62px;
+  height: 3px;
+}
+body .topic_block .title .hover,
+body .star_block .title .hover {
+  width: 28px;
+  height: 3px;
+}
+.col-lg-12.server-listtype-switch {
+  padding-left: 1em;
+}
+@media (min-width: 741px) {
+  .common-center .left,
+  .common-center .right:not(.col-lg-12) {
+    width: 275px;
+  }
+  .common-center .left {
+    position: absolute;
+    left: 0;
+  }
+  .common-center .right {
+    padding-left: 280px;
+  }
+}
+@media (max-width: 1280px) {
+  .common-center .right:not(.col-lg-12) {
+    display: none;
+  }
+  .common-center {
+    margin-left: 1%;
+    margin-right: 1%;
+    width: 98%;
+  }
+}
+.common-nav,
+.common-center .left,
+.class-info-right:not(.mcmodder-disable-modern),
+.class-text,
+.center-block,
+.center-total,
+.item-list-table,
+.item-row,
+.common-menu-area,
+.rank-head-frame,
+.rank-list-frame,
+.common-center .center > div:not(.right, .logreg-frame),
+.author-row > div:not(.dropdown),
+.center > fieldset,
+.center > ul:not(.common-item-mold-list),
+.center .main > div:not(.nav, .mbx),
+.modal-content,
+*:not(.center-block) > .common-comment-block.lazy,
+.common-center .left,
+.common-center .post-row,
+.version-content-empty,
+.swal2-popup,
+.panel,
+.panel-default,
+.edit-unlogining,
+body > .container > * {
+  border-radius: var(--mcmodder-width-radius);
+  padding: var(--mcmodder-width-padding-1);
+  box-shadow: rgba(50, 50, 100, 0.5) 0px 2px 4px 0px;
+  margin-bottom: 10px;
+}
+.panel-title {
+  padding: var(--mcmodder-width-padding-1);
+  margin: calc(-1 * var(--mcmodder-width-padding-1));
+  margin-bottom: calc(2 * var(--mcmodder-width-padding-3));
+  border-radius: var(--mcmodder-width-radius) var(--mcmodder-width-radius) 0 0;
+}
+.item-list-table {
+  border-radius: 0;
+}
+.mold,
+.progress-list,
+.class-item-type li,
+.post-block,
+.tools-list li > *,
+.comment-row,
+.common-center .item-data,
+.item-table-area,
+.common-icon-text.edit-history,
+.bd-callout,
+.tab-ul > .text-danger,
+.center-task-block,
+.center-content.lv-info,
+.center-card-block.badges,
+.common-center .maintext .item-give,
+.modlist-block,
+.verify-info-table,
+.header-search form .class-info-right > ul,
+.item-text > .item-info-table,
+.common-text-menu,
+.mcmodder-golden-alert,
+.sl-state-block,
+.btn {
+  border-radius: var(--mcmodder-width-radius);
+  padding: 0.1em var(--mcmodder-width-padding-2);
+  box-shadow: var(--mcmodder-color-box-shadow) 0px 2px 4px 0px;
+}
+/* .form-control 不参与批量 padding 压扁（0.1em 全向把 bootstrap 表单控件压成 扁胶囊，2026-11-21 真机报告「输入框被强制压扁、毫无轻重感」）：圆角与阴影 保留，padding 回归 bootstrap 原生 0.375rem 0.75rem */
+.form-control {
+  border-radius: var(--mcmodder-width-radius);
+  box-shadow: var(--mcmodder-color-box-shadow) 0px 2px 4px 0px;
+}
+.tag li,
+.mcver li a,
+.common-center .maintext .itemname .tool,
+.common-center .right .class-relation-list .relation li,
+.common-fuc-group li,
+.edit-tools > span,
+.center-sub-menu a,
+.center-content.admin-list a,
+.center-card-border,
+.common-center .post-row .postname .tool li a,
+.edit-tools a,
+.center-main.attitude li,
+.ta_date,
+.ta_calendar,
+.logreg-suggest,
+.logreg-panel {
+  border-radius: var(--mcmodder-width-radius);
+  box-shadow: rgba(50, 50, 100, 0.1) 0px 2px 4px 0px;
+  padding: 0.2em 0.5em;
+  line-height: unset;
+}
+.common-comment-block .comment-row {
+  padding: 10px 20px 20px 10px;
+}
+.tooltip.show {
+  opacity: 1;
+}
+.class-info-right {
+  vertical-align: top;
+  display: inline-block;
+  width: 20%;
+}
+.header-layer-block ul {
+  line-height: 1;
+}
+.content-new .badge {
+  margin-right: var(--mcmodder-width-padding-3);
+}
+.center-main.favorite .favorite-fold-list a.active span {
+  color: inherit;
+}
+.modlist-filter-block ul:not(.common-class-category) li.main span,
+.center-item-popover-b {
+  background: linear-gradient(45deg, var(--mcmodder-color-primary), var(--mcmodder-color-accent));
+}
+.checkbox label::before,
+.radio label::before {
+  outline-offset: -2px;
+}
+.checkbox label::before,
+.radio label::before,
+.form-control {
+  outline-width: 0;
+  transition:
+    outline-width 0.2s ease,
+    border-color 0.2s ease;
+}
+.checkbox label,
+.radio label {
+  transition: color 0.3s ease;
+}
+.common-center .right .class-info .class-info-right {
+  top: 0;
+  right: 0.5em;
+  width: 270px;
+}
+.common-class-category li .normal {
+  border-radius: var(--mcmodder-width-radius);
+}
+.badge {
+  line-height: 1.5;
+  border-radius: var(--mcmodder-width-radius);
+  font-weight: unset;
+  padding: 0.25em var(--mcmodder-width-padding-2);
+}
+.class-item-type ul,
+.common-center .right .class-post-frame {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: calc(2 * var(--mcmodder-width-padding-3));
+}
+.common-center .right .class-post-frame .post-block {
+  width: unset;
+  padding: 0;
+  margin: 0;
+}
+.common-center .right .class-post-frame .post-block .info,
+.edit-tools > span {
+  padding: 0.2em var(--mcmodder-width-padding-3);
+}
+.edit-tools span.autosave {
+  float: right;
+  position: inherit;
+}
+.class-item-type li {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+}
+.class-item-type li .title {
+  font-size: 16px;
+}
+.mcmodder-content-block:hover {
+  background-color: var(--mcmodder-color-accent-background);
+}
+.common-center .right .class-info .mcver ul ul li {
+  margin-right: unset;
+}
+.sidebar {
+  background: #3d464daa;
+  backdrop-filter: blur(5px);
+}
+.common-center .maintext .item-text {
+  padding-right: 0;
+}
+.common-center .item-data {
+  width: 220px;
+  position: relative;
+  z-index: 1;
+  float: right;
+  padding: var(--mcmodder-width-padding-2);
+}
+body .header-container {
+  background-image: linear-gradient(#434c53aa, #3c454caa);
+  backdrop-filter: blur(5px);
+}
+.btn,
+.alert,
+.bootstrap-tagsinput,
+.bootstrap-tagsinput .tag {
+  border-radius: var(--mcmodder-width-radius);
+  box-shadow: rgba(50, 50, 100, 0.3) 0px 2px 4px 0px;
+}
+.item-list-filter .form-control {
+  border-radius: var(--mcmodder-width-radius) !important;
+}
+#center-task-frame .center-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  gap: calc(2 * var(--mcmodder-width-padding-3));
+}
+#center-task-frame .center-content hr,
+.center-block-subhead {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+#center-task-frame .center-task-block {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.center-task-border,
+.center-card-border {
+  border: unset;
+  margin: unset;
+}
+.center-card-view {
+  margin: 4em 1em;
+}
+.center-content.post-list .post-block {
+  padding: 0.2em var(--mcmodder-width-padding-3);
+  width: 100%;
+}
+.center-content.post-list .post-block .info .other .click {
+  display: inline-block;
+  max-width: calc(100% - 3em);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.verify-rowlist li {
+  width: 10em;
+  display: inline-block;
+}
+.common-text .common-text-menu {
+  width: calc(100% - 2 * var(--mcmodder-width-padding-3));
+}
+@media (min-width: 991px) {
+  /* ToC 由站点 JS 插在 .common-text 深处（p > span 之内），原来的 .common-text > .common-text-menu 直接子元素选择器永不命中（死规则）→ ToC 以近全宽 inline-block 落在上条规则收窄出的空间里，而 .item-data 被 本文件改成了 220px 浮动，放不下就整块换行到浮块底部，空缺随浮块高度放大。 改为 :has 门控的后代选择器：仅当 maintext 内确有 .item-data 浮块时收窄 ToC （宽出浮块 40px 作余量），其余页面维持原宽；竖排样式（width:auto）不参与。 */
+  .common-center .maintext:has(.item-data) .common-text-menu:not(.style-vertical),
+  .common-center .maintext .quote_text {
+    width: calc(100% - 260px);
+  }
+}
+@media (max-width: 990px) {
+  .common-text .common-text-menu,
+  .common-center .maintext .quote_text {
+    width: 100%;
+  }
+}
+.center-content.post-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: calc(2 * var(--mcmodder-width-padding-3));
+}
+.center-content.post-list .post-block {
+  margin: 0;
+}
+.common-text .item-info-table table {
+  width: 100%;
+}
+.class-excount .star .block-left {
+  text-shadow: 2px 2px 2px #333;
+  border-radius: var(--mcmodder-width-radius) 0;
+}
+.common-center .class-edit-block {
+  width: unset;
+}
+.common-center .right .class-relation-list ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--mcmodder-width-padding-3);
+}
+.common-center .right .class-relation-list .relation li {
+  width: 100%;
+  height: auto;
+}
+.common-center .right .class-relation-list .relation li {
+  width: 100%;
+}
+.class_block .right .list .no1 .rank i {
+  background: url(/images/index_icon.png) #fff0;
+  background-position: -17px -92px;
+}
+.logreg-panel .input-group-text {
+  border-radius: 1rem;
+}
+.news_block .right .addArea a {
+  background-image: url(https://i.mcmod.cn/editor/upload/20250331/1743434611_179043_ghtQ.png);
+}
+@media (min-width: 992px) {
+  .item-text > .item-info-table {
+    display: none;
+  }
+}
+@media (max-width: 991px) {
+  .common-center .maintext .item-content > .item-data {
+    display: none;
+  }
+}
+.common-text .table-scroll {
+  width: auto;
+}
+.common-center .author-row .author-content {
+  border-radius: var(--mcmodder-width-radius);
+  margin-top: 45px;
+}
+.class-item-type .mold {
+  position: relative;
+  padding: var(--mcmodder-width-padding-3) var(--mcmodder-width-padding-1);
+}
+.info-frame .radio {
+  display: inline-block;
+  margin-right: 1em;
+}
+.item-row .maintext td .item-table-hover {
+  width: initial;
+  display: inline-block;
+}
+.verify-list-list td p {
+  max-width: unset;
+}
+.verify-list-list .slidetips {
+  display: block;
+}
+.top-main .top-main .navs .def-nav,
+.top-main .top-main .navs .pulldown-nav,
+.top-main .top-main .navs .separate {
+  font-family: unset;
+}
+.center .main .nav {
+  right: -25px;
+}
+.class-excount.mcmodder-disable-modern {
+  margin: 1em 0 0.5em 0;
+}
+.common-text > div,
+.common-text > table,
+.common-text .figure {
+  display: flex;
+  width: auto;
+  flex-direction: column;
+  overflow: auto;
+}
+.common-text p {
+  width: 100%;
+}
+.center-total ul {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+}
+@media (max-width: 1200px) {
+  .center-total ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .center-total ul {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.center-total ul li {
+  width: 100%;
+}
+.modal-open {
+  overflow: auto;
+}
+#verify-window-label {
+  display: inline-block;
+}

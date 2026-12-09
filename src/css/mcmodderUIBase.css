@@ -1,3 +1,9 @@
+/* mcmodderUIBase.css —— 地基层（2026-12-10 拆层自 mcmodderUI.css；台账 =
+   archive/AUDIT-2026-12-03-mcmodderUI-inventory.md + AUDIT-2026-12-09-SPLIT-PHASE0.md）。
+   常驻注入，不受「界面皮肤」开关控制：Lite 自有 UI（.setting-item / .mcmodder-* /
+   version-*）、调色板变量驱动的夜间与主题配色面（无 html.dark，变量换值即夜间）、
+   marker 自门控特性 CSS、承重几何（头部/编辑器/swiper/毛玻璃）与 A-fix（tooltip 钳制、
+   verify 列宽）。几何装饰与日间换肤在 mcmodderUIDecor.css，由 mcmodderUISkin 门控。 */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -53,10 +59,7 @@
   background-image: none;
   color: var(--mcmodder-color-accent-dark2);
 }
-/* 上面的 .btn:hover 扁平化会清掉 background-image,殃及主页底部导航条的搜索
-   按钮(.btn.mcmodder-content-block):它的放大镜图标就是 mc_search.gif 贴图,
-   hover 整钮变黑(2026-11-19 真机报告)。恢复贴图;hover 高亮由底色透出贴图
-   透明部分承担 */
+/* 上面的 .btn:hover 扁平化会清掉 background-image,殃及主页底部导航条的搜索 按钮(.btn.mcmodder-content-block):它的放大镜图标就是 mc_search.gif 贴图, hover 整钮变黑(2026-11-19 真机报告)。恢复贴图;hover 高亮由底色透出贴图 透明部分承担 */
 .banner .m_menu .m_center form._search input.btn.mcmodder-content-block:hover {
   background-image: url("https://www.mcmod.cn/images/mc_search.gif");
 }
@@ -87,11 +90,7 @@
     var(--mcmodder-color-danger-transparent1)
   );
 }
-/* 登录页提交钮 #login-action-btn：站点给它挂了 btn-success（成功语义绿），但「登录
-   百科」是主操作，不是成功反馈。这里只把它的底色换回主题渐变（与 .btn:not(.btn-link)
-   模板一致，和脚本自己的按钮同色）——ID 选择器直接压过 success 家族。
-   padding / 圆角 / 尺寸一律不动（2026-12-04 用户裁定：只修这一个按钮的颜色，
-   不做全站改动）。 */
+/* 登录页提交钮 #login-action-btn：站点给它挂了 btn-success（成功语义绿），但「登录 百科」是主操作，不是成功反馈。这里只把它的底色换回主题渐变（与 .btn:not(.btn-link) 模板一致，和脚本自己的按钮同色）——ID 选择器直接压过 success 家族。 padding / 圆角 / 尺寸一律不动（2026-12-04 用户裁定：只修这一个按钮的颜色， 不做全站改动）。 */
 #login-action-btn {
   background: linear-gradient(
     45deg,
@@ -132,10 +131,6 @@ body .edui-default .edui-bubble .edui-popup-content {
 .btn-outline-dark {
   border-color: var(--mcmodder-color-primary-dark1-transparent1);
 }
-.common-imglist a[rel="nofollow"] img,
-.sidebar .user-info img {
-  border-radius: 50%;
-}
 .common-rowlist-block .title,
 .common-imglist-block .title,
 .popover-header {
@@ -154,16 +149,8 @@ body > .content,
 .syntaxhighlighter .line.alt2 {
   background-color: transparent;
 }
-.common-center .maintext .itemname .name h5,
-.itemname h5,
 .center-block-head .title,
-.common-center .post-row .postname .name h5,
-.common-center .right .class-title h3,
-.mcmodder-preview-frame .class-title h3,
-.common-comment-block .comment-title,
-.mcmodder-title,
-.modal-title,
-.tools-title {
+.mcmodder-preview-frame .class-title h3 {
   text-decoration: underline 4px var(--mcmodder-color-primary);
   text-underline-position: under;
   position: relative;
@@ -171,12 +158,7 @@ body > .content,
   font-size: 24px;
   color: var(--mcmodder-color-text);
 }
-.header-layer .title,
-.center-content.admin-list .title,
-.modlist-filter-block .title,
-.common-center .right .tab-content ul.tab-ul p.title,
-.mcmodder-subtitle,
-.col-form-label {
+.mcmodder-subtitle {
   text-decoration: underline 3px var(--mcmodder-color-primary);
   text-underline-position: under;
   position: relative;
@@ -219,45 +201,13 @@ body > .content,
 .setting-item .radio label {
   margin: 0.25rem 0;
 }
-.itemname h5 {
-  margin: 0 0 0.5em 0;
-}
 .item-h5-ename {
   font-size: 16px;
   font-weight: lighter;
   color: var(--mcmodder-color-text-dark2);
 }
-.class-title .short-name {
-  font-size: 18px;
-  font-weight: bold;
-  margin-right: 5px;
-  display: inline-block;
-}
-.class-title h3 {
-  font-size: 18px;
-  font-weight: bold;
-  display: inline-block;
-  margin: 0;
-}
-.class-title h4 {
-  font-size: 15px;
-  color: #777;
-  display: inline-block;
-  margin: 0 0 0 10px;
-}
 .common-center {
   background-color: transparent;
-  border: unset;
-  padding: 0.5em;
-  border-radius: 0px;
-  /* 只收左右；上边距交还站点原生（60px）。旧的 6em=96px 曾在类页顶部叠出大白块 */
-  margin-left: 10%;
-  margin-right: 10%;
-  width: 80%;
-}
-.common-frame {
-  padding: 0px;
-  max-width: unset;
 }
 .col-lg-12.common-rowlist-2 .title,
 .center-total li .text,
@@ -272,17 +222,6 @@ body > .content,
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.center-total li .title {
-  overflow: unset;
-}
-.class-excount:not(.mcmodder-disable-modern) {
-  padding: 0;
-  border-radius: var(--mcmodder-width-radius);
-}
-.class-excount,
-.comment-dl-tips {
-  width: unset;
 }
 .col-lg-12.common-rowlist-2 .text,
 .center-total li .title,
@@ -303,14 +242,6 @@ body > .content,
     var(--mcmodder-color-accent-transparent1)
   );
 }
-.common-center .maintext .item-give span {
-  font-size: 14px;
-  color: unset;
-  font-family: var(--mcmodder-font-monospace);
-}
-body .common-nav {
-  padding: 0 var(--mcmodder-width-padding-2);
-}
 .item-dict a {
   color: var(--mcmodder-color-text);
   font-family: var(--mcmodder-font-monospace);
@@ -329,17 +260,6 @@ body .common-nav {
 .header-layer .header-layer-block li,
 .item-used-frame {
   border-bottom: 2px dashed var(--mcmodder-color-primary-transparent1);
-}
-.col-lg-6 {
-  padding: 0;
-  display: inline-block;
-}
-/* 皮肤层把 col-lg-6 改 inline-block 的历史行为压死了 bootstrap .input-group 的
-   display:flex——合成表页两个搜索框（物品搜索 / 自定义矿词）的输入框因此塌成
-   width:1% 的左半圆空壳（2026-11-21 真机报告「只剩一个左半圆」）。恢复该场景
-   的 flex 布局，其余 col-lg-6 场景的皮肤行为不变 */
-.col-lg-6.input-group {
-  display: flex;
 }
 body .header-layer {
   padding: 1em !important;
@@ -369,40 +289,11 @@ body .header-layer {
   color: var(--mcmodder-color-primary-dark1);
   margin-right: 0.5em;
 }
-.class-excount .star .fire i {
-  color: goldenrod;
-}
 .class-excount .star .fire i.off {
   color: var(--mcmodder-color-background-dark3);
 }
-.class-menu-page li,
-.class-menu-page li.active,
-.class-menu-page li:hover,
-.center-menu li a,
-.center-menu li.active a,
-.center-menu li:hover a,
-.common-menu-page li,
-.common-menu-page li.active,
-.common-menu-page li:hover {
-  border-top: 0;
-  border-bottom: 0;
-}
 .center-content.lv-info .lv-bar .progress-bar {
   background: linear-gradient(90deg, var(--mcmodder-color-primary), var(--mcmodder-color-accent));
-}
-/* 模组页作者/成员列表恢复站点原生：早期「现代卡片」皮肤把 li 改成 60px 卡片、
-   给成员名/职位套 padding 卡、并把 .frame 的高度限制解除——结果 ① 一屏全展开，
-   ② 「显示更多成员」点了没反应（auto 与全展开同高），③ 日间观感比原站还差。
-   2026-12-03 用户报告后整块移除，行高、头像、折叠全部交回站点 CSS/JS。 */
-.common-center .right .class-info .class-info-lest .tag li {
-  margin: 2px 5px 2px 0;
-}
-.header-search form {
-  border-width: 1px;
-  animation: var(--mcmodder-animation-shinyborder);
-}
-.common-fuc-group .action {
-  padding: 2px;
 }
 .tooltip-inner,
 body .edui-default .edui-bubble .edui-popup-content {
@@ -419,10 +310,7 @@ body .edui-default .edui-bubble .edui-popup-content {
 body .edui-default .edui-bubble .edui-popup-content {
   max-width: unset;
 }
-/* 长提示中间态：bootstrap 原生 200px 窄栏（长文坠成高柱）与无界宽度（长文摊成
-   全屏横条，2026-12-07 verify 附言提示实证）两端都不可读；有界宽度 + 左对齐折行
-   是可读形态。.tooltip-inner 是全站通用类，宽度即页面密度乘子，动它前已核对过
-   verify 附言/时间戳提示的真实形态 */
+/* 长提示中间态：bootstrap 原生 200px 窄栏（长文坠成高柱）与无界宽度（长文摊成 全屏横条，2026-12-07 verify 附言提示实证）两端都不可读；有界宽度 + 左对齐折行 是可读形态。.tooltip-inner 是全站通用类，宽度即页面密度乘子，动它前已核对过 verify 附言/时间戳提示的真实形态 */
 .tooltip-inner {
   max-width: min(520px, 90vw);
   text-align: left;
@@ -439,10 +327,7 @@ body .edui-default .edui-bubble .edui-popup-content {
   bottom: 0;
   width: 100%;
 }
-.mcmodder-swiper-cursor,
-.news_block .left .hover,
-.topic_block .title .hover,
-.star_block .title .hover {
+.mcmodder-swiper-cursor {
   height: 100%;
   width: 50px;
   background-image: linear-gradient(
@@ -452,18 +337,6 @@ body .edui-default .edui-bubble .edui-popup-content {
   );
   border-radius: 1.5px;
   transition: margin-left 0.3s;
-}
-body .news_block .left .hover {
-  width: 62px;
-  height: 3px;
-}
-body .topic_block .title .hover,
-body .star_block .title .hover {
-  width: 28px;
-  height: 3px;
-}
-.col-lg-12.server-listtype-switch {
-  padding-left: 1em;
 }
 .class-excount .star .block-left,
 .bootstrap-tagsinput .tag {
@@ -565,20 +438,9 @@ body .header-user .header-user-info .header-panel.mcmodder-header-panel-fixed {
   position: relative;
 }
 @media (min-width: 741px) {
-  .common-center .left,
-  .common-center .right:not(.col-lg-12) {
-    width: 275px;
-  }
-  .common-center .left {
-    position: absolute;
-    left: 0;
-  }
   .mcmodder-class-init.col-lg-12.right {
     padding-left: 280px;
     padding-right: 280px;
-  }
-  .common-center .right {
-    padding-left: 280px;
   }
 }
 .mcmodder-class-env-required {
@@ -597,9 +459,6 @@ body .header-user .header-user-info .header-panel.mcmodder-header-panel-fixed {
   }
 }
 @media (max-width: 1280px) {
-  .common-center .right:not(.col-lg-12) {
-    display: none;
-  }
   .common-center .right .class-info .class-info-left.mcmodder-class-source-info,
   .mcmodder-info-right,
   .mcmodder-largeicon-control,
@@ -612,14 +471,8 @@ body .header-user .header-user-info .header-panel.mcmodder-header-panel-fixed {
   .mcmodder-class-init.col-lg-12.right {
     padding-right: 0;
   }
-  .common-center {
-    /* 只收窄左右；上下沿用站点原生的 60px（旧写法把上边距一并归零，
-       与宽屏档的 96px 来回打架） */
-    margin-left: 1%;
-    margin-right: 1%;
-    width: 98%;
-  }
 }
+/* 只收窄左右；上下沿用站点原生的 60px（旧写法把上边距一并归零， 与宽屏档的 96px 来回打架） */
 .mcmodder-modloader-container {
   display: flex;
 }
@@ -638,46 +491,6 @@ body .header-user .header-user-info .header-panel.mcmodder-header-panel-fixed {
   font-size: 16px;
   margin-left: 0.2em;
 }
-.common-nav,
-.common-center .left,
-.class-info-right:not(.mcmodder-disable-modern),
-.class-text,
-.center-block,
-.center-total,
-.item-list-table,
-.item-row,
-.common-menu-area,
-.rank-head-frame,
-.rank-list-frame,
-.common-center .center > div:not(.right, .logreg-frame),
-.author-row > div:not(.dropdown),
-.center > fieldset,
-.center > ul:not(.common-item-mold-list),
-.center .main > div:not(.nav, .mbx),
-.modal-content,
-*:not(.center-block) > .common-comment-block.lazy,
-.common-center .left,
-.common-center .post-row,
-.version-content-empty,
-.swal2-popup,
-.panel,
-.panel-default,
-.edit-unlogining,
-body > .container > * {
-  border-radius: var(--mcmodder-width-radius);
-  padding: var(--mcmodder-width-padding-1);
-  box-shadow: rgba(50, 50, 100, 0.5) 0px 2px 4px 0px;
-  margin-bottom: 10px;
-}
-.panel-title {
-  padding: var(--mcmodder-width-padding-1);
-  margin: calc(-1 * var(--mcmodder-width-padding-1));
-  margin-bottom: calc(2 * var(--mcmodder-width-padding-3));
-  border-radius: var(--mcmodder-width-radius) var(--mcmodder-width-radius) 0 0;
-}
-.item-list-table {
-  border-radius: 0;
-}
 .version-helper {
   text-align: center;
 }
@@ -690,40 +503,6 @@ body > .container > * {
   border-top-left-radius: 0 !important;
   border-top-right-radius: 0 !important;
 }
-.mold,
-.progress-list,
-.class-item-type li,
-.post-block,
-.tools-list li > *,
-.comment-row,
-.common-center .item-data,
-.item-table-area,
-.common-icon-text.edit-history,
-.bd-callout,
-.tab-ul > .text-danger,
-.center-task-block,
-.center-content.lv-info,
-.center-card-block.badges,
-.common-center .maintext .item-give,
-.modlist-block,
-.verify-info-table,
-.header-search form .class-info-right > ul,
-.item-text > .item-info-table,
-.common-text-menu,
-.mcmodder-golden-alert,
-.sl-state-block,
-.btn {
-  border-radius: var(--mcmodder-width-radius);
-  padding: 0.1em var(--mcmodder-width-padding-2);
-  box-shadow: var(--mcmodder-color-box-shadow) 0px 2px 4px 0px;
-}
-/* .form-control 不参与批量 padding 压扁（0.1em 全向把 bootstrap 表单控件压成
-   扁胶囊，2026-11-21 真机报告「输入框被强制压扁、毫无轻重感」）：圆角与阴影
-   保留，padding 回归 bootstrap 原生 0.375rem 0.75rem */
-.form-control {
-  border-radius: var(--mcmodder-width-radius);
-  box-shadow: var(--mcmodder-color-box-shadow) 0px 2px 4px 0px;
-}
 #edui1 {
   border-radius: var(--mcmodder-width-radius);
 }
@@ -734,42 +513,12 @@ body .edui-default .edui-editor-toolbarboxouter,
 body .edui-default .edui-editor-iframeholder {
   padding: 0 0.5em;
 }
-.tag li,
-.mcver li a,
-.common-center .maintext .itemname .tool,
-.common-center .right .class-relation-list .relation li,
-.common-fuc-group li,
-.edit-tools > span,
 .mcmodder-text-stats .stats-num > span,
-.mcmodder-text-stats .stats-opt,
-.center-sub-menu a,
-.center-content.admin-list a,
-.center-card-border,
-.common-center .post-row .postname .tool li a,
-.edit-tools a,
-.center-main.attitude li,
-.ta_date,
-.ta_calendar,
-.logreg-suggest,
-.logreg-panel {
+.mcmodder-text-stats .stats-opt {
   border-radius: var(--mcmodder-width-radius);
   box-shadow: rgba(50, 50, 100, 0.1) 0px 2px 4px 0px;
   padding: 0.2em 0.5em;
   line-height: unset;
-}
-.common-comment-block .comment-row {
-  padding: 10px 20px 20px 10px;
-}
-.tooltip.show {
-  opacity: 1;
-}
-.class-info-right {
-  vertical-align: top;
-  display: inline-block;
-  width: 20%;
-}
-.header-layer-block ul {
-  line-height: 1;
 }
 .header-layer-block li a,
 .header-layer-block li a span {
@@ -858,39 +607,10 @@ body .edui-default .edui-editor-toolbarboxinner {
 .message-list li .avatar img {
   border-radius: 50%;
 }
-/* 消息中心布局配对规则：.message-menu 在皮肤下为悬浮列，.message-main 需要此
-   内边距让位（2026-11-15 真机回归：209a9e6 删减时 53 页审计清单不含 /message/，
-   被误判死规则删除，内容滑进菜单底下——同一删减的第三个盲区假阴性，已捞回） */
 @media (min-width: 581px) {
   .message-main {
     padding-left: 200px !important;
   }
-}
-.content-new .badge {
-  margin-right: var(--mcmodder-width-padding-3);
-}
-.center-main.favorite .favorite-fold-list a.active span {
-  color: inherit;
-}
-.modlist-filter-block ul:not(.common-class-category) li.main span,
-.center-item-popover-b {
-  background: linear-gradient(45deg, var(--mcmodder-color-primary), var(--mcmodder-color-accent));
-}
-.checkbox label::before,
-.radio label::before {
-  outline-offset: -2px;
-}
-.checkbox label::before,
-.radio label::before,
-.form-control {
-  outline-width: 0;
-  transition:
-    outline-width 0.2s ease,
-    border-color 0.2s ease;
-}
-.checkbox label,
-.radio label {
-  transition: color 0.3s ease;
 }
 .checkbox:hover label::before,
 .radio:hover label::before,
@@ -918,53 +638,6 @@ body .edui-default .edui-editor-toolbarboxinner {
   border-color: var(--mcmodder-color-primary-transparent1);
   border-radius: calc(var(--mcmodder-width-radius) * 0.8);
 }
-.common-center .right .class-info .class-info-right {
-  top: 0;
-  right: 0.5em;
-  width: 270px;
-}
-.common-class-category li .normal {
-  border-radius: var(--mcmodder-width-radius);
-}
-.badge {
-  line-height: 1.5;
-  border-radius: var(--mcmodder-width-radius);
-  font-weight: unset;
-  padding: 0.25em var(--mcmodder-width-padding-2);
-}
-.class-item-type ul,
-.common-center .right .class-post-frame {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: calc(2 * var(--mcmodder-width-padding-3));
-}
-.common-center .right .class-post-frame .post-block {
-  width: unset;
-  padding: 0;
-  margin: 0;
-}
-.common-center .right .class-post-frame .post-block .info,
-.edit-tools > span {
-  padding: 0.2em var(--mcmodder-width-padding-3);
-}
-.edit-tools span.autosave {
-  float: right;
-  position: inherit;
-}
-.class-item-type li {
-  margin: 0;
-  width: 100%;
-  height: 100%;
-}
-.class-item-type li .title {
-  font-size: 16px;
-}
-.mcmodder-content-block:hover {
-  background-color: var(--mcmodder-color-accent-background);
-}
-.common-center .right .class-info .mcver ul ul li {
-  margin-right: unset;
-}
 footer,
 .un_links,
 .under,
@@ -977,107 +650,8 @@ footer,
 .footer {
   border-top-color: var(--mcmodder-color-background-dark1);
 }
-.sidebar {
-  background: #3d464daa;
-  backdrop-filter: blur(5px);
-}
-.common-center .maintext .item-text {
-  padding-right: 0;
-}
-.common-center .item-data {
-  width: 220px;
-  position: relative;
-  z-index: 1;
-  float: right;
-  padding: var(--mcmodder-width-padding-2);
-}
 body .header-container {
-  background-image: linear-gradient(#434c53aa, #3c454caa);
-  backdrop-filter: blur(5px);
   background-color: transparent;
-}
-.btn,
-.alert,
-.bootstrap-tagsinput,
-.bootstrap-tagsinput .tag {
-  border-radius: var(--mcmodder-width-radius);
-  box-shadow: rgba(50, 50, 100, 0.3) 0px 2px 4px 0px;
-}
-.item-list-filter .form-control {
-  border-radius: var(--mcmodder-width-radius) !important;
-}
-#center-task-frame .center-content {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
-  gap: calc(2 * var(--mcmodder-width-padding-3));
-}
-#center-task-frame .center-content hr,
-.center-block-subhead {
-  grid-column: 1 / -1;
-  width: 100%;
-}
-#center-task-frame .center-task-block {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-}
-.center-task-border,
-.center-card-border {
-  border: unset;
-  margin: unset;
-}
-.center-card-view {
-  margin: 4em 1em;
-}
-.center-content.post-list .post-block {
-  padding: 0.2em var(--mcmodder-width-padding-3);
-  width: 100%;
-}
-.center-content.post-list .post-block .info .other .click {
-  display: inline-block;
-  max-width: calc(100% - 3em);
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.verify-rowlist li {
-  width: 10em;
-  display: inline-block;
-}
-.common-text .common-text-menu {
-  width: calc(100% - 2 * var(--mcmodder-width-padding-3));
-}
-@media (min-width: 991px) {
-  /* ToC 由站点 JS 插在 .common-text 深处（p > span 之内），原来的
-     .common-text > .common-text-menu 直接子元素选择器永不命中（死规则）→
-     ToC 以近全宽 inline-block 落在上条规则收窄出的空间里，而 .item-data 被
-     本文件改成了 220px 浮动，放不下就整块换行到浮块底部，空缺随浮块高度放大。
-     改为 :has 门控的后代选择器：仅当 maintext 内确有 .item-data 浮块时收窄 ToC
-     （宽出浮块 40px 作余量），其余页面维持原宽；竖排样式（width:auto）不参与。 */
-  .common-center .maintext:has(.item-data) .common-text-menu:not(.style-vertical),
-  .common-center .maintext .quote_text {
-    width: calc(100% - 260px);
-  }
-}
-@media (max-width: 990px) {
-  .common-text .common-text-menu,
-  .common-center .maintext .quote_text {
-    width: 100%;
-  }
-}
-.center-content.post-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: calc(2 * var(--mcmodder-width-padding-3));
-}
-.center-content.post-list .post-block {
-  margin: 0;
-}
-.common-text .item-info-table table {
-  width: 100%;
-}
-.class-excount .star .block-left {
-  text-shadow: 2px 2px 2px #333;
-  border-radius: var(--mcmodder-width-radius) 0;
 }
 .center-block-head .more {
   right: 2em;
@@ -1085,58 +659,12 @@ body .header-container {
 .header-right .header-user .header-user-avatar img {
   border-color: var(--mcmodder-color-badges);
 }
-.common-center .class-edit-block {
-  width: unset;
-}
 .mcmodder-class-info-fold {
   width: 100%;
   margin: 10px 0;
 }
-.common-center .right .class-relation-list ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: var(--mcmodder-width-padding-3);
-}
-.common-center .right .class-relation-list .relation li {
-  width: 100%;
-  height: auto;
-}
-.common-center .right .class-relation-list .relation li {
-  width: 100%;
-}
-.class_block .right .list .no1 .rank i {
-  background: url(/images/index_icon.png) #fff0;
-  background-position: -17px -92px;
-}
 .class_block .left .list .name a {
   background-color: #fff0;
-}
-.logreg-panel .input-group-text {
-  border-radius: 1rem;
-}
-.news_block .right .addArea a {
-  background-image: url(https://i.mcmod.cn/editor/upload/20250331/1743434611_179043_ghtQ.png);
-}
-@media (min-width: 992px) {
-  .item-text > .item-info-table {
-    display: none;
-  }
-}
-@media (max-width: 991px) {
-  .common-center .maintext .item-content > .item-data {
-    display: none;
-  }
-}
-.common-text .table-scroll {
-  width: auto;
-}
-.common-center .author-row .author-content {
-  border-radius: var(--mcmodder-width-radius);
-  margin-top: 45px;
-}
-.class-item-type .mold {
-  position: relative;
-  padding: var(--mcmodder-width-padding-3) var(--mcmodder-width-padding-1);
 }
 body .edui-default .edui-toolbar .edui-button .edui-icon,
 body .edui-default .edui-toolbar .edui-menubutton .edui-icon,
@@ -1162,8 +690,7 @@ body .edui-default .edui-toolbar .edui-combox-body .edui-arrow {
   line-height: 2;
   font-size: 0.7em;
 }
-/* 编辑器工具栏的「上传文件」按钮：图标是内联的 FA5 file-upload 轮廓（见 UploadFileButton.ts），
-   需盖掉站点图标背景（.edui-icon 的精灵图），否则图标底下会露出一块错位的贴图 */
+/* 编辑器工具栏的「上传文件」按钮：图标是内联的 FA5 file-upload 轮廓（见 UploadFileButton.ts）， 需盖掉站点图标背景（.edui-icon 的精灵图），否则图标底下会露出一块错位的贴图 */
 body div.edui-box.mcmodder-edui-upload {
   background-image: none !important;
   display: inline-flex !important;
@@ -1179,25 +706,8 @@ body .edui-default .edui-toolbar .edui-for-mcmodderupload.mcmodder-edui-uploadin
   cursor: progress;
   pointer-events: none;
 }
-.info-frame .radio {
-  display: inline-block;
-  margin-right: 1em;
-}
-.item-row .maintext td .item-table-hover {
-  width: initial;
-  display: inline-block;
-}
-.verify-list-list td p {
-  /* 渐进披露（2026-12-07 用户裁定单行贴原生）：保留站点单行钳制形态（nowrap +
-     20px 高度盖 + 省略号，verify.frame.css），只解除 220px 宽度上限——截断发生在
-     固定布局的状态列宽（约 46% ≈ 540px）处，预览比原生多约一倍半；截断部分由
-     追加行补绑的 hover 全文提示接住。此前折行形态（0b1fb21）已按裁定撤回 */
-  max-width: unset;
-}
-/* 待审列表展开（autoExpandPage）：auto 布局在数百页追加规模下每秒全表重测、列宽
-   随最长附言反复重分配（真机「整表重构感」抖动）。固定布局 + 声明列宽使列宽恒定、
-   插入重排只算列。紧凑重建（compactedVerifylist）是另一套 7 列结构，用 :has(第5列)
-   排除，避免 4 列宽度声明错配到 7 列表 */
+/* 渐进披露（2026-12-07 用户裁定单行贴原生）：保留站点单行钳制形态（nowrap + 20px 高度盖 + 省略号，verify.frame.css），只解除 220px 宽度上限——截断发生在 固定布局的状态列宽（约 46% ≈ 540px）处，预览比原生多约一倍半；截断部分由 追加行补绑的 hover 全文提示接住。此前折行形态（0b1fb21）已按裁定撤回 */
+/* 待审列表展开（autoExpandPage）：auto 布局在数百页追加规模下每秒全表重测、列宽 随最长附言反复重分配（真机「整表重构感」抖动）。固定布局 + 声明列宽使列宽恒定、 插入重排只算列。紧凑重建（compactedVerifylist）是另一套 7 列结构，用 :has(第5列) 排除，避免 4 列宽度声明错配到 7 列表 */
 .verify-list-list-table:not(:has(thead th:nth-child(5))) {
   table-layout: fixed;
 }
@@ -1213,20 +723,7 @@ body .edui-default .edui-toolbar .edui-for-mcmodderupload.mcmodder-edui-uploadin
 .verify-list-list-table:not(:has(thead th:nth-child(5))) thead th:nth-child(4) {
   width: 46%;
 }
-.verify-list-list .slidetips {
-  display: block;
-}
-.top-main .top-main .navs .def-nav,
-.top-main .top-main .navs .pulldown-nav,
-.top-main .top-main .navs .separate {
-  font-family: unset;
-}
-.center .main .nav {
-  right: -25px;
-}
-/* 以下五条是旧版「mcmodderUI」的矿词紧凑流样式，现为「矿词/标签页重排版」的配套规则：
-   li 全宽 + .name 子元素行内化会彻底破坏站点原生的 inline-block 多列布局，
-   必须以 OredictPageInit.run() 打上的标记类限定作用域，设置关闭时不劫持原生排版 */
+/* 以下五条是旧版「mcmodderUI」的矿词紧凑流样式，现为「矿词/标签页重排版」的配套规则： li 全宽 + .name 子元素行内化会彻底破坏站点原生的 inline-block 多列布局， 必须以 OredictPageInit.run() 打上的标记类限定作用域，设置关闭时不劫持原生排版 */
 html.mcmodder-oredict-advanced .oredict-item-list li .name .sub {
   height: 20px;
   margin-left: 5px;
@@ -1248,20 +745,10 @@ html.mcmodder-oredict-advanced .oredict-item-list {
   margin-left: 0.75rem;
   margin-right: 0.75rem;
 }
-.class-excount.mcmodder-disable-modern {
-  margin: 1em 0 0.5em 0;
-}
 .common-text > div,
 .common-text > table,
 .common-text .figure {
-  display: flex;
-  width: auto;
-  flex-direction: column;
-  overflow: auto;
   border-color: transparent;
-}
-.common-text p {
-  width: 100%;
 }
 .radio label::before {
   background-color: var(--mcmodder-color-background);
@@ -1285,29 +772,6 @@ html.mcmodder-oredict-advanced .oredict-item-list {
 }
 .message-main .message-submenu li a:hover {
   border-bottom-color: var(--mcmodder-color-accent-dark1-transparent1);
-}
-.center-total ul {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-}
-@media (max-width: 1200px) {
-  .center-total ul {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-@media (max-width: 600px) {
-  .center-total ul {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-.center-total ul li {
-  width: 100%;
-}
-.modal-open {
-  overflow: auto;
-}
-#verify-window-label {
-  display: inline-block;
 }
 .arrow,
 .comment-row .comment-tools .comment-attitude-list .comment-attitude-list-hover ul,
