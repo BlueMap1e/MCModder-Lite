@@ -356,9 +356,10 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
 - One topic per commit — do not bundle unrelated fixes into one commit.
 - Enforcement lives in `.husky/commit-msg`: subject-width gate (merge / fixup! / squash! /
   Revert pass through) after the existing T0-4 scan; the no-`#N` rule is the T0-4 gate's
-  job — don't re-check it. `--no-verify` is the deliberate bypass (post-commit poison
-  tripwire still applies). Local hooks only — GitHub web merges bypass them, pre-push is
-  the last local gate.
+  job — don't re-check it. `--no-verify` is the deliberate bypass (post-commit warns
+  loudly but does not freeze — 2026-12-09 ruling: dirty commits are caught by the
+  pre-push full unpushed scan instead). Local hooks only — GitHub web merges bypass
+  them, pre-push is the last local gate.
 - Forward-only: existing essay-subject commits stay as they are; never rewrite pushed
   history (T0-4 rationale applies to any amend/rebase of pushed commits).
 

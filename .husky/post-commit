@@ -1,11 +1,13 @@
-# T0-4 后哨：post-commit 不受 --no-verify 影响——扫描全部未推送提交，有脏引用即毒化
-#（毒化后一切提交与推送冻结，直到 gate/resolve.sh 确认干净）。这把「故意双重绕过」
-#（commit --no-verify + push --no-verify）的代价钉死：下一笔正常 commit 就引爆冻结。
+# T0-4 后哨（2026-12-09 用户裁定：脏提交毒化改警告）：post-commit 不受 --no-verify
+# 影响——扫描全部未推送提交，有脏引用（#数字）即大声警告；不写 POISON、不冻结。
+# 拦截面不变：pre-push 每推全量重扫未推送历史，脏引用照拦（时间线保护同前）；
+# 投毒只保留完整性失败一途（闸文件被改动 = 冻结到 resolve.sh，防篡改语义原样）。
+# 背景：投毒在案的唯一一次触发（2026-12-09）是合法闸变更，脏提交零次——即时冻结
+# 对既定绕过者无额外保护（push --no-verify 本就跳过 pre-push），只惩罚后续干净工作。
 . /d/Project-Files/Web-Front-End/Repos/MCModder/gate/lib.sh
 sh "$GATE_DIR/check.sh" || exit 0
 if t04_scan_unpushed; then
-  printf '%s dirty-unpushed (%s)\n' "$(date +%Y-%m-%dT%H:%M:%S)" "$(git rev-parse --short HEAD 2>/dev/null)" >> "$GATE_DIR/POISON"
-  echo "✖✖ T0-4 后哨：未推送历史存在脏引用（#数字）——闸已毒化，提交与推送全部冻结。" >&2
-  echo "   跑 bash $GATE_DIR/resolve.sh 查看脏源与处置指令。" >&2
+  echo "✖✖ T0-4 后哨：未推送历史存在脏引用（#数字）——下次推送将被拦（pre-push 全量扫描）。" >&2
+  echo "   处置：git log --format=%h%x20%s HEAD --not --remotes 定位脏提交，rebase reword 改写。" >&2
 fi
 exit 0
