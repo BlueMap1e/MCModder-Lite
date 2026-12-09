@@ -1,0 +1,1808 @@
+/* base-lite：Lite 自有 DOM 样式层（.mcmodder-* 注入件/设置面板/自绘部件）。
+ * Phase 2 域拆分（2026-12-09）自 base.css 逐字节迁出，规则内容零改动；
+ * 注入顺序 = StyleLoader styles.base 拼接序（base 主文件之后）。
+ * ownership 判定 = e2e phase0/base-ownership.tsv（判决书 archive/AUDIT-2026-12-09-SPLIT-PHASE0.md）。 */
+html:not(.dark) .mcmodder-format-color {
+  filter: brightness(70%);
+}
+
+.mcmodder-format-color-0 {
+  color: #000000;
+}
+
+.mcmodder-format-color-1 {
+  color: #0000aa;
+}
+
+.mcmodder-format-color-2 {
+  color: #00aa00;
+}
+
+.mcmodder-format-color-3 {
+  color: #00aaaa;
+}
+
+.mcmodder-format-color-4 {
+  color: #aa0000;
+}
+
+.mcmodder-format-color-5 {
+  color: #aa00aa;
+}
+
+.mcmodder-format-color-6 {
+  color: #ffaa00;
+}
+
+.mcmodder-format-color-7 {
+  color: #aaaaaa;
+}
+
+.mcmodder-format-color-8 {
+  color: #555555;
+}
+
+.mcmodder-format-color-9 {
+  color: #5555ff;
+}
+
+.mcmodder-format-color-10 {
+  color: #55ff55;
+}
+
+.mcmodder-format-color-11 {
+  color: #55ffff;
+}
+
+.mcmodder-format-color-12 {
+  color: #ff5555;
+}
+
+.mcmodder-format-color-13 {
+  color: #ff55ff;
+}
+
+.mcmodder-format-color-14 {
+  color: #ffff55;
+}
+
+.mcmodder-format-color-15 {
+  color: #ffffff;
+}
+
+.mcmodder-format-bold {
+  font-weight: bold;
+}
+
+.mcmodder-format-italic {
+  font-style: italic;
+}
+
+.mcmodder-format-strikethrough:not(.mcmodder-format-underline) {
+  text-decoration: line-through;
+}
+
+.mcmodder-format-underline:not(.mcmodder-format-strikethrough) {
+  text-decoration: underline;
+}
+
+.mcmodder-format-underline.mcmodder-format-strikethrough {
+  text-decoration: line-through underline;
+}
+
+.mcmodder-format-obfuscated {
+  background-color: var(--mcmodder-color-primary-transparent2);
+}
+
+.mcmodder-format-formatter {
+  opacity: 0.5;
+}
+
+.mcmodder-format-placeholder {
+  background-color: var(--mcmodder-color-primary-transparent2);
+}
+
+.mcmodder-verify-page .verify-list-list .table-bordered {
+  border: none;
+}
+
+.mcmodder-verify-page .verify-list-list .table-bordered th,
+.mcmodder-verify-page .verify-list-list .table-bordered td {
+  border: none;
+  border-bottom: 1px solid var(--mcmodder-color-background-dark3);
+  vertical-align: top;
+}
+
+.mcmodder-verify-page .verify-list-list .table-bordered thead th {
+  border-bottom-width: 2px;
+  white-space: nowrap;
+}
+
+.mcmodder-verify-page .verify-list-list tbody tr:hover td {
+  background-color: var(--mcmodder-color-background-transparent1);
+}
+
+.item-img {
+  margin-right: 5px;
+  image-rendering: pixelated;
+}
+
+.edit-autolink-frame i {
+  margin-right: 3px;
+}
+
+.item-type {
+  margin-right: 3px;
+}
+
+.item-id {
+  margin-right: 3px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: unset;
+}
+
+.item-ename {
+  margin-left: 3px;
+  font-size: 12px;
+  color: var(--mcmodder-color-text-dark3);
+}
+
+.item-modabbr {
+  margin-right: 3px;
+  font-size: 12px;
+  color: var(--mcmodder-color-text-dark1);
+}
+
+.item-shortcut {
+  position: absolute;
+  opacity: 0.5;
+  right: 0.5em;
+}
+
+.item-shortcut-left {
+  float: right;
+  opacity: 0.5;
+  margin-left: 0.5em;
+}
+
+#mcmodder-night-switch,
+#mcmodder-message-center,
+#mcmodder-pagewidth-switch {
+  position: relative;
+  line-height: 30px;
+  border: 0;
+  background-color: transparent;
+  color: #d8d8d8;
+  cursor: var(--mcmodder-cursor-hand);
+  display: inline-block;
+}
+
+#mcmodder-night-switch:focus,
+#mcmodder-pagewidth-switch:focus,
+#mcmodder-message-center:focus {
+  outline: none;
+}
+
+#mcmodder-night-switch .on {
+  text-shadow: 0px 0px 5px gold;
+}
+
+.common-template-frame li p {
+  line-height: unset;
+}
+
+body .common-template-frame li {
+  width: 100%;
+  position: relative;
+  border-color: var(--mcmodder-color-background-dark2);
+}
+
+.relation-version-sort-button {
+  margin-left: 5px;
+  cursor: var(--mcmodder-cursor-hand);
+}
+
+.center-setting-block .form-control[type="color"] {
+  width: 4em;
+  height: 2em;
+}
+
+.center-setting-block .btn {
+  margin: 0 var(--mcmodder-width-padding-3);
+}
+
+html:not(.mcmodder-config-disable-gradient) .mcmodder-common-light {
+  background: linear-gradient(45deg, var(--mcmodder-color-primary), var(--mcmodder-color-accent));
+  background-clip: text;
+  color: transparent;
+  font-weight: bold;
+  text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow-strong);
+}
+
+html:not(.mcmodder-config-disable-gradient) .mcmodder-slim-light {
+  background: linear-gradient(45deg, var(--mcmodder-color-primary), var(--mcmodder-color-accent));
+  background-clip: text;
+  color: transparent;
+  text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow-strong);
+}
+
+html:not(.mcmodder-config-disable-gradient) .mcmodder-common-dark {
+  background: linear-gradient(
+    45deg,
+    var(--mcmodder-color-primary-dark2),
+    var(--mcmodder-color-accent-dark2)
+  );
+  background-clip: text;
+  color: transparent;
+  font-weight: bold;
+  text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow-strong);
+}
+
+html:not(.mcmodder-config-disable-gradient) .mcmodder-slim-dark {
+  background: linear-gradient(
+    45deg,
+    var(--mcmodder-color-primary-dark2),
+    var(--mcmodder-color-accent-dark2)
+  );
+  background-clip: text;
+  color: transparent;
+  text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow-strong);
+}
+
+html:not(.mcmodder-config-disable-gradient) .mcmodder-common-danger {
+  background: linear-gradient(
+    45deg,
+    var(--mcmodder-color-danger-dark2),
+    var(--mcmodder-color-danger-dark1)
+  );
+  background-clip: text;
+  color: transparent;
+  font-weight: bold;
+  text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow-strong);
+}
+
+html:not(.mcmodder-config-disable-gradient) .mcmodder-slim-danger {
+  background: linear-gradient(
+    45deg,
+    var(--mcmodder-color-danger-dark2),
+    var(--mcmodder-color-danger-dark1)
+  );
+  background-clip: text;
+  color: transparent;
+  text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow-strong);
+}
+
+:not(.mcmodder-config-disable-gradient) .mcmodder-chroma {
+  color: transparent;
+  background: linear-gradient(90deg, #32c5ff, #b620e0, #f7b500, #20e050, #32c5ff);
+  background-size: 100px;
+  background-clip: text;
+  text-shadow: 2px 2px 1px var(--mcmodder-color-text-shadow-strong);
+  animation: mcmodder-shinytext 3s infinite linear;
+}
+
+html.mcmodder-config-disable-gradient .mcmodder-common-light {
+  color: var(--mcmodder-color-accent);
+  font-weight: bold;
+}
+
+html.mcmodder-config-disable-gradient .mcmodder-common-dark {
+  color: var(--mcmodder-color-accent-dark2);
+  font-weight: bold;
+}
+
+html.mcmodder-config-disable-gradient .mcmodder-slim-dark {
+  color: var(--mcmodder-color-primary-dark2);
+}
+
+html.mcmodder-config-disable-gradient .mcmodder-common-danger {
+  color: var(--mcmodder-color-danger);
+  font-weight: bold;
+}
+
+html.mcmodder-config-disable-gradient .mcmodder-slim-danger {
+  color: var(--mcmodder-color-danger);
+}
+
+html.mcmodder-config-disable-gradient .mcmodder-chroma {
+  color: red;
+}
+
+.mcmodder-rednum {
+  z-index: 1;
+  position: absolute;
+  top: 2px;
+  right: -2px;
+  padding: 0 4px;
+  min-width: 15px;
+  border-radius: 10px;
+  background-color: #fa5a57;
+  color: #fff;
+  font-size: 12px;
+  line-height: 15px;
+}
+
+.mcmodder-progress {
+  position: relative;
+  display: flex;
+  height: 1rem;
+  overflow: hidden;
+  font-size: 0.75rem;
+  border-radius: 0.25rem;
+  background-color: var(--mcmodder-color-box-shadow);
+}
+
+.mcmodder-progress-bar {
+  background-color: var(--mcmodder-color-primary-transparent1);
+  transition: width 0.6s ease;
+  position: absolute;
+  height: 100%;
+}
+
+.mcmodder-progress-per {
+  position: absolute;
+  width: 100%;
+  text-align: center;
+  color: var(--mcmodder-color-primary-dark2);
+  text-shadow: 1px 1px var(--mcmodder-color-background);
+}
+
+.mcmodder-table-container {
+  position: relative;
+  transition: height 1s ease 0s;
+  min-height: 150px;
+}
+
+.mcmodder-table-loading-overlay {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  background-color: var(--mcmodder-color-background-transparent);
+  backdrop-filter: blur(3px) contrast(50%);
+  opacity: 1;
+  transition: opacity 0.8s ease-in-out 0s;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.mcmodder-table-loading-overlay.faded {
+  opacity: 0;
+}
+
+.mcmodder-table-loading-container {
+  height: 100%;
+  max-height: 300px;
+  position: relative;
+}
+
+.mcmodder-table-loading-container .mcmodder-progress {
+  position: absolute;
+  width: 16em;
+  left: calc(50% - 8em);
+  bottom: calc(50% - 5em);
+}
+
+.mcmodder-loading-container {
+  height: 100%;
+}
+
+.mcmodder-loading {
+  height: 100%;
+  width: 100%;
+  min-width: 70px;
+  min-height: 50px;
+  position: relative;
+}
+
+.mcmodder-loading:before,
+.mcmodder-loading:after {
+  content: "";
+  width: 2em;
+  height: 2em;
+  border-radius: 50%;
+  position: absolute;
+  top: calc(50% - 1em);
+}
+
+.mcmodder-loading:before {
+  background-color: var(--mcmodder-color-primary);
+  transform-origin: right center;
+  left: calc(50% - 2em);
+  animation: mcmodder-loading-first 1s ease-in-out 0s infinite alternate;
+}
+
+.mcmodder-loading:after {
+  background-color: var(--mcmodder-color-accent);
+  transform-origin: left center;
+  right: calc(50% - 2em);
+  animation: mcmodder-loading-second 1s ease-in-out 0s infinite alternate;
+}
+
+.verify-rowlist,
+#mcmodder-verify-search,
+#mcmodder-mod-search,
+#mcmodder-fetch-version-cf,
+#mcmodder-fetch-version-mr,
+#mcmodder-template-title,
+#mcmodder-template-description,
+#mcmodder-template-newtitle,
+#mcmodder-template-newdescription,
+#mcmodder-history-search,
+#mcmodder-template-search,
+#mcmodder-input-newtext,
+#mcmodder-input-alias {
+  text-align: center;
+}
+
+#mcmodder-verify-window {
+  max-height: calc(100vh - 60px);
+  overflow: auto;
+  overscroll-behavior-y: contain;
+}
+
+#mcmodder-verify-window-frame {
+  padding: var(--mcmodder-width-padding-1);
+}
+
+#mcmodder-verify-window-frame.mcmodder-loading-container {
+  height: 100%;
+}
+
+#mcmodder-verify-window-frame .TableBlock {
+  position: relative;
+  image-rendering: pixelated;
+}
+
+.mcmodder-verify-userfilter {
+  width: 200px;
+  display: inline-block;
+}
+
+.mcmodder-verify-locate {
+  margin-left: var(--mcmodder-width-padding-3);
+}
+
+.mcmodder-verify-imgcontainer {
+  overflow-x: auto;
+}
+
+.mcmodder-verify-deletedentry {
+  opacity: 0.6;
+  text-decoration: line-through;
+  background-color: var(--mcmodder-color-danger-transparent1) !important;
+}
+
+.mcmodder-verify-newopinion {
+  text-decoration: underline;
+  background-color: var(--mcmodder-color-accent-transparent1) !important;
+}
+
+.mcmodder-verify-commented {
+  font-style: italic;
+  background-color: var(--mcmodder-color-success-transparent1) !important;
+}
+
+.mcmodder-verify-simplecheck i {
+  margin-right: 5px;
+}
+
+.mcmodder-comment-goto {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.mcmodder-comment-goto .form-control {
+  text-align: center;
+  display: inline;
+}
+
+#mcmodder-gotopage {
+  width: 50px;
+}
+
+#mcmodder-gotofloor {
+  width: 75px;
+}
+
+#mcmodder-version-menu {
+  margin-top: var(--mcmodder-width-padding-1);
+}
+
+#mcmodder-version-menu .versiontag::before {
+  position: absolute;
+  width: 0.5em;
+  height: 0.5em;
+  content: "";
+  border-radius: 50%;
+  top: 50%;
+  left: var(--mcmodder-width-padding-2);
+  transform: translateY(-50%);
+  opacity: 0.5;
+}
+
+#mcmodder-version-menu .versiontag {
+  position: relative;
+  padding: 0.125em 0.8em 0.125em 1.65em;
+}
+
+#mcmodder-version-menu .versiontag-alpha {
+  color: var(--mcmodder-color-version-alpha-1);
+  background-color: var(--mcmodder-color-version-alpha-2);
+}
+
+#mcmodder-version-menu .versiontag-alpha::before {
+  background-color: var(--mcmodder-color-version-alpha-1);
+}
+
+#mcmodder-version-menu .versiontag-beta {
+  color: var(--mcmodder-color-version-beta-1);
+  background-color: var(--mcmodder-color-version-beta-2);
+}
+
+#mcmodder-version-menu .versiontag-beta::before {
+  background-color: var(--mcmodder-color-version-beta-1);
+}
+
+#mcmodder-version-menu .versiontag-release {
+  color: var(--mcmodder-color-version-release-1);
+  background-color: var(--mcmodder-color-version-release-2);
+}
+
+#mcmodder-version-menu .versiontag-release::before {
+  background-color: var(--mcmodder-color-version-release-1);
+}
+
+.mcmodder-table,
+#block-selector {
+  width: 100%;
+}
+
+.mcmodder-table {
+  margin-top: 0;
+  background-color: var(--mcmodder-color-background-transparent);
+  overflow: hidden;
+}
+
+.mcmodder-table-empty {
+  height: 100px;
+  min-height: 100px;
+  position: relative;
+}
+
+.mcmodder-table-empty::before {
+  content: "暂无数据";
+  text-wrap: nowrap;
+  position: absolute;
+  width: 100%;
+  line-height: 100px;
+  color: var(--mcmodder-color-text-dark3);
+  text-align: center;
+}
+
+.mcmodder-table:not(#block-selector) tbody {
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.mcmodder-table thead {
+  height: 1em;
+}
+
+.mcmodder-table td,
+.mcmodder-table th {
+  border-width: 1px;
+  border-color: transparent;
+  text-align: center;
+  max-width: 500px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.mcmodder-table tbody td {
+  border-bottom: 1px solid var(--mcmodder-color-background-dark3);
+}
+
+.mcmodder-editor-link::before {
+  font-family: FontAwesome;
+  content: "\f002  ";
+}
+
+.edit-dataverify-frame ul.error li {
+  color: var(--mcmodder-color-verifyframe-error);
+}
+
+.edit-dataverify-frame ul.warning li {
+  color: var(--mcmodder-color-verifyframe-warning);
+}
+
+.edit-dataverify-frame ul.info li {
+  color: var(--mcmodder-color-verifyframe-info);
+}
+
+.mcmodder-preview-frame {
+  overflow: hidden;
+  max-width: 600px;
+  max-height: 400px;
+  text-align: left;
+  display: inline-block;
+}
+
+.mcmodder-preview-frame img {
+  max-height: 135px;
+  max-width: 240px;
+}
+
+.tooltip:has(.mcmodder-preview-frame .mcmodder-loading) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.mcmodder-preview-container .item-table-hover {
+  position: static;
+  display: inline-block;
+  width: auto;
+  height: auto;
+}
+
+.mcmodder-preview-frame .quote_text legend {
+  font-size: 12px;
+  color: var(--mcmodder-color-text-dark2);
+}
+
+.mcmodder-preview-frame.overflown {
+  position: relative;
+}
+
+.mcmodder-preview-frame.overflown:after {
+  content: "......";
+  vertical-align: bottom;
+  text-align: center;
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  background-image: linear-gradient(180deg, #0000, var(--mcmodder-color-background));
+}
+
+.mcmodder-comment-jump-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  padding: 0.75em 0;
+  color: var(--mcmodder-color-text-info);
+}
+
+.mcmodder-comment-jump-loading-block .comment-floor {
+  opacity: 0.55;
+  transition: opacity 0.2s ease;
+}
+
+.mcmodder-mark-gold {
+  background-color: var(--mcmodder-color-highlight-gold-transparent2) !important;
+  border: 1px solid var(--mcmodder-color-highlight-gold-transparent1);
+}
+
+.mcmodder-mark-aqua {
+  background-color: var(--mcmodder-color-highlight-aqua-transparent2) !important;
+  border: 1px solid var(--mcmodder-color-highlight-aqua-transparent1);
+}
+
+.mcmodder-mark-pink {
+  background-color: var(--mcmodder-color-highlight-pink-transparent2) !important;
+  border: 1px solid var(--mcmodder-color-highlight-pink-transparent1);
+}
+
+.mcmodder-mark-greenyellow {
+  background-color: var(--mcmodder-color-highlight-greenyellow-transparent2) !important;
+  border: 1px solid var(--mcmodder-color-highlight-greenyellow-transparent1);
+}
+
+div#mcmodder-text-result {
+  font-family: var(--mcmodder-font-monospace);
+  display: block;
+  border: 1px solid var(--mcmodder-color-primary-transparent1);
+  color: var(--mcmodder-color-text);
+  max-height: 300px;
+  margin: 4px;
+  padding: 0.25em;
+  font-size: 12px;
+  overscroll-behavior-y: contain;
+  line-height: 1.3em;
+  white-space: pre-wrap;
+  overflow: auto;
+}
+
+#mcmodder-cover-gaussian-blur,
+#mcmodder-cover-gaussian-apply,
+#mcmodder-cover-gaussian-radius-container {
+  margin: 0 0 5px 5px;
+}
+
+#mcmodder-cover-gaussian-radius-container,
+#mcmodder-cover-gaussian-radius {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  text-wrap: nowrap;
+  gap: var(--mcmodder-width-padding-3);
+}
+
+#mcmodder-cover-gaussian-radius .form-control {
+  width: 5em;
+}
+
+#mcmodder-text-result del,
+#del_num {
+  font-family: var(--mcmodder-font-monospace);
+  text-decoration: none;
+  color: var(--mcmodder-color-pre-del);
+  background-color: #f333;
+}
+
+#mcmodder-text-result ins,
+#ins_num {
+  font-family: var(--mcmodder-font-monospace);
+  color: var(--mcmodder-color-pre-ins);
+  text-decoration: none;
+  background-color: #3f33;
+}
+
+.mcmodder-compare-del {
+  background-color: #f333;
+}
+
+.mcmodder-compare-ins {
+  background-color: #3f33;
+}
+
+.mcmodder-compare-diffline {
+  position: relative;
+}
+
+.mcmodder-compare-diffline.mcmodder-compare-del::after {
+  font-family: "FontAwesome";
+  content: "\f068";
+  color: var(--mcmodder-color-text-danger);
+  font-size: 0.75em;
+  position: absolute;
+  right: var(--mcmodder-width-padding-3);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.mcmodder-compare-diffline.mcmodder-compare-ins::after {
+  font-family: "FontAwesome";
+  content: "\f067";
+  color: var(--mcmodder-color-text-success);
+  font-size: 0.75em;
+  position: absolute;
+  right: var(--mcmodder-width-padding-3);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.mcmodder-compare-invalidversion {
+  border: 2px solid var(--mcmodder-color-danger-dark1);
+}
+
+.mcmodder-iconbg {
+  background-image:
+    linear-gradient(45deg, var(--mcmodder-color-background-dark1) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--mcmodder-color-background-dark1) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--mcmodder-color-background-dark1) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--mcmodder-color-background-dark1) 75%);
+  background-size: 16px 16px;
+  background-position:
+    0 0,
+    0 8px,
+    8px -8px,
+    -8px 0px;
+}
+
+.mcmodder-compare-icon.item-32px {
+  width: 32px;
+  height: 32px;
+}
+
+.mcmodder-compare-icon.item-128px {
+  width: 128px;
+  height: 128px;
+}
+
+.mcmodder-compare-icon.buff-36px {
+  width: 36px;
+  height: 36px;
+}
+
+.mcmodder-compare-icon.buff-144px {
+  width: 144px;
+  height: 144px;
+}
+
+.mcmodder-compare-icon.item-32px.large,
+.mcmodder-compare-icon.item-128px.large {
+  width: 256px;
+  height: 256px;
+}
+
+.mcmodder-compare-icon.buff-36px.large,
+.mcmodder-compare-icon.buff-144px.large {
+  width: 288px;
+  height: 288px;
+}
+
+#verify-window .common-text img.mcmodder-compare-icon,
+#mcmodder-verify-window .common-text img.mcmodder-compare-icon {
+  image-rendering: pixelated;
+  transition:
+    width 0.15s ease-in-out,
+    height 0.15s ease-in-out;
+  cursor: zoom-in;
+}
+
+#verify-window .common-text img.mcmodder-compare-icon.large,
+#mcmodder-verify-window .common-text img.mcmodder-compare-icon.large {
+  cursor: zoom-out;
+}
+
+.mcmodder-monospace {
+  font-family: var(--mcmodder-font-monospace);
+}
+
+.mcmodder-mold-num {
+  position: absolute;
+  right: 0.3em;
+  bottom: 0;
+  font-style: italic;
+  opacity: 0.1;
+  font-size: 3em !important;
+}
+
+#mcmodder-crash-protector {
+  margin-left: 10px;
+}
+
+#mcmodder-fabric-hidever {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#mcmodder-text-area .mcmodder-text-stats {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  margin-bottom: 0.2em;
+  overflow-x: auto;
+}
+
+#mcmodder-text-area .mcmodder-text-stats .stats-num {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  padding: 4px;
+}
+
+#mcmodder-text-area .mcmodder-text-stats .stats-num > span {
+  font-size: 14px;
+  background-color: var(--mcmodder-color-background);
+  margin-right: 0.5em;
+  text-wrap: nowrap;
+}
+
+#mcmodder-text-area .mcmodder-text-stats .stats-opt {
+  margin-left: auto;
+  margin-right: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+  font-size: 14px;
+  /* 皮肤层（mcmodderUI.css 后注入）会给整个控件簇加内边距与阴影；这里给 4px
+     对称内边距，让子元素的 hover 底色与阴影不被 overflow-x 裁掉 */
+  padding: 4px;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+#mcmodder-text-area .mcmodder-text-stats .stats-opt > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 4px;
+  line-height: 1;
+  text-align: center;
+  color: var(--mcmodder-color-text);
+}
+
+#mcmodder-text-area .mcmodder-text-stats .stats-opt > .stats-opt-nav {
+  /* 固定最小宽度 + 等宽数字：翻页时「1 / 1 → 10 / 12」不会推动左右控件 */
+  min-width: 4.5em;
+  font-variant-numeric: tabular-nums;
+  color: var(--mcmodder-color-text-dark1);
+}
+
+#mcmodder-text-area .mcmodder-text-stats .stats-opt > a {
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: var(--mcmodder-cursor-hand);
+}
+
+#mcmodder-text-area .mcmodder-text-stats .stats-opt > a:hover {
+  background-color: var(--mcmodder-color-background-dark1);
+}
+
+#mcmodder-text-area .mcmodder-text-stats .stats-opt > a.prev,
+#mcmodder-text-area .mcmodder-text-stats .stats-opt > a.next {
+  width: 24px;
+  padding: 0;
+}
+
+#mcmodder-text-area .mcmodder-text-stats .stats-opt > a.toggle {
+  margin-left: 0.3em;
+  padding: 0 8px;
+  color: var(--mcmodder-color-text-dark1);
+}
+
+#mcmodder-text-area .mcmodder-text-stats .stats-opt > a.toggle:hover {
+  color: var(--mcmodder-color-text);
+}
+
+#mcmodder-text-area .mcmodder-text-stats .stats-opt > .mcmodder-dropdown-container {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+}
+
+#mcmodder-text-area
+  .mcmodder-text-stats
+  .stats-opt
+  > .mcmodder-dropdown-container
+  > .mcmodder-dropdown-button {
+  /* 7.5em 容得下四字模式名 + 箭头；16px 的 .btn 字号会压掉一个字，这里统一回 14px */
+  width: 7.5em;
+  min-width: 7.5em;
+  height: 100%;
+  padding: 0 1.8em 0 0.6em;
+  box-sizing: border-box;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.mcmodder-golden-alert {
+  background-color: var(--mcmodder-color-alert-warning-2);
+  width: 100%;
+  display: inline-block;
+  text-align: center;
+}
+
+.mcmodder-localize-check {
+  display: inherit;
+}
+
+.edit-autolink-list {
+  min-height: 100px;
+  max-height: 400px;
+  overflow: auto;
+  position: relative;
+}
+
+.edit-autolink-list .mcmodder-loading-container {
+  top: 0;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+}
+
+.edit-autolink-source {
+  text-align: center;
+  display: flex;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.edit-autolink-import-file {
+  display: none;
+}
+
+.edit-autolink-import {
+  margin-left: 12px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--mcmodder-color-link);
+  cursor: var(--mcmodder-cursor-hand);
+  font-size: 14px;
+}
+
+.edit-autolink-import:hover {
+  text-decoration: underline;
+}
+
+.edit-autolink-list li {
+  position: relative;
+}
+
+.edit-autolink-list li:not(.empty):not(.limit):hover,
+.edit-autolink-list li:not(.empty):not(.limit).selected:hover {
+  background-color: var(--mcmodder-color-primary-transparent1);
+}
+
+.edit-autolink-list li:not(.empty):not(.limit).selected {
+  background-color: var(--mcmodder-color-primary-transparent2);
+}
+
+.searchtag-absolute-matches {
+  background-color: var(--mcmodder-color-highlight-gold-transparent2) !important;
+  border: 1px solid var(--mcmodder-color-highlight-gold-transparent1);
+}
+
+.searchtag-mod-matches .item-modabbr {
+  font-weight: bold;
+  background-color: var(--mcmodder-color-highlight-gold-transparent2) !important;
+  border: 1px solid var(--mcmodder-color-highlight-gold-transparent1);
+}
+
+.searchtag-mod-dependence-matches .item-modabbr {
+  font-weight: bold;
+  background-color: var(--mcmodder-color-highlight-greenyellow-transparent2) !important;
+  border: 1px solid var(--mcmodder-color-highlight-greenyellow-transparent1);
+}
+
+.searchtag-mod-expansion-matches .item-modabbr {
+  font-weight: bold;
+  background-color: var(--mcmodder-color-highlight-pink-transparent2) !important;
+  border: 1px solid var(--mcmodder-color-highlight-pink-transparent1);
+}
+
+.searchtag-vanilla .item-modabbr {
+  font-weight: bold;
+  background-color: var(--mcmodder-color-highlight-aqua-transparent2) !important;
+  border: 1px solid var(--mcmodder-color-highlight-aqua-transparent1);
+}
+
+.mcmodder-link-check {
+  background-color: var(--mcmodder-color-primary-transparent2);
+  border-radius: 4px;
+  margin: 0 2px 0 2px;
+  border: none;
+  font-size: 80%;
+  color: var(--mcmodder-color-primary-dark2);
+  padding: 2px 2px;
+}
+
+.mcmodder-link-check.mcmodder-link-warn {
+  border: 2px solid var(--mcmodder-color-danger);
+}
+
+.mcmodder-link-check .mcmodder-link-icon {
+  margin: 2px;
+  text-indent: 0;
+}
+
+a.mcmodder-link-warn {
+  border: 2px solid var(--mcmodder-color-danger);
+}
+
+.mcmodder-mod-sort legend {
+  font-size: 14px;
+  width: auto;
+  margin: 0 0 10px 10px;
+  color: var(--mcmodder-color-text) !important;
+}
+
+.mcmodder-mod-sort fieldset {
+  border: 1px solid var(--mcmodder-color-background-dark2);
+  padding: 0;
+  margin: 0;
+  margin-bottom: 10px;
+  display: inline-block;
+}
+
+.mcmodder-mod-sort fieldset:last-child {
+  margin-bottom: 0;
+}
+
+.mcmodder-ranklist-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.mcmodder-ranklist-container .avatar {
+  display: inline-block;
+}
+
+.mcmodder-ranklist-container .avatar i {
+  float: left;
+  width: 40px;
+  height: 40px;
+  background-size: cover;
+}
+
+.mcmodder-ranklist-container .name {
+  font-size: 14px;
+  height: 20px;
+  overflow: hidden;
+  text-wrap: nowrap;
+}
+
+.mcmodder-ranklist-container .me {
+  text-align: left;
+  font-weight: bold;
+  display: inline-block;
+  font-size: 14px;
+  max-width: calc(100% - 6em);
+  overflow: clip;
+  text-overflow: ellipsis;
+}
+
+.mcmodder-ranklist-container .content {
+  display: inline-block;
+  width: calc(100% - 40px);
+}
+
+.mcmodder-ranklist-container .content .progress {
+  width: 100%;
+  height: 20px;
+  position: relative;
+}
+
+.rank-list-block.edit-num .mcmodder-ranklist-container .content .progress-bar {
+  background-color: var(--mcmodder-color-primary-light);
+}
+
+.rank-list-block.edit-byte .mcmodder-ranklist-container .content .progress-bar {
+  background-color: var(--mcmodder-color-accent-light);
+}
+
+.mcmodder-ranklist-container .rank-num {
+  margin-right: 4px;
+  display: inline;
+  font-size: 13px;
+}
+
+.mcmodder-ranklist-container .trophy {
+  margin-right: 4px;
+}
+
+.mcmodder-ranklist-container .trophy.gold {
+  color: goldenrod;
+}
+
+.mcmodder-ranklist-container .trophy.silver {
+  color: silver;
+}
+
+.mcmodder-ranklist-container .trophy.bronze {
+  color: brown;
+}
+
+.mcmodder-ranklist-container .quantity {
+  text-align: center;
+  display: inline;
+  position: absolute;
+  color: var(--mcmodder-color-text);
+}
+
+.mcmodder-ranklist-container .quantity .muted {
+  color: var(--mcmodder-color-text-dark3);
+  display: inline;
+}
+
+.mcmodder-editor-stats {
+  font-size: 12px;
+  margin-top: 10px;
+  position: relative;
+}
+
+.mcmodder-option-bar .checkbox {
+  display: inline-block;
+}
+
+.mcmodder-slider-container {
+  display: inline-block;
+  width: 250px;
+}
+
+.mcmodder-slider-bar {
+  margin: 0 1em;
+  height: 6px;
+  background-color: var(--mcmodder-color-primary-light);
+  /* background-color: var(--mcmodder-color-background-dark2);
+  border: 1px solid var(--mcmodder-color-background-dark3); */
+  border-radius: 3px;
+  position: relative;
+  cursor: var(--mcmodder-cursor-hand);
+  touch-action: none;
+  min-width: 180px;
+}
+
+.mcmodder-slider-tap {
+  height: 16px;
+  width: 16px;
+  background-color: var(--mcmodder-color-primary);
+  /* background-color: var(--mcmodder-color-background-dark3);
+  border: 1px solid var(--mcmodder-color-background-dark4); */
+  border-radius: 8px;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  left: 100%;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  transition:
+    background-color 0.2s ease-in-out,
+    border-color 0.2s ease-in-out;
+}
+
+.mcmodder-tool-bar {
+  margin-bottom: var(--mcmodder-width-padding-2);
+}
+
+.mcmodder-tool-bar .btn {
+  margin-right: var(--mcmodder-width-padding-3);
+}
+
+.mcmodder-mdeditor-container,
+.mcmodder-htmleditor-container {
+  overflow: auto clip;
+  border: 1px solid var(--mcmodder-color-primary);
+  border-radius: var(--mcmodder-width-radius);
+  background-color: var(--mcmodder-color-background-transparent);
+  position: relative;
+}
+
+#mcmodder-mdeditor,
+#mcmodder-htmleditor {
+  height: 100%;
+}
+
+#mcmodder-mdeditor .title,
+#mcmodder-htmleditor .title {
+  padding: 0.2em var(--mcmodder-width-padding-2);
+  color: var(--mcmodder-color-primary-dark2);
+}
+
+.mcmodder-contextmenu {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  padding: 0.2em;
+  background-color: var(--mcmodder-color-background);
+  border-radius: calc(var(--mcmodder-width-radius) * 0.5);
+  font-size: 14px;
+  box-shadow: 0px 2px 5px var(--mcmodder-color-box-shadow);
+  opacity: 1;
+  transition:
+    opacity 0.2s ease-out 0s,
+    transform 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28) 0s;
+}
+
+.mcmodder-contextmenu.expand-right {
+  transform: translateX(-1em);
+}
+
+.mcmodder-contextmenu.expand-left {
+  transform: translateX(1em);
+}
+
+.mcmodder-contextmenu.faded {
+  opacity: 0;
+  transform: translateX(0em);
+}
+
+.mcmodder-contextmenu-inner {
+  position: relative;
+}
+
+.mcmodder-contextmenu-inner .arrow::before {
+  content: "";
+  position: absolute;
+  border: 0.5em solid transparent;
+  width: 0;
+  height: 0;
+}
+
+.mcmodder-contextmenu.expand-right .arrow::before {
+  left: calc(-2 * var(--mcmodder-width-padding-3));
+  top: 0.25em;
+  border-right-color: var(--mcmodder-color-background);
+}
+
+.mcmodder-contextmenu.expand-left .arrow::before {
+  right: calc(-2 * var(--mcmodder-width-padding-3));
+  top: 0.25em;
+  border-left-color: var(--mcmodder-color-background);
+}
+
+.mcmodder-contextmenu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mcmodder-contextmenu li {
+  padding: 0.2em var(--mcmodder-width-padding-2);
+  border-radius: calc(var(--mcmodder-width-radius) * 0.5);
+  text-wrap: nowrap;
+}
+
+.mcmodder-contextmenu li.empty {
+  color: var(--mcmodder-color-text-dark3);
+}
+
+.mcmodder-contextmenu li.selected:not(.empty) {
+  background-color: var(--mcmodder-color-primary-transparent2);
+}
+
+.mcmodder-table tr.selected {
+  box-shadow: 0 0 0 3px var(--mcmodder-color-accent-transparent1) inset;
+  backdrop-filter: sepia(40%);
+}
+
+.mcmodder-table tr.selected:after {
+  content: "\f00c";
+  font-size: 24px;
+  position: absolute;
+  right: 0.25em;
+  bottom: 0;
+  color: var(--mcmodder-color-accent-dark1-transparent1);
+  font-family: FontAwesome;
+}
+
+.mcmodder-table tr.mcmodder-table-unsaved-tr.selected:after {
+  color: var(--mcmodder-color-primary-dark1);
+}
+
+html.dark .mcmodder-table-pointerover-tr > td:not(.mcmodder-table-pointerover-td) {
+  backdrop-filter: brightness(125%);
+}
+
+html.dark .mcmodder-table-pointerover-tr > .mcmodder-table-pointerover-td {
+  backdrop-filter: brightness(150%);
+}
+
+.mcmodder-table-pointerover-tr > td:not(.mcmodder-table-pointerover-td) {
+  backdrop-filter: brightness(98%);
+}
+
+.mcmodder-table-pointerover-tr > .mcmodder-table-pointerover-td {
+  backdrop-filter: brightness(95%);
+}
+
+.mcmodder-table-input .form-control {
+  padding: 0.1em;
+  border-radius: 0;
+  text-align: center;
+}
+
+.mcmodder-table-unsaved-td {
+  font-weight: bold;
+  background-color: var(--mcmodder-color-primary-transparent1);
+}
+
+.mcmodder-table-unsaved-tr {
+  background-color: var(--mcmodder-color-primary-transparent1);
+}
+
+.mcmodder-popover {
+  position: absolute;
+  margin-top: 4px;
+  margin-bottom: 0;
+  z-index: 500;
+}
+
+.mcmodder-popover.expand-upward {
+  margin-top: 0;
+  margin-bottom: 4px;
+}
+
+.mcmodder-popover-anim {
+  display: flow-root; /* 包住 .mcmodder-popover-inner 的 margin，避免外边距合并 */
+  background-color: var(--mcmodder-color-background);
+  backdrop-filter: blur(10px);
+  box-shadow: 0px 2px 5px var(--mcmodder-color-box-shadow);
+  border-radius: calc(var(--mcmodder-width-radius) * 0.5);
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transform-origin: top center;
+  /* 时长与 Popover.vue 里的 ANIM_MS 保持一致 */
+  transition:
+    opacity 0.16s ease-out,
+    transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.mcmodder-popover.expand-upward .mcmodder-popover-anim {
+  transform-origin: bottom center;
+}
+
+.mcmodder-popover-anim.faded {
+  opacity: 0;
+  /* 向下弹出时从锚点方向稍微上移，向上弹出时反过来 */
+  transform: translateY(-4px) scale(0.96);
+  pointer-events: none;
+}
+
+.mcmodder-popover.expand-upward .mcmodder-popover-anim.faded {
+  transform: translateY(4px) scale(0.96);
+}
+
+.mcmodder-popover-inner {
+  margin: 2px;
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+.mcmodder-input-option {
+  width: 100%;
+  display: flex;
+  font-size: 14px;
+  padding: 0.2em var(--mcmodder-width-padding-2);
+  text-wrap: nowrap;
+  border-radius: calc(var(--mcmodder-width-radius) * 0.5);
+  min-height: 24px;
+  color: var(--mcmodder-color-text);
+}
+
+.mcmodder-input-option .text {
+  max-width: 100%;
+  overflow: clip;
+  text-overflow: ellipsis;
+  padding: 0;
+}
+
+.mcmodder-input-list.editable .mcmodder-input-option.selected .text {
+  max-width: calc(100% - 4 * var(--mcmodder-width-padding-3));
+}
+
+.mcmodder-input-option .text .desc,
+.mcmodder-input-option .text .alias {
+  font-size: 12px;
+  color: var(--mcmodder-color-text-dark2);
+  margin-left: 5px;
+}
+
+.mcmodder-input-option .text .alias span:not(:first-child)::before {
+  content: "; ";
+}
+
+.mcmodder-input-extraoptions {
+  display: none;
+  margin-left: auto;
+}
+
+.mcmodder-input-extraoptions > * {
+  color: var(--mcmodder-color-text-dark2);
+  padding-left: var(--mcmodder-width-padding-3);
+}
+
+.mcmodder-input-option.selected {
+  background-color: var(--mcmodder-color-primary-transparent1);
+}
+
+.mcmodder-input-option.selected .mcmodder-input-extraoptions {
+  display: block;
+}
+
+.mcmodder-input-option mark,
+.edit-autolink-list mark {
+  padding: 0;
+  color: var(--mcmodder-color-accent-dark2);
+  background: inherit;
+  font-weight: bold;
+}
+
+.mcmodder-collapsible-container {
+  border: 1px solid var(--mcmodder-color-primary);
+  border-radius: var(--mcmodder-width-radius);
+  margin: 0.5em 0;
+}
+
+.mcmodder-collapsible-header {
+  position: relative;
+  padding: var(--mcmodder-width-padding-2);
+  border-radius: var(--mcmodder-width-radius);
+  color: var(--mcmodder-color-text);
+  background-image: linear-gradient(
+    45deg,
+    var(--mcmodder-color-primary-background),
+    var(--mcmodder-color-accent-background)
+  );
+  cursor: var(--mcmodder-cursor-hand);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.mcmodder-collapsible-container.expanded .mcmodder-collapsible-header {
+  border-radius: var(--mcmodder-width-radius) var(--mcmodder-width-radius) 0 0;
+}
+
+.mcmodder-collapsible-header::after,
+.mcmodder-dropdown-container::after {
+  position: absolute;
+  content: "\f0d7";
+  font-family: "FontAwesome";
+  right: var(--mcmodder-width-padding-2);
+  transition: transform 0.3s;
+  z-index: 1;
+  top: 50%;
+  transform: translateY(-50%);
+  transform-origin: center;
+  pointer-events: none;
+}
+
+.mcmodder-collapsible-container.expanded .mcmodder-collapsible-header::after,
+.mcmodder-dropdown-container.expanded::after {
+  transform: translateY(-50%) rotate(-180deg);
+}
+
+.mcmodder-collapsible-header:hover {
+  background-image: none;
+  background-color: var(--mcmodder-color-background);
+}
+
+.mcmodder-collapsible-content-inner {
+  padding: var(--mcmodder-width-padding-2);
+  border-top: 1px solid var(--mcmodder-color-primary-transparent1);
+}
+
+.mcmodder-dropdown-container {
+  display: inline-block;
+  margin: 0 var(--mcmodder-width-padding-3);
+  position: relative;
+}
+
+.mcmodder-interpolate-container {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 0.3s ease,
+    margin-top 0.3s ease;
+}
+
+.mcmodder-interpolate-container.collapsed {
+  grid-template-rows: 0fr;
+  margin-top: 0;
+}
+
+.mcmodder-interpolate-container > * {
+  transition:
+    margin-top 0.3s ease,
+    margin-bottom 0.3s ease,
+    padding-top 0.3s ease,
+    padding-bottom 0.3s ease,
+    border-top-width 0.3s ease,
+    border-bottom-width 0.3s ease;
+  overflow-clip-margin: 0.3s ease;
+  min-height: 0;
+  overflow-y: clip;
+}
+
+.mcmodder-interpolate-container.collapsed > * {
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-top-width: 0;
+  border-bottom-width: 0;
+  overflow-clip-margin: 0;
+}
+
+.setting-item .mcmodder-dropdown-container {
+  margin: 0;
+}
+
+.btn.mcmodder-dropdown-button {
+  width: 220px;
+  padding-right: 1.5em;
+  text-align: left;
+  overflow-x: clip;
+  text-overflow: ellipsis;
+  caret-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  margin: 0;
+}
+
+.mcmodder-storage {
+  padding-bottom: 10px;
+}
+
+.mcmodder-storage .size {
+  position: absolute;
+  right: 2em;
+  font-weight: normal;
+}
+
+.mcmodder-keybind-input {
+  width: 240px;
+  display: inline-block;
+  text-align: center;
+}
+
+.mcmodder-horizontal-divider {
+  position: absolute;
+  height: 100%;
+  background-color: var(--mcmodder-color-background-dark2);
+  left: 50%;
+  width: 10px;
+  cursor: col-resize;
+  top: 0;
+}
+
+.mcmodder-horizontal-divider:hover {
+  background-color: var(--mcmodder-color-background-dark3);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.mcmodder-horizontal-flex {
+  width: 50%;
+  height: 100%;
+}
+
+.mcmodder-horizontal-flex-absolute {
+  position: absolute;
+  top: 0;
+  background-color: var(--mcmodder-color-background-dark1);
+  /* backdrop-filter: blur(5px); */
+  overflow: clip;
+  box-shadow: 0 0 50px var(--mcmodder-color-box-shadow);
+}
+
+.mcmodder-horizontal-flex-left {
+  left: 0;
+}
+
+.mcmodder-horizontal-flex-right {
+  right: 0;
+}
+
+.mcmodder-item-flip {
+  margin-left: 0.5em;
+}
+
+.mcmodder-item-flip .fa-arrow-left {
+  margin-right: 0.2em;
+}
+
+.mcmodder-item-flip .fa-arrow-right {
+  margin-left: 0.2em;
+}
+
+.badge-row > * {
+  padding: 0 0.375em;
+}
+
+.badge-row > *:first-child {
+  padding-left: 0.625em;
+  border-top-left-radius: var(--mcmodder-width-radius);
+  border-bottom-left-radius: var(--mcmodder-width-radius);
+}
+
+.badge-row > *:last-child {
+  padding-right: 0.625em;
+  border-top-right-radius: var(--mcmodder-width-radius);
+  border-bottom-right-radius: var(--mcmodder-width-radius);
+}
+
+.badge-row .text-muted {
+  background-color: #aaa5;
+}
+
+.badge-row .text-muted-muted {
+  background-color: #ddd5;
+}
+
+.mcmodder-mod-container {
+  display: grid;
+  grid-template-columns: repeat(var(--mcmodder-oredict-column), 1fr);
+  grid-column-gap: 0.375em;
+}
+
+.mcmodder-mod-container legend {
+  margin: 0.2em var(--mcmodder-width-padding-2);
+}
+
+.mcmodder-mod-container legend a {
+  color: var(--mcmodder-color-text-dark2);
+}
+
+.mcmodder-mobileclient {
+  margin-left: var(--mcmodder-width-padding-2);
+  transform: scale(1.5);
+  cursor: var(--mcmodder-cursor-hand);
+  color: var(--mcmodder-color-button);
+}
+
+body.view table,
+body.view td,
+body.view th {
+  white-space: normal;
+}
+
+html.dark .tools-list .mcmodder-content-block p.title {
+  color: var(--mcmodder-color-text-dark1);
+}
+
+html.mcmodder-block-ads .mcmodder-ad-shell {
+  display: none !important;
+}
+
+html.mcmodder-tab-compact #edit-form p.mcmodder-wall {
+  display: none;
+}
+
+html.mcmodder-tab-compact .mcmodder-tab-gui-tip {
+  margin: 0 0 4px;
+  line-height: 20px;
+}
+
+html.mcmodder-tab-compact .mcmodder-tab-gui-tip-toggle {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+html.mcmodder-tab-compact .mcmodder-tab-gui-tip-toggle::before {
+  content: "▸ ";
+  color: var(--mcmodder-color-accent);
+}
+
+html.mcmodder-tab-compact .mcmodder-tab-gui-tip-open .mcmodder-tab-gui-tip-toggle::before {
+  content: "▾ ";
+}
+
+html.mcmodder-tab-compact .mcmodder-tab-gui-tip-toggle:focus {
+  outline: none !important;
+}
+
+html.mcmodder-tab-compact .mcmodder-tab-gui-tip-toggle:focus-visible {
+  outline: 1px solid var(--mcmodder-color-accent) !important;
+  outline-offset: 2px;
+}
+
+html.mcmodder-tab-compact .mcmodder-tab-gui-tip-body {
+  display: block;
+  padding-left: 12px;
+  white-space: pre-line;
+}
+
+html.mcmodder-tab-compact .mcmodder-tab-gui-tip-body[hidden] {
+  display: none;
+}
+
+html:not(.mcmodder-tab-compact) .mcmodder-tab-gui-tip {
+  display: none;
+}
+
+.download-table {
+  table-layout: auto;
+}
+
+.download-table td {
+  word-break: normal;
+  white-space: nowrap;
+}
+
+.download-table td:nth-child(2) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.download-list-frame {
+  overflow-x: auto;
+}
