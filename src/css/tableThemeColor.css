@@ -6,3 +6,25 @@ th,
 .common-text table {
   border-color: var(--mcmodder-color-primary);
 }
+/* 夜间三档线镜像（2026-12-09，开态）：内网格 = 主题色向背景色收 55% 的派生静音色
+   （夜间 primary-darkN 修饰向提亮方向走、反而更吵，不能当安静档；color-mix 随主题
+   色换色自适应）；表头与外框保持全饱和主题色，压过 base.css 同位夜间表头规则
+   （本文件注入顺序在后）。日间不变。 */
+html.dark td,
+html.dark .table-bordered:not(.item-list-table) td,
+html.dark .common-text table td {
+  border-color: color-mix(
+    in srgb,
+    var(--mcmodder-color-primary) 55%,
+    var(--mcmodder-color-background)
+  );
+}
+html.dark th,
+html.dark .table-bordered:not(.item-list-table) th,
+html.dark .table:not(.item-list-table) thead th,
+html.dark .common-text table th {
+  border-color: var(--mcmodder-color-primary);
+}
+html.dark .table-bordered:not(.item-list-table) {
+  border-color: var(--mcmodder-color-primary);
+}

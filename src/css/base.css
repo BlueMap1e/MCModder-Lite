@@ -380,6 +380,21 @@ th,
 .center-card-block.tracker .center-card-border.rank-1 {
   border-color: var(--mcmodder-color-background-dark3);
 }
+/* 夜间表格线三档（2026-12-09 打磨）：内网格 = background-dark3 1px（上方 blanket 既有），
+   表头线提亮一档 = text-dark3，外框 = 表元素 2px（站点表格 border-collapse: collapse
+   实证，表级宽边在边缘压过 1px 格线；.table-bordered 表元素自身无框时由格线兜底）。
+   日间零改动（html.dark 作用域）。开态（tableThemeColor）的 td 静音 / th 保持饱和 /
+   开态外框补色在该文件内镜像（注入顺序晚、同特异性胜出）。 */
+html.dark th,
+html.dark .common-text table th,
+html.dark .table-bordered:not(.item-list-table) th,
+html.dark .table:not(.item-list-table) thead th {
+  border-color: var(--mcmodder-color-text-dark3);
+}
+html.dark .common-text table,
+html.dark .table-bordered:not(.item-list-table) {
+  border-width: 2px;
+}
 a,
 .news_block .right .editor ul a,
 .common-imglist p.text a {
