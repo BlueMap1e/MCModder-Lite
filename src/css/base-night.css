@@ -1,0 +1,735 @@
+/* base-night：夜间显式规则层（html.dark 宿主）。
+ * Phase 2 域拆分（2026-12-09）自 base.css 逐字节迁出，规则内容零改动；
+ * 注入顺序 = StyleLoader styles.base 拼接序（base 主文件之后）。
+ * ownership 判定 = e2e phase0/base-ownership.tsv（判决书 archive/AUDIT-2026-12-09-SPLIT-PHASE0.md）。 */
+html.dark {
+  scrollbar-color: var(--mcmodder-color-background-dark3) transparent;
+}
+
+:root.dark {
+  --ck-color-base-foreground: #111;
+  --ck-color-base-background: var(--mcmodder-color-background-transparent);
+  --ck-color-base-border: #444;
+  --ck-color-base-text: var(--mcmodder-color-text);
+  --ck-color-button-default-hover-background: var(--mcmodder-color-primary-transparent1);
+  --ck-color-button-on-hover-background: var(--mcmodder-color-primary-transparent1);
+  --ck-color-button-on-background: var(--mcmodder-color-primary-transparent1);
+  --ck-color-link-default: #6bf;
+}
+
+html.dark th,
+html.dark .common-text table th,
+html.dark .table-bordered:not(.item-list-table) th,
+html.dark .table:not(.item-list-table) thead th {
+  border-color: var(--mcmodder-color-text-dark3);
+}
+
+html.dark .common-text table,
+html.dark .table-bordered:not(.item-list-table) {
+  border-width: 2px;
+}
+
+html.dark .comment-attitude.flushed.colourful,
+html.dark .comment-attitude.flushed.colourful:hover {
+  color: #e2e8f0;
+}
+
+html.dark .comment-attitude.down.colourful,
+html.dark .comment-attitude.down.colourful:hover {
+  color: #94a3b8;
+}
+
+html.dark .comment-attitude.meh.colourful,
+html.dark .comment-attitude.meh.colourful:hover {
+  color: #adb5bd;
+}
+
+html.dark .comment-attitude.cry.colourful,
+html.dark .comment-attitude.cry.colourful:hover {
+  color: #6c9be0;
+}
+
+html.dark .comment-attitude.heart.colourful,
+html.dark .comment-attitude.heart.colourful:hover {
+  color: #e05c7a;
+}
+
+html.dark .comment-attitude.heartbroken.colourful,
+html.dark .comment-attitude.heartbroken.colourful:hover {
+  color: #e06666;
+}
+
+html.dark .comment-attitude.angry.colourful,
+html.dark .comment-attitude.angry.colourful:hover {
+  color: #ff5c33;
+}
+
+html.dark .comment-attitude.grintears.colourful,
+html.dark .comment-attitude.grintears.colourful:hover {
+  color: #d4b02c;
+}
+
+html.dark .comment-attitude.lemon.colourful,
+html.dark .comment-attitude.lemon.colourful:hover {
+  color: #c9c04a;
+}
+
+html.dark .comment-attitude.tired.colourful,
+html.dark .comment-attitude.tired.colourful:hover {
+  color: #d9a441;
+}
+
+html.dark .comment-attitude.horsehead.colourful,
+html.dark .comment-attitude.horsehead.colourful:hover {
+  color: #c98a5e;
+}
+
+html.dark .comment-attitude.handshake.colourful,
+html.dark .comment-attitude.handshake.colourful:hover {
+  color: #6cc06c;
+}
+
+.item-table-gui-slot.active .view,
+html.dark .item-table-gui-slot.active .view {
+  border-color: var(--mcmodder-color-accent);
+}
+
+html.dark .input-group .form-control,
+html.dark .input-group .btn {
+  border-color: #565656;
+}
+
+html.dark .input-group > .form-control:not(:last-child) {
+  border-top-right-radius: var(--mcmodder-width-radius);
+  border-bottom-right-radius: var(--mcmodder-width-radius);
+}
+
+html.dark .btn-link.text-dark,
+html.dark .btn-link.text-dark:hover,
+html.dark .btn-link.text-dark:focus,
+html.dark .btn-link.text-dark.active {
+  color: var(--mcmodder-color-text) !important;
+}
+
+html.dark .btn-link.text-dark:hover,
+html.dark .btn-link.text-dark.active {
+  background-color: var(--mcmodder-color-accent-background);
+}
+
+html.dark #item-used-item-btn.active,
+html.dark #item-used-itemtags-btn.active {
+  color: var(--mcmodder-color-accent) !important;
+}
+
+html.dark #item-used-item-btn.active::after,
+html.dark #item-used-itemtags-btn.active::after {
+  background-color: var(--mcmodder-color-accent);
+}
+
+html.dark body .top-main .pulldown .top_content {
+  color: var(--mcmodder-color-text);
+}
+
+html.dark body .top-main .info .user-info .top_content a,
+html.dark body .top-main .info .more-info .top_content a,
+html.dark .top-main .navs .app-url .top_content a,
+html.dark .top-main .navs .app-url .top_content a:hover {
+  color: var(--mcmodder-color-text-dark1);
+}
+
+html.dark body .top-main .pulldown .separate-li {
+  background-color: var(--mcmodder-color-background-dark3);
+}
+
+html.dark body .top-main .pulldown .arrow {
+  border-bottom-color: var(--mcmodder-color-background-dark2);
+}
+
+html.dark pre {
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 0.4em 0.6em;
+}
+
+html.dark .item-used-frame a.oredict-table-hover span.name {
+  color: var(--mcmodder-color-text);
+}
+
+html.dark .class-text figcaption,
+html.dark .class-text .figcaption {
+  color: var(--mcmodder-color-text-dark2) !important;
+}
+
+html.dark #edui_fixedlayer .edui-default .edui-dialog-buttons .edui-button .edui-button-body,
+html.dark #edui_fixedlayer .edui-default .edui-dialog-closebutton .edui-button-body,
+html.dark img[alt="link style"],
+html.dark .news_block .right .addArea {
+  filter: invert(100%);
+}
+
+html.dark #edui_fixedlayer .edui-default .edui-dialog-buttons .edui-button .edui-button-body,
+html.dark #edui_fixedlayer .edui-default .edui-dialog-buttons .edui-button .edui-label {
+  color: var(--mcmodder-color-background);
+}
+
+html.dark .edui-default .edui-tablepicker .edui-pickarea,
+html.dark .edui-default .edui-tablepicker .edui-pickarea .edui-overlay {
+  filter: invert(80%);
+}
+
+html.dark .common-comment-block textarea,
+html.dark .common-comment-block input {
+  color: var(--mcmodder-color-text) !important;
+}
+
+html.dark .item-list-table .title a {
+  color: var(--mcmodder-color-link);
+}
+
+html.dark .item-list-table .title a:hover {
+  color: var(--mcmodder-color-link);
+}
+
+.dark .selectTdClass {
+  background-color: var(--mcmodder-color-primary-light) !important;
+}
+
+html.dark .under a {
+  color: var(--mcmodder-color-text-dark1);
+}
+
+html.dark .under a:hover {
+  color: var(--mcmodder-color-text);
+}
+
+html.dark .un_info li strong {
+  color: var(--mcmodder-color-text);
+}
+
+html.dark .ooops .text {
+  color: var(--mcmodder-color-accent-dark2);
+}
+
+html.dark .ooops .shadow,
+html.dark .common-slogan .shadow {
+  color: var(--mcmodder-color-background-dark2);
+}
+
+html.dark .news_block img,
+html.dark .class_block img,
+html.dark .list_block img,
+html.dark .chart_block img,
+html.dark .card_block img,
+html.dark .post_block img,
+html.dark .star_block img,
+html.dark .az_block img,
+html.dark img.favicon,
+html.dark .favicon img,
+html.dark .common-index-block .body-content img,
+html.dark .common-text img,
+html.dark .class-text img {
+  filter: brightness(var(--mcmodder-img-dim, 1));
+}
+
+html.dark .almanacs_main img {
+  filter: brightness(var(--mcmodder-img-dim, 1));
+}
+
+html.dark body .mbx {
+  background-image: none;
+  background-color: var(--mcmodder-color-background-dark1);
+  border-radius: 3px;
+}
+
+html.dark .mbx .item,
+html.dark .mbx .item:visited {
+  color: var(--mcmodder-color-text-dark1);
+}
+
+html.dark .mbx_left,
+html.dark .mbx_right,
+html.dark .mbx .line {
+  display: none;
+}
+
+html.dark .sv_center {
+  background-color: var(--mcmodder-color-background);
+  border-color: var(--mcmodder-color-background-dark2);
+}
+
+html.dark .sv_center .left .block,
+html.dark .sv_center .left .sm_block .sm,
+html.dark .sv_center .right .block {
+  background-image: none;
+  background-color: var(--mcmodder-color-background-dark1);
+  border-color: var(--mcmodder-color-background-dark2);
+}
+
+html.dark .sv_center .left .block ul,
+html.dark .sv_center .left .sm_block ul,
+html.dark .sv_center .right .block ul,
+html.dark .sv_center .right .sm_block ul {
+  background-color: transparent;
+}
+
+html.dark .sv_center .left .block .title,
+html.dark .sv_center .left .sm_block .title,
+html.dark .sv_center .right .block .title,
+html.dark .sv_center .right .sm_block .title {
+  color: var(--mcmodder-color-text-dark1);
+  border-bottom-color: var(--mcmodder-color-background-dark2);
+}
+
+html.dark .log-frame .block .title {
+  background-color: var(--mcmodder-color-background-dark2);
+  color: var(--mcmodder-color-text-dark1);
+}
+
+html.dark .log-frame .block .title span {
+  color: var(--mcmodder-color-danger-dark2);
+}
+
+html.dark .main .nav ul {
+  opacity: 1;
+  background-color: var(--mcmodder-color-background-transparent);
+  border-color: var(--mcmodder-color-background-dark2);
+}
+
+html.dark .main .nav ul li {
+  color: var(--mcmodder-color-text-dark1);
+}
+
+html.dark .main .nav ul li.today:hover,
+html.dark .main .nav ul li.bt:hover,
+html.dark .main .nav ul li.category:hover,
+html.dark .main .nav ul li.pyaz:hover {
+  background-color: var(--mcmodder-color-background-dark1);
+  color: var(--mcmodder-color-text);
+}
+
+html.dark .main .nav ul .line {
+  background-color: var(--mcmodder-color-background-dark2);
+}
+
+html.dark .main .nav ul li.t1:not(:hover) {
+  background-color: var(--mcmodder-color-background-transparent);
+  color: #7fb9dc;
+}
+
+html.dark .main .nav ul li.t2:not(:hover) {
+  background-color: var(--mcmodder-color-background-transparent);
+  color: #e2878f;
+}
+
+html.dark .main .nav ul li.t3:not(:hover) {
+  background-color: var(--mcmodder-color-background-transparent);
+  color: #d4b06a;
+}
+
+html.dark .main .nav ul li.t4:not(:hover) {
+  background-color: var(--mcmodder-color-background-transparent);
+  color: #94ca6b;
+}
+
+html.dark .main .nav ul li.t5:not(:hover) {
+  background-color: var(--mcmodder-color-background-transparent);
+  color: #c08a5e;
+}
+
+html.dark .main .nav ul li.t6:not(:hover) {
+  background-color: var(--mcmodder-color-background-transparent);
+  color: #cfcfcf;
+}
+
+html.dark .main .nav ul li.t7:not(:hover) {
+  background-color: var(--mcmodder-color-background-transparent);
+  color: #b3b3b3;
+}
+
+html.dark .main .nav ul li.t23:not(:hover) {
+  background-color: var(--mcmodder-color-background-transparent);
+  color: #74cdd6;
+}
+
+html.dark .main .nav ul li.t24:not(:hover) {
+  background-color: var(--mcmodder-color-background-transparent);
+  color: #cb90d4;
+}
+
+html.dark .center-card-block.background .center-card-border {
+  background-image: linear-gradient(rgba(17, 17, 17, 0.45), rgba(17, 17, 17, 0.45)) !important;
+}
+
+html.dark .common-user-card .card-container .badge-frame .block .icon .i1,
+html.dark .center-card-block.badges .center-card-border .icon .i1 {
+  border-color: var(--mcmodder-color-background-dark3);
+}
+
+html.dark .common-user-card .card-container .badge-frame .block .icon .i2,
+html.dark .center-card-block.badges .center-card-border .icon .i2 {
+  border-color: var(--mcmodder-color-background-dark2);
+}
+
+html.dark .common-user-card .card-container .badge-frame .block .icon .img,
+html.dark .center-card-block.badges .center-card-border .icon .img {
+  background-color: var(--mcmodder-color-background-dark2);
+  border-color: var(--mcmodder-color-background-dark3);
+}
+
+html.dark #edui1_toolbarboxouter.edui-editor-toolbarboxouter {
+  background-color: transparent;
+  background-image: linear-gradient(
+    to bottom,
+    var(--mcmodder-color-background),
+    var(--mcmodder-color-primary-background)
+  );
+  border-bottom-color: var(--mcmodder-color-primary-light);
+}
+
+html.dark .swal2-popup .qlayout-card {
+  background-color: var(--mcmodder-color-background);
+  border-color: var(--mcmodder-color-background-dark2);
+  color: var(--mcmodder-color-text);
+}
+
+html.dark .swal2-popup .qlayout-card-header {
+  background-color: var(--mcmodder-color-background-dark1);
+  border-bottom-color: var(--mcmodder-color-background-dark2);
+}
+
+html.dark .ui-autocomplete {
+  background-color: var(--mcmodder-color-background-dark2);
+  border-color: var(--mcmodder-color-background-dark3);
+  color: var(--mcmodder-color-text);
+}
+
+html.dark .ui-autocomplete .ui-menu-item {
+  color: var(--mcmodder-color-text);
+}
+
+html.dark .ui-autocomplete .ui-menu-item.ui-state-focus,
+html.dark .ui-autocomplete .ui-menu-item.ui-state-hover,
+html.dark .ui-autocomplete .ui-menu-item .ui-state-active {
+  background-color: var(--mcmodder-color-primary-transparent1);
+  color: var(--mcmodder-color-text);
+}
+
+html.dark .index-tool .iconfont-server {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+html.dark .ta_date {
+  background-color: var(--mcmodder-color-background-dark1);
+  background-image: none;
+  border-color: var(--mcmodder-color-background-dark3);
+}
+
+html.dark .ta_date:hover {
+  background-color: var(--mcmodder-color-background-dark2);
+  background-image: none;
+}
+
+html.dark .ta_date .date_title {
+  color: var(--mcmodder-color-text);
+  border-right-color: var(--mcmodder-color-background-dark3);
+}
+
+html.dark .ta_date .i_orderd {
+  border-top-color: var(--mcmodder-color-text-dark2);
+}
+
+html.dark .ta_calendar {
+  background-color: var(--mcmodder-color-background);
+  border-color: var(--mcmodder-color-background-dark3);
+}
+
+html.dark .ta_calendar table caption {
+  color: var(--mcmodder-color-text);
+}
+
+html.dark .ta_calendar table thead tr {
+  background: none;
+  box-shadow: none;
+  border-color: var(--mcmodder-color-background-dark2);
+}
+
+html.dark .ta_calendar table thead th {
+  color: var(--mcmodder-color-text-dark1);
+  border-color: var(--mcmodder-color-background-dark2);
+}
+
+html.dark .ta_calendar table tbody td {
+  border-color: var(--mcmodder-color-background-dark2);
+}
+
+html.dark .ta_calendar td.ta_dateRangeGray {
+  color: var(--mcmodder-color-text-dark3);
+}
+
+html.dark .ta_calendar .i_pre,
+html.dark .ta_calendar .i_next {
+  filter: invert(1);
+}
+
+html.dark .ta_calendar td.today {
+  background-image: none;
+  background-color: var(--mcmodder-color-background-dark2);
+  color: var(--mcmodder-color-primary);
+  border-radius: 2px;
+}
+
+html.dark .ta_calendar td.first,
+html.dark .ta_calendar td.last {
+  background-image: none;
+  background-color: var(--mcmodder-color-background-dark2);
+  color: var(--mcmodder-color-primary);
+  border-radius: 2px;
+}
+
+html.dark .ta_calendar_footer {
+  background: var(--mcmodder-color-background-dark1);
+  border-top-color: var(--mcmodder-color-background-dark2);
+}
+
+html.dark .ta_ipt_text,
+html.dark .ta_ipt_text_s {
+  background-color: var(--mcmodder-color-background-dark2);
+  border-color: var(--mcmodder-color-background-dark3);
+  color: var(--mcmodder-color-text);
+}
+
+html.dark .ta_btn {
+  background-color: var(--mcmodder-color-background-dark2);
+  background-image: none;
+  border-color: var(--mcmodder-color-background-dark3);
+  color: var(--mcmodder-color-text);
+}
+
+html.dark .ta_btn:hover {
+  background-color: var(--mcmodder-color-background-dark1);
+  color: var(--mcmodder-color-text);
+}
+
+html.dark .ta_btn_primary {
+  background-color: var(--mcmodder-color-primary);
+  background-image: none;
+  border-color: var(--mcmodder-color-primary);
+  color: #fff;
+}
+
+html.dark .ta_btn_primary:hover {
+  filter: brightness(1.1);
+}
+
+html.dark img[src$="none.jpg"] {
+  filter: invert(1);
+}
+
+html.dark .banner .m_menu .m_center {
+  background-image: none;
+  background-color: var(--mcmodder-color-background-dark1);
+}
+
+html.dark .banner .m_menu .m_center form._search input.text {
+  background-color: var(--mcmodder-color-background-dark2);
+  border-color: var(--mcmodder-color-background-dark3);
+  border-radius: 4px;
+}
+
+html.dark .banner .m_menu .m_center form._search input.text::placeholder {
+  color: var(--mcmodder-color-text-dark3);
+}
+
+html.dark .mcmodCommonTable th {
+  background-color: var(--mcmodder-color-background-dark1);
+}
+
+html.dark .mcmodCommonTable tr,
+html.dark .mcmodCommonTable td {
+  border-color: var(--mcmodder-color-background-dark3);
+}
+
+html.dark .mcmodCommonTable td {
+  color: var(--mcmodder-color-text-dark1);
+}
+
+html.dark .mcmodCommonTable a {
+  color: var(--mcmodder-color-link);
+}
+
+html.dark .mcmodCommonTable a:hover {
+  color: var(--mcmodder-color-accent-dark2);
+}
+
+html.dark .mcmodCommonTable tr:hover {
+  background-color: var(--mcmodder-color-background-dark2);
+}
+
+html.dark .mcmodCommonTable .tableBtn {
+  background-color: var(--mcmodder-color-background-dark1);
+  border-color: var(--mcmodder-color-background-dark3);
+  color: var(--mcmodder-color-text);
+}
+
+html.dark .class_block .left .title .text,
+html.dark .class_block .left .list .menu .tit,
+html.dark .pages_system .Pbtn {
+  color: var(--mcmodder-color-text-dark1);
+}
+
+html.dark .class_block .left .list .menu {
+  border-top-color: var(--mcmodder-color-background-dark3);
+}
+
+html.dark .class_block .left .list .menu span {
+  border-radius: 3px;
+}
+
+html.dark .class_block .left .list .menu li a {
+  padding: 4px 8px;
+  border-radius: 3px;
+  border: 1px solid var(--mcmodder-color-background-dark3);
+  background-color: var(--mcmodder-color-background-dark1);
+  color: var(--mcmodder-color-text);
+  text-decoration: none;
+}
+
+html.dark .class_block .left .list .menu li a:hover {
+  background-color: var(--mcmodder-color-background-dark2);
+  color: var(--mcmodder-color-accent-dark2);
+}
+
+html.dark .modlist-filter-block button {
+  color: var(--mcmodder-color-text-dark1);
+}
+
+html.dark .modlist-filter-block button:hover {
+  color: var(--mcmodder-color-accent-dark2);
+}
+
+html.dark .modlist-block .intro .intro-button {
+  color: rgba(255, 255, 255, 0.5);
+  text-shadow: 0px 0px 2px #000;
+}
+
+html.dark .modlist-block .intro .intro-button:hover {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+html.dark #favorite-solt-sort-frame .modal-body li a {
+  color: var(--mcmodder-color-link);
+}
+
+html.dark .center-task-block {
+  border: 1px solid var(--mcmodder-color-background-dark3);
+}
+
+html.dark .center-task-block .task-item .text p {
+  color: var(--mcmodder-color-text-dark2);
+}
+
+html.dark .center-task-block.gray {
+  opacity: 0.78;
+}
+
+html.dark .center-block-subhead {
+  color: var(--mcmodder-color-text-dark2);
+}
+
+html.dark .center-card-block.tracker .card-item .text p {
+  color: var(--mcmodder-color-text-dark1);
+}
+
+html.dark .common-center .right .class-info .class-info-left .author li .member {
+  background-color: var(--mcmodder-color-background-dark1);
+  border-color: var(--mcmodder-color-background-dark2);
+}
+
+html.dark
+  :is(.tools-birthday-top, .tools-birthday-layout, .tools-birthday-upcoming, .calendar-modal)
+  :is(.day, .person) {
+  background-color: var(--mcmodder-color-background-dark1);
+  border-color: var(--mcmodder-color-background-dark2);
+}
+
+html.dark .tools-birthday-layout .day.selected {
+  background-color: var(--mcmodder-color-primary-background);
+  border-color: var(--mcmodder-color-primary);
+}
+
+html.dark .tools-birthday-layout .day.today .date-num {
+  background-color: var(--mcmodder-color-primary-dark1);
+}
+
+html.dark .tools-birthday-layout .more {
+  background-color: var(--mcmodder-color-background);
+  color: var(--mcmodder-color-text-dark1);
+}
+
+html.dark .tools-birthday-layout .person-info a {
+  color: var(--mcmodder-color-text);
+}
+
+html.dark :is(.tools-birthday-layout .day, .tools-birthday-layout .person):hover {
+  background-color: var(--mcmodder-color-accent-background);
+  border-color: var(--mcmodder-color-accent);
+}
+
+html.dark .tools-birthday-top .stats {
+  border-color: transparent;
+}
+
+html.dark .tools-birthday-top .stat-card b {
+  color: var(--mcmodder-color-text-dark1);
+}
+
+html.dark
+  :is(
+    .tools-birthday-top .stat-card,
+    .tools-birthday-upcoming .up-card,
+    .tools-birthday-top .month-nav
+  ),
+html.dark .calendar-modal {
+  background-color: var(--mcmodder-color-background);
+}
+
+html.dark :is(.tools-birthday-layout, .tools-birthday-upcoming) .avatar {
+  border-color: var(--mcmodder-color-background);
+}
+
+html.dark .tools-birthday-upcoming .up-card .date {
+  color: var(--mcmodder-color-text-dark1);
+}
+
+html.dark .tools-birthday-upcoming .up-card .name a {
+  color: var(--mcmodder-color-text);
+}
+
+html.dark
+  :is(
+    .tools-birthday-upcoming .up-card .days,
+    .tools-birthday-layout .week-head div,
+    .tools-birthday-layout .day-count,
+    .tools-birthday-layout .side-sub,
+    .tools-birthday-layout .side-panel .meta
+  ) {
+  color: var(--mcmodder-color-text-dark1);
+}
+
+html.dark :is(#calendar-prev, #calendar-next, #calendar-picker-prev-y, #calendar-picker-next-y) {
+  border-color: var(--mcmodder-color-background);
+}
+
+html.dark .calendar-modal .month-grid button {
+  color: var(--mcmodder-color-text-dark1);
+  background-color: var(--mcmodder-color-background-dark1);
+  border-color: var(--mcmodder-color-background-dark2);
+}
+
+html.dark .calendar-modal .month-grid button.cur {
+  background-color: var(--mcmodder-color-primary-transparent1);
+}
+
+html.dark .calendar-modal .month-grid button:hover {
+  background-color: var(--mcmodder-color-accent-transparent1);
+}

@@ -1,3 +1,4 @@
+/* base 主文件（Phase 2 域拆分余量；已迁出层见 src/css/base-*.css 文件头）。 */
 @property --mcmodder-ratio-radius {
   syntax: "<number>";
   inherits: true;
@@ -13,81 +14,103 @@
 html:not(.dark) .mcmodder-format-color {
   filter: brightness(70%);
 }
+
 .mcmodder-format-color-0 {
   color: #000000;
 }
+
 .mcmodder-format-color-1 {
   color: #0000aa;
 }
+
 .mcmodder-format-color-2 {
   color: #00aa00;
 }
+
 .mcmodder-format-color-3 {
   color: #00aaaa;
 }
+
 .mcmodder-format-color-4 {
   color: #aa0000;
 }
+
 .mcmodder-format-color-5 {
   color: #aa00aa;
 }
+
 .mcmodder-format-color-6 {
   color: #ffaa00;
 }
+
 .mcmodder-format-color-7 {
   color: #aaaaaa;
 }
+
 .mcmodder-format-color-8 {
   color: #555555;
 }
+
 .mcmodder-format-color-9 {
   color: #5555ff;
 }
+
 .mcmodder-format-color-10 {
   color: #55ff55;
 }
+
 .mcmodder-format-color-11 {
   color: #55ffff;
 }
+
 .mcmodder-format-color-12 {
   color: #ff5555;
 }
+
 .mcmodder-format-color-13 {
   color: #ff55ff;
 }
+
 .mcmodder-format-color-14 {
   color: #ffff55;
 }
+
 .mcmodder-format-color-15 {
   color: #ffffff;
 }
+
 .mcmodder-format-bold {
   font-weight: bold;
 }
+
 .mcmodder-format-italic {
   font-style: italic;
 }
+
 .mcmodder-format-strikethrough:not(.mcmodder-format-underline) {
   text-decoration: line-through;
 }
+
 .mcmodder-format-underline:not(.mcmodder-format-strikethrough) {
   text-decoration: underline;
 }
+
 .mcmodder-format-underline.mcmodder-format-strikethrough {
   text-decoration: line-through underline;
 }
-/* obfuscated / placeholder 的衬底：原 var(--mcmodder-tca3) 全仓无定义（上游同病遗留，
-   审计 B13），background-color 恒解析为透明空操作——对账 2026-12-08 观感③与上游 492a5b1
-   修法统一为主色透明衬底（primary-transparent2，日夜两态成立，base.css 另三处在用） */
+
 .mcmodder-format-obfuscated {
   background-color: var(--mcmodder-color-primary-transparent2);
 }
+
 .mcmodder-format-formatter {
   opacity: 0.5;
 }
+
 .mcmodder-format-placeholder {
   background-color: var(--mcmodder-color-primary-transparent2);
 }
+
 :root {
   /* 中文显式回退到无衬线：Firefox/Zen 下 monospace 泛型的 CJK 回退是宋体系
      （衬线、小字号发虚），Chromium 则回退雅黑——同一段代码两种观感。栈内先钉死
@@ -102,19 +125,7 @@ html:not(.dark) .mcmodder-format-color {
   --mcmodder-width-padding-2: 0.8em;
   --mcmodder-width-padding-3: 0.6em;
 }
-/* 夜间滚动条用色（2026-12-09，B 切口）：滚动条由浏览器 UA 层绘制，全站未声明
-   color-scheme 时夜间按系统亮色出牌（Chrome on Windows 白条+箭头压暗底；Firefox
-   系靠 Zen 暗色默认碰巧兜住）。只上 scrollbar-color——纯滚动条绘制属性，不碰画布，
-   不会触发 color-scheme 落在透明 iframe 根元素上的 canvas 翻转陷阱（机理 = KB §五
-   2026-12-09 撤回案）；color-scheme 有意不声明，表单控件/下拉框面归 KB §五 逐容器
-   安全变体（待立项）。属性可继承，主文档全部滚动面（含 CodeMirror）一并生效；
-   UEditor 正文/弹窗 iframe 依既有 parent.css 注入路径整体携带（UEditor.ts:140/:423），
-   html.dark 类由 UEditor.ts:136 同步，翻面钩子 Mcmodder:559 跟随。轨道透明露出暗底。
-   刻意不设开关——属夜间主题对 UA 层的覆盖面，同撤销案口径。headless 不渲染滚动条，
-   观感验收 = 真机（computed ≠ painted 在册教训）。 */
-html.dark {
-  scrollbar-color: var(--mcmodder-color-background-dark3) transparent;
-}
+
 @media (max-width: 500px) {
   :root {
     --mcmodder-width-padding-1: 0.5em;
@@ -122,31 +133,27 @@ html.dark {
     /* --mcmodder-width-padding-3: .3em; */
   }
 }
-:root.dark {
-  --ck-color-base-foreground: #111;
-  --ck-color-base-background: var(--mcmodder-color-background-transparent);
-  --ck-color-base-border: #444;
-  --ck-color-base-text: var(--mcmodder-color-text);
-  --ck-color-button-default-hover-background: var(--mcmodder-color-primary-transparent1);
-  --ck-color-button-on-hover-background: var(--mcmodder-color-primary-transparent1);
-  --ck-color-button-on-background: var(--mcmodder-color-primary-transparent1);
-  --ck-color-link-default: #6bf;
-}
+
 .svg-platform-forge {
   stroke: var(--mcmodder-color-platform-forge);
 }
+
 .svg-platform-fabric {
   stroke: var(--mcmodder-color-platform-fabric);
 }
+
 .svg-platform-neoforge {
   stroke: var(--mcmodder-color-platform-neoforge);
 }
+
 .svg-platform-quilt {
   stroke: var(--mcmodder-color-platform-quilt);
 }
+
 .svg-platform-liteloader {
   stroke: var(--mcmodder-color-platform-liteloader);
 }
+
 body,
 .common-menu-page a,
 .common-text p,
@@ -262,12 +269,14 @@ table th,
   color: var(--mcmodder-color-text);
   text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow);
 }
+
 .modlist-filter-block ul:not(.common-class-category) li.main a:hover,
 .common-center .right .class-info .mcver .platform-block .mcver-menu .dropdown-item:hover,
 .common-center .right .class-info .mcver .platform-block .mcver-menu .dropdown-item:focus {
   color: var(--mcmodder-color-text);
   background-color: var(--mcmodder-color-accent-transparent1);
 }
+
 .center-card-block.background .card-item .text p,
 .mcmodder-logger > *,
 .user-info > p,
@@ -277,14 +286,17 @@ table th,
   color: #fff;
   text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow);
 }
+
 body .uknowtoomuch {
   text-shadow: none;
   background-color: var(--mcmodder-color-uknowtoomuch) !important;
   color: var(--mcmodder-color-uknowtoomuch) !important;
 }
+
 body .uknowtoomuch:hover {
   color: var(--mcmodder-color-uknowtoomuch-hover) !important;
 }
+
 .common-center .right .class-info .col-lg-4,
 .content,
 .common-center .left .class-rating-submit,
@@ -356,6 +368,7 @@ body .uknowtoomuch:hover {
 .name-list .name-setmain {
   color: var(--mcmodder-color-text-dark1);
 }
+
 .class_block .left .list .frame,
 .common-text-title-1,
 hr,
@@ -380,26 +393,13 @@ th,
 .center-card-block.tracker .center-card-border.rank-1 {
   border-color: var(--mcmodder-color-background-dark3);
 }
-/* 夜间表格线三档（2026-12-09 打磨）：内网格 = background-dark3 1px（上方 blanket 既有），
-   表头线提亮一档 = text-dark3，外框 = 表元素 2px（站点表格 border-collapse: collapse
-   实证，表级宽边在边缘压过 1px 格线；.table-bordered 表元素自身无框时由格线兜底）。
-   日间零改动（html.dark 作用域）。开态（tableThemeColor）的 td 静音 / th 保持饱和 /
-   开态外框补色在该文件内镜像（注入顺序晚、同特异性胜出）。 */
-html.dark th,
-html.dark .common-text table th,
-html.dark .table-bordered:not(.item-list-table) th,
-html.dark .table:not(.item-list-table) thead th {
-  border-color: var(--mcmodder-color-text-dark3);
-}
-html.dark .common-text table,
-html.dark .table-bordered:not(.item-list-table) {
-  border-width: 2px;
-}
+
 a,
 .news_block .right .editor ul a,
 .common-imglist p.text a {
   color: var(--mcmodder-color-link);
 }
+
 .center-sub-menu a:hover,
 .center-content.edit-chart-frame .title-main,
 thead,
@@ -466,6 +466,7 @@ body .copyleft a:hover,
 .pointer:hover {
   color: var(--mcmodder-color-accent-dark2);
 }
+
 .recent-buttons .refresh,
 .recent-buttons .recent-refresh {
   position: absolute;
@@ -474,109 +475,68 @@ body .copyleft a:hover,
   line-height: 30px;
   color: var(--mcmodder-color-button);
 }
+
 .recent-buttons .refresh i,
 .recent-buttons .recent-refresh i {
   margin-right: 5px;
 }
+
 .verify-list-list td a.text-muted:hover,
 .message-list li .content-tools li a:hover,
 .version-add-btn.text-muted:hover {
   color: var(--mcmodder-color-accent-dark2) !important;
 }
+
 a.text-danger:focus,
 a.text-danger:hover {
   color: var(--mcmodder-color-danger-dark2) !important;
 }
+
 .result-item .head em,
 .result-item .body em {
   color: var(--mcmodder-color-danger-dark2);
 }
+
 .common-text-red,
 .item-list-table .item-list-type-right li .null {
   color: var(--mcmodder-color-danger-dark2) !important;
 }
+
 .common-text-red:hover,
 .item-list-table .item-list-type-right li .null:hover {
   color: var(--mcmodder-color-danger-dark1) !important;
 }
+
 .result-item .foot,
 .result-item .foot a {
   color: var(--mcmodder-color-link-foot);
 }
+
 .common-center .right .tab-content li.tab-li .tips.red,
 .common-center .right .tab-content li.tab-li .tips.red a,
 .L1 {
   color: var(--mcmodder-color-text-danger);
 }
+
 .result-item a:visited {
   color: var(--mcmodder-color-link-visited);
 }
+
 .common-comment-block .comment-row-username a,
 .comment-reply-row-username a,
 .bd-callout p {
   color: var(--mcmodder-color-button);
 }
-/* 短评态度表情夜间色板：站点 comment.frame.css 给每个表情预设日间色
-   （.comment-attitude.<type>.colourful 及 :hover），其中「震惊」#000 与
-   「怠惰」#222 在深色背景上完全隐形（2026-11-21 真机报告），另有多枚暗色系
-   对比不足。按表情语义色向夜间重映射；up/snowflake 日间色在夜间可读，保持
-   站点原色。点击后的「我的态度」态（站点移除 colourful 类）继承正文色，
-   天然可读，无需处理 */
-html.dark .comment-attitude.flushed.colourful,
-html.dark .comment-attitude.flushed.colourful:hover {
-  color: #e2e8f0;
-}
-html.dark .comment-attitude.down.colourful,
-html.dark .comment-attitude.down.colourful:hover {
-  color: #94a3b8;
-}
-html.dark .comment-attitude.meh.colourful,
-html.dark .comment-attitude.meh.colourful:hover {
-  color: #adb5bd;
-}
-html.dark .comment-attitude.cry.colourful,
-html.dark .comment-attitude.cry.colourful:hover {
-  color: #6c9be0;
-}
-html.dark .comment-attitude.heart.colourful,
-html.dark .comment-attitude.heart.colourful:hover {
-  color: #e05c7a;
-}
-html.dark .comment-attitude.heartbroken.colourful,
-html.dark .comment-attitude.heartbroken.colourful:hover {
-  color: #e06666;
-}
-html.dark .comment-attitude.angry.colourful,
-html.dark .comment-attitude.angry.colourful:hover {
-  color: #ff5c33;
-}
-html.dark .comment-attitude.grintears.colourful,
-html.dark .comment-attitude.grintears.colourful:hover {
-  color: #d4b02c;
-}
-html.dark .comment-attitude.lemon.colourful,
-html.dark .comment-attitude.lemon.colourful:hover {
-  color: #c9c04a;
-}
-html.dark .comment-attitude.tired.colourful,
-html.dark .comment-attitude.tired.colourful:hover {
-  color: #d9a441;
-}
-html.dark .comment-attitude.horsehead.colourful,
-html.dark .comment-attitude.horsehead.colourful:hover {
-  color: #c98a5e;
-}
-html.dark .comment-attitude.handshake.colourful,
-html.dark .comment-attitude.handshake.colourful:hover {
-  color: #6cc06c;
-}
+
 .text-muted,
 .text-muted p {
   color: var(--mcmodder-color-button) !important;
 }
+
 .text-muted-muted {
   color: var(--mcmodder-color-text-dark3) !important;
 }
+
 th,
 .common-text table th,
 .bootstrap-select .no-results,
@@ -593,9 +553,11 @@ th,
 .score-frame .score-one {
   background-color: var(--mcmodder-color-background-dark1);
 }
+
 .search-result-list {
   border-color: var(--mcmodder-color-background-dark1);
 }
+
 .item-category li,
 .center-content.post-list .post-block .cover img,
 .center-card-view,
@@ -610,27 +572,27 @@ th,
   background-color: var(--mcmodder-color-background-transparent);
   border-color: var(--mcmodder-color-background-dark1);
 }
-/* 待审列表表格软化（verify.html 原生表格，mcmodder-verify-page 标记类由
-   VerifyHistoryInit 挂载）：全局 td/th 边框 tint（本文件上方）在这张宽表上
-   表现为僵硬的全网格彩边，改为横线分隔的现代风格。（历史上紧凑模式
-   compactedVerifylist 注入过自己的同名规则保持两态一致，2026-12-08 随该
-   特性移除——本规则仍服务原生表格与 metaLine 形态。） */
+
 .mcmodder-verify-page .verify-list-list .table-bordered {
   border: none;
 }
+
 .mcmodder-verify-page .verify-list-list .table-bordered th,
 .mcmodder-verify-page .verify-list-list .table-bordered td {
   border: none;
   border-bottom: 1px solid var(--mcmodder-color-background-dark3);
   vertical-align: top;
 }
+
 .mcmodder-verify-page .verify-list-list .table-bordered thead th {
   border-bottom-width: 2px;
   white-space: nowrap;
 }
+
 .mcmodder-verify-page .verify-list-list tbody tr:hover td {
   background-color: var(--mcmodder-color-background-transparent1);
 }
+
 .verify-list-list-head fieldset,
 .history-list-frame li,
 .history-list-head fieldset,
@@ -657,6 +619,7 @@ body .top-main .pulldown .top_content,
 .version-content-right .content {
   border-color: var(--mcmodder-color-background-dark2);
 }
+
 .news_block .left .text #random_refresh,
 .news_block .left .text #new_more,
 .news_block .left .text #edit_more,
@@ -672,9 +635,11 @@ body .top-main .pulldown .top_content,
   -webkit-transition: 0.2s ease-in;
   transition: 0.2s ease-in;
 }
+
 .common-text .common-text-menu:not(.style-vertical) ul {
   column-rule-color: var(--mcmodder-color-background-dark2);
 }
+
 .form-control {
   width: 100%;
   box-sizing: border-box;
@@ -682,10 +647,12 @@ body .top-main .pulldown .top_content,
      与皮肤批量 0.1em 叠加把输入框压成扁胶囊，2026-11-21 真机报告） */
   color: var(--mcmodder-color-text);
 }
+
 .form-control:disabled,
 .form-control[readonly] {
   background-color: var(--mcmodder-color-background-dark1);
 }
+
 .form-control::placeholder,
 .center-content.lv-info .lv-title span,
 .common-comment-block .comment-row-userinfo,
@@ -702,14 +669,17 @@ body .top-main .pulldown .top_content,
 .pages_system .Pbtn {
   color: var(--mcmodder-color-text-dark3);
 }
+
 .common-comment-block .comment-row-userinfo img {
   border-color: var(--mcmodder-color-background);
 }
+
 #relation-frame .relation-list .relation-group li.ui-sortable-helper,
 #modlist-frame .modlist-list .modlist-group li.ui-sortable-helper,
 #license-frame .license-list .license-group li.ui-sortable-helper {
   border-color: transparent;
 }
+
 .relation-list .relation-remove,
 .modlist-list .modlist-remove,
 .license-list .modlist-remove,
@@ -723,6 +693,7 @@ body .top-main .pulldown .top_content,
 .name-list li.main input::placeholder {
   color: var(--mcmodder-color-danger-dark2);
 }
+
 .form-control,
 .bootstrap-tagsinput,
 input,
@@ -730,9 +701,7 @@ body .header-layer {
   border-color: var(--mcmodder-color-background-dark2);
   box-shadow: inset 0px 1px 0px var(--mcmodder-color-box-shadow);
 }
-/* 合成表 GUI 槽位的展示层（INPUT.view / INPUT.value）被上面两条全局 input
-   夜间规则打上 inset 阴影 / 透明底 / overflow——贴图被截断、出现神秘填充
-   （2026-11-21 真机报告「合成表自身样式崩溃」）。恢复站点原生形态 */
+
 .item-table-gui-slot .view,
 .item-table-gui-slot .value {
   box-shadow: none;
@@ -740,17 +709,7 @@ body .header-layer {
   padding: 0;
   background-color: transparent;
 }
-/* 合成表槽位↔数量框的站点原生配对高亮（edit.frame.css 的 .active，站点原色
-   #333）：日间在灰贴图上偏弱、夜间 #333 暗对暗不可见（2026-11-22 用户反馈
-   「原生机制不是很明显」；取证：夜间 .active 态 computed 边框与静息态同色）。
-   以 accent 色重申激活态（变量昼夜自适应、双侧同色成对），数量框侧补一层淡
-   光晕（同皮肤层 :focus 光晕语言）。deliberately unswitched：状态可见性修复，
-   仅 hover/focus 才出现，夜间类本身即门。选择器带 .form-control 位（0,3,1）
-   ——同页 html.dark .input-group .form-control 同强度规则在场，需平级后置取胜 */
-.item-table-gui-slot.active .view,
-html.dark .item-table-gui-slot.active .view {
-  border-color: var(--mcmodder-color-accent);
-}
+
 input.form-control.slot-text.active,
 div.checkbox.slot-text.active,
 html.dark input.form-control.slot-text.active,
@@ -758,45 +717,14 @@ html.dark div.checkbox.slot-text.active {
   border-color: var(--mcmodder-color-accent);
   box-shadow: 0 0 0 0.15em var(--mcmodder-color-accent-transparent2);
 }
-/* 合成表页两处搜索框（.input-group 内输入框 + 按钮拼接）：dark2 边框在深色
-   页面上不可见，拼接处失去分界读作「怼在一起」（真机反馈）。边框提亮一档
-   （同 .fwin .px 的中性灰先例） */
-html.dark .input-group .form-control,
-html.dark .input-group .btn {
-  border-color: #565656;
-}
-/* bootstrap 对拼接控件削掉输入框右侧圆角（左圆右直），皮肤层的大圆角被削成
-   半截（真机反馈「圆角半截」）。夜间恢复对称 */
-html.dark .input-group > .form-control:not(:last-child) {
-  border-top-right-radius: var(--mcmodder-width-radius);
-  border-bottom-right-radius: var(--mcmodder-width-radius);
-}
-/* 记忆栏文字按钮（.btn-link.text-dark）夜间四态：bootstrap 的
-   a.text-dark:hover/focus 带 !important 把文字拉回近黑 #1d2124，深底上整体
-   隐形（2026-11-21 真机报告「漆黑一片」——不是背景黑，是文字黑）。全态强制
-   夜间文字色；hover 与选中态（bootstrap tab 的 .active）以石墨蓝底作状态反馈 */
-html.dark .btn-link.text-dark,
-html.dark .btn-link.text-dark:hover,
-html.dark .btn-link.text-dark:focus,
-html.dark .btn-link.text-dark.active {
-  color: var(--mcmodder-color-text) !important;
-}
-html.dark .btn-link.text-dark:hover,
-html.dark .btn-link.text-dark.active {
-  background-color: var(--mcmodder-color-accent-background);
-}
-/* 合成表编辑页「记忆」面板的两枚分页（站点原生 #item-used-item-btn /
-   #item-used-itemtags-btn）：站点日间没有选中态（两枚同为默认样式）；夜间走上面
-   全局规则时选中底 = accent-background（#060d23），与面板底 rgba(33,33,33,.8)
-   （≈#202020）对比仅 1.2:1，肉眼难辨（2026-12-03 用户两次报告）。统一改为
-   「主题色文字 + 2px 主题色下划线」：日间取 accent-dark2（#234cd1，白底约 7:1），
-   夜间取 accent（#5172e1，面板底约 3.8:1）。仅这两个站点 ID，不扩散到其它分页。 */
+
 #item-used-item-btn.active,
 #item-used-itemtags-btn.active {
   position: relative;
   background-color: transparent;
   color: var(--mcmodder-color-accent-dark2) !important;
 }
+
 #item-used-item-btn.active::after,
 #item-used-itemtags-btn.active::after {
   content: "";
@@ -808,14 +736,7 @@ html.dark .btn-link.text-dark.active {
   border-radius: 2px;
   background-color: var(--mcmodder-color-accent-dark2);
 }
-html.dark #item-used-item-btn.active,
-html.dark #item-used-itemtags-btn.active {
-  color: var(--mcmodder-color-accent) !important;
-}
-html.dark #item-used-item-btn.active::after,
-html.dark #item-used-itemtags-btn.active::after {
-  background-color: var(--mcmodder-color-accent);
-}
+
 input,
 .form-control:focus,
 .waifu .waifu-tips,
@@ -830,10 +751,7 @@ body #remote input.text,
   background-color: var(--mcmodder-color-background-transparent);
   color: var(--mcmodder-color-text);
 }
-/* 主页导航下拉面板（top_content：用户菜单 / 功能导航大面板）：原皮肤在此给
-   半透明底，压在主页底图上浅灰字可读性差。改回皮肤半透明底 + backdrop 毛玻璃
-   模糊兜底可读性（丑的根源是裸透明 + #888 浅灰字，不是半透明本身），配圆角与
-   投影强化悬浮感；链接灰 #888 加深，分割线改为内缩细线，夜间换调色板深色。 */
+
 body .top-main .pulldown .top_content {
   background-color: var(--mcmodder-color-background-transparent);
   backdrop-filter: blur(12px);
@@ -841,75 +759,71 @@ body .top-main .pulldown .top_content {
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
   color: #333;
 }
+
 body .top-main .info .user-info .top_content a,
 body .top-main .info .more-info .top_content a,
 .top-main .navs .app-url .top_content a,
 .top-main .navs .app-url .top_content a:hover {
   color: #555;
 }
-/* 分组分割线：站点是通栏 1px 硬边框，改为内缩的浅色细线 */
+
 body .top-main .pulldown .separate-li {
   border-top: 0;
   height: 1px;
   margin: 5px 14px;
   background-color: #e3e4e8;
 }
-html.dark body .top-main .pulldown .top_content {
-  color: var(--mcmodder-color-text);
-}
-html.dark body .top-main .info .user-info .top_content a,
-html.dark body .top-main .info .more-info .top_content a,
-html.dark .top-main .navs .app-url .top_content a,
-html.dark .top-main .navs .app-url .top_content a:hover {
-  color: var(--mcmodder-color-text-dark1);
-}
-html.dark body .top-main .pulldown .separate-li {
-  background-color: var(--mcmodder-color-background-dark3);
-}
-html.dark body .top-main .pulldown .arrow {
-  border-bottom-color: var(--mcmodder-color-background-dark2);
-}
+
 .input-group-text {
   color: var(--mcmodder-color-text-dark2);
   background-color: var(--mcmodder-color-background-dark1);
   border-color: var(--mcmodder-color-background-dark2);
 }
+
 .item-img {
   margin-right: 5px;
   image-rendering: pixelated;
 }
+
 .edit-autolink-frame i {
   margin-right: 3px;
 }
+
 .item-type {
   margin-right: 3px;
 }
+
 .item-id {
   margin-right: 3px;
   border-radius: 5px;
   font-size: 12px;
   font-weight: unset;
 }
+
 .item-ename {
   margin-left: 3px;
   font-size: 12px;
   color: var(--mcmodder-color-text-dark3);
 }
+
 .item-modabbr {
   margin-right: 3px;
   font-size: 12px;
   color: var(--mcmodder-color-text-dark1);
 }
+
 .item-shortcut {
   position: absolute;
   opacity: 0.5;
   right: 0.5em;
 }
+
 .item-shortcut-left {
   float: right;
   opacity: 0.5;
   margin-left: 0.5em;
 }
+
 #mcmodder-night-switch,
 #mcmodder-message-center,
 #mcmodder-pagewidth-switch {
@@ -921,33 +835,41 @@ html.dark body .top-main .pulldown .arrow {
   cursor: var(--mcmodder-cursor-hand);
   display: inline-block;
 }
+
 #mcmodder-night-switch:focus,
 #mcmodder-pagewidth-switch:focus,
 #mcmodder-message-center:focus {
   outline: none;
 }
+
 #mcmodder-night-switch .on {
   text-shadow: 0px 0px 5px gold;
 }
+
 .common-template-frame li p {
   line-height: unset;
 }
+
 body .common-template-frame li {
   width: 100%;
   position: relative;
   border-color: var(--mcmodder-color-background-dark2);
 }
+
 .relation-version-sort-button {
   margin-left: 5px;
   cursor: var(--mcmodder-cursor-hand);
 }
+
 .center-setting-block .form-control[type="color"] {
   width: 4em;
   height: 2em;
 }
+
 .center-setting-block .btn {
   margin: 0 var(--mcmodder-width-padding-3);
 }
+
 html:not(.mcmodder-config-disable-gradient) .mcmodder-common-light {
   background: linear-gradient(45deg, var(--mcmodder-color-primary), var(--mcmodder-color-accent));
   background-clip: text;
@@ -955,12 +877,14 @@ html:not(.mcmodder-config-disable-gradient) .mcmodder-common-light {
   font-weight: bold;
   text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow-strong);
 }
+
 html:not(.mcmodder-config-disable-gradient) .mcmodder-slim-light {
   background: linear-gradient(45deg, var(--mcmodder-color-primary), var(--mcmodder-color-accent));
   background-clip: text;
   color: transparent;
   text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow-strong);
 }
+
 html:not(.mcmodder-config-disable-gradient) .mcmodder-common-dark {
   background: linear-gradient(
     45deg,
@@ -972,6 +896,7 @@ html:not(.mcmodder-config-disable-gradient) .mcmodder-common-dark {
   font-weight: bold;
   text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow-strong);
 }
+
 html:not(.mcmodder-config-disable-gradient) .mcmodder-slim-dark {
   background: linear-gradient(
     45deg,
@@ -982,6 +907,7 @@ html:not(.mcmodder-config-disable-gradient) .mcmodder-slim-dark {
   color: transparent;
   text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow-strong);
 }
+
 html:not(.mcmodder-config-disable-gradient) .mcmodder-common-danger {
   background: linear-gradient(
     45deg,
@@ -993,6 +919,7 @@ html:not(.mcmodder-config-disable-gradient) .mcmodder-common-danger {
   font-weight: bold;
   text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow-strong);
 }
+
 html:not(.mcmodder-config-disable-gradient) .mcmodder-slim-danger {
   background: linear-gradient(
     45deg,
@@ -1003,6 +930,7 @@ html:not(.mcmodder-config-disable-gradient) .mcmodder-slim-danger {
   color: transparent;
   text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow-strong);
 }
+
 :not(.mcmodder-config-disable-gradient) .mcmodder-chroma {
   color: transparent;
   background: linear-gradient(90deg, #32c5ff, #b620e0, #f7b500, #20e050, #32c5ff);
@@ -1011,6 +939,7 @@ html:not(.mcmodder-config-disable-gradient) .mcmodder-slim-danger {
   text-shadow: 2px 2px 1px var(--mcmodder-color-text-shadow-strong);
   animation: mcmodder-shinytext 3s infinite linear;
 }
+
 @keyframes mcmodder-shinytext {
   0% {
     background-position: 0;
@@ -1019,6 +948,7 @@ html:not(.mcmodder-config-disable-gradient) .mcmodder-slim-danger {
     background-position: 100px;
   }
 }
+
 @keyframes mcmodder-shinyborder {
   from {
     border-color: var(--mcmodder-color-primary);
@@ -1027,52 +957,62 @@ html:not(.mcmodder-config-disable-gradient) .mcmodder-slim-danger {
     border-color: var(--mcmodder-color-accent);
   }
 }
+
 html.mcmodder-config-disable-gradient .mcmodder-common-light {
   color: var(--mcmodder-color-accent);
   font-weight: bold;
 }
+
 html.mcmodder-config-disable-gradient .mcmodder-slim-light {
   color: var(--mcmodder-color-primary);
 }
+
 html.mcmodder-config-disable-gradient .mcmodder-common-dark {
   color: var(--mcmodder-color-accent-dark2);
   font-weight: bold;
 }
+
 html.mcmodder-config-disable-gradient .mcmodder-slim-dark {
   color: var(--mcmodder-color-primary-dark2);
 }
+
 html.mcmodder-config-disable-gradient .mcmodder-common-danger {
   color: var(--mcmodder-color-danger);
   font-weight: bold;
 }
+
 html.mcmodder-config-disable-gradient .mcmodder-slim-danger {
   color: var(--mcmodder-color-danger);
 }
+
 html.mcmodder-config-disable-gradient .mcmodder-chroma {
   color: red;
 }
-/* 流光描边（下拉框/搜索框）同样受「禁用文字渐变」控制：停掉循环动画后固定为主色描边。
-   与 reducedMotion.css 的处理一致（animation: none + 固定 border-color），仅门控来源不同 */
+
 html.mcmodder-config-disable-gradient .common-select,
 html.mcmodder-config-disable-gradient .header-search form {
   animation: none !important;
   border-color: var(--mcmodder-color-primary) !important;
 }
+
 .common-center .item-table i {
   background-image: url(//i.mcmod.cn/editor/upload/20241019/1729313235_179043_fNWH.png);
   background-position: -0px -0px;
   width: 34px;
   height: 34px;
 }
+
 html:not(.view),
 body:not(.view),
 .search_box #key {
   background-color: var(--mcmodder-color-background);
 }
+
 .checkbox label::before {
   background-color: var(--mcmodder-color-background);
   border-color: var(--mcmodder-color-background-dark3);
 }
+
 .item-list-table th,
 .btn-light,
 .btn-light.disabled,
@@ -1081,6 +1021,7 @@ body:not(.view),
   background-color: var(--mcmodder-color-background-dark1);
   color: var(--mcmodder-color-text);
 }
+
 .btn-light:not(:disabled):not(.disabled).active,
 .btn-light:not(:disabled):not(.disabled):active,
 .show > .btn-light.dropdown-toggle {
@@ -1088,6 +1029,7 @@ body:not(.view),
   background-color: var(--mcmodder-color-accent-light-transparent1);
   border-color: var(--mcmodder-color-text-dark3);
 }
+
 .btn-success.disabled,
 .btn-success:disabled,
 .btn-warning.disabled,
@@ -1101,16 +1043,19 @@ body:not(.view),
 .item-list-table td {
   border-color: var(--mcmodder-color-background-dark3);
 }
+
 .col-lg-12.mcmodder-class-page,
 .col-lg-12.common-center {
   transition:
     width 0.6s ease,
     margin 0.6s ease;
 }
+
 #item-used-item,
 #item-search-item {
   margin-top: 0.5em;
 }
+
 .mcmodder-rednum {
   z-index: 1;
   position: absolute;
@@ -1124,6 +1069,7 @@ body:not(.view),
   font-size: 12px;
   line-height: 15px;
 }
+
 .mcmodder-progress {
   position: relative;
   display: flex;
@@ -1133,12 +1079,14 @@ body:not(.view),
   border-radius: 0.25rem;
   background-color: var(--mcmodder-color-box-shadow);
 }
+
 .mcmodder-progress-bar {
   background-color: var(--mcmodder-color-primary-transparent1);
   transition: width 0.6s ease;
   position: absolute;
   height: 100%;
 }
+
 .mcmodder-progress-per {
   position: absolute;
   width: 100%;
@@ -1146,11 +1094,13 @@ body:not(.view),
   color: var(--mcmodder-color-primary-dark2);
   text-shadow: 1px 1px var(--mcmodder-color-background);
 }
+
 .mcmodder-table-container {
   position: relative;
   transition: height 1s ease 0s;
   min-height: 150px;
 }
+
 .mcmodder-table-loading-overlay {
   width: 100%;
   height: 100%;
@@ -1162,23 +1112,28 @@ body:not(.view),
   overflow: hidden;
   z-index: 1;
 }
+
 .mcmodder-table-loading-overlay.faded {
   opacity: 0;
 }
+
 .mcmodder-table-loading-container {
   height: 100%;
   max-height: 300px;
   position: relative;
 }
+
 .mcmodder-table-loading-container .mcmodder-progress {
   position: absolute;
   width: 16em;
   left: calc(50% - 8em);
   bottom: calc(50% - 5em);
 }
+
 .mcmodder-loading-container {
   height: 100%;
 }
+
 .mcmodder-loading {
   height: 100%;
   width: 100%;
@@ -1186,6 +1141,7 @@ body:not(.view),
   min-height: 50px;
   position: relative;
 }
+
 .mcmodder-loading:before,
 .mcmodder-loading:after {
   content: "";
@@ -1195,6 +1151,7 @@ body:not(.view),
   position: absolute;
   top: calc(50% - 1em);
 }
+
 @keyframes mcmodder-loading-first {
   from {
     transform: scale(0.5);
@@ -1203,6 +1160,7 @@ body:not(.view),
     transform: scale(1);
   }
 }
+
 @keyframes mcmodder-loading-second {
   from {
     transform: scale(1);
@@ -1211,18 +1169,21 @@ body:not(.view),
     transform: scale(0.5);
   }
 }
+
 .mcmodder-loading:before {
   background-color: var(--mcmodder-color-primary);
   transform-origin: right center;
   left: calc(50% - 2em);
   animation: mcmodder-loading-first 1s ease-in-out 0s infinite alternate;
 }
+
 .mcmodder-loading:after {
   background-color: var(--mcmodder-color-accent);
   transform-origin: left center;
   right: calc(50% - 2em);
   animation: mcmodder-loading-second 1s ease-in-out 0s infinite alternate;
 }
+
 .verify-rowlist,
 #mcmodder-verify-search,
 #mcmodder-mod-search,
@@ -1238,70 +1199,88 @@ body:not(.view),
 #mcmodder-input-alias {
   text-align: center;
 }
+
 #mcmodder-verify-window {
   max-height: calc(100vh - 60px);
   overflow: auto;
   overscroll-behavior-y: contain;
 }
+
 #mcmodder-verify-window-frame {
   padding: var(--mcmodder-width-padding-1);
 }
+
 #mcmodder-verify-window-frame.mcmodder-loading-container {
   height: 100%;
 }
+
 #mcmodder-verify-window-frame .TableBlock {
   position: relative;
   image-rendering: pixelated;
 }
+
 .mcmodder-verify-userfilter {
   width: 200px;
   display: inline-block;
 }
+
 .mcmodder-verify-locate {
   margin-left: var(--mcmodder-width-padding-3);
 }
+
 .mcmodder-verify-imgcontainer {
   overflow-x: auto;
 }
+
 .mcmodder-verify-deletedentry {
   opacity: 0.6;
   text-decoration: line-through;
   background-color: var(--mcmodder-color-danger-transparent1) !important;
 }
+
 .mcmodder-verify-newopinion {
   text-decoration: underline;
   background-color: var(--mcmodder-color-accent-transparent1) !important;
 }
+
 .mcmodder-verify-commented {
   font-style: italic;
   background-color: var(--mcmodder-color-success-transparent1) !important;
 }
+
 .mcmodder-verify-simplecheck i {
   margin-right: 5px;
 }
+
 .mcmodder-template-delete {
   position: absolute;
   right: 0.5em;
   top: 0.5em;
 }
+
 .mcmodder-comment-goto {
   display: inline-flex;
   align-items: center;
   gap: 0.5em;
 }
+
 .mcmodder-comment-goto .form-control {
   text-align: center;
   display: inline;
 }
+
 #mcmodder-gotopage {
   width: 50px;
 }
+
 #mcmodder-gotofloor {
   width: 75px;
 }
+
 #mcmodder-version-menu {
   margin-top: var(--mcmodder-width-padding-1);
 }
+
 #mcmodder-version-menu .versiontag::before {
   position: absolute;
   width: 0.5em;
@@ -1313,45 +1292,56 @@ body:not(.view),
   transform: translateY(-50%);
   opacity: 0.5;
 }
+
 #mcmodder-version-menu .versiontag {
   position: relative;
   padding: 0.125em 0.8em 0.125em 1.65em;
 }
+
 #mcmodder-version-menu .versiontag-alpha {
   color: var(--mcmodder-color-version-alpha-1);
   background-color: var(--mcmodder-color-version-alpha-2);
 }
+
 #mcmodder-version-menu .versiontag-alpha::before {
   background-color: var(--mcmodder-color-version-alpha-1);
 }
+
 #mcmodder-version-menu .versiontag-beta {
   color: var(--mcmodder-color-version-beta-1);
   background-color: var(--mcmodder-color-version-beta-2);
 }
+
 #mcmodder-version-menu .versiontag-beta::before {
   background-color: var(--mcmodder-color-version-beta-1);
 }
+
 #mcmodder-version-menu .versiontag-release {
   color: var(--mcmodder-color-version-release-1);
   background-color: var(--mcmodder-color-version-release-2);
 }
+
 #mcmodder-version-menu .versiontag-release::before {
   background-color: var(--mcmodder-color-version-release-1);
 }
+
 .mcmodder-table,
 #block-selector {
   width: 100%;
 }
+
 .mcmodder-table {
   margin-top: 0;
   background-color: var(--mcmodder-color-background-transparent);
   overflow: hidden;
 }
+
 .mcmodder-table-empty {
   height: 100px;
   min-height: 100px;
   position: relative;
 }
+
 .mcmodder-table-empty::before {
   content: "暂无数据";
   text-wrap: nowrap;
@@ -1361,13 +1351,16 @@ body:not(.view),
   color: var(--mcmodder-color-text-dark3);
   text-align: center;
 }
+
 .mcmodder-table:not(#block-selector) tbody {
   white-space: nowrap;
   overflow: hidden;
 }
+
 .mcmodder-table thead {
   height: 1em;
 }
+
 .mcmodder-table td,
 .mcmodder-table th {
   border-width: 1px;
@@ -1377,24 +1370,28 @@ body:not(.view),
   text-overflow: ellipsis;
   overflow: hidden;
 }
-/* 行分隔统一为 td 下边线（VersionHelper/JsonHelper 平底形态全局归一）；斑马纹
-   2026-11-29 经用户裁定全项目铲除——无门控、新表需实例护栏对抗，成本高于收益 */
+
 .mcmodder-table tbody td {
   border-bottom: 1px solid var(--mcmodder-color-background-dark3);
 }
+
 .mcmodder-editor-link::before {
   font-family: FontAwesome;
   content: "\f002  ";
 }
+
 .edit-dataverify-frame ul.error li {
   color: var(--mcmodder-color-verifyframe-error);
 }
+
 .edit-dataverify-frame ul.warning li {
   color: var(--mcmodder-color-verifyframe-warning);
 }
+
 .edit-dataverify-frame ul.info li {
   color: var(--mcmodder-color-verifyframe-info);
 }
+
 .mcmodder-preview-frame {
   overflow: hidden;
   max-width: 600px;
@@ -1402,38 +1399,40 @@ body:not(.view),
   text-align: left;
   display: inline-block;
 }
+
 .mcmodder-preview-frame img {
   max-height: 135px;
   max-width: 240px;
 }
-/* 预览内容就绪前先隐藏 tooltip：避免“加载中”小框先闪一下、再被完整预览撑开 */
+
 .tooltip:has(.mcmodder-preview-frame .mcmodder-loading) {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+
 .tooltip .item-info-table {
   display: inline-block;
   width: unset;
   vertical-align: top;
   margin: 2em 1em 0 0;
 }
-/* 列表页站点 CSS 把 .item-table-hover 设为 32×32 + position:absolute（列表悬浮卡片
-   的定位机制）。预览内容是从资料页抓来的 HTML，在列表页上下文渲染时会命中这条
-   列表页规则：图标脱流、贴单元格左下并越出边框（上游同病）。预览容器内恢复
-   资料页本身的静态内联布局——与资料页 mcmodderUI 的 inline-block 同构。 */
+
 .mcmodder-preview-container .item-table-hover {
   position: static;
   display: inline-block;
   width: auto;
   height: auto;
 }
+
 .mcmodder-preview-frame .quote_text legend {
   font-size: 12px;
   color: var(--mcmodder-color-text-dark2);
 }
+
 .mcmodder-preview-frame.overflown {
   position: relative;
 }
+
 .mcmodder-preview-frame.overflown:after {
   content: "......";
   vertical-align: bottom;
@@ -1443,6 +1442,7 @@ body:not(.view),
   width: 100%;
   background-image: linear-gradient(180deg, #0000, var(--mcmodder-color-background));
 }
+
 .comment-quote-block,
 .comment-skip-block,
 .comment-skip-block .common-text table th,
@@ -1454,9 +1454,11 @@ th,
   border-color: var(--mcmodder-color-background-dark2);
   background-image: unset;
 }
+
 .comment-skip-block {
   border-left-color: var(--mcmodder-color-text-info);
 }
+
 .mcmodder-comment-jump-loading {
   display: flex;
   align-items: center;
@@ -1465,42 +1467,38 @@ th,
   padding: 0.75em 0;
   color: var(--mcmodder-color-text-info);
 }
+
 .mcmodder-comment-jump-loading-block .comment-floor {
   opacity: 0.55;
   transition: opacity 0.2s ease;
 }
+
 .mcmodder-mark-gold {
   background-color: var(--mcmodder-color-highlight-gold-transparent2) !important;
   border: 1px solid var(--mcmodder-color-highlight-gold-transparent1);
 }
+
 .mcmodder-mark-aqua {
   background-color: var(--mcmodder-color-highlight-aqua-transparent2) !important;
   border: 1px solid var(--mcmodder-color-highlight-aqua-transparent1);
 }
+
 .mcmodder-mark-pink {
   background-color: var(--mcmodder-color-highlight-pink-transparent2) !important;
   border: 1px solid var(--mcmodder-color-highlight-pink-transparent1);
 }
+
 .mcmodder-mark-greenyellow {
   background-color: var(--mcmodder-color-highlight-greenyellow-transparent2) !important;
   border: 1px solid var(--mcmodder-color-highlight-greenyellow-transparent1);
 }
+
 pre {
   background-color: var(--mcmodder-color-background-dark1);
   font-family: var(--mcmodder-font-monospace);
   line-height: 1.3em;
 }
-/* 夜间裸代码块可见性：编辑器正文与阅读页未消费的 pre 块仅有 dark1 底色、
-   无块边界，在深底上与背景融为一体（2026-11-14 真机报告）。#333 低对比描边
-   给出块边界，dark1 底色维持轻抬升；内边距/圆角与站点编辑器对 pre 的原生
-   规则同值，编辑器内视觉不变，阅读页裸块顺带获得同等面板。日间 dark1 与白底
-   对比充分，维持原样。（dark2/dark3 夜间档为 #414141/#656565，作底色过重，
-   截图复核后弃用。） */
-html.dark pre {
-  border: 1px solid #333;
-  border-radius: 8px;
-  padding: 0.4em 0.6em;
-}
+
 div#mcmodder-text-result {
   font-family: var(--mcmodder-font-monospace);
   display: block;
@@ -1515,11 +1513,13 @@ div#mcmodder-text-result {
   white-space: pre-wrap;
   overflow: auto;
 }
+
 #mcmodder-cover-gaussian-blur,
 #mcmodder-cover-gaussian-apply,
 #mcmodder-cover-gaussian-radius-container {
   margin: 0 0 5px 5px;
 }
+
 #mcmodder-cover-gaussian-radius-container,
 #mcmodder-cover-gaussian-radius {
   display: inline-flex;
@@ -1528,9 +1528,11 @@ div#mcmodder-text-result {
   text-wrap: nowrap;
   gap: var(--mcmodder-width-padding-3);
 }
+
 #mcmodder-cover-gaussian-radius .form-control {
   width: 5em;
 }
+
 #mcmodder-text-result del,
 #del_num {
   font-family: var(--mcmodder-font-monospace);
@@ -1538,6 +1540,7 @@ div#mcmodder-text-result {
   color: var(--mcmodder-color-pre-del);
   background-color: #f333;
 }
+
 #mcmodder-text-result ins,
 #ins_num {
   font-family: var(--mcmodder-font-monospace);
@@ -1545,15 +1548,19 @@ div#mcmodder-text-result {
   text-decoration: none;
   background-color: #3f33;
 }
+
 .mcmodder-compare-del {
   background-color: #f333;
 }
+
 .mcmodder-compare-ins {
   background-color: #3f33;
 }
+
 .mcmodder-compare-diffline {
   position: relative;
 }
+
 .mcmodder-compare-diffline.mcmodder-compare-del::after {
   font-family: "FontAwesome";
   content: "\f068";
@@ -1564,6 +1571,7 @@ div#mcmodder-text-result {
   top: 50%;
   transform: translateY(-50%);
 }
+
 .mcmodder-compare-diffline.mcmodder-compare-ins::after {
   font-family: "FontAwesome";
   content: "\f067";
@@ -1574,9 +1582,11 @@ div#mcmodder-text-result {
   top: 50%;
   transform: translateY(-50%);
 }
+
 .mcmodder-compare-invalidversion {
   border: 2px solid var(--mcmodder-color-danger-dark1);
 }
+
 .mcmodder-iconbg {
   background-image:
     linear-gradient(45deg, var(--mcmodder-color-background-dark1) 25%, transparent 25%),
@@ -1590,35 +1600,43 @@ div#mcmodder-text-result {
     8px -8px,
     -8px 0px;
 }
+
 .mcmodder-compare-icon.item-32px {
   width: 32px;
   height: 32px;
 }
+
 .mcmodder-compare-icon.item-128px {
   width: 128px;
   height: 128px;
 }
+
 .mcmodder-compare-icon.buff-36px {
   width: 36px;
   height: 36px;
 }
+
 .mcmodder-compare-icon.buff-144px {
   width: 144px;
   height: 144px;
 }
+
 .mcmodder-compare-icon.item-32px.large,
 .mcmodder-compare-icon.item-128px.large {
   width: 256px;
   height: 256px;
 }
+
 .mcmodder-compare-icon.buff-36px.large,
 .mcmodder-compare-icon.buff-144px.large {
   width: 288px;
   height: 288px;
 }
+
 #verify-window {
   z-index: 998;
 }
+
 #verify-window .common-text img.mcmodder-compare-icon,
 #mcmodder-verify-window .common-text img.mcmodder-compare-icon {
   image-rendering: pixelated;
@@ -1627,13 +1645,16 @@ div#mcmodder-text-result {
     height 0.15s ease-in-out;
   cursor: zoom-in;
 }
+
 #verify-window .common-text img.mcmodder-compare-icon.large,
 #mcmodder-verify-window .common-text img.mcmodder-compare-icon.large {
   cursor: zoom-out;
 }
+
 .mcmodder-monospace {
   font-family: var(--mcmodder-font-monospace);
 }
+
 .mcmodder-mold-num {
   position: absolute;
   right: 0.3em;
@@ -1642,9 +1663,11 @@ div#mcmodder-text-result {
   opacity: 0.1;
   font-size: 3em !important;
 }
+
 .waifu .waifu-tips {
   box-sizing: content-box;
 }
+
 #class-cover-preview-img,
 #item-cover-preview-img,
 #post-cover-preview-img,
@@ -1661,15 +1684,18 @@ div#mcmodder-text-result {
   border-radius: 5px;
   padding: 2px;
 }
+
 #icon-32x-editor,
 #icon-128x-editor {
   width: 50%;
   display: inline-block;
   margin-right: 1em;
 }
+
 #mcmodder-crash-protector {
   margin-left: 10px;
 }
+
 #edui1,
 .common-center,
 .mold,
@@ -1786,9 +1812,11 @@ body > .container > *,
 .table-striped > tbody > tr:nth-of-type(n):hover {
   background-color: var(--mcmodder-color-background-transparent);
 }
+
 #edui1 {
   border-color: var(--mcmodder-color-primary);
 }
+
 .bd-callout,
 .common-menu-page,
 .common-fuc-group li,
@@ -1819,17 +1847,21 @@ body > .container > *,
 .version-content-right {
   border-color: var(--mcmodder-color-background-dark2);
 }
+
 #mcmodder-fabric-hidever {
   -webkit-user-select: none;
   user-select: none;
 }
+
 .under {
   background: none;
 }
+
 .common-menu-page li {
   border-right-color: var(--mcmodder-color-background-dark2);
   border-top-color: var(--mcmodder-color-background);
 }
+
 .bs-popover-auto[x-placement^="top"] .arrow::after,
 .bs-popover-auto[x-placement^="right"] .arrow::after,
 .bs-popover-auto[x-placement^="bottom"] .arrow::after,
@@ -1839,64 +1871,80 @@ body > .container > *,
 body .top-main .pulldown .arrow {
   border-color: var(--mcmodder-color-background-transparent);
 }
+
 .bs-tooltip-auto[x-placement^="top"] .arrow::before,
 .bs-tooltip-top .arrow::before {
   border-top-color: var(--mcmodder-color-background);
 }
+
 .bs-tooltip-auto[x-placement^="right"] .arrow::before,
 .bs-tooltip-right .arrow::before {
   border-right-color: var(--mcmodder-color-background);
 }
+
 .bs-tooltip-auto[x-placement^="bottom"] .arrow::before,
 .bs-tooltip-bottom .arrow::before {
   border-bottom-color: var(--mcmodder-color-background);
 }
+
 .bs-tooltip-auto[x-placement^="left"] .arrow::before,
 .bs-tooltip-left .arrow::before {
   border-left-color: var(--mcmodder-color-background);
 }
+
 .webui-popover {
   background-color: var(--mcmodder-color-background-dark2);
 }
+
 .webui-popover.top > .arrow::after,
 .webui-popover.top-right > .arrow::after,
 .webui-popover.top-left > .arrow::after {
   border-top-color: var(--mcmodder-color-background-dark2);
 }
+
 .webui-popover.bottom > .arrow::after,
 .webui-popover.bottom-right > .arrow::after,
 .webui-popover.bottom-left > .arrow::after {
   border-bottom-color: var(--mcmodder-color-background-dark2);
 }
+
 .webui-popover-title {
   border-bottom-color: var(--mcmodder-color-background-dark2);
 }
+
 .webui-popover-inner .close {
   color: var(--mcmodder-color-text);
 }
+
 .swal2-popup-wider {
   width: 80em;
 }
+
 .swal2-popup .pagination {
   justify-content: center;
   margin-bottom: 0;
 }
+
 .swal2-popup .swal2-styled.swal2-confirm {
   background-color: var(--mcmodder-color-primary-dark1);
 }
+
 .swal2-popup .swal2-styled.swal2-cancel {
   background-color: var(--mcmodder-color-background-dark4);
 }
+
 .sweet-alert,
 .sweet-alert .sa-icon.sa-success::before,
 .sweet-alert .sa-icon.sa-success::after,
 .sweet-alert .sa-icon.sa-success .sa-fix {
   background-color: var(--mcmodder-color-background);
 }
+
 .pagination {
   text-wrap: nowrap;
   overflow: auto;
 }
+
 .pagination .page-custom .form-control {
   line-height: 0;
   background-color: var(--mcmodder-color-background);
@@ -1905,10 +1953,12 @@ body .top-main .pulldown .arrow {
   display: inline-block;
   width: 64px;
 }
+
 .center-total .changed {
   font-size: 75%;
   margin-left: 0.375em;
 }
+
 #mcmodder-text-area .mcmodder-text-stats {
   display: flex;
   align-items: center;
@@ -1916,18 +1966,21 @@ body .top-main .pulldown .arrow {
   margin-bottom: 0.2em;
   overflow-x: auto;
 }
+
 #mcmodder-text-area .mcmodder-text-stats .stats-num {
   display: flex;
   align-items: center;
   overflow-x: auto;
   padding: 4px;
 }
+
 #mcmodder-text-area .mcmodder-text-stats .stats-num > span {
   font-size: 14px;
   background-color: var(--mcmodder-color-background);
   margin-right: 0.5em;
   text-wrap: nowrap;
 }
+
 #mcmodder-text-area .mcmodder-text-stats .stats-opt {
   margin-left: auto;
   margin-right: 0;
@@ -1942,6 +1995,7 @@ body .top-main .pulldown .arrow {
   box-shadow: none;
   border-radius: 0;
 }
+
 #mcmodder-text-area .mcmodder-text-stats .stats-opt > * {
   display: inline-flex;
   align-items: center;
@@ -1954,39 +2008,47 @@ body .top-main .pulldown .arrow {
   text-align: center;
   color: var(--mcmodder-color-text);
 }
+
 #mcmodder-text-area .mcmodder-text-stats .stats-opt > .stats-opt-nav {
   /* 固定最小宽度 + 等宽数字：翻页时「1 / 1 → 10 / 12」不会推动左右控件 */
   min-width: 4.5em;
   font-variant-numeric: tabular-nums;
   color: var(--mcmodder-color-text-dark1);
 }
+
 #mcmodder-text-area .mcmodder-text-stats .stats-opt > a {
   -webkit-user-select: none;
   user-select: none;
   cursor: var(--mcmodder-cursor-hand);
 }
+
 #mcmodder-text-area .mcmodder-text-stats .stats-opt > a:hover {
   background-color: var(--mcmodder-color-background-dark1);
 }
+
 #mcmodder-text-area .mcmodder-text-stats .stats-opt > a.prev,
 #mcmodder-text-area .mcmodder-text-stats .stats-opt > a.next {
   width: 24px;
   padding: 0;
 }
+
 #mcmodder-text-area .mcmodder-text-stats .stats-opt > a.toggle {
   margin-left: 0.3em;
   padding: 0 8px;
   color: var(--mcmodder-color-text-dark1);
 }
+
 #mcmodder-text-area .mcmodder-text-stats .stats-opt > a.toggle:hover {
   color: var(--mcmodder-color-text);
 }
+
 #mcmodder-text-area .mcmodder-text-stats .stats-opt > .mcmodder-dropdown-container {
   display: flex;
   align-items: center;
   margin: 0;
   padding: 0;
 }
+
 #mcmodder-text-area
   .mcmodder-text-stats
   .stats-opt
@@ -2001,37 +2063,46 @@ body .top-main .pulldown .arrow {
   font-size: 14px;
   line-height: 1;
 }
+
 .common-rowlist-block .title,
 .common-imglist-block .title,
 .common-nav {
   background-color: var(--mcmodder-color-background-transparent);
 }
+
 .common-icon-text.edit-history {
   width: 100%;
 }
+
 .bootstrap-select > .dropdown-toggle::after {
   color: var(--mcmodder-color-text);
 }
+
 .common-center,
 .edui-default .edui-bubble .edui-popup-content::after,
 .tooltip-inner::after {
   border-color: var(--mcmodder-color-background-transparent);
 }
+
 .bs-tooltip-top .arrow::before {
   border-top-color: var(--mcmodder-color-background-transparent);
 }
+
 .swal2-popup .swal2-footer,
 .class_block .left .list .items,
 .modal-footer,
 .dropdown-divider {
   border-top-color: var(--mcmodder-color-background-dark2);
 }
+
 .dropdown-menu .divider {
   background-color: var(--mcmodder-color-background-dark2);
 }
+
 .dropdown-header {
   color: var(--mcmodder-color-button);
 }
+
 #header-search-input,
 .common-fuc-group .action,
 .post_block .title .more a:hover,
@@ -2043,46 +2114,58 @@ body .top-main .pulldown .arrow {
 .common-center .post-row .postname .tool {
   background-color: transparent;
 }
+
 .recent-buttons li a {
   border-bottom-color: transparent;
 }
+
 .recent-buttons li.active a {
   border-bottom-color: var(--mcmodder-color-accent-dark1);
 }
+
 .center-main.favorite .favorite-slot-ul li,
 .common-user-card .card-userinfo .exp-rate {
   border-color: transparent;
   background-color: transparent;
 }
+
 .common-center .left .class-rating-block #class-rating {
   background: unset;
 }
+
 .pages_system .Pbtn,
 .pages_system .Pbtn_on,
 body .arrow {
   background-color: transparent !important;
 }
+
 .alert-primary {
   background-color: var(--mcmodder-color-alert-primary-2);
   border-color: var(--mcmodder-color-alert-primary-3);
 }
+
 .alert-primary p {
   color: var(--mcmodder-color-alert-primary-1);
 }
+
 .alert-warning {
   background-color: var(--mcmodder-color-alert-warning-2);
   border-color: var(--mcmodder-color-alert-warning-3);
 }
+
 .alert-warning p {
   color: var(--mcmodder-color-alert-warning-1);
 }
+
 .alert-danger {
   background-color: var(--mcmodder-color-alert-danger-2);
   border-color: var(--mcmodder-color-alert-danger-3);
 }
+
 .alert-danger p {
   color: var(--mcmodder-color-alert-danger-1);
 }
+
 .mcmodder-golden-alert {
   background-color: var(--mcmodder-color-alert-warning-2);
   width: 100%;
@@ -2093,33 +2176,38 @@ body .arrow {
 .mcmodder-localize-check {
   display: inherit;
 }
+
 .edit-autolink-list {
   min-height: 100px;
   max-height: 400px;
   overflow: auto;
   position: relative;
 }
+
 .edit-autolink-list .mcmodder-loading-container {
   top: 0;
   width: 100%;
   height: 100%;
   position: absolute;
 }
+
 .edit-autolink-list li,
 .refresh-text,
 .mcmodder-copyable {
   cursor: var(--mcmodder-cursor-hand);
 }
+
 .edit-autolink-source {
   text-align: center;
   display: flex;
   justify-content: center;
   font-size: 16px;
 }
-/* 「导入 JSON」入口：文本按钮形态，隐藏真正的文件选择框 */
+
 .edit-autolink-import-file {
   display: none;
 }
+
 .edit-autolink-import {
   margin-left: 12px;
   padding: 0;
@@ -2129,43 +2217,53 @@ body .arrow {
   cursor: var(--mcmodder-cursor-hand);
   font-size: 14px;
 }
+
 .edit-autolink-import:hover {
   text-decoration: underline;
 }
+
 .edit-autolink-list li {
   position: relative;
 }
+
 .edit-autolink-list li:not(.empty):not(.limit):hover,
 .edit-autolink-list li:not(.empty):not(.limit).selected:hover {
   background-color: var(--mcmodder-color-primary-transparent1);
 }
+
 .edit-autolink-list li:not(.empty):not(.limit).selected {
   background-color: var(--mcmodder-color-primary-transparent2);
 }
+
 .searchtag-absolute-matches {
   background-color: var(--mcmodder-color-highlight-gold-transparent2) !important;
   border: 1px solid var(--mcmodder-color-highlight-gold-transparent1);
 }
+
 .searchtag-mod-matches .item-modabbr {
   font-weight: bold;
   background-color: var(--mcmodder-color-highlight-gold-transparent2) !important;
   border: 1px solid var(--mcmodder-color-highlight-gold-transparent1);
 }
+
 .searchtag-mod-dependence-matches .item-modabbr {
   font-weight: bold;
   background-color: var(--mcmodder-color-highlight-greenyellow-transparent2) !important;
   border: 1px solid var(--mcmodder-color-highlight-greenyellow-transparent1);
 }
+
 .searchtag-mod-expansion-matches .item-modabbr {
   font-weight: bold;
   background-color: var(--mcmodder-color-highlight-pink-transparent2) !important;
   border: 1px solid var(--mcmodder-color-highlight-pink-transparent1);
 }
+
 .searchtag-vanilla .item-modabbr {
   font-weight: bold;
   background-color: var(--mcmodder-color-highlight-aqua-transparent2) !important;
   border: 1px solid var(--mcmodder-color-highlight-aqua-transparent1);
 }
+
 .mcmodder-link-check {
   background-color: var(--mcmodder-color-primary-transparent2);
   border-radius: 4px;
@@ -2175,39 +2273,46 @@ body .arrow {
   color: var(--mcmodder-color-primary-dark2);
   padding: 2px 2px;
 }
+
 .mcmodder-link-check.mcmodder-link-warn {
   border: 2px solid var(--mcmodder-color-danger);
 }
+
 .mcmodder-link-check .mcmodder-link-icon {
   margin: 2px;
   text-indent: 0;
 }
-/* 冲突/Fandom 标记直接打在链接本体上（2026-11-22 修正：旧实现只点亮标注 span，
-   仅开检查不开标注时冲突完全隐形） */
+
 a.mcmodder-link-warn {
   border: 2px solid var(--mcmodder-color-danger);
 }
+
 .center-block-head .more {
   color: var(--mcmodder-color-text-dark2);
   border-color: var(--mcmodder-color-background-dark2);
 }
+
 .center-block-head .text {
   font-size: 12px;
   color: var(--mcmodder-color-text-dark2);
   margin-left: 1em;
 }
+
 .verify-list-search-area label span {
   color: var(--mcmodder-color-text-dark2);
   margin-left: 0px;
 }
+
 .verify-action-btns button,
 .assistant-action-btns button {
   margin-right: var(--mcmodder-width-padding-3);
 }
+
 #verify-reason,
 #assistant-reason {
   margin-bottom: 0;
 }
+
 #connect-frame .table > thead > tr > th,
 #connect-frame .table > tbody > tr > th,
 #connect-frame .table > tfoot > tr > th,
@@ -2216,9 +2321,11 @@ a.mcmodder-link-warn {
 #connect-frame .table > tfoot > tr > td {
   padding: 0.2em var(--mcmodder-width-padding-3);
 }
+
 .common-center .center {
   max-width: unset;
 }
+
 .item-table-hover,
 .item-table-block .TableBlock,
 #item-table-gui-frame .gui,
@@ -2226,17 +2333,20 @@ a.mcmodder-link-warn {
 .item-search-frame .item-table-hover img {
   image-rendering: pixelated;
 }
+
 .text-dark,
 .item-table-block .NullItem,
 .item-table-block .NullItem a:hover {
   color: var(--mcmodder-color-text) !important;
 }
+
 .mcmodder-mod-sort legend {
   font-size: 14px;
   width: auto;
   margin: 0 0 10px 10px;
   color: var(--mcmodder-color-text) !important;
 }
+
 .mcmodder-mod-sort fieldset {
   border: 1px solid var(--mcmodder-color-background-dark2);
   padding: 0;
@@ -2244,12 +2354,15 @@ a.mcmodder-link-warn {
   margin-bottom: 10px;
   display: inline-block;
 }
+
 .mcmodder-mod-sort fieldset:last-child {
   margin-bottom: 0;
 }
+
 .edit-page-title {
   margin-top: var(--mcmodder-width-padding-2);
 }
+
 @keyframes mcmodder-tap {
   0% {
     transform: rotate(0deg);
@@ -2267,76 +2380,93 @@ a.mcmodder-link-warn {
     transform: rotate(0deg);
   }
 }
+
 .center-header {
   background-size: cover;
 }
+
 body .center-header .user-icon .user-icon-img.tapped {
   animation: mcmodder-tap 0.15s linear 5;
   transform-origin: bottom;
 }
+
 .center-content.admin-list {
   width: 100%;
 }
+
 .mcmodder-admin-container {
   display: flex;
   overflow: auto;
 }
+
 @media (max-width: 500px) {
   .mcmodder-admin-container {
     flex-direction: column;
   }
 }
+
 .mcmodder-admin-container .title::before {
   content: "✦ ";
 }
+
 .center-content.admin-list .title.mcmodder-admin-developer {
   color: var(--mcmodder-color-permission-developer);
 }
+
 .center-content.admin-list .title.mcmodder-admin-editor {
   color: var(--mcmodder-color-permission-editor);
 }
+
 .center-content.admin-list .title.mcmodder-admin-admin {
   color: var(--mcmodder-color-permission-admin);
 }
+
 .rank-head-frame fieldset {
   border-color: var(--mcmodder-color-background-dark2);
 }
+
 .rank-list-block:first-child {
   border-right-color: var(--mcmodder-color-background-dark2);
 }
-/* 以下三条是「贡献榜重排版」的配套规则，必须以 RankInit.run() 打上的标记类限定：
-   它们直接改写站点原生 .rank-list-block 的布局，无标记类（设置关闭）时不能劫持原生排版 */
+
 html.mcmodder-ranklist-advanced .rank-list-block li {
   width: auto;
   display: block;
   margin: 0;
   padding: 6px;
 }
+
 html.mcmodder-ranklist-advanced .rank-list-block li.hover {
   background-color: var(--mcmodder-color-danger-transparent1);
 }
+
 html.mcmodder-ranklist-advanced .rank-list-block .progress {
   border-radius: 0rem;
 }
+
 .mcmodder-ranklist-container {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 }
+
 .mcmodder-ranklist-container .avatar {
   display: inline-block;
 }
+
 .mcmodder-ranklist-container .avatar i {
   float: left;
   width: 40px;
   height: 40px;
   background-size: cover;
 }
+
 .mcmodder-ranklist-container .name {
   font-size: 14px;
   height: 20px;
   overflow: hidden;
   text-wrap: nowrap;
 }
+
 .mcmodder-ranklist-container .me {
   text-align: left;
   font-weight: bold;
@@ -2346,48 +2476,60 @@ html.mcmodder-ranklist-advanced .rank-list-block .progress {
   overflow: clip;
   text-overflow: ellipsis;
 }
+
 .mcmodder-ranklist-container .content {
   display: inline-block;
   width: calc(100% - 40px);
 }
+
 .mcmodder-ranklist-container .content .progress {
   width: 100%;
   height: 20px;
   position: relative;
 }
+
 .rank-list-block.edit-num .mcmodder-ranklist-container .content .progress-bar {
   background-color: var(--mcmodder-color-primary-light);
 }
+
 .rank-list-block.edit-byte .mcmodder-ranklist-container .content .progress-bar {
   background-color: var(--mcmodder-color-accent-light);
 }
+
 .mcmodder-ranklist-container .rank-num {
   margin-right: 4px;
   display: inline;
   font-size: 13px;
 }
+
 .mcmodder-ranklist-container .trophy {
   margin-right: 4px;
 }
+
 .mcmodder-ranklist-container .trophy.gold {
   color: goldenrod;
 }
+
 .mcmodder-ranklist-container .trophy.silver {
   color: silver;
 }
+
 .mcmodder-ranklist-container .trophy.bronze {
   color: brown;
 }
+
 .mcmodder-ranklist-container .quantity {
   text-align: center;
   display: inline;
   position: absolute;
   color: var(--mcmodder-color-text);
 }
+
 .mcmodder-ranklist-container .quantity .muted {
   color: var(--mcmodder-color-text-dark3);
   display: inline;
 }
+
 .center-content.item-list li.rank_1 {
   background-color: var(--mcmodder-color-background-dark1);
   background-image: radial-gradient(
@@ -2396,32 +2538,40 @@ html.mcmodder-ranklist-advanced .rank-list-block .progress {
     var(--mcmodder-color-background-dark2)
   );
 }
+
 .mcmodder-editor-stats {
   font-size: 12px;
   margin-top: 10px;
   position: relative;
 }
+
 div#editor-ueeditor {
   margin: 0;
 }
+
 #editor-ueeditor:not(script) {
   display: flex;
   width: 100%;
   gap: var(--mcmodder-width-padding-2);
 }
+
 #editor-ueeditor.vertical {
   flex-direction: column;
 }
+
 #editor-ueeditor > * {
   flex: 1;
 }
+
 .mcmodder-option-bar .checkbox {
   display: inline-block;
 }
+
 .checkbox input[type="checkbox"]:disabled + label::before,
 .checkbox input[type="radio"]:disabled + label::before {
   background-color: var(--mcmodder-color-background-dark2);
 }
+
 .mcmodder-slider-container {
   display: inline-block;
   width: 250px;
@@ -2439,6 +2589,7 @@ div#editor-ueeditor {
   touch-action: none;
   min-width: 180px;
 }
+
 .mcmodder-slider-tap {
   height: 16px;
   width: 16px;
@@ -2457,6 +2608,7 @@ div#editor-ueeditor {
     background-color 0.2s ease-in-out,
     border-color 0.2s ease-in-out;
 }
+
 .mcmodder-slider-tap:hover,
 .mcmodder-slider-tap.focus,
 .center-main.favorite .favorite-slot-menu ol a:hover,
@@ -2477,12 +2629,15 @@ body .top-main .info .more-info .top_content a:hover,
   text-decoration: none;
   /* border-color: var(--mcmodder-color-accent-dark1); */
 }
+
 .mcmodder-tool-bar {
   margin-bottom: var(--mcmodder-width-padding-2);
 }
+
 .mcmodder-tool-bar .btn {
   margin-right: var(--mcmodder-width-padding-3);
 }
+
 .mcmodder-mdeditor-container,
 .mcmodder-htmleditor-container {
   overflow: auto clip;
@@ -2491,26 +2646,32 @@ body .top-main .info .more-info .top_content a:hover,
   background-color: var(--mcmodder-color-background-transparent);
   position: relative;
 }
+
 #mcmodder-mdeditor,
 #mcmodder-htmleditor {
   height: 100%;
 }
+
 #mcmodder-mdeditor .title,
 #mcmodder-htmleditor .title {
   padding: 0.2em var(--mcmodder-width-padding-2);
   color: var(--mcmodder-color-primary-dark2);
 }
+
 #mcmodder-json-upload {
   font-size: 14px;
   margin-top: var(--mcmodder-width-padding-2);
 }
+
 .syntaxhighlighter {
   overflow: auto;
   background-color: var(--mcmodder-color-background);
 }
+
 .item-h5-ename::before {
   content: " ";
 }
+
 .mcmodder-contextmenu {
   position: absolute;
   top: 0;
@@ -2525,19 +2686,24 @@ body .top-main .info .more-info .top_content a:hover,
     opacity 0.2s ease-out 0s,
     transform 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28) 0s;
 }
+
 .mcmodder-contextmenu.expand-right {
   transform: translateX(-1em);
 }
+
 .mcmodder-contextmenu.expand-left {
   transform: translateX(1em);
 }
+
 .mcmodder-contextmenu.faded {
   opacity: 0;
   transform: translateX(0em);
 }
+
 .mcmodder-contextmenu-inner {
   position: relative;
 }
+
 .mcmodder-contextmenu-inner .arrow::before {
   content: "";
   position: absolute;
@@ -2545,39 +2711,48 @@ body .top-main .info .more-info .top_content a:hover,
   width: 0;
   height: 0;
 }
+
 .mcmodder-contextmenu.expand-right .arrow::before {
   left: calc(-2 * var(--mcmodder-width-padding-3));
   top: 0.25em;
   border-right-color: var(--mcmodder-color-background);
 }
+
 .mcmodder-contextmenu.expand-left .arrow::before {
   right: calc(-2 * var(--mcmodder-width-padding-3));
   top: 0.25em;
   border-left-color: var(--mcmodder-color-background);
 }
+
 .mcmodder-contextmenu ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
+
 .mcmodder-contextmenu li {
   padding: 0.2em var(--mcmodder-width-padding-2);
   border-radius: calc(var(--mcmodder-width-radius) * 0.5);
   text-wrap: nowrap;
 }
+
 .mcmodder-contextmenu li.empty {
   color: var(--mcmodder-color-text-dark3);
 }
+
 .mcmodder-contextmenu li.selected:not(.empty) {
   background-color: var(--mcmodder-color-primary-transparent2);
 }
+
 #block-selector label {
   margin-bottom: 0;
 }
+
 .mcmodder-table tr.selected {
   box-shadow: 0 0 0 3px var(--mcmodder-color-accent-transparent1) inset;
   backdrop-filter: sepia(40%);
 }
+
 .mcmodder-table tr.selected:after {
   content: "\f00c";
   font-size: 24px;
@@ -2587,60 +2762,64 @@ body .top-main .info .more-info .top_content a:hover,
   color: var(--mcmodder-color-accent-dark1-transparent1);
   font-family: FontAwesome;
 }
+
 .mcmodder-table tr.mcmodder-table-unsaved-tr.selected:after {
   color: var(--mcmodder-color-primary-dark1);
 }
+
 html.dark .mcmodder-table-pointerover-tr > td:not(.mcmodder-table-pointerover-td) {
   backdrop-filter: brightness(125%);
 }
+
 html.dark .mcmodder-table-pointerover-tr > .mcmodder-table-pointerover-td {
   backdrop-filter: brightness(150%);
 }
+
 .mcmodder-table-pointerover-tr > td:not(.mcmodder-table-pointerover-td) {
   backdrop-filter: brightness(98%);
 }
+
 .mcmodder-table-pointerover-tr > .mcmodder-table-pointerover-td {
   backdrop-filter: brightness(95%);
 }
+
 .mcmodder-table-input .form-control {
   padding: 0.1em;
   border-radius: 0;
   text-align: center;
 }
+
 .common-item-mold-list .mold {
   margin: 5px 10px;
 }
-/* 资料列表页的两块「底板」：类型条 `.common-item-mold-list`（站点 DOM 里是
-   `.center > ul`，被上面统一面板组上了 0.8 透明底色）与快速搜索外框
-   `.item-list-filter`。两块都只有底色、没有圆角与内边距，在有整页背景图的页面
-   （如原版资料列表）上会露出直角硬边、内容贴边。补上与其他面板一致的圆角与
-   少量内边距；站点自己的 `.item-list-filter { padding: 0 }` 靠 `html` 前缀压过。 */
+
 html .common-item-mold-list,
 html .item-list-filter {
   border-radius: var(--mcmodder-width-radius);
   padding: 4px 8px;
 }
+
 .mcmodder-table-unsaved-td {
   font-weight: bold;
   background-color: var(--mcmodder-color-primary-transparent1);
 }
+
 .mcmodder-table-unsaved-tr {
   background-color: var(--mcmodder-color-primary-transparent1);
 }
-/* 定位层：只负责位置。这里不能加 transform，否则 getBoundingClientRect
-   量到的是动画中的视觉盒，向上/向下与水平偏移都会跟着抖。 */
+
 .mcmodder-popover {
   position: absolute;
   margin-top: 4px;
   margin-bottom: 0;
   z-index: 500;
 }
+
 .mcmodder-popover.expand-upward {
   margin-top: 0;
   margin-bottom: 4px;
 }
-/* 动画层：背景、阴影、圆角都放在这里，让整块面板一起缩放。
-   它是根节点的子元素，transform 不会改变根节点的布局盒。 */
+
 .mcmodder-popover-anim {
   display: flow-root; /* 包住 .mcmodder-popover-inner 的 margin，避免外边距合并 */
   background-color: var(--mcmodder-color-background);
@@ -2655,24 +2834,29 @@ html .item-list-filter {
     opacity 0.16s ease-out,
     transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+
 .mcmodder-popover.expand-upward .mcmodder-popover-anim {
   transform-origin: bottom center;
 }
+
 .mcmodder-popover-anim.faded {
   opacity: 0;
   /* 向下弹出时从锚点方向稍微上移，向上弹出时反过来 */
   transform: translateY(-4px) scale(0.96);
   pointer-events: none;
 }
+
 .mcmodder-popover.expand-upward .mcmodder-popover-anim.faded {
   transform: translateY(4px) scale(0.96);
 }
+
 .mcmodder-popover-inner {
   margin: 2px;
   overflow-x: clip;
   overflow-y: auto;
   overscroll-behavior-y: contain;
 }
+
 .mcmodder-input-option {
   width: 100%;
   display: flex;
@@ -2683,38 +2867,47 @@ html .item-list-filter {
   min-height: 24px;
   color: var(--mcmodder-color-text);
 }
+
 .mcmodder-input-option .text {
   max-width: 100%;
   overflow: clip;
   text-overflow: ellipsis;
   padding: 0;
 }
+
 .mcmodder-input-list.editable .mcmodder-input-option.selected .text {
   max-width: calc(100% - 4 * var(--mcmodder-width-padding-3));
 }
+
 .mcmodder-input-option .text .desc,
 .mcmodder-input-option .text .alias {
   font-size: 12px;
   color: var(--mcmodder-color-text-dark2);
   margin-left: 5px;
 }
+
 .mcmodder-input-option .text .alias span:not(:first-child)::before {
   content: "; ";
 }
+
 .mcmodder-input-extraoptions {
   display: none;
   margin-left: auto;
 }
+
 .mcmodder-input-extraoptions > * {
   color: var(--mcmodder-color-text-dark2);
   padding-left: var(--mcmodder-width-padding-3);
 }
+
 .mcmodder-input-option.selected {
   background-color: var(--mcmodder-color-primary-transparent1);
 }
+
 .mcmodder-input-option.selected .mcmodder-input-extraoptions {
   display: block;
 }
+
 .mcmodder-input-option mark,
 .edit-autolink-list mark {
   padding: 0;
@@ -2722,11 +2915,13 @@ html .item-list-filter {
   background: inherit;
   font-weight: bold;
 }
+
 .mcmodder-collapsible-container {
   border: 1px solid var(--mcmodder-color-primary);
   border-radius: var(--mcmodder-width-radius);
   margin: 0.5em 0;
 }
+
 .mcmodder-collapsible-header {
   position: relative;
   padding: var(--mcmodder-width-padding-2);
@@ -2741,9 +2936,11 @@ html .item-list-filter {
   -webkit-user-select: none;
   user-select: none;
 }
+
 .mcmodder-collapsible-container.expanded .mcmodder-collapsible-header {
   border-radius: var(--mcmodder-width-radius) var(--mcmodder-width-radius) 0 0;
 }
+
 .mcmodder-collapsible-header::after,
 .mcmodder-dropdown-container::after {
   position: absolute;
@@ -2757,23 +2954,28 @@ html .item-list-filter {
   transform-origin: center;
   pointer-events: none;
 }
+
 .mcmodder-collapsible-container.expanded .mcmodder-collapsible-header::after,
 .mcmodder-dropdown-container.expanded::after {
   transform: translateY(-50%) rotate(-180deg);
 }
+
 .mcmodder-collapsible-header:hover {
   background-image: none;
   background-color: var(--mcmodder-color-background);
 }
+
 .mcmodder-collapsible-content-inner {
   padding: var(--mcmodder-width-padding-2);
   border-top: 1px solid var(--mcmodder-color-primary-transparent1);
 }
+
 .mcmodder-dropdown-container {
   display: inline-block;
   margin: 0 var(--mcmodder-width-padding-3);
   position: relative;
 }
+
 .mcmodder-interpolate-container {
   display: grid;
   grid-template-rows: 1fr;
@@ -2781,10 +2983,12 @@ html .item-list-filter {
     grid-template-rows 0.3s ease,
     margin-top 0.3s ease;
 }
+
 .mcmodder-interpolate-container.collapsed {
   grid-template-rows: 0fr;
   margin-top: 0;
 }
+
 .mcmodder-interpolate-container > * {
   transition:
     margin-top 0.3s ease,
@@ -2797,6 +3001,7 @@ html .item-list-filter {
   min-height: 0;
   overflow-y: clip;
 }
+
 .mcmodder-interpolate-container.collapsed > * {
   margin-top: 0;
   margin-bottom: 0;
@@ -2806,9 +3011,11 @@ html .item-list-filter {
   border-bottom-width: 0;
   overflow-clip-margin: 0;
 }
+
 .setting-item .mcmodder-dropdown-container {
   margin: 0;
 }
+
 .btn.mcmodder-dropdown-button {
   width: 220px;
   padding-right: 1.5em;
@@ -2820,22 +3027,27 @@ html .item-list-filter {
   user-select: none;
   margin: 0;
 }
+
 .center-block-head {
   margin-top: 10px;
 }
+
 .mcmodder-storage {
   padding-bottom: 10px;
 }
+
 .mcmodder-storage .size {
   position: absolute;
   right: 2em;
   font-weight: normal;
 }
+
 .mcmodder-keybind-input {
   width: 240px;
   display: inline-block;
   text-align: center;
 }
+
 .item-used-frame,
 .item-search-frame {
   /* 原生桌面布局 = 两者各 50% 并排（edit.frame.css），本仓历史上的 width:100%
@@ -2844,12 +3056,7 @@ html .item-list-filter {
   max-height: 500px;
   margin-bottom: 0.5em;
 }
-/* 合成表编辑页「记忆」面板 · 物品标签分页：标签名 span.name 被站点写死 #555，
-   夜间压在深色面板上对比约 2.2:1（2026-12-03 用户报告「可读性很低」）。只修这个
-   面板内的标签链接，日间维持站点原色。 */
-html.dark .item-used-frame a.oredict-table-hover span.name {
-  color: var(--mcmodder-color-text);
-}
+
 .mcmodder-horizontal-divider {
   position: absolute;
   height: 100%;
@@ -2859,15 +3066,18 @@ html.dark .item-used-frame a.oredict-table-hover span.name {
   cursor: col-resize;
   top: 0;
 }
+
 .mcmodder-horizontal-divider:hover {
   background-color: var(--mcmodder-color-background-dark3);
   -webkit-user-select: none;
   user-select: none;
 }
+
 .mcmodder-horizontal-flex {
   width: 50%;
   height: 100%;
 }
+
 .mcmodder-horizontal-flex-absolute {
   position: absolute;
   top: 0;
@@ -2876,12 +3086,15 @@ html.dark .item-used-frame a.oredict-table-hover span.name {
   overflow: clip;
   box-shadow: 0 0 50px var(--mcmodder-color-box-shadow);
 }
+
 .mcmodder-horizontal-flex-left {
   left: 0;
 }
+
 .mcmodder-horizontal-flex-right {
   right: 0;
 }
+
 .mcmodder-horizontal-window {
   position: absolute;
   padding: var(--mcmodder-width-padding-1);
@@ -2890,15 +3103,19 @@ html.dark .item-used-frame a.oredict-table-hover span.name {
   overscroll-behavior-y: contain;
   width: 100%;
 }
+
 .mcmodder-item-flip {
   margin-left: 0.5em;
 }
+
 .mcmodder-item-flip .fa-arrow-left {
   margin-right: 0.2em;
 }
+
 .mcmodder-item-flip .fa-arrow-right {
   margin-left: 0.2em;
 }
+
 .mcmodder-item-display {
   width: 32px;
   height: 32px;
@@ -2906,9 +3123,11 @@ html.dark .item-used-frame a.oredict-table-hover span.name {
   position: relative;
   background-size: cover;
 }
+
 .mcmodder-item-display.empty {
   border: 2px dashed var(--mcmodder-color-primary);
 }
+
 .mcmodder-item-display > * {
   font-family: Unifont;
   text-shadow: 1px 1px 0 black;
@@ -2916,37 +3135,46 @@ html.dark .item-used-frame a.oredict-table-hover span.name {
   font-size: 16px;
   line-height: 1em;
 }
+
 .mcmodder-item-display .count {
   color: white;
   right: 1px;
   bottom: 1px;
 }
+
 .mcmodder-item-display .tag {
   color: aqua;
   left: 1px;
   top: 1px;
 }
+
 .mcmodder-item-display .chance {
   color: orange;
   right: 1px;
   top: 1px;
 }
+
 .mcmodder-item-display .small {
   font-size: 12px;
 }
+
 .mcmodder-item-display .count.no-consumption {
   font-size: 12px;
   color: lime;
 }
+
 .mcmodder-item-regname {
   color: var(--mcmodder-color-text-dark2);
 }
+
 .mcmodder-item-classname {
   color: var(--mcmodder-color-version-beta-1);
 }
+
 .mcmodder-item-localecount {
   color: var(--mcmodder-color-version-release-1);
 }
+
 .mcmodder-recipe-arrow {
   background-image: url(https://i.mcmod.cn/editor/upload/20241018/1729266514_179043_vZVb.png);
   height: 32px;
@@ -2957,6 +3185,7 @@ html.dark .item-used-frame a.oredict-table-hover span.name {
   margin-right: 5px;
   position: relative;
 }
+
 .mcmodder-tab-item-icon {
   background-image: url(https://i.mcmod.cn/editor/upload/20241019/1729313235_179043_fNWH.png);
   width: 34px;
@@ -2965,95 +3194,116 @@ html.dark .item-used-frame a.oredict-table-hover span.name {
   position: absolute;
   left: 12px;
 }
+
 .badge-row > * {
   padding: 0 0.375em;
 }
+
 .badge-row > *:first-child {
   padding-left: 0.625em;
   border-top-left-radius: var(--mcmodder-width-radius);
   border-bottom-left-radius: var(--mcmodder-width-radius);
 }
+
 .badge-row > *:last-child {
   padding-right: 0.625em;
   border-top-right-radius: var(--mcmodder-width-radius);
   border-bottom-right-radius: var(--mcmodder-width-radius);
 }
+
 .badge-row .text-muted {
   background-color: #aaa5;
 }
+
 .badge-row .text-success,
 .badge.badge-success {
   background-color: #5f55;
 }
+
 .badge-row .text-danger,
 .badge.badge-danger {
   background-color: #f555;
 }
+
 .badge-row .text-warning,
 .badge.badge-warning {
   background-color: #fc55;
 }
+
 .badge-row .text-info,
 .badge.badge-info {
   background-color: #55f5;
 }
+
 .badge-row .text-primary,
 .badge.badge-primary {
   background-color: #55f5;
 }
+
 .badge-row .text-muted-muted {
   background-color: #ddd5;
 }
+
 .text-success,
 .badge-success {
   color: var(--mcmodder-color-text-success) !important;
 }
+
 .text-danger,
 .badge-danger {
   color: var(--mcmodder-color-text-danger) !important;
 }
+
 .text-warning,
 .badge-warning {
   color: var(--mcmodder-color-text-warning) !important;
 }
+
 .text-info,
 .badge-info {
   color: var(--mcmodder-color-text-info) !important;
 }
+
 .text-primary,
 .badge-primary {
   color: var(--mcmodder-color-text-primary) !important;
 }
+
 kbd {
   color: var(--mcmodder-color-text);
   background-color: var(--mcmodder-color-background-dark1);
   margin: 0 0.05em;
   padding: 0 0.2rem;
 }
+
 .mcmodder-mod-container {
   display: grid;
   grid-template-columns: repeat(var(--mcmodder-oredict-column), 1fr);
   grid-column-gap: 0.375em;
 }
+
 .mcmodder-mod-container legend {
   margin: 0.2em var(--mcmodder-width-padding-2);
 }
+
 .mcmodder-mod-container legend a {
   color: var(--mcmodder-color-text-dark2);
 }
-/* 以下三条是「矿词/标签页重排版」的配套规则，必须以 OredictPageInit.run() 打上的
-   标记类限定：无标记类（设置关闭）时不能劫持站点原生列表布局 */
+
 html.mcmodder-oredict-advanced .oredict-item-list ul {
   display: grid;
   grid-column-gap: 0.375em;
 }
+
 html.mcmodder-oredict-advanced .oredict-item-list li {
   margin: 0.2em var(--mcmodder-width-padding-2);
   padding: 0;
 }
+
 html.mcmodder-oredict-advanced .oredict-item-list {
   margin: 0;
 }
+
 .table > tbody > tr > td,
 .table > tbody > tr > th,
 .table > tfoot > tr > td,
@@ -3062,6 +3312,7 @@ html.mcmodder-oredict-advanced .oredict-item-list {
 .table > thead > tr > th {
   border-top-color: var(--mcmodder-color-background-dark2);
 }
+
 .h1 .small,
 .h1 small,
 .h2 .small,
@@ -3088,19 +3339,23 @@ h6 .small,
 h6 small {
   color: var(--mcmodder-color-text-dark3);
 }
+
 #result .table,
 .version-content-left .node {
   background-color: var(--mcmodder-color-background-dark1);
   border-color: var(--mcmodder-color-background-dark2);
   box-shadow: 1px 1px 15px var(--mcmodder-color-box-shadow);
 }
+
 #result table td {
   color: var(--mcmodder-color-text);
 }
+
 #result code {
   color: var(--mcmodder-color-code-text);
   background-color: var(--mcmodder-color-code-background);
 }
+
 .common-center .left .class-rating-content span.progress-text,
 .common-center .right .class-info .class-info-left .author li .member .position,
 .common-rowlist li span.time,
@@ -3128,13 +3383,7 @@ body .top-main .navs .app-url .li .text,
 .sweet-alert p {
   color: var(--mcmodder-color-text-dark2);
 }
-/* 模组页正文图注：站点在内联 style 里写死 color:#555，夜间压在深底不可读
-   （2026-12-03 移除活动横幅金底后暴露）。变量随调色板昼夜换值，需 !important
-   压过内联样式；日间不受影响（本规则仅夜间）。 */
-html.dark .class-text figcaption,
-html.dark .class-text .figcaption {
-  color: var(--mcmodder-color-text-dark2) !important;
-}
+
 .class-menu-page,
 .link-list li.link-row,
 .modlist-block .title p,
@@ -3153,46 +3402,60 @@ html.dark .class-text .figcaption {
   background: transparent;
   border: unset;
 }
+
 .class-status.status-1 {
   background-color: var(--mcmodder-color-classstatus-1);
 }
+
 .class-status.status-2 {
   background-color: var(--mcmodder-color-classstatus-2);
 }
+
 .class-status.status-3 {
   background-color: var(--mcmodder-color-classstatus-3);
 }
+
 .class-status.status-4 {
   background-color: var(--mcmodder-color-classstatus-4);
 }
+
 .class-status.status-5 {
   background-color: var(--mcmodder-color-classstatus-5);
 }
+
 .class-status.status-6 {
   background-color: var(--mcmodder-color-classstatus-6);
 }
+
 .class-source.source-1 {
   background-color: var(--mcmodder-color-classstatus-1);
 }
+
 .class-source.source-2 {
   background-color: var(--mcmodder-color-classstatus-3);
 }
+
 .modlist-block {
   padding: 0;
 }
+
 .modlist-block .cover img {
   border-top-left-radius: var(--mcmodder-width-radius);
   border-top-right-radius: var(--mcmodder-width-radius);
 }
+
 .modlist-block .title {
   padding: 0 0.5em;
 }
+
 .comment-channel-list li a.c1 {
   color: var(--mcmodder-color-channel-1);
 }
+
 .comment-channel-list li a.c2 {
   color: var(--mcmodder-color-channel-2);
 }
+
 .common-comment-block .comment-row,
 .common-comment-block .comment-editor,
 .common-comment-block .comment-title,
@@ -3201,6 +3464,7 @@ html.dark .class-text .figcaption {
 .score-frame .score-one {
   border-bottom-color: var(--mcmodder-color-background-dark2);
 }
+
 .center-main.attitude li {
   width: 100%;
   overflow: clip;
@@ -3208,72 +3472,45 @@ html.dark .class-text .figcaption {
   display: inline-flex;
   align-items: center;
 }
+
 .mcmodder-mobileclient {
   margin-left: var(--mcmodder-width-padding-2);
   transform: scale(1.5);
   cursor: var(--mcmodder-cursor-hand);
   color: var(--mcmodder-color-button);
 }
+
 .class-official-group .class-status {
   border-right-color: var(--mcmodder-color-background-dark1);
 }
+
 .m_center li a,
 .common-class-category li.main {
   border-right-color: var(--mcmodder-color-background-dark3);
 }
+
 .common-user-card .card-userinfo .exp-bar .progress-bar {
   background-color: var(--mcmodder-color-text-dark2);
 }
-html.dark #edui_fixedlayer .edui-default .edui-dialog-buttons .edui-button .edui-button-body,
-html.dark #edui_fixedlayer .edui-default .edui-dialog-closebutton .edui-button-body,
-html.dark img[alt="link style"],
-html.dark .news_block .right .addArea {
-  filter: invert(100%);
-}
-/* 主页快捷工具区（.addArea）沿用 2.0.1 以来的整块反相：日间 sprite 是深色图标，
-   反相后贴深底仍可读，站点 #222 文字反相成 #ddd。
-   【回归教训 2026-11-07】不要给反相区域内的文字再叠加浅色规则——#bdbdbd 会被
-   反相成 #424242 深字（d4ec481 叠加 text-dark1 即此因，审计探针读计算色显示
-   「已修复」，实际渲染是深字，计算色与渲染色在此处相反）；filter 也会禁用
-   子像素抗锯齿，文字发糊是反相方案的固有代价，叠加调色只会更糟。 */
-/* 确认/取消按钮的文字继承自 .edui-dialog-foot 的浅色文字色，会被上面的 invert(100%)
-   一并反转成近黑，落在同样被反转成深色的按钮底图（icons-all.gif，原图白底）上几乎不可见。
-   注意按钮文字标签是 <div class="edui-label">，会被本文件前部 body/div 大组直接命中为
-   浅色文字——直接命中的规则优先于继承，因此必须把深色同样直接定在标签上，
-   只改父级 .edui-button-body 的颜色无法覆盖它。反转后标签即呈浅色。 */
-html.dark #edui_fixedlayer .edui-default .edui-dialog-buttons .edui-button .edui-button-body,
-html.dark #edui_fixedlayer .edui-default .edui-dialog-buttons .edui-button .edui-label {
-  color: var(--mcmodder-color-background);
-}
-html.dark .edui-default .edui-tablepicker .edui-pickarea,
-html.dark .edui-default .edui-tablepicker .edui-pickarea .edui-overlay {
-  filter: invert(80%);
-}
-/* ===== UEditor 弹窗内容 iframe =====
-   弹窗（插入图片/链接等）的正文是挂在 #edui_fixedlayer 下的独立文档，宿主样式与
-   编辑器正文 iframe 的样式都够不到它。脚本在弹窗加载后给该文档的 <html> 加上
-   `mcmodder-ueditor-dialog` 标记类并注入本样式表（见 UEditor.attachDialogStyleListener），
-   因此以下规则只在弹窗文档内生效，不会波及宿主页或编辑器正文 iframe。
-   选择器依据 UEditor 1.4.3 的 dialogs/*.html 与 image.css 结构，站点升级后需复查。 */
+
 html.mcmodder-ueditor-dialog.dark body {
   background-color: var(--mcmodder-color-background);
   color: var(--mcmodder-color-text);
 }
-/* 链接 / 锚点等弹窗的内联样式里有 `* { color: #838383 }`，会直接命中 label、td、var，
-   只给 body 设色压不住它，必须把这些元素也一并点名 */
+
 html.mcmodder-ueditor-dialog.dark body label,
 html.mcmodder-ueditor-dialog.dark body td,
 html.mcmodder-ueditor-dialog.dark body var {
   color: var(--mcmodder-color-text);
 }
 
-/* 标签页按钮（插入图片 / 本地上传 …），焦点态与面板底色衔接 */
 html.mcmodder-ueditor-dialog.dark body .tabhead span {
   border-color: var(--mcmodder-color-background-dark2);
   background-image: none;
   background-color: var(--mcmodder-color-background-dark1);
   color: var(--mcmodder-color-text);
 }
+
 html.mcmodder-ueditor-dialog.dark body .tabhead span.focus {
   border-bottom-color: var(--mcmodder-color-background);
   background-color: var(--mcmodder-color-background);
@@ -3287,12 +3524,6 @@ html.mcmodder-ueditor-dialog.dark body .tabbody .panel {
   background-color: var(--mcmodder-color-background);
 }
 
-/* mcmodderUI 的卡片化规则（.panel { border-radius / padding / box-shadow /
-   margin-bottom }，为 Bootstrap 面板设计）随整份 parent.css 注入弹窗 iframe 后，
-   命中 UEditor 上传面板 #upload.panel——站点 image.css 按「无内边距 + content-box」
-   设计的 630×346 面板被撑成 654×370，弹窗出现横纵滚动条（2026-11-18 真机回归报告，
-   昼夜皆复现：该皮肤规则不分昼夜）。此处以 (0,1,1) 特异性反制皮肤的 (0,1,0)
-   （特异性制胜，与级联顺序无关），恢复弹窗面板的站点原生盒模型。 */
 html.mcmodder-ueditor-dialog .panel {
   padding: 0;
   margin-bottom: 0;
@@ -3300,46 +3531,39 @@ html.mcmodder-ueditor-dialog .panel {
   box-shadow: none;
 }
 
-/* 远程图片预览区 */
 html.mcmodder-ueditor-dialog.dark body #remote #preview {
   border-color: var(--mcmodder-color-background-dark2);
   background-color: var(--mcmodder-color-background-dark1);
 }
 
-/* 本地上传：占位虚线框、已选文件格子与状态栏文字 */
 html.mcmodder-ueditor-dialog.dark body #upload .placeholder {
   border-color: var(--mcmodder-color-background-dark2);
 }
-/* 「添加文件」的格子（.filePickerBlock）靠背景图显示图标，不能把底图清掉 */
+
 html.mcmodder-ueditor-dialog.dark body #upload .filelist li:not(.filePickerBlock) {
   background-image: none;
   background-color: var(--mcmodder-color-background-dark1);
 }
-/* 上条规则的盲区：filePickerBlock 自身的白底图标贴图 + #eee 边框（图标烧在图里，
-   清图即失图标）。用 invert(0.9) 整格反相——白色精确落到 255×0.1 ≈ 暗1（#1a1a1a），
-   灰色图标反相后仍为中灰可辨，亮边框同步转暗（2026-11-18 真机报告）。
-   反相区内不得叠加调色规则（HANDOFF Discuz 地雷图谱：反相区计算色与渲染色相反）。 */
+
 html.mcmodder-ueditor-dialog.dark body #upload .filelist li.filePickerBlock {
   filter: invert(0.9);
 }
+
 html.mcmodder-ueditor-dialog.dark body #upload .statusBar .info {
   color: var(--mcmodder-color-text-dark2);
 }
 
-/* 状态栏按钮排（WebUploader 渲染）：「继续添加」白底灰字、「开始上传」亮青底
-   （站点 #00b7ee），夜间刺眼（2026-11-18 真机报告）。继续添加走暗底浅字，
-   开始上传保留色相、压低明度（白字对比约 4.8:1）；悬停态同强度反制——注意
-   webuploader-pick 的悬停是 JS 挂的 class（.webuploader-pick-hover），不是
-   :hover 伪类，两个机制都要点名。 */
 html.mcmodder-ueditor-dialog.dark body #upload .statusBar .btns .webuploader-pick,
 html.mcmodder-ueditor-dialog.dark body #upload .statusBar .btns .webuploader-pick-hover {
   border-color: var(--mcmodder-color-background-dark3);
   background-color: var(--mcmodder-color-background-dark1);
   color: var(--mcmodder-color-text);
 }
+
 html.mcmodder-ueditor-dialog.dark body #upload .statusBar .btns .webuploader-pick:hover {
   background-color: var(--mcmodder-color-background-dark2);
 }
+
 html.mcmodder-ueditor-dialog.dark body #upload .statusBar .btns .uploadBtn,
 html.mcmodder-ueditor-dialog.dark body #upload .statusBar .btns .uploadBtn.state-uploading,
 html.mcmodder-ueditor-dialog.dark body #upload .statusBar .btns .uploadBtn.state-paused {
@@ -3347,26 +3571,28 @@ html.mcmodder-ueditor-dialog.dark body #upload .statusBar .btns .uploadBtn.state
   background-color: #0e6d96;
   color: #fff;
 }
+
 html.mcmodder-ueditor-dialog.dark body #upload .statusBar .btns .uploadBtn:hover,
 html.mcmodder-ueditor-dialog.dark body #upload .statusBar .btns .uploadBtn.state-uploading:hover,
 html.mcmodder-ueditor-dialog.dark body #upload .statusBar .btns .uploadBtn.state-paused:hover {
   background-color: #0b5d80;
 }
 
-/* 在线图片 / 图片搜索标签页：图墙底色、卡片边框与链接条 */
 html.mcmodder-ueditor-dialog.dark body #online li,
 html.mcmodder-ueditor-dialog.dark body #search .searchList li p {
   background-color: var(--mcmodder-color-background-dark1);
 }
+
 html.mcmodder-ueditor-dialog.dark body #search .searchList li {
   border-color: var(--mcmodder-color-background-dark2);
 }
+
 html.mcmodder-ueditor-dialog.dark body #search .searchList li a {
   border-top-color: var(--mcmodder-color-background-dark2);
   background-color: var(--mcmodder-color-background-dark1);
   color: var(--mcmodder-color-text-dark2);
 }
-/* 搜索标签页的输入框、下拉框与「重置」按钮：站点把底色写死成白 */
+
 html.mcmodder-ueditor-dialog.dark body #search input.text,
 html.mcmodder-ueditor-dialog.dark body #search .searchType,
 html.mcmodder-ueditor-dialog.dark body #search #searchReset {
@@ -3374,20 +3600,7 @@ html.mcmodder-ueditor-dialog.dark body #search #searchReset {
   background-color: var(--mcmodder-color-background-dark1);
   color: var(--mcmodder-color-text);
 }
-html.dark .common-comment-block textarea,
-html.dark .common-comment-block input {
-  color: var(--mcmodder-color-text) !important;
-}
-/* 资料列表页（/item/list/…）的表头标题链接：站点在页面内联样式里按
-   `.item-list-table.item-list-table-<classID>-<n> .title a` 硬编码了日间文字色
-   （color:#222、hover #000，固定值不随资料变化），特异性 (0,3,1) 压过通用夜间链接
-   规则，夜间模式下几乎不可见。这里以更高的特异性 (0,3,2) 反压回去。 */
-html.dark .item-list-table .title a {
-  color: var(--mcmodder-color-link);
-}
-html.dark .item-list-table .title a:hover {
-  color: var(--mcmodder-color-link);
-}
+
 html .edui-default .edui-editor-toolbarboxouter,
 .banner .m_menu .m_center,
 .banner .m_menu .banner .m_menu {
@@ -3398,67 +3611,44 @@ html .edui-default .edui-editor-toolbarboxouter,
   );
   border-bottom-color: var(--mcmodder-color-primary-light);
 }
-.dark .selectTdClass {
-  background-color: var(--mcmodder-color-primary-light) !important;
-}
-/* UEditor 自带的表格样式里写了 table { white-space: nowrap }（见 ueditor.all.js 的
-   utils.cssRule("table", ...)），而新版 Chromium 在编辑中产生新行时，会把光标位置
-   继承的 text-wrap-mode（white-space 的子属性）以内联样式携带到新行上。二者叠加的
-   结果是：光标从表格末尾向外新建的行会被烤上一个 <span style="text-wrap-mode: nowrap">，
-   表格之后输入的文字永远不换行，表格因此成为"一堵墙"。
-   这里在编辑器正文 iframe 内（.view 是 UEditor 编辑器 body 的专属类）中和它，
-   使单元格内的文字换行行为与资料页的实际展示一致。 */
+
 body.view table,
 body.view td,
 body.view th {
   white-space: normal;
 }
+
 footer h5 {
   color: var(--mcmodder-color-copyright-title);
 }
+
 footer .copyright {
   border-top-color: var(--mcmodder-color-copyright-text);
 }
+
 footer .copyright a,
 footer .copyleft a {
   color: var(--mcmodder-color-copyright-text);
 }
-/* ── 主站首页页脚（.under）夜间文字可读性（2026-12-05 用户报告，同日定稿）
-   站点主样式把导航链接写死日间灰 #888（main.css 的 .un_info li a），版权行备案
-   链接写死 #555（页内内联样式 .copyright a），夜间没有规则压它们，昼夜同值；压在
-   body 的 #111 底上对比度仅 5.3:1 / 2.5:1。暗底上同样的比值比亮底更费眼（8.4:1
-   的悬停色用户仍嫌暗），所以链接直接提到 dark1（约 10:1）；栏目标题跟着从 dark2
-   提到 text（约 13.9:1），保住「标题 > 链接 > 版权行」的亮度层级；悬停取 text——
-   原通用悬停色 accent-dark2（约 8.4:1）会低于提亮后的常态。悬停必须显式写：链接
-   规则 (0,2,2) 压得过 .un_info li a:hover (0,2,1)，与 body .copyright a:hover
-   (0,2,2) 同特异性且靠源顺序胜出——不写的话两类链接悬停都不再变色。.under 是首页
-   页脚（抽查的类页用 <footer>，归上面 footer .copyright a 那组管）；版权行正文
-   （dark3，约 4.4:1）不是链接，用户未裁定，不动。变量驱动随主题；故意不设开关——
-   纯夜间可读性修正。 */
-html.dark .under a {
-  color: var(--mcmodder-color-text-dark1);
-}
-html.dark .under a:hover {
-  color: var(--mcmodder-color-text);
-}
-html.dark .un_info li strong {
-  color: var(--mcmodder-color-text);
-}
+
 .top-main .info .login a.qq {
   margin-left: 1em;
   display: inline-block;
   width: 63px;
 }
+
 .top-main .info .login a.qq img {
   position: absolute;
   right: 0;
   top: calc(50% - 13px);
 }
+
 body .top-main .info .user-info .separate-li,
 body .top-main .info .more-info .separate-li {
   border-top-color: var(--mcmodder-color-background-dark2);
   border-bottom-color: var(--mcmodder-color-background);
 }
+
 @font-face {
   font-family: "iconfont";
   src: url("//at.alicdn.com/t/font_1079461_j8razwnawwc.eot");
@@ -3470,66 +3660,20 @@ body .top-main .info .more-info .separate-li {
     url("//at.alicdn.com/t/font_1079461_j8razwnawwc.svg#iconfont") format("svg");
 }
 
-/* 夜间模式下调暗封面大图：百科的封面美术图多为白底，深夜直视刺眼。
-   由设置「夜间模式调暗封面图」（mcmodder-config-dim-cover 类）控制，默认开启。 */
 html.dark.mcmodder-config-dim-cover .cover img,
 html.dark.mcmodder-config-dim-cover .class-cover-image img {
   filter: brightness(0.8);
 }
 
-/* 首页标语（.ooops）与找服玩标语（.common-slogan）：站点的标语阴影层是深色日间配色，
-   夜间下与深底同化。这组规则曾在 bbs.css 里——但 bbs.css 只在社群域注入，主站从未生效
-   （教训第八节）；而社群首页同样有 .ooops 标语，故 bbs.css 也要保留一份。 */
-html.dark .ooops .text {
-  color: var(--mcmodder-color-accent-dark2);
-}
-html.dark .ooops .shadow,
-html.dark .common-slogan .shadow {
-  color: var(--mcmodder-color-background-dark2);
-}
-
-/* 实用工具页：站点把区块标题写死深灰（日间设计），内容面抬升后深灰贴深底 */
 html.dark .tools-list .mcmodder-content-block p.title {
   color: var(--mcmodder-color-text-dark1);
 }
-/* 首页快捷工具区文字由 invert(100%) 反相方案负责（见 .addArea 处注释），
-   此处不要再设文字色——叠加浅色会被反相成深字（2026-11-07 回归教训）。 */
 
-/* 首页内容图片（最受欢迎/科技/贡献榜等 *_block 组件，index_v3 专属类名）：
-   封面图多为白底，夜间下整块刺眼。压亮度而非降透明度——降透明度会让深色页底
-   透过浅色图反而发灰发脏，brightness 只压白而不伤图内深色细节。 */
-/* ── 夜间图片调暗（nightImageDim 设置的唯一消费端）────────────────────────
-   内容图集合：首页各区块、favicon/榜单、资料正文图。单层设计——变量即全部
-   调暗量，无内置基数（滑条 20 ≈ 原 0.8 基底观感）。变量缺省 = 1 = 原图亮度，滑条默认 0，高对比度
-   偏好者零感知。图标/界面控件/反相区（编辑器 invert 变量族）不在此列；
-   dimCoverAtNight 封面调暗是独立开关，不并入。 */
-html.dark .news_block img,
-html.dark .class_block img,
-html.dark .list_block img,
-html.dark .chart_block img,
-html.dark .card_block img,
-html.dark .post_block img,
-html.dark .star_block img,
-html.dark .az_block img,
-html.dark img.favicon,
-html.dark .favicon img,
-html.dark .common-index-block .body-content img,
-html.dark .common-text img,
-html.dark .class-text img {
-  filter: brightness(var(--mcmodder-img-dim, 1));
-}
-
-/* 夜间图片调暗的补充面：工具页大黄历与 MOD特性警示站的图标。
-   - 黄历（/tools/almanacs/）主体是 .frame 的 CSS 背景图（902×702），
-     直接给元素 filter 会连前景文字一起压暗。做法：负 z-index 伪元素盖在
-     元素背景之上、正文内容之下，只压背景图，日期/宜忌文字保持原亮度；
-     isolation 建立层叠上下文，保证负层不落到父级背景后面。
-   - 本站（bug.mcmod.cn）的条目缩略图是 80px 内容图，头像/站点 logo 不在此列；
-     顶部横幅是 ::before 渐变而非图片，同样按亮度规则压暗以消除夜间刺眼。 */
 html.dark.mcmodder-has-img-dim .almanacs_main .frame {
   position: relative;
   isolation: isolate;
 }
+
 html.dark.mcmodder-has-img-dim .almanacs_main .frame::before {
   content: "";
   position: absolute;
@@ -3539,238 +3683,50 @@ html.dark.mcmodder-has-img-dim .almanacs_main .frame::before {
   background: rgba(0, 0, 0, calc(1 - var(--mcmodder-img-dim, 1)));
   pointer-events: none;
 }
-/* 黄历正文是站点写死的深灰（#444/#666），背景压暗后深字贴深底不可读；
-   夜间把前景文字统一提亮（只在本页暗色面板内生效）。 */
+
 html.dark.mcmodder-has-img-dim .almanacs_main .frame * {
   color: var(--mcmodder-color-text) !important;
 }
-html.dark .almanacs_main img {
-  filter: brightness(var(--mcmodder-img-dim, 1));
-}
+
 html.dark.mcmodder-bug-page .common-cover::before {
   filter: brightness(var(--mcmodder-img-dim, 1));
 }
+
 html.dark.mcmodder-bug-page .icon img {
   filter: brightness(var(--mcmodder-img-dim, 1));
 }
 
-/* ── 夜间阅读覆盖层（两个 opt-in 开关，默认关；标记类由 Mcmodder.applyNightSiteOverrides 切）──
-   站点有一批「只按白底设计」的配色，夜间沿用同一套色值就会出问题。这里逐点覆盖、
-   不做通配：通配会连链接色、语义色（危险红/成功绿/差异页增删）和状态徽标一起打死。 */
-
-/* ① 站点按页配置的整页壁纸（`body.bgon` + 内联 `body{background:url(…)}`，实测出现在
-   Vanilla 模组页与其资料列表页）：白天内容面板不透明，壁纸只在页边缝隙里；夜间面板是
-   0.8 透明，壁纸透进正文，使文字底色随壁纸明暗斑驳、对比度不稳定。开关打开时夜间撤掉
-   站点壁纸，回到与无背景页（如 MekMM）一致的稳定深底。
-   刻意不加 `!important`：用户自己在设置里选的背景是内联 style，应当继续优先。 */
 html.dark.mcmodder-hide-site-bg body.bgon {
   background-image: none;
 }
 
-/* ② 资料类型标签（`.common-item-mold-list`）：站点用同一套深色系色板同时服务日/夜
-   （如 `.mold-7` 的 #810914 压白底约 9:1，到夜间面板上只剩约 1.5:1；`.mold-0` 更是近黑）。
-   只中和文字那一半的 `<span>`，图标（`.iconfont`）保留站点类型色——类型辨识不丢。
-   特异性 (0,4,2) 压过站点的 (0,2,1)，无需 `!important`。 */
 html.dark.mcmodder-normalize-site-colors .common-item-mold-list .mold span:not(.iconfont) {
   color: var(--mcmodder-color-text);
 }
 
-/* CAPP 服务器页（/sv/，sv.frame.css）：面板写死白底 + 平铺 GIF 纹理底图
-   （面包屑 mc_main.gif、内容块 sv_block.gif），夜间整页发白。纹理底图直接
-   去掉换调色板深底，标题灰 #777 与 #DDD 边框一并适配。类名 sv_* 为该页专属。 */
-html.dark body .mbx {
-  background-image: none;
-  background-color: var(--mcmodder-color-background-dark1);
-  border-radius: 3px;
-}
-/* 面包屑当前页文字：站点写死 #555（日间设计），夜间贴深底过暗 */
-html.dark .mbx .item,
-html.dark .mbx .item:visited {
-  color: var(--mcmodder-color-text-dark1);
-}
-/* 面包屑两端的圆角端帽与分隔切片是精灵图（mc_main.gif 浅色切片），夜间藏掉，
-   圆角由上面的 border-radius 承担 */
-html.dark .mbx_left,
-html.dark .mbx_right,
-html.dark .mbx .line {
-  display: none;
-}
-html.dark .sv_center {
-  background-color: var(--mcmodder-color-background);
-  border-color: var(--mcmodder-color-background-dark2);
-}
-html.dark .sv_center .left .block,
-html.dark .sv_center .left .sm_block .sm,
-html.dark .sv_center .right .block {
-  background-image: none;
-  background-color: var(--mcmodder-color-background-dark1);
-  border-color: var(--mcmodder-color-background-dark2);
-}
-html.dark .sv_center .left .block ul,
-html.dark .sv_center .left .sm_block ul,
-html.dark .sv_center .right .block ul,
-html.dark .sv_center .right .sm_block ul {
-  background-color: transparent;
-}
-html.dark .sv_center .left .block .title,
-html.dark .sv_center .left .sm_block .title,
-html.dark .sv_center .right .block .title,
-html.dark .sv_center .right .sm_block .title {
-  color: var(--mcmodder-color-text-dark1);
-  border-bottom-color: var(--mcmodder-color-background-dark2);
-}
-
-/* 开发日志页（/log/）：站点 log.frame.css 把日期标题条写死 #F5F5F5 底 + #222 字，
-   夜间下是一条刺眼的浅色横条（.log-frame > p 已有抬升，唯此处遗漏）；
-   红色更新条数（#F20）在深底上偏暗，一并抬升。 */
-html.dark .log-frame .block .title {
-  background-color: var(--mcmodder-color-background-dark2);
-  color: var(--mcmodder-color-text-dark1);
-}
-html.dark .log-frame .block .title span {
-  color: var(--mcmodder-color-danger-dark2);
-}
-
-/* 首页右侧分类导航（.main .nav）：站点写死 ul opacity:.7 + 浅底浅字，夜间下整块
-   透出暗色页底——分类贴片发闷、「教程/顶部」深底深字几乎不可见（上游靠页底背景图
-   提亮来掩盖，本质未修）。夜间将面板不透明化并换皮肤底色；分类贴片保留站点的
-   色相编码（文字取日间同色相的提亮固定值，随杂色板惯例不随主题变化）；
-   hover 沿用站点「实色贴片 + 白字」的设计，贴片基础规则以 :not(:hover) 让路。 */
-html.dark .main .nav ul {
-  opacity: 1;
-  background-color: var(--mcmodder-color-background-transparent);
-  border-color: var(--mcmodder-color-background-dark2);
-}
-html.dark .main .nav ul li {
-  color: var(--mcmodder-color-text-dark1);
-}
-/* 中性项（教程/顶部/检索）站点 hover 是浅灰底闪片，夜间改深色反馈 */
-html.dark .main .nav ul li.today:hover,
-html.dark .main .nav ul li.bt:hover,
-html.dark .main .nav ul li.category:hover,
-html.dark .main .nav ul li.pyaz:hover {
-  background-color: var(--mcmodder-color-background-dark1);
-  color: var(--mcmodder-color-text);
-}
-html.dark .main .nav ul .line {
-  background-color: var(--mcmodder-color-background-dark2);
-}
-/* 分类贴片：站点 .t1 系规则特异性压过皮肤底色，需逐项夜间反制 */
-html.dark .main .nav ul li.t1:not(:hover) {
-  background-color: var(--mcmodder-color-background-transparent);
-  color: #7fb9dc;
-}
-html.dark .main .nav ul li.t2:not(:hover) {
-  background-color: var(--mcmodder-color-background-transparent);
-  color: #e2878f;
-}
-html.dark .main .nav ul li.t3:not(:hover) {
-  background-color: var(--mcmodder-color-background-transparent);
-  color: #d4b06a;
-}
-html.dark .main .nav ul li.t4:not(:hover) {
-  background-color: var(--mcmodder-color-background-transparent);
-  color: #94ca6b;
-}
-html.dark .main .nav ul li.t5:not(:hover) {
-  background-color: var(--mcmodder-color-background-transparent);
-  color: #c08a5e;
-}
-html.dark .main .nav ul li.t6:not(:hover) {
-  background-color: var(--mcmodder-color-background-transparent);
-  color: #cfcfcf;
-}
-html.dark .main .nav ul li.t7:not(:hover) {
-  background-color: var(--mcmodder-color-background-transparent);
-  color: #b3b3b3;
-}
-html.dark .main .nav ul li.t23:not(:hover) {
-  background-color: var(--mcmodder-color-background-transparent);
-  color: #74cdd6;
-}
-html.dark .main .nav ul li.t24:not(:hover) {
-  background-color: var(--mcmodder-color-background-transparent);
-  color: #cb90d4;
-}
-
-/* 个人中心名片页（center /#/card/）：彩色名片卡的底色是站点内联样式
-   （style="background: RGB(...)"，每张卡颜色不同），夜间下全饱和度贴深底刺眼。
-   内联样式只能以同通道 !important 反制——用半透明深色渐变叠底压暗，
-   保留卡片色相与白字对比。名片预览位的嵌套边框与占位灰块来自主站 style.css
-   的 .badge-frame 规则（注意完整选择器带 .common-user-card .card-container
-   前缀，特异性 0,6,0——夜间规则必须带上同等前缀，否则被压成死规则）：
-   .i2 近白框 + .img 大面积 #847e87 灰块，夜间换调色板深色。 */
-html.dark .center-card-block.background .center-card-border {
-  background-image: linear-gradient(rgba(17, 17, 17, 0.45), rgba(17, 17, 17, 0.45)) !important;
-}
-html.dark .common-user-card .card-container .badge-frame .block .icon .i1,
-html.dark .center-card-block.badges .center-card-border .icon .i1 {
-  border-color: var(--mcmodder-color-background-dark3);
-}
-html.dark .common-user-card .card-container .badge-frame .block .icon .i2,
-html.dark .center-card-block.badges .center-card-border .icon .i2 {
-  border-color: var(--mcmodder-color-background-dark2);
-}
-html.dark .common-user-card .card-container .badge-frame .block .icon .img,
-html.dark .center-card-block.badges .center-card-border .icon .img {
-  background-color: var(--mcmodder-color-background-dark2);
-  border-color: var(--mcmodder-color-background-dark3);
-}
-
-/* 贡献榜等页面的内联 UEditor 工具栏：站点以实例 ID（#edui1_toolbarboxouter）写死
-   #fafafa，ID 优先级压过类选择器，需以同 ID 夜间规则反制。样式取自上方
-   .edui-editor-toolbarboxouter 的既有夜间渐变；多实例（edui2+）页面出现时需补充。 */
-html.dark #edui1_toolbarboxouter.edui-editor-toolbarboxouter {
-  background-color: transparent;
-  background-image: linear-gradient(
-    to bottom,
-    var(--mcmodder-color-background),
-    var(--mcmodder-color-primary-background)
-  );
-  border-bottom-color: var(--mcmodder-color-primary-light);
-}
-
-/* 编辑器「快速排版工具」弹窗（2026-11 上线，站点 JS 往 swal2 弹窗里注入
-   style 元素与 .qlayout-card 结构）：卡片写死白底 + #f9fafb 头部 + #e5e7eb 边框，
-   夜间下继承弹窗的浅色文字（#ddd）贴白底即「白底白字」。注入的站点样式晚于
-   本脚本样式表入档，同特异性下后到的赢，故需 .swal2-popup 前缀抬高特异性。
-   类名 qlayout-* 为站点专用前缀，可安全全局作用域。
-   【注意】CSS 注释里严禁出现 style 开/闭标签字面量——Utils.addStyle 经 jQuery
-   .html() 注入，CSS 文本会被当 HTML 解析，字面量标签会把样式表从中间劈断。 */
-html.dark .swal2-popup .qlayout-card {
-  background-color: var(--mcmodder-color-background);
-  border-color: var(--mcmodder-color-background-dark2);
-  color: var(--mcmodder-color-text);
-}
-html.dark .swal2-popup .qlayout-card-header {
-  background-color: var(--mcmodder-color-background-dark1);
-  border-bottom-color: var(--mcmodder-color-background-dark2);
-}
-
-/* 实用工具页（/tools/*，cbcreator 等自带 matrix 模板的子应用）：模板把内容面板
-   写死浅色（#content #eee、#breadcrumb #fff、.widget-box #f9f9f9、.modal-header
-   #efefef、.bx-wrapper #fff），脚本挂载后继承的浅色文字（#ddd）贴浅底不可读
-   （用户报告的「背景为白、字体模糊」）。选择器用 ToolsPageInit 打的
-   mcmodder-tools-page 标记限定——这些类名（.modal-header / .bx-wrapper /
-   .news_block）在主站其他页面也有同名 Bootstrap 类，不能放任全局。 */
 html.dark.mcmodder-tools-page body > #content {
   background-color: var(--mcmodder-color-background);
 }
+
 html.dark.mcmodder-tools-page #breadcrumb {
   background-color: var(--mcmodder-color-background-dark1);
   border-bottom-color: var(--mcmodder-color-background-dark2);
 }
+
 html.dark.mcmodder-tools-page #breadcrumb a,
 html.dark.mcmodder-tools-page #breadcrumb a:hover {
   color: var(--mcmodder-color-text-dark1);
 }
+
 html.dark.mcmodder-tools-page .widget-box {
   background-color: var(--mcmodder-color-background-dark1);
   border-color: var(--mcmodder-color-background-dark2);
 }
+
 html.dark.mcmodder-tools-page .widget-title {
   background-color: var(--mcmodder-color-background-dark1);
 }
+
 html.dark.mcmodder-tools-page .widget-title .nav-tabs li a {
   color: var(--mcmodder-color-text-dark2);
   border-left-color: var(--mcmodder-color-background-dark2);
@@ -3778,21 +3734,25 @@ html.dark.mcmodder-tools-page .widget-title .nav-tabs li a {
   /* 模板写死 text-shadow: 0 1px 0 #fff（白色光晕），深底上即「字体模糊」 */
   text-shadow: none;
 }
+
 html.dark.mcmodder-tools-page .widget-title .nav-tabs li a:hover {
   color: var(--mcmodder-color-text);
 }
-/* 活动页签模板以 !important 写死浅底深字，需同强度反制 */
+
 html.dark.mcmodder-tools-page .widget-title .nav-tabs li.active a {
   background-color: var(--mcmodder-color-background-dark1) !important;
   color: var(--mcmodder-color-text) !important;
 }
+
 html.dark.mcmodder-tools-page .modal-header {
   background-color: var(--mcmodder-color-background-dark1);
 }
+
 html.dark.mcmodder-tools-page .modal-header h3 {
   color: var(--mcmodder-color-text);
   text-shadow: none;
 }
+
 html.dark.mcmodder-tools-page .bx-wrapper {
   background-color: var(--mcmodder-color-background-dark1);
   /* bxslider 默认 border: 5px solid #fff + box-shadow #ccc，深底上一圈白框 */
@@ -3800,12 +3760,6 @@ html.dark.mcmodder-tools-page .bx-wrapper {
   box-shadow: none;
 }
 
-/* 工具页表单控件与表格（cbcreator 等自带模板，同 marker 作用域）：
-   模板写死浅色，夜间统一压暗。 */
-
-/* 输入框：模板规则 input[type=text]{background:#fff} 特异性 (0,1,1) 压过全局裸
-   input 夜间规则 (0,0,1) → 未聚焦白底；聚焦又命中 .form-control:focus 深底，
-   两态分裂。这里用 html.dark.mcmodder-tools-page 前缀抬高特异性，两态统一深色 */
 html.dark.mcmodder-tools-page input,
 html.dark.mcmodder-tools-page textarea,
 html.dark.mcmodder-tools-page select {
@@ -3813,47 +3767,45 @@ html.dark.mcmodder-tools-page select {
   color: var(--mcmodder-color-text);
   border-color: var(--mcmodder-color-background-dark3);
 }
-/* 表格悬浮行：cbcreator.css 裸 tr:hover{background:#f6f6f6} 与 bootstrap
-   .table-hover tbody tr:hover > td{background:#f5f5f5}，深底上悬浮白块 */
+
 html.dark.mcmodder-tools-page tr:hover,
 html.dark.mcmodder-tools-page tr:hover > td,
 html.dark.mcmodder-tools-page tr:hover > th {
   background-color: var(--mcmodder-color-background-dark2);
 }
-/* 命令方块指令生成器（/tools/cbcreator/）文字对比度：模板把 h6 分组标题
-   继承 body 的 #444（日间设计），夜间贴深底对比度仅 1.9:1；红色版本标注
-   .text-error（#b94a48）同理偏暗。侧栏当前项与 hover 态写死高饱和蓝底
-   （#27a9e3，matrix 模板 .bg_lb / #sidebar>ul>li:hover）白字，白字压任何
-   中等亮度蓝都到不了 4.5:1，故不调蓝而换调色板深底——与上方 .widget-title
-   页签的夜间处理保持一致。 */
+
 html.dark.mcmodder-tools-page h6 {
   color: var(--mcmodder-color-text-dark1);
 }
+
 html.dark.mcmodder-tools-page .text-error {
   color: var(--mcmodder-color-danger-dark2);
 }
+
 html.dark.mcmodder-tools-page #sidebar ul li.active,
 html.dark.mcmodder-tools-page #sidebarDIV ul li.active {
   background-color: var(--mcmodder-color-background-dark2) !important;
 }
-/* 活动项链接继承 matrix 的灰字（#999 级），抬升底上只剩 3.4:1，需提亮 */
+
 html.dark.mcmodder-tools-page #sidebar ul li.active a,
 html.dark.mcmodder-tools-page #sidebarDIV ul li.active a {
   color: var(--mcmodder-color-text);
 }
+
 html.dark.mcmodder-tools-page #sidebar > ul > li:hover,
 html.dark.mcmodder-tools-page #sidebarDIV > ul > li:hover {
   background-color: var(--mcmodder-color-background-dark2);
 }
-/* bootstrap-switch：中段标签与 default 手柄写死 #fff/#eee 深色字，深底不可读。
-   primary/info/success/warning/danger 彩色手柄白字自身可读，保持不动 */
+
 html.dark.mcmodder-tools-page .bootstrap-switch {
   border-color: var(--mcmodder-color-background-dark3);
 }
+
 html.dark.mcmodder-tools-page .bootstrap-switch .bootstrap-switch-label {
   background-color: var(--mcmodder-color-background-dark2);
   color: var(--mcmodder-color-text);
 }
+
 html.dark.mcmodder-tools-page
   .bootstrap-switch
   .bootstrap-switch-handle-off.bootstrap-switch-default,
@@ -3863,54 +3815,47 @@ html.dark.mcmodder-tools-page
   background-color: var(--mcmodder-color-background-dark2);
   color: var(--mcmodder-color-text);
 }
-/* 物品选择下拉列表：模板写死 #fff */
+
 html.dark.mcmodder-tools-page .select-list {
   background-color: var(--mcmodder-color-background-dark1);
   border-color: var(--mcmodder-color-background-dark3);
 }
-/* tellraw 预览的书页贴图（.json-block 的 book.png）是浅色位图：乘深灰压暗。
-   background-blend-mode 只混合本元素背景，不影响子元素——预览文字颜色是
-   tellraw 颜色预览的一部分（用户可选 fontColor_*），只在 .json-area 上给
-   无显式色的默认文字兜底白色（fontColor_* 类有自身 color，不受继承影响） */
+
 html.dark.mcmodder-tools-page .json-block {
   background-color: #3f3f3f;
   background-blend-mode: multiply;
 }
+
 html.dark.mcmodder-tools-page .json-page {
   color: var(--mcmodder-color-text-dark2);
 }
+
 html.dark.mcmodder-tools-page .json-area {
   color: #fff;
 }
-/* 默认灰字（fontColor_font_1 = #777）在压暗后的纸面上对比不足，提亮一档
-   保持灰色调；其余 fontColor_* 语义色原样保留 */
+
 html.dark.mcmodder-tools-page .json-area .fontColor_font_1 {
   color: #b3b3b3;
 }
 
-/* 工具页 fieldset：模板写死 legend 深灰字（#222，如「模式」「规则」「难度」）
-   与 #DDD 边框，深底上标题不可见 */
 html.dark.mcmodder-tools-page legend {
   color: var(--mcmodder-color-text-dark1);
 }
+
 html.dark.mcmodder-tools-page fieldset {
   border-color: var(--mcmodder-color-background-dark3);
 }
 
-/* tctool（神秘时代研究助手）：未解锁要素行写死浅灰底 #f3f3f3 + #999 字，
-   深底上白花花一片且有「已选中」的误导感。可用行为透明深底（无需处理） */
 html.dark.mcmodder-tools-page .tctool-aspect-list > li {
   border-color: var(--mcmodder-color-background-dark3);
 }
+
 html.dark.mcmodder-tools-page .tctool-aspect-list > li.unavail {
   background-color: var(--mcmodder-color-background-dark1);
   border-color: var(--mcmodder-color-background-dark3);
   color: var(--mcmodder-color-text-dark2);
 }
 
-/* 工具页导航栏（成就/黄历/神秘代码/遇事不决等）：.mbx 面包屑的白色面板来自
-   mc_main.gif 位图拼片（.home/.line/.mbx_left/.mbx_right 同族），.class_menu
-   页签白底 #fcfcfc + li a 深字 #222。位图只能整块撤掉换深色面 */
 html.dark.mcmodder-tools-page .mbx,
 html.dark.mcmodder-tools-page .mbx .home,
 html.dark.mcmodder-tools-page .mbx .line,
@@ -3919,228 +3864,88 @@ html.dark.mcmodder-tools-page .mbx .mbx_right {
   background-image: none;
   background-color: var(--mcmodder-color-background-dark1);
 }
+
 html.dark.mcmodder-tools-page .class_menu {
   background-color: var(--mcmodder-color-background-dark1);
   border-color: var(--mcmodder-color-background-dark3);
 }
+
 html.dark.mcmodder-tools-page .class_menu li {
   border-color: var(--mcmodder-color-background-dark3);
 }
+
 html.dark.mcmodder-tools-page .class_menu li a {
   color: var(--mcmodder-color-text-dark1);
 }
-/* 活动页签的站点橙色强调色在深底可读，保留 */
 
-/* 工具页短评（topic.frame.css）：回复引用块写死浅黄底 #fff7d9 + 虚线 #d9be53，
-   深底刺眼；#ReplyFloor 楼层号绿底绿字；.T_title 楼层标题 #444 深底不可见 */
 html.dark.mcmodder-tools-page .ReplyBlock {
   background-color: var(--mcmodder-color-background-dark1);
   border-color: var(--mcmodder-color-background-dark3);
 }
+
 html.dark.mcmodder-tools-page #ReplyFloor {
   background-color: var(--mcmodder-color-background-dark2);
 }
+
 html.dark.mcmodder-tools-page .topic .T_title {
   color: var(--mcmodder-color-text);
 }
 
-/* tctool：双击要素弹出的 jQuery UI 对话框，白底 #fff + titlebar #e9e9e9。
-   关闭钮是深色 base64 图标（tctool.css 内联），深底上隐形，用滤镜反相 */
 html.dark.mcmodder-tools-page .ui-dialog {
   background-color: var(--mcmodder-color-background-dark1);
   color: var(--mcmodder-color-text);
 }
+
 html.dark.mcmodder-tools-page .ui-dialog .ui-dialog-titlebar {
   background-color: var(--mcmodder-color-background-dark2);
   color: var(--mcmodder-color-text);
 }
-/* jquery-ui 的 .ui-widget-content 写死 color:#333，压过 .ui-dialog 上的继承 */
+
 html.dark.mcmodder-tools-page .ui-dialog .ui-dialog-content {
   color: var(--mcmodder-color-text);
 }
+
 html.dark.mcmodder-tools-page .ui-dialog .ui-dialog-titlebar-close {
   filter: invert(1);
 }
 
-/* 搜索框自动补全（jQuery UI autocomplete，search.mcmod.cn 结果页与主站页头搜索共用）：
-   菜单为动态创建的 .ui-autocomplete，jquery-ui 的 .ui-widget-content 写死白底 #fff，
-   夜间下菜单项字色继承全局浅色 → 白底白字。悬停态兼容新旧两代 jQuery UI 的
-   ui-state-focus / ui-state-hover / ui-state-active 三种类名 */
-html.dark .ui-autocomplete {
-  background-color: var(--mcmodder-color-background-dark2);
-  border-color: var(--mcmodder-color-background-dark3);
-  color: var(--mcmodder-color-text);
-}
-html.dark .ui-autocomplete .ui-menu-item {
-  color: var(--mcmodder-color-text);
-}
-html.dark .ui-autocomplete .ui-menu-item.ui-state-focus,
-html.dark .ui-autocomplete .ui-menu-item.ui-state-hover,
-html.dark .ui-autocomplete .ui-menu-item .ui-state-active {
-  background-color: var(--mcmodder-color-primary-transparent1);
-  color: var(--mcmodder-color-text);
-}
-
-/* 成就生成器的 spectrum 取色器：.sp-replacer #eee、.sp-container #ececec。
-   色板梯度（.sp-sat/.sp-val/.sp-hue）与预览色块（.sp-preview-inner）是功能
-   本体，不动 */
 html.dark.mcmodder-tools-page .sp-replacer {
   background-color: var(--mcmodder-color-background-dark2);
   border-color: var(--mcmodder-color-background-dark3);
 }
+
 html.dark.mcmodder-tools-page .sp-container {
   background-color: var(--mcmodder-color-background-dark1);
   border-color: var(--mcmodder-color-background-dark3);
 }
+
 html.dark.mcmodder-tools-page .sp-picker-container {
   border-color: var(--mcmodder-color-background-dark3);
 }
+
 html.dark.mcmodder-tools-page .sp-ddim {
   filter: invert(1);
 }
 
-/* 遇事不决：.ItemMenu 页签 tools.frame.css 写死 #f9f9f9 底同色边框、
-   活动项 #222 深字；分页选中项 .Pbtn_on 被自家全站规则 background:
-   transparent !important 打掉底色、站点又给 #222 深字 → 同强度反制，
-   选中态给 dark2 面与亮字，比未选中的 #888 更醒目 */
 html.dark.mcmodder-tools-page .tools_block .ItemMenu {
   background-color: var(--mcmodder-color-background-dark1);
   border-color: var(--mcmodder-color-background-dark3);
 }
+
 html.dark.mcmodder-tools-page .tools_block .ItemMenu li {
   color: var(--mcmodder-color-text-dark2);
 }
+
 html.dark.mcmodder-tools-page .tools_block .ItemMenu li.on {
   color: var(--mcmodder-color-text);
 }
+
 html.dark.mcmodder-tools-page .pages_system .Pbtn_on {
   background-color: var(--mcmodder-color-background-dark2) !important;
   color: var(--mcmodder-color-text) !important;
   border-color: var(--mcmodder-color-background-dark3);
 }
 
-/* 找服玩（play.mcmod.cn）首页工具列表：iconfont-server 多色图标的暗部写死
-   #333/#242424/#292C40 系（适配日间白底，见 alicdn sprite symbol），夜间贴深底
-   几乎不可见。图标内含红系点缀，纯 invert 会把红点反成青色，故用
-   invert + hue-rotate(180deg)：亮度反转、色相近似保留（红点仍偏红）。 */
-html.dark .index-tool .iconfont-server {
-  filter: invert(1) hue-rotate(180deg);
-}
-/* 找服玩图片（img.favicon 服务器封面/列表图标、首页各榜单内容图）已并入上方
-   「夜间图片调暗」统一规则（见 nightImageDim 消费端注释）。 */
-
-/* 找服玩服务器详情页：历史在线人数的日期范围选择器（pickerDateRange 插件，
-   ta_* 类，dateRange.css 写死日间配色）。此前 .ta_date/.ta_calendar 被上游
-   放进全局面板统一底色大列表（半透明），日历面板透出页面网格、日间也受累，
-   已从该列表摘出恢复站点白底；夜间在此给整套深色面板。 */
-/* 日期条按钮：深底浅字 + dark3 边框；站点 hover 只去渐变，这里给抬升差异。
-   background-image 必须显式清掉：dateRange.css 的 -moz-linear-gradient /
-   -webkit-gradient 老式浅色渐变在 Firefox（Zen 内核）里仍有效，会画在
-   background-color 之上（Chromium 里这些语法无效，探针测不出该差异）。 */
-html.dark .ta_date {
-  background-color: var(--mcmodder-color-background-dark1);
-  background-image: none;
-  border-color: var(--mcmodder-color-background-dark3);
-}
-html.dark .ta_date:hover {
-  background-color: var(--mcmodder-color-background-dark2);
-  background-image: none;
-}
-html.dark .ta_date .date_title {
-  color: var(--mcmodder-color-text);
-  border-right-color: var(--mcmodder-color-background-dark3);
-}
-html.dark .ta_date .i_orderd {
-  border-top-color: var(--mcmodder-color-text-dark2);
-}
-/* 日历面板：不透明深底，压掉半透明透网格问题 */
-html.dark .ta_calendar {
-  background-color: var(--mcmodder-color-background);
-  border-color: var(--mcmodder-color-background-dark3);
-}
-html.dark .ta_calendar table caption {
-  color: var(--mcmodder-color-text);
-}
-html.dark .ta_calendar table thead tr {
-  background: none;
-  box-shadow: none;
-  border-color: var(--mcmodder-color-background-dark2);
-}
-html.dark .ta_calendar table thead th {
-  color: var(--mcmodder-color-text-dark1);
-  border-color: var(--mcmodder-color-background-dark2);
-}
-html.dark .ta_calendar table tbody td {
-  border-color: var(--mcmodder-color-background-dark2);
-}
-html.dark .ta_calendar td.ta_dateRangeGray {
-  color: var(--mcmodder-color-text-dark3);
-}
-/* 上/下月箭头是浅色贴图 sprite，整块反相成深底浅箭头（hover 换帧不受影响） */
-html.dark .ta_calendar .i_pre,
-html.dark .ta_calendar .i_next {
-  filter: invert(1);
-}
-/* 今天/选中日：弃圆形贴图（深底上偏亮且与范围端点风格分裂），改用与
-   td.first/td.last 同款芯片式——单选/范围统一为方块状 */
-html.dark .ta_calendar td.today {
-  background-image: none;
-  background-color: var(--mcmodder-color-background-dark2);
-  color: var(--mcmodder-color-primary);
-  border-radius: 2px;
-}
-/* 范围选择端点（td.first/td.last）的 sprite 是白底蓝圈，滤镜压不净白底，
-   直接弃贴图改芯片式：深底 + 主色字（置于 today 规则之后，两类叠加时以此为准） */
-html.dark .ta_calendar td.first,
-html.dark .ta_calendar td.last {
-  background-image: none;
-  background-color: var(--mcmodder-color-background-dark2);
-  color: var(--mcmodder-color-primary);
-  border-radius: 2px;
-}
-/* 底栏与起止日期输入框（输入框深底来自全局 input 规则，字色日间 #555 无人管） */
-html.dark .ta_calendar_footer {
-  background: var(--mcmodder-color-background-dark1);
-  border-top-color: var(--mcmodder-color-background-dark2);
-}
-html.dark .ta_ipt_text,
-html.dark .ta_ipt_text_s {
-  background-color: var(--mcmodder-color-background-dark2);
-  border-color: var(--mcmodder-color-background-dark3);
-  color: var(--mcmodder-color-text);
-}
-/* 按钮：取消换深色底；确定（primary）浅绿底深绿字在深底上突兀，换主色底白字 */
-html.dark .ta_btn {
-  background-color: var(--mcmodder-color-background-dark2);
-  background-image: none;
-  border-color: var(--mcmodder-color-background-dark3);
-  color: var(--mcmodder-color-text);
-}
-html.dark .ta_btn:hover {
-  background-color: var(--mcmodder-color-background-dark1);
-  color: var(--mcmodder-color-text);
-}
-html.dark .ta_btn_primary {
-  background-color: var(--mcmodder-color-primary);
-  background-image: none;
-  border-color: var(--mcmodder-color-primary);
-  color: #fff;
-}
-html.dark .ta_btn_primary:hover {
-  filter: brightness(1.1);
-}
-
-/* 编辑页封面占位图（none.jpg，白底浅灰「暂无封面」水印）：夜间下整块白底刺眼，
-   brightness 只能把白压成灰、始终比页面亮一截。占位图没有色彩保真需求，直接
-   整图反相：白底变黑底融入夜色，水印变暗灰隐约可见。用 src 属性选择器限定——
-   真实封面选定后 src 离开 none.jpg，本规则自动失效，不影响正常封面展示。 */
-html.dark img[src$="none.jpg"] {
-  filter: invert(1);
-}
-
-/* 「屏蔽 AdSense 广告」（mcmodder-block-ads 由 Mcmodder.main 挂载到 html）：
-   隐藏站方 Google AdSense 单元。ins 由选择器直接命中、与广告加载时序无关；
-   壳容器（只含 script/ins 的 div）由 main() 一次性标记 mcmodder-ad-shell。 */
 html.mcmodder-block-ads ins.adsbygoogle {
   display: none !important;
 }
@@ -4149,114 +3954,97 @@ html.mcmodder-block-ads .mcmodder-ad-shell {
   display: none !important;
 }
 
-/* 主页底部导航条(.banner .m_menu .m_center)与搜索框夜间观感收口(2026-11-19
-   用户反馈「透明度怪怪的 / 搜索框僵硬」):实测条带自身不透明,但夜间渐变尾部
-   为深海军蓝(#021027),与横幅底部深蓝水面同色,条带边界溶解产生「半透明错觉」
-   ——改中性实底;搜索输入框(条带内 form._search)为 rgba(33,33,33,.8) 半透明底
-   + #ccc 亮边 + 直角,改实底 + dark3 边 + 4px 圆角,占位文字降为次级灰 */
-html.dark .banner .m_menu .m_center {
-  background-image: none;
-  background-color: var(--mcmodder-color-background-dark1);
-}
-html.dark .banner .m_menu .m_center form._search input.text {
-  background-color: var(--mcmodder-color-background-dark2);
-  border-color: var(--mcmodder-color-background-dark3);
-  border-radius: 4px;
-}
-html.dark .banner .m_menu .m_center form._search input.text::placeholder {
-  color: var(--mcmodder-color-text-dark3);
-}
-
-/* ===== 合成表页紧凑布局（tabCompactLayout，默认关；marker 由 TabCompactInit 挂载） =====
-   纯排版重排：不移动/销毁节点，表单契约（data-multi-name / slot-text-N）零接触。
-   已知坑对位（PROJECT-HISTORY §一）：li.tab-li 是 inline-block 收缩容器——
-   grid+1fr 在其中循环解析塌缩到 min-content，:has() 修为 block；
-   站点 #item-table-gui-frame .tab-li { width:25% }（232px 出处）在网格轨道里
-   按新轨道解析，须压过；数量格显式落位避免 auto-flow 溢入左柱。 */
 html.mcmodder-tab-compact #edit-form .edit-page-title {
   display: none;
 }
+
 html.mcmodder-tab-compact #edit-form p.mcmodder-wall {
   display: none;
 }
+
 html.mcmodder-tab-compact #item-table-item-frame .item-used-frame {
   /* 工具行（清空/暂停）在 DOM 里排于记忆列表之后——上限若挂在框体上会把按钮
      推进滚动区底部（滚到按钮处标签页又消失 = 反模式，2026-11-22 用户指认）。
      上限改挂 .tab-content（纯网格），标签行与工具行常驻可见 */
   border-bottom: none;
 }
+
 html.mcmodder-tab-compact #item-table-item-frame .item-used-list .tab-content {
   max-height: 150px;
   overflow-y: auto;
 }
+
 html.mcmodder-tab-compact ul.tab-ul > li.tab-li:has(> #item-table-gui-frame) {
   /* 站点对 .tab-li 的 inline-block 走更高特异性选择器，同强度反制
      （Discuz 地雷图谱：ID 压过类链；落笔前未做 matches 审计已实爆一次） */
   display: block !important;
 }
+
 html.mcmodder-tab-compact #item-table-gui-frame {
   display: grid;
   grid-template-columns: auto repeat(3, 1fr);
   gap: 6px 12px;
   align-items: start;
 }
-/* 间距收紧：行距由 grid gap 统一供给，格子自带 margin-bottom(10px) 与
-   标题内边距在紧凑态为纯冗余（信息在 placeholder 中完整存在） */
+
 html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li {
   width: auto;
   margin: 0;
 }
+
 html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li > p.title {
   margin: 0 0 6px;
   padding-bottom: 0;
 }
+
 html.mcmodder-tab-compact ul.tab-ul > li.tab-li {
   margin-bottom: 6px;
 }
-/* 标签行高收紧：36px→20px（资料/搜索/矿词/数量标题全线），文字与下划线保留。
-   站点行高声明带 ID 前缀（computed 实证 36px），必须 !important 反制 */
+
 html.mcmodder-tab-compact ul.tab-ul p.title {
   line-height: 20px !important;
 }
-/* 行高收紧吃掉了原半行距的 ~9px 呼吸感（computed 实证 title→控件 gap:0 贴死，
-   用户目检为「重叠」）——按原视觉节奏补回间距 */
+
 html.mcmodder-tab-compact #item-table-item-frame p.title {
   margin-bottom: 8px !important;
 }
+
 html.mcmodder-tab-compact ul.tab-ul > li.tab-li > p.title {
   margin-bottom: 6px !important;
 }
-/* 左栏「编辑帮助」压缩：文字墙由 TabCompactInit.SIDEBAR_WALL 打标隐藏（锚点护栏
-   保链接行与 QQ 按钮），剩余行距收紧、<br> 空档清理——目标是左栏底沿与
-   .common-menu-area 平齐，不再独自撑高页面滚动（2026-11-22 用户指认） */
+
 html.mcmodder-tab-compact .left .text p {
   line-height: 20px;
   margin: 0 0 4px;
 }
+
 html.mcmodder-tab-compact .left .text br {
   display: none;
 }
+
 html.mcmodder-tab-compact .left > .common-rowlist-block:last-child {
   margin-bottom: 0;
 }
+
 html.mcmodder-tab-compact #item-table-gui-frame > .gui {
   /* 纵跨 3 行：GUI 高度(160) ≤ 3 行数量格(57×3+gap=183)，行高改由数量格决定——
      否则第 1 行被 GUI 撑到 160，1-3 号下方留 ~100px 空腔（2026-11-22 真机实测指认） */
   grid-area: 1 / 1 / span 3 / 2;
 }
+
 html.mcmodder-tab-compact #item-table-gui-frame > p {
   grid-area: 4 / 1;
 }
-/* GUI 注意事项：紧凑态不再把它留在表单网格里（站点提示不该由 Lite 自绘控件承载，
-   2026-12-03 用户裁定）——原 DIV 隐藏，全文收进左栏「编辑帮助」，点链接展开。 */
+
 html.mcmodder-tab-compact #item-table-gui-frame > div:not(.gui) {
   display: none !important;
 }
-/* 左栏提示行：沿用站点帮助文字排版（不新造卡片、不加 Lite 边框） */
+
 html.mcmodder-tab-compact .mcmodder-tab-gui-tip {
   margin: 0 0 4px;
   line-height: 20px;
 }
+
 html.mcmodder-tab-compact .mcmodder-tab-gui-tip-toggle {
   display: inline;
   padding: 0;
@@ -4268,77 +4056,91 @@ html.mcmodder-tab-compact .mcmodder-tab-gui-tip-toggle {
   text-underline-offset: 2px;
   cursor: pointer;
 }
+
 html.mcmodder-tab-compact .mcmodder-tab-gui-tip-toggle::before {
   content: "▸ ";
   color: var(--mcmodder-color-accent);
 }
+
 html.mcmodder-tab-compact .mcmodder-tab-gui-tip-open .mcmodder-tab-gui-tip-toggle::before {
   content: "▾ ";
 }
+
 html.mcmodder-tab-compact .mcmodder-tab-gui-tip-toggle:focus {
   outline: none !important;
 }
+
 html.mcmodder-tab-compact .mcmodder-tab-gui-tip-toggle:focus-visible {
   outline: 1px solid var(--mcmodder-color-accent) !important;
   outline-offset: 2px;
 }
+
 html.mcmodder-tab-compact .mcmodder-tab-gui-tip-body {
   display: block;
   padding-left: 12px;
   white-space: pre-line;
 }
+
 html.mcmodder-tab-compact .mcmodder-tab-gui-tip-body[hidden] {
   display: none;
 }
+
 html:not(.mcmodder-tab-compact) .mcmodder-tab-gui-tip {
   display: none;
 }
+
 html.mcmodder-tab-compact #item-table-gui-frame > hr {
   display: none !important;
 }
-/* 紧凑态藏站点页脚（同 /json 页先例）：1600×947 实测页高 1428→947，正好一屏
-   （2026-12-03 用户裁定；1366×768 表单自身超屏，页脚不是窄屏瓶颈） */
+
 html.mcmodder-tab-compact footer {
   display: none;
 }
+
 html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li {
   width: auto;
 }
+
 html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li:nth-of-type(1) {
   grid-area: 1 / 2;
 }
+
 html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li:nth-of-type(2) {
   grid-area: 1 / 3;
 }
+
 html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li:nth-of-type(3) {
   grid-area: 1 / 4;
 }
+
 html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li:nth-of-type(4) {
   grid-area: 2 / 2;
 }
+
 html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li:nth-of-type(5) {
   grid-area: 2 / 3;
 }
+
 html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li:nth-of-type(6) {
   grid-area: 2 / 4;
 }
+
 html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li:nth-of-type(7) {
   grid-area: 3 / 2;
 }
+
 html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li:nth-of-type(8) {
   grid-area: 3 / 3;
 }
+
 html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li:nth-of-type(9) {
   grid-area: 3 / 4;
 }
+
 html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li:nth-of-type(10) {
   grid-area: 4 / 2;
 }
 
-/* 产出/概率字段按数据类型标注（accent）：各模板字段数量与顺序互异（工作台 9+1 /
-   回收机 1+1+概率 / 自动合成产出在前 / 水晶装配 10+1 混排，2026-11-22 真机实测），
-   固定行号无法泛化「另起一行」，标注与布局解耦。只动标签文字与下划线色，
-   不碰输入框边——避免压过层 1 的配对高亮（.active accent 描边） */
 html.mcmodder-tab-compact
   #item-table-gui-frame
   > li.tab-li:has(input[data-multi-id="slot-out-number"])
@@ -4351,50 +4153,24 @@ html.mcmodder-tab-compact
   font-weight: 600;
 }
 
-/* ── 下载列表页（/download/）抗挤压修复 ───────────────────────────────────
-   站点原生（download.frame.css）：.download-table{table-layout:fixed} 按 th 百分比
-   定死列宽（运行环境列只分到残羹），叠加 td{word-break:break-all} 允许任意字符断行，
-   组合出两类撕裂——标签「测试/版」中间断开；td.version 8% 列宽容不下
-   「1.19.2/1.19.1」，宽窗下也稳定折行（fixed 布局列宽不随内容，拉伸无效，
-   2026-11-23 真机报告，UA 无关）。
-   修复 = 内容驱动列宽（auto）+ 数据列一律 nowrap + 关闭任意断行：标签/版本/大小/
-   操作恒单行，挤压全部由文件名列吸收（jar 名含连字符可断，nth-child(2) 是唯一
-   white-space:normal 的列）。th 百分比保留为 auto 布局的宽度提示，宽窗下比例与
-   原生几乎一致。
-   作用域枚举：.download-table 与 .download-tags 仅存在于 /download/ 页
-   （download.frame.css 仅该页加载），无跨页密度。故意不设开关——渲染缺陷修复
-   而非功能（AGENTS「deliberately unswitched」）。设置弹窗的 .download-setting-table
-   未报告问题，不在本修复范围。 */
 .download-table {
   table-layout: auto;
 }
+
 .download-table td {
   word-break: normal;
   white-space: nowrap;
 }
-/* 文件名列 = 唯一可折行列。overflow-wrap:anywhere 参与 min-content 计算
-   （break-word 不参与）：双引擎实测（2026-11-23 probe-download-engines.mjs，
-   同 800px）Chromium 会把该列压到 120px 全表塞下，Firefox 的 auto 布局
-   拒绝压缩、按 30% 提示给 258px → 表溢出容器 127px，上传时间/操作列被
-   上层裁剪吞掉（立即下载不可达，Zen 实证）。anywhere 把该列 min-content
-   塌缩到单字符，两引擎都能压扁全表；.download-list-frame 的 overflow-x:auto
-   是极端宽度的兜底逃生口（横向滚动而非吞列）。 */
+
 .download-table td:nth-child(2) {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
 .download-list-frame {
   overflow-x: auto;
 }
 
-/* ── 站点语义绿提交按钮 → 主题色模板（2026-11-23 留言板；2026-11-24 添加模组页）
-   #comment-submit / #edit-submit-button 都被站点挂 btn-success（语义绿），
-   皮肤 success 家族只给绿系渐变，上游两仓均无这两个 id 的主题色规则。
-   此处逐字复刻 mcmodderUI 的 .btn:not(.btn-link) 基础模板（primary-light →
-   accent-light 45° 渐变 + 正文色文字 + 背景色描边）与 hover 扁平化
-   （accent-background / accent-dark2）。变量驱动，昼夜自适应，无需 html.dark。
-   ID 特异性压过 success 类级规则；两处按钮都是站点既有 DOM，纯 CSS 生效，
-   无观察者。故意不设开关——小面积主题一致性修正。 */
 #comment-submit,
 #edit-submit-button {
   background: linear-gradient(
@@ -4405,12 +4181,14 @@ html.mcmodder-tab-compact
   color: var(--mcmodder-color-text);
   border: 1px solid var(--mcmodder-color-background);
 }
+
 #comment-submit:not(:disabled):not(.disabled):hover,
 #edit-submit-button:not(:disabled):not(.disabled):hover {
   background-color: var(--mcmodder-color-accent-background);
   background-image: none;
   color: var(--mcmodder-color-accent-dark2);
 }
+
 #comment-submit:not(:disabled):not(.disabled):active,
 #edit-submit-button:not(:disabled):not(.disabled):active,
 #comment-submit:not(:disabled):not(.disabled):focus,
@@ -4418,14 +4196,6 @@ html.mcmodder-tab-compact
   color: var(--mcmodder-color-accent-dark2);
 }
 
-/* ── 找服玩服务器页（play.mcmod.cn/sv*.html）夜间引用块：抬升面板 ──────
-   站点给 blockquote 浅底 #f4f8fb、无边框、4px 圆角；夜间只换 dark1 底色时
-   与页底仅差 13 级灰、又无块边界，读起来就是正文（2026-11-24 验收反馈）。
-   按裸 pre 的既有抬升配方补 1px #333 描边；底色在 dark1 上再叠 4% 白，
-   把面抬到「页底与弹层之间」的半档——暗色 UI 的层级靠亮度阶梯表达，但大块
-   内容面直接跳到弹层档（dark2 #414141）会喧宾夺主、挤压 tooltip 的层级，
-   所以用少量叠加而不是换档。圆角沿用站点 4px。
-   页面标记由 PlayServerPageInit 添加，规则不波及主站资料页的引用块。 */
 html.dark.mcmodder-play-page blockquote {
   background-color: var(--mcmodder-color-background-dark1);
   background-image: linear-gradient(rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.04));
@@ -4433,140 +4203,6 @@ html.dark.mcmodder-play-page blockquote {
   color: var(--mcmodder-color-text);
 }
 
-/* ── 通用数据表（.mcmodCommonTable，见于 /post/ 等页面）夜间适配 ──────────
-   站点 main.css（.mcmodCommonTable th/tr:hover #fbfbfb、tr/td 浅灰边框）与
-   /post/ 页内联样式（.mcmodCommonTable td #888、a #222）均为 (0,1,1)/(0,2,1)
-   特异性，压过 base.css 通用 (0,0,1) 规则，导致夜间表头白底浅字、正文链接黑底
-   黑字、行悬浮整行变回日间白底。用 html.dark 提升特异性反压，日间与其它表格
-   不受影响；故意不设开关（夜间适配修复）。 */
-html.dark .mcmodCommonTable th {
-  background-color: var(--mcmodder-color-background-dark1);
-}
-html.dark .mcmodCommonTable tr,
-html.dark .mcmodCommonTable td {
-  border-color: var(--mcmodder-color-background-dark3);
-}
-html.dark .mcmodCommonTable td {
-  color: var(--mcmodder-color-text-dark1);
-}
-html.dark .mcmodCommonTable a {
-  color: var(--mcmodder-color-link);
-}
-html.dark .mcmodCommonTable a:hover {
-  color: var(--mcmodder-color-accent-dark2);
-}
-html.dark .mcmodCommonTable tr:hover {
-  background-color: var(--mcmodder-color-background-dark2);
-}
-html.dark .mcmodCommonTable .tableBtn {
-  background-color: var(--mcmodder-color-background-dark1);
-  border-color: var(--mcmodder-color-background-dark3);
-  color: var(--mcmodder-color-text);
-}
-
-/* ── 教程列表页（/post/）等页头说明、筛选菜单与分页夜间适配 ────────────
-   /post/ 内联样式将 .menu .tit 写死 #888、.menu li a 写死 #222、.menu 上边框
-   写死 #EEE；站点 CSS 将 .class_block .title .text 写死 #888；base.css 通用
-   .pages_system .Pbtn 用 text-dark3 在深底上偏暗。夜间下统一提亮为 text-dark1，
-   未选中筛选链接补按钮胶囊样式与选中态 span 对齐。故意不设开关（夜间修复）。 */
-html.dark .class_block .left .title .text,
-html.dark .class_block .left .list .menu .tit,
-html.dark .pages_system .Pbtn {
-  color: var(--mcmodder-color-text-dark1);
-}
-html.dark .class_block .left .list .menu {
-  border-top-color: var(--mcmodder-color-background-dark3);
-}
-html.dark .class_block .left .list .menu span {
-  border-radius: 3px;
-}
-html.dark .class_block .left .list .menu li a {
-  padding: 4px 8px;
-  border-radius: 3px;
-  border: 1px solid var(--mcmodder-color-background-dark3);
-  background-color: var(--mcmodder-color-background-dark1);
-  color: var(--mcmodder-color-text);
-  text-decoration: none;
-}
-html.dark .class_block .left .list .menu li a:hover {
-  background-color: var(--mcmodder-color-background-dark2);
-  color: var(--mcmodder-color-accent-dark2);
-}
-
-/* ── 模组列表页（/modlist.html）筛选搜索按钮夜间图标色 ──────────────
-   搜索框内 <button> 未设 color，夜间沿用浏览器默认 buttontext（黑色），
-   在深色输入框底上几乎不可见。故意不设开关（夜间适配修复）。 */
-html.dark .modlist-filter-block button {
-  color: var(--mcmodder-color-text-dark1);
-}
-html.dark .modlist-filter-block button:hover {
-  color: var(--mcmodder-color-accent-dark2);
-}
-
-/* ── 列表卡片「简介」信息角标（/modlist.html、/modpack.html 共用组件）────
-   站点原生 = 纯白圆盘徽章 + 黑描边（modlist.frame.css：color:#FFF + text-shadow，
-   fa-info-circle 的 "i" 是镂空，露出底下的封面），日间亮度在暗页刺眼；夜间降为
-   半透明白，悬停回提。展开面板 .intro-content 站点自带黑底白字，无需处理。
-   故意不设开关（夜间适配修复）。 */
-html.dark .modlist-block .intro .intro-button {
-  color: rgba(255, 255, 255, 0.5);
-  text-shadow: 0px 0px 2px #000;
-}
-html.dark .modlist-block .intro .intro-button:hover {
-  color: rgba(255, 255, 255, 0.85);
-}
-
-/* ── center 收藏夹「批量排序」弹窗（#favorite-solt-sort-frame）──────────
-   站点规则 #favorite-solt-sort-frame .modal-body li a 以 (1,1,2) 特异性写死
-   链接色，弹窗本体已被夜间规则压暗后此项漏网 → 深底黑字不可读（登录态实测
-   computed rgb(0,0,0)）。提升特异性反制，颜色交还夜间链接色；选择器自带
-   组件隔离（#favorite-solt-sort-frame 仅此弹窗），无误伤面。 */
-html.dark #favorite-solt-sort-frame .modal-body li a {
-  color: var(--mcmodder-color-link);
-}
-
-/* ── center 成就页卡片（.center-task-block）───────────────────────────
-   夜间实测：抬升 rgba(33,33,33,.8) 存在但无边框、边界含糊；描述 .text p 为
-   dark3（夜间 #888，对 4.5:1 贴线）；已完成卡另有站点 .gray opacity .6 再乘
-   一层 → 描述实际对比 ~2:1 不可读。处理：补 1px dark3 描边定边界（抬升幅度
-   不动——注意力聚焦由描边承担）；描述外科升为 dark2（657 组串着页脚等全站
-   组件，不动组）；已完成卡 opacity 0.6→0.78，保留「已完成更柔」语义但恢复
-   可读。 */
-html.dark .center-task-block {
-  border: 1px solid var(--mcmodder-color-background-dark3);
-}
-
-html.dark .center-task-block .task-item .text p {
-  color: var(--mcmodder-color-text-dark2);
-}
-
-html.dark .center-task-block.gray {
-  opacity: 0.78;
-}
-
-/* ── center 名片页（#/card/）─────────────────────────────────────────
-   夜间实测：分区说明 .center-block-subhead 与空态 .empty 站点写死 #888
-   （对页底 5.3:1 贴线过 AA）；tracker 数据值 .card-item .text p 落在 657 组的
-   dark3（夜 #7a7a7a，4.0:1 不达 AA，且语义错位——数据值不是次要文字）。
-   处理：说明文字升 dark2（说明含操作指引，仍居次级）；数据值升 dark1（与
-   标题 #ddd 拉开层级）；空态 #888 是「此处为空」的语义灰，过线即不动。 */
-html.dark .center-block-subhead {
-  color: var(--mcmodder-color-text-dark2);
-}
-
-html.dark .center-card-block.tracker .card-item .text p {
-  color: var(--mcmodder-color-text-dark1);
-}
-
-/* ── 本地背景消费端（白天/夜间共用，变量随 :root/:root.dark 分流）────────
-   旧实现 = 启动期 jQuery 给 body 写一次性内联 background，会被站点壁纸 JS 与
-   其他脚本管理器（如同时启用的上游 Mcmodder）后写的 body 内联碾掉——「覆盖页面
-   自带背景」形同虚设；且 jQuery 展开 var() shorthand 产出空长手，纯靠浏览器
-   序列化怪癖撑住。改为标记类 + 样式表规则（标记由 Mcmodder.main() 挂 <html>）：
-   - 覆盖开（html.mcmodder-bg-override）：!important 规则，站点/其他脚本的后写
-     内联再也碾不掉——!important 是反制内联的唯一合法通道。
-   - 覆盖关（html.mcmodder-bg-plain，启动时 body 无背景图的页面才挂）：非
-     important，壁纸页（body.bgon 带站点内联）依旧让位，保守语义不变。 */
 html.mcmodder-bg-plain body:not(.bgon) {
   background: var(--mcmodder-image-background);
   background-size: cover;
@@ -4575,94 +4211,4 @@ html.mcmodder-bg-plain body:not(.bgon) {
 html.mcmodder-bg-override body {
   background: var(--mcmodder-image-background) !important;
   background-size: cover !important;
-}
-
-/* 模组页作者/成员卡：站点原生 .member 是浅底浅框（#fafafa / #e9e9e9）。恢复原生
-   布局后夜间必须压暗，否则浅底浅字（2026-12-03 恢复原生时实测）。日间保持站点原样。 */
-html.dark .common-center .right .class-info .class-info-left .author li .member {
-  background-color: var(--mcmodder-color-background-dark1);
-  border-color: var(--mcmodder-color-background-dark2);
-}
-
-/* ── 寿星日历（/tools/birthday/）夜间适配 ─────────────────────────────
-   2026-12-06。v2.4.4 上游 c0df8d2 的作用域化 Lite 版（Lite 未移植该提交；
-   本节按 PR #145 的容器作用域结构重写，并加 html.dark 门控——白天保持站点
-   原生。上游原版为裸选择器靠变量翻转，正是其 issue #144 全站白框的根因）。
-   作用域：tools-birthday-top / -layout / -upcoming / calendar-modal 为本页
-   专属容器，birthday.js 渲染的动态 DOM（#cal-grid 日格、#people-list 人物、
-   #birthday-upcoming-list、#calendar-month-grid）经 HTML 祖先链核实全部落在
-   其中，规则不外泄。颜色全部走调色板变量（与上游同名，已核对存在），
-   色阶与上游原版一致。 */
-
-html.dark
-  :is(.tools-birthday-top, .tools-birthday-layout, .tools-birthday-upcoming, .calendar-modal)
-  :is(.day, .person) {
-  background-color: var(--mcmodder-color-background-dark1);
-  border-color: var(--mcmodder-color-background-dark2);
-}
-html.dark .tools-birthday-layout .day.selected {
-  background-color: var(--mcmodder-color-primary-background);
-  border-color: var(--mcmodder-color-primary);
-}
-html.dark .tools-birthday-layout .day.today .date-num {
-  background-color: var(--mcmodder-color-primary-dark1);
-}
-html.dark .tools-birthday-layout .more {
-  background-color: var(--mcmodder-color-background);
-  color: var(--mcmodder-color-text-dark1);
-}
-html.dark .tools-birthday-layout .person-info a {
-  color: var(--mcmodder-color-text);
-}
-html.dark :is(.tools-birthday-layout .day, .tools-birthday-layout .person):hover {
-  background-color: var(--mcmodder-color-accent-background);
-  border-color: var(--mcmodder-color-accent);
-}
-html.dark .tools-birthday-top .stats {
-  border-color: transparent;
-}
-html.dark .tools-birthday-top .stat-card b {
-  color: var(--mcmodder-color-text-dark1);
-}
-html.dark
-  :is(
-    .tools-birthday-top .stat-card,
-    .tools-birthday-upcoming .up-card,
-    .tools-birthday-top .month-nav
-  ),
-html.dark .calendar-modal {
-  background-color: var(--mcmodder-color-background);
-}
-html.dark :is(.tools-birthday-layout, .tools-birthday-upcoming) .avatar {
-  border-color: var(--mcmodder-color-background);
-}
-html.dark .tools-birthday-upcoming .up-card .date {
-  color: var(--mcmodder-color-text-dark1);
-}
-html.dark .tools-birthday-upcoming .up-card .name a {
-  color: var(--mcmodder-color-text);
-}
-html.dark
-  :is(
-    .tools-birthday-upcoming .up-card .days,
-    .tools-birthday-layout .week-head div,
-    .tools-birthday-layout .day-count,
-    .tools-birthday-layout .side-sub,
-    .tools-birthday-layout .side-panel .meta
-  ) {
-  color: var(--mcmodder-color-text-dark1);
-}
-html.dark :is(#calendar-prev, #calendar-next, #calendar-picker-prev-y, #calendar-picker-next-y) {
-  border-color: var(--mcmodder-color-background);
-}
-html.dark .calendar-modal .month-grid button {
-  color: var(--mcmodder-color-text-dark1);
-  background-color: var(--mcmodder-color-background-dark1);
-  border-color: var(--mcmodder-color-background-dark2);
-}
-html.dark .calendar-modal .month-grid button.cur {
-  background-color: var(--mcmodder-color-primary-transparent1);
-}
-html.dark .calendar-modal .month-grid button:hover {
-  background-color: var(--mcmodder-color-accent-transparent1);
 }

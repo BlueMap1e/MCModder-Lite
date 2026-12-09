@@ -152,6 +152,7 @@ export class StyleLoader {
     const importCSS = (name: string) => mods[`../css/${name}.css`].default;
 
     const baseCss = importCSS("base");
+    const baseNightCss = importCSS("base-night");
     const mcmodderUICss = importCSS("mcmodderUI");
     const tableThemeColorCss = importCSS("tableThemeColor");
     const tableLeftAlignCss = importCSS("tableLeftAlign");
@@ -586,7 +587,11 @@ export class StyleLoader {
         ${otherPaletteNightCss.value}
         ${backgroundCss.value.night}
       }`,
-      base: baseCss,
+      // Phase 2 域拆分：base 桶文件按判决书拼接序组装（N-night 在后 =
+      // 夜间规则以 html.dark 特异性胜出为主，置后是保守方向；计算样式
+      // A/B 差分与 16 页像素对照双验）。规则逐字节迁移，multiset 记账
+      // PASS（e2e phase2/split-base.cjs）。
+      base: baseCss + baseNightCss,
       mcmodderUI: mcmodderUICss,
       tableThemeColor: tableThemeColorCss,
       tableLeftAlign: tableLeftAlignCss,
