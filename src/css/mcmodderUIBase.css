@@ -663,6 +663,10 @@ body .header-container {
   width: 100%;
   margin: 10px 0;
 }
+.class_block .right .list .no1 .rank i {
+  background: url(/images/index_icon.png) #fff0;
+  background-position: -17px -92px;
+}
 .class_block .left .list .name a {
   background-color: #fff0;
 }
