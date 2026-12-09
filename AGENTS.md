@@ -201,15 +201,18 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
 - `import type` for type-only imports (`verbatimModuleSyntax`); unused locals/parameters
   fail the build.
 - Default: no bulk CSS deletes — deviate with CSS-coverage evidence and before/after
-  screenshots of every affected page (`base.css` / `mcmodderUI.css` / `bbs.css` are the
-  three big legacy-override sheets; they have broken night mode before).
+  screenshots of every affected page (`base.css` family / `mcmodderUI.css` / `bbs.css` are the
+  big legacy-override sheets; they have broken night mode before. `base.css` was split into
+  six ownership files on 2026-12-09 — see the Global CSS bullet for the landing table).
 - **Global CSS rules are page-density multipliers** — a rule touching element classes
   (`.btn`, `.form-control`, `.col-lg-6`, bare `input`) fires on EVERY page. Enumerate the
   page types a rule touches; single-page exemptions use compound selectors with a comment
   naming the page. Layout flips go through the draft-screenshot loop, which surfaces
   night-mode fallout before release.
 - **CSS splits follow selector ownership, not file relocation** (2026-12-08 restart; read
-  `archive/MCModderUI-SPLIT-2026-12-04` + KB §四 first; plan = TODO §三). Preserve
+  `archive/MCModderUI-SPLIT-2026-12-04` + KB §四 first; plan = TODO §三). `base.css` family
+  done 2026-12-09 (six files, order fixed in `StyleLoader`); remaining = `mcmodderUI.css`
+  (Phase 3) + SPLIT 26 member splits + DEAD? 23 deletion (deferred Phase 1). Preserve
   `StyleLoader` injection order and cascade; no bulk deletes; verify day/night and
   `mcmodderUISkin` on/off for every affected page.
 - **Informational text walls on site pages (banners, notes, usage hints) are condensable
@@ -339,10 +342,17 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
 - **Global CSS** -> `src/css/*.css` collected by `StyleLoader` into the `--mcmodder-*` palette
   plus one `<style>`; component CSS auto-collected by `cssSideEffects` into
   `<style data-mcmodder-vue-css>`. UEditor dialog iframes get `parent.css` once their `<html>`
-  carries `mcmodder-ueditor-dialog`; dialog rules live in `base.css` scoped by it.
+  carries `mcmodder-ueditor-dialog`; dialog rules live in `base-features.css` scoped by it.
+  **`base.css` is a six-file family since 2026-12-09** (Phase 2), stitched in this fixed order:
+  `base.css` (SPLIT/DEAD 余量) → `base-night.css` (html.dark) → `base-lite.css` (.mcmodder-*)
+  → `base-features.css` (marker) → `base-shared.css` (palette colors) → `base-decor.css`
+  (site geometry candidates). **Landing rule for new style**: own DOM -> base-lite; night fix
+  -> base-night; marker -> base-features; palette -> base-shared; unsure -> base.css 余量 with a
+  "待归位" note. **Do not reorder without running the phase2 gates** (flipped-pairs →
+  swap-diff → pixel A/B; e2e `phase2/`, KB §二).
 - **`bbs.css` is not in `StyleLoader`** — imported raw by `src/main.ts` and injected only when
   `initBbsDarkMode()` runs (bbs domain + `bbsNightMode` on); its rules never apply on the main
-  site, so main-site night rules belong in `base.css`.
+  site, so main-site night rules belong in `base-night.css` (main-site night layer; `bbs.css` stays bbs-only).
 
 ## Commit messages
 
