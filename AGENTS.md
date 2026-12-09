@@ -185,8 +185,9 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
 - **A setting gates its entire behavior surface — CSS included.** Rules that restyle
   site-native DOM for a gated feature are scoped under a marker class that the feature's
   `run()` adds to `<html>`; prefer styling the feature's own namespaced DOM (`.mcmodder-*`).
-  `mcmodderUI.css` is the legacy skin layer (gated by `mcmodderUISkin`, default on; contains
-  no night rules).
+  **`mcmodderUIBase.css` (always on: functional UI / night-theme / bearing geometry / A-fix) +
+  `mcmodderUIDecor.css` (day decoration, gated by `mcmodderUISkin`, default on; no night rules —
+  night comes from the A-var palette) since 2026-12-10**; skin off = A-only, not "site native".
 - `eslint.config.ts` exemptions are closed lists — new files don't get added to silence
   code.
 - Refactoring is allowed when the task calls for it; keep the diff explainable by the task.
@@ -201,9 +202,9 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
 - `import type` for type-only imports (`verbatimModuleSyntax`); unused locals/parameters
   fail the build.
 - Default: no bulk CSS deletes — deviate with CSS-coverage evidence and before/after
-  screenshots of every affected page (`base.css` family / `mcmodderUI.css` / `bbs.css` are the
-  big legacy-override sheets; they have broken night mode before. `base.css` was split into
-  six ownership files on 2026-12-09 — see the Global CSS bullet for the landing table).
+  screenshots of every affected page (`base.css` family / `mcmodderUIBase` + `mcmodderUIDecor` /
+  `bbs.css` are the big legacy-override sheets; they have broken night mode before. `base.css` was split into
+  six ownership files on 2026-12-09; `mcmodderUI` into Base/Decor on 2026-12-10 — see the Global CSS bullet).
 - **Global CSS rules are page-density multipliers** — a rule touching element classes
   (`.btn`, `.form-control`, `.col-lg-6`, bare `input`) fires on EVERY page. Enumerate the
   page types a rule touches; single-page exemptions use compound selectors with a comment
@@ -211,8 +212,9 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   night-mode fallout before release.
 - **CSS splits follow selector ownership, not file relocation** (2026-12-08 restart; read
   `archive/MCModderUI-SPLIT-2026-12-04` + KB §四 first; plan = TODO §三). `base.css` family
-  done 2026-12-09 (six files, order fixed in `StyleLoader`); remaining = `mcmodderUI.css`
-  (Phase 3) + SPLIT 26 member splits + DEAD? 23 deletion (deferred Phase 1). Preserve
+  done 2026-12-09 (six files, order fixed in `StyleLoader`); `mcmodderUI` split done 2026-12-10
+  (`mcmodderUIBase` always on / `mcmodderUIDecor` gated; skin off = A-only); remaining = SPLIT 26
+  member splits + B-layer decision + DEAD? 23 deletion (deferred Phase 1). Preserve
   `StyleLoader` injection order and cascade; no bulk deletes; verify day/night and
   `mcmodderUISkin` on/off for every affected page.
 - **Informational text walls on site pages (banners, notes, usage hints) are condensable
@@ -350,6 +352,11 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   -> base-night; marker -> base-features; palette -> base-shared; unsure -> base.css 余量 with a
   "待归位" note. **Do not reorder without running the phase2 gates** (flipped-pairs →
   swap-diff → pixel A/B; e2e `phase2/`, KB §二).
+  **`mcmodderUIBase.css` + `mcmodderUIDecor.css` since 2026-12-10** (Phase 3): Base is always
+  injected after `base`; Decor only when `mcmodderUISkin` is on. Landing: Lite UI / night-theme /
+  bearing geometry / A-fix -> UIBase; site day decoration -> UIDecor (skin-gated). **Skin off =
+  A-only** (not "site native"). Do not reorder the UI pair without the phase3 gates
+  (flipped-pairs → swap-diff → pixel A/B; e2e `phase3/`, KB §二).
 - **`bbs.css` is not in `StyleLoader`** — imported raw by `src/main.ts` and injected only when
   `initBbsDarkMode()` runs (bbs domain + `bbsNightMode` on); its rules never apply on the main
   site, so main-site night rules belong in `base-night.css` (main-site night layer; `bbs.css` stays bbs-only).
