@@ -771,3 +771,37 @@ body .top-main .info .more-info .separate-li {
 #edit-submit-button:not(:disabled):not(.disabled):focus {
   color: var(--mcmodder-color-accent-dark2);
 }
+/* 批⑤保序随迁：原 base.css 中本规则位于 .item-category li…（base-shared 内）之后并压制其 border-color（同款成员 .modlist-filter-block ul:not(.common-class-category) li.main a，同特异性靠原序决胜）。随 base-shared 拼接位保持在 A 规则之后以维持原渲染。Phase 6 SPLIT 拆分时本规则按成员归位。 */
+.verify-list-list-head fieldset,
+.history-list-frame li,
+.history-list-head fieldset,
+.modlist-block,
+.modlist-block .items,
+.modlist-block .cover img,
+.common-nav,
+.common-text .common-text-menu,
+.common-comment-block textarea,
+.common-center .author-row .author-content,
+.common-center .left .class-cover-image img,
+.center-main.favorite .favorite-slot-ul.rectangle li .cover img,
+.common-center .right .class-post-frame .post-block .cover img,
+.modlist-filter-block ul:not(.common-class-category) li.main a,
+.download-verison-area,
+body .top-main .pulldown .top_content,
+.post_block .list li .postText li.mainMod,
+.list-mod-category li img,
+#server-tool li,
+.message-menu ul,
+.edit-dataverify-frame,
+.common-center .item-skip-list fieldset,
+.comment-row .comment-delimiter,
+.version-content-right .content {
+  border-color: var(--mcmodder-color-background-dark2);
+}
+
+/* 批⑤成员级拆分（原 base.css SPLIT 规则成员）：本成员与上方 dark1 规则共享同款选择器、
+   同特异性靠序决胜（原文件本规则在后获胜 dark2）。随 base-shared 拼接位恢复原渲染。
+   Phase 6 SPLIT 拆分时按成员归位。 */
+.modlist-filter-block ul:not(.common-class-category) li.main a {
+  border-color: var(--mcmodder-color-background-dark2);
+}

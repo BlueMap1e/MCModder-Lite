@@ -1,0 +1,259 @@
+/* base-decor：B-decor。
+ * Phase 2 域拆分（2026-12-09）自 base.css 逐字节迁出，规则内容零改动；
+ * 注入顺序 = StyleLoader styles.base 拼接序（base 主文件之后）。
+ * ownership 判定 = e2e phase0/base-ownership.tsv（判决书 archive/AUDIT-2026-12-09-SPLIT-PHASE0.md）。 */
+#relation-frame .relation-list .relation-group li.ui-sortable-helper,
+#modlist-frame .modlist-list .modlist-group li.ui-sortable-helper,
+#license-frame .license-list .license-group li.ui-sortable-helper {
+  border-color: transparent;
+}
+
+body .top-main .info .user-info .top_content a,
+body .top-main .info .more-info .top_content a,
+.top-main .navs .app-url .top_content a,
+.top-main .navs .app-url .top_content a:hover {
+  color: #555;
+}
+
+body .top-main .pulldown .separate-li {
+  border-top: 0;
+  height: 1px;
+  margin: 5px 14px;
+  background-color: #e3e4e8;
+}
+
+.common-center .item-table i {
+  background-image: url(//i.mcmod.cn/editor/upload/20241019/1729313235_179043_fNWH.png);
+  background-position: -0px -0px;
+  width: 34px;
+  height: 34px;
+}
+
+#item-used-item,
+#item-search-item {
+  margin-top: 0.5em;
+}
+
+.tooltip .item-info-table {
+  display: inline-block;
+  width: unset;
+  vertical-align: top;
+  margin: 2em 1em 0 0;
+}
+
+#verify-window {
+  z-index: 998;
+}
+
+#icon-32x-editor,
+#icon-128x-editor {
+  width: 50%;
+  display: inline-block;
+  margin-right: 1em;
+}
+
+.under {
+  background: none;
+}
+
+.swal2-popup-wider {
+  width: 80em;
+}
+
+.swal2-popup .pagination {
+  justify-content: center;
+  margin-bottom: 0;
+}
+
+.pagination {
+  text-wrap: nowrap;
+  overflow: auto;
+}
+
+.center-total .changed {
+  font-size: 75%;
+  margin-left: 0.375em;
+}
+
+.common-icon-text.edit-history {
+  width: 100%;
+}
+
+#header-search-input,
+.common-fuc-group .action,
+.post_block .title .more a:hover,
+.news_block .left .text #random_refresh:hover,
+.news_block .left .text #new_more:hover,
+.news_block .left .text #edit_more:hover,
+.news_block .left .text #recent_more:hover,
+.member-list li.member-row,
+.common-center .post-row .postname .tool {
+  background-color: transparent;
+}
+
+.recent-buttons li a {
+  border-bottom-color: transparent;
+}
+
+.center-main.favorite .favorite-slot-ul li,
+.common-user-card .card-userinfo .exp-rate {
+  border-color: transparent;
+  background-color: transparent;
+}
+
+.common-center .left .class-rating-block #class-rating {
+  background: unset;
+}
+
+.pages_system .Pbtn,
+.pages_system .Pbtn_on,
+body .arrow {
+  background-color: transparent !important;
+}
+
+#connect-frame .table > thead > tr > th,
+#connect-frame .table > tbody > tr > th,
+#connect-frame .table > tfoot > tr > th,
+#connect-frame .table > thead > tr > td,
+#connect-frame .table > tbody > tr > td,
+#connect-frame .table > tfoot > tr > td {
+  padding: 0.2em var(--mcmodder-width-padding-3);
+}
+
+.common-center .center {
+  max-width: unset;
+}
+
+.item-table-hover,
+.item-table-block .TableBlock,
+#item-table-gui-frame .gui,
+.item-used-frame .item-table-hover img,
+.item-search-frame .item-table-hover img {
+  image-rendering: pixelated;
+}
+
+.edit-page-title {
+  margin-top: var(--mcmodder-width-padding-2);
+}
+
+.center-header {
+  background-size: cover;
+}
+
+body .center-header .user-icon .user-icon-img.tapped {
+  animation: mcmodder-tap 0.15s linear 5;
+  transform-origin: bottom;
+}
+
+.center-content.admin-list {
+  width: 100%;
+}
+
+div#editor-ueeditor {
+  margin: 0;
+}
+
+#editor-ueeditor:not(script) {
+  display: flex;
+  width: 100%;
+  gap: var(--mcmodder-width-padding-2);
+}
+
+#editor-ueeditor.vertical {
+  flex-direction: column;
+}
+
+#editor-ueeditor > * {
+  flex: 1;
+}
+
+.item-h5-ename::before {
+  content: " ";
+}
+
+#block-selector label {
+  margin-bottom: 0;
+}
+
+.common-item-mold-list .mold {
+  margin: 5px 10px;
+}
+
+html .common-item-mold-list,
+html .item-list-filter {
+  border-radius: var(--mcmodder-width-radius);
+  padding: 4px 8px;
+}
+
+.center-block-head {
+  margin-top: 10px;
+}
+
+.item-used-frame,
+.item-search-frame {
+  /* 原生桌面布局 = 两者各 50% 并排（edit.frame.css），本仓历史上的 width:100%
+     把并排压成上下堆叠（2026-11-21 真机报告「单屏工作流报废」），删除恢复并排；
+     max-height 放宽到 500px 保留 */
+  max-height: 500px;
+  margin-bottom: 0.5em;
+}
+
+.class-menu-page,
+.link-list li.link-row,
+.modlist-block .title p,
+.others-list li,
+#relation-frame .relation-list,
+#modlist-frame .modlist-list,
+#license-frame .license-list,
+#relation-frame .relation-list .relation-group li,
+#modlist-frame .modlist-list .modlist-group li,
+#license-frame .license-list .license-group li,
+.class-excount .infos,
+.common-index-block ul.list-block .info,
+.page-app::before,
+.server-list-index .page-app,
+#server-tool .action {
+  background: transparent;
+  border: unset;
+}
+
+.modlist-block {
+  padding: 0;
+}
+
+.modlist-block .cover img {
+  border-top-left-radius: var(--mcmodder-width-radius);
+  border-top-right-radius: var(--mcmodder-width-radius);
+}
+
+.modlist-block .title {
+  padding: 0 0.5em;
+}
+
+.center-main.attitude li {
+  width: 100%;
+  overflow: clip;
+  text-overflow: ellipsis;
+  display: inline-flex;
+  align-items: center;
+}
+
+.top-main .info .login a.qq {
+  margin-left: 1em;
+  display: inline-block;
+  width: 63px;
+}
+
+.top-main .info .login a.qq img {
+  position: absolute;
+  right: 0;
+  top: calc(50% - 13px);
+}
+/* 批⑤保序随迁：本规则（top_content 容器 color #333 继承源）原位于 top_content a 的 #555 规则之后并压制其颜色（a 继承容器色）。随 base-decor 拼接位保持在 #555 规则之后维持原渲染。Phase 6 SPLIT 拆分时按成员归位。 */
+body .top-main .pulldown .top_content {
+  background-color: var(--mcmodder-color-background-transparent);
+  backdrop-filter: blur(12px);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  color: #333;
+}

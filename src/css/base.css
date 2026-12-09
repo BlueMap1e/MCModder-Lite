@@ -290,33 +290,6 @@ body .copyleft a:hover,
   margin-right: 5px;
 }
 
-.verify-list-list-head fieldset,
-.history-list-frame li,
-.history-list-head fieldset,
-.modlist-block,
-.modlist-block .items,
-.modlist-block .cover img,
-.common-nav,
-.common-text .common-text-menu,
-.common-comment-block textarea,
-.common-center .author-row .author-content,
-.common-center .left .class-cover-image img,
-.center-main.favorite .favorite-slot-ul.rectangle li .cover img,
-.common-center .right .class-post-frame .post-block .cover img,
-.modlist-filter-block ul:not(.common-class-category) li.main a,
-.download-verison-area,
-body .top-main .pulldown .top_content,
-.post_block .list li .postText li.mainMod,
-.list-mod-category li img,
-#server-tool li,
-.message-menu ul,
-.edit-dataverify-frame,
-.common-center .item-skip-list fieldset,
-.comment-row .comment-delimiter,
-.version-content-right .content {
-  border-color: var(--mcmodder-color-background-dark2);
-}
-
 .news_block .left .text #random_refresh,
 .news_block .left .text #new_more,
 .news_block .left .text #edit_more,
@@ -341,12 +314,6 @@ body .top-main .pulldown .top_content,
   color: var(--mcmodder-color-text);
 }
 
-#relation-frame .relation-list .relation-group li.ui-sortable-helper,
-#modlist-frame .modlist-list .modlist-group li.ui-sortable-helper,
-#license-frame .license-list .license-group li.ui-sortable-helper {
-  border-color: transparent;
-}
-
 .item-table-gui-slot .view,
 .item-table-gui-slot .value {
   box-shadow: none;
@@ -365,28 +332,6 @@ body .top-main .pulldown .top_content,
   height: 2px;
   border-radius: 2px;
   background-color: var(--mcmodder-color-accent-dark2);
-}
-
-body .top-main .pulldown .top_content {
-  background-color: var(--mcmodder-color-background-transparent);
-  backdrop-filter: blur(12px);
-  border-radius: 6px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-  color: #333;
-}
-
-body .top-main .info .user-info .top_content a,
-body .top-main .info .more-info .top_content a,
-.top-main .navs .app-url .top_content a,
-.top-main .navs .app-url .top_content a:hover {
-  color: #555;
-}
-
-body .top-main .pulldown .separate-li {
-  border-top: 0;
-  height: 1px;
-  margin: 5px 14px;
-  background-color: #e3e4e8;
 }
 
 @keyframes mcmodder-shinytext {
@@ -411,23 +356,11 @@ html.mcmodder-config-disable-gradient .mcmodder-slim-light {
   color: var(--mcmodder-color-primary);
 }
 
-.common-center .item-table i {
-  background-image: url(//i.mcmod.cn/editor/upload/20241019/1729313235_179043_fNWH.png);
-  background-position: -0px -0px;
-  width: 34px;
-  height: 34px;
-}
-
 .col-lg-12.mcmodder-class-page,
 .col-lg-12.common-center {
   transition:
     width 0.6s ease,
     margin 0.6s ease;
-}
-
-#item-used-item,
-#item-search-item {
-  margin-top: 0.5em;
 }
 
 @keyframes mcmodder-loading-first {
@@ -454,17 +387,6 @@ html.mcmodder-config-disable-gradient .mcmodder-slim-light {
   top: 0.5em;
 }
 
-.tooltip .item-info-table {
-  display: inline-block;
-  width: unset;
-  vertical-align: top;
-  margin: 2em 1em 0 0;
-}
-
-#verify-window {
-  z-index: 998;
-}
-
 .waifu .waifu-tips {
   box-sizing: content-box;
 }
@@ -484,13 +406,6 @@ html.mcmodder-config-disable-gradient .mcmodder-slim-light {
   border: 1px solid var(--mcmodder-color-background-dark2);
   border-radius: 5px;
   padding: 2px;
-}
-
-#icon-32x-editor,
-#icon-128x-editor {
-  width: 50%;
-  display: inline-block;
-  margin-right: 1em;
 }
 
 #edui1,
@@ -610,24 +525,6 @@ body > .container > *,
   background-color: var(--mcmodder-color-background-transparent);
 }
 
-.under {
-  background: none;
-}
-
-.swal2-popup-wider {
-  width: 80em;
-}
-
-.swal2-popup .pagination {
-  justify-content: center;
-  margin-bottom: 0;
-}
-
-.pagination {
-  text-wrap: nowrap;
-  overflow: auto;
-}
-
 .pagination .page-custom .form-control {
   line-height: 0;
   background-color: var(--mcmodder-color-background);
@@ -635,47 +532,6 @@ body > .container > *,
   padding: 0 0.5em 0 0.5em;
   display: inline-block;
   width: 64px;
-}
-
-.center-total .changed {
-  font-size: 75%;
-  margin-left: 0.375em;
-}
-
-.common-icon-text.edit-history {
-  width: 100%;
-}
-
-#header-search-input,
-.common-fuc-group .action,
-.post_block .title .more a:hover,
-.news_block .left .text #random_refresh:hover,
-.news_block .left .text #new_more:hover,
-.news_block .left .text #edit_more:hover,
-.news_block .left .text #recent_more:hover,
-.member-list li.member-row,
-.common-center .post-row .postname .tool {
-  background-color: transparent;
-}
-
-.recent-buttons li a {
-  border-bottom-color: transparent;
-}
-
-.center-main.favorite .favorite-slot-ul li,
-.common-user-card .card-userinfo .exp-rate {
-  border-color: transparent;
-  background-color: transparent;
-}
-
-.common-center .left .class-rating-block #class-rating {
-  background: unset;
-}
-
-.pages_system .Pbtn,
-.pages_system .Pbtn_on,
-body .arrow {
-  background-color: transparent !important;
 }
 
 .edit-autolink-list li,
@@ -700,31 +556,6 @@ body .arrow {
   margin-bottom: 0;
 }
 
-#connect-frame .table > thead > tr > th,
-#connect-frame .table > tbody > tr > th,
-#connect-frame .table > tfoot > tr > th,
-#connect-frame .table > thead > tr > td,
-#connect-frame .table > tbody > tr > td,
-#connect-frame .table > tfoot > tr > td {
-  padding: 0.2em var(--mcmodder-width-padding-3);
-}
-
-.common-center .center {
-  max-width: unset;
-}
-
-.item-table-hover,
-.item-table-block .TableBlock,
-#item-table-gui-frame .gui,
-.item-used-frame .item-table-hover img,
-.item-search-frame .item-table-hover img {
-  image-rendering: pixelated;
-}
-
-.edit-page-title {
-  margin-top: var(--mcmodder-width-padding-2);
-}
-
 @keyframes mcmodder-tap {
   0% {
     transform: rotate(0deg);
@@ -741,19 +572,6 @@ body .arrow {
   100% {
     transform: rotate(0deg);
   }
-}
-
-.center-header {
-  background-size: cover;
-}
-
-body .center-header .user-icon .user-icon-img.tapped {
-  animation: mcmodder-tap 0.15s linear 5;
-  transform-origin: bottom;
-}
-
-.center-content.admin-list {
-  width: 100%;
 }
 
 .mcmodder-admin-container {
@@ -781,24 +599,6 @@ body .center-header .user-icon .user-icon-img.tapped {
 
 .center-content.admin-list .title.mcmodder-admin-admin {
   color: var(--mcmodder-color-permission-admin);
-}
-
-div#editor-ueeditor {
-  margin: 0;
-}
-
-#editor-ueeditor:not(script) {
-  display: flex;
-  width: 100%;
-  gap: var(--mcmodder-width-padding-2);
-}
-
-#editor-ueeditor.vertical {
-  flex-direction: column;
-}
-
-#editor-ueeditor > * {
-  flex: 1;
 }
 
 .mcmodder-slider-tap:hover,
@@ -830,37 +630,6 @@ body .top-main .info .more-info .top_content a:hover,
 .syntaxhighlighter {
   overflow: auto;
   background-color: var(--mcmodder-color-background);
-}
-
-.item-h5-ename::before {
-  content: " ";
-}
-
-#block-selector label {
-  margin-bottom: 0;
-}
-
-.common-item-mold-list .mold {
-  margin: 5px 10px;
-}
-
-html .common-item-mold-list,
-html .item-list-filter {
-  border-radius: var(--mcmodder-width-radius);
-  padding: 4px 8px;
-}
-
-.center-block-head {
-  margin-top: 10px;
-}
-
-.item-used-frame,
-.item-search-frame {
-  /* 原生桌面布局 = 两者各 50% 并排（edit.frame.css），本仓历史上的 width:100%
-     把并排压成上下堆叠（2026-11-21 真机报告「单屏工作流报废」），删除恢复并排；
-     max-height 放宽到 500px 保留 */
-  max-height: 500px;
-  margin-bottom: 0.5em;
 }
 
 .mcmodder-horizontal-window {
@@ -981,58 +750,6 @@ kbd {
   background-color: var(--mcmodder-color-background-dark1);
   margin: 0 0.05em;
   padding: 0 0.2rem;
-}
-
-.class-menu-page,
-.link-list li.link-row,
-.modlist-block .title p,
-.others-list li,
-#relation-frame .relation-list,
-#modlist-frame .modlist-list,
-#license-frame .license-list,
-#relation-frame .relation-list .relation-group li,
-#modlist-frame .modlist-list .modlist-group li,
-#license-frame .license-list .license-group li,
-.class-excount .infos,
-.common-index-block ul.list-block .info,
-.page-app::before,
-.server-list-index .page-app,
-#server-tool .action {
-  background: transparent;
-  border: unset;
-}
-
-.modlist-block {
-  padding: 0;
-}
-
-.modlist-block .cover img {
-  border-top-left-radius: var(--mcmodder-width-radius);
-  border-top-right-radius: var(--mcmodder-width-radius);
-}
-
-.modlist-block .title {
-  padding: 0 0.5em;
-}
-
-.center-main.attitude li {
-  width: 100%;
-  overflow: clip;
-  text-overflow: ellipsis;
-  display: inline-flex;
-  align-items: center;
-}
-
-.top-main .info .login a.qq {
-  margin-left: 1em;
-  display: inline-block;
-  width: 63px;
-}
-
-.top-main .info .login a.qq img {
-  position: absolute;
-  right: 0;
-  top: calc(50% - 13px);
 }
 
 @font-face {

@@ -156,6 +156,7 @@ export class StyleLoader {
     const baseLiteCss = importCSS("base-lite");
     const baseFeaturesCss = importCSS("base-features");
     const baseSharedCss = importCSS("base-shared");
+    const baseDecorCss = importCSS("base-decor");
     const mcmodderUICss = importCSS("mcmodderUI");
     const tableThemeColorCss = importCSS("tableThemeColor");
     const tableLeftAlignCss = importCSS("tableLeftAlign");
@@ -594,7 +595,7 @@ export class StyleLoader {
       // 夜间规则以 html.dark 特异性胜出为主，置后是保守方向；计算样式
       // A/B 差分与 16 页像素对照双验）。规则逐字节迁移，multiset 记账
       // PASS（e2e phase2/split-base.cjs）。
-      base: baseCss + baseNightCss + baseLiteCss + baseFeaturesCss + baseSharedCss,
+      base: baseCss + baseNightCss + baseLiteCss + baseFeaturesCss + baseSharedCss + baseDecorCss,
       mcmodderUI: mcmodderUICss,
       tableThemeColor: tableThemeColorCss,
       tableLeftAlign: tableLeftAlignCss,
