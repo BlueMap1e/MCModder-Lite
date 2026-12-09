@@ -10,4 +10,31 @@ if [ -f "$1" ] && t04_scan_file "$1"; then
   echo "✖✖ T0-4 拦截：提交信息含 issue 引用（#数字）。上游 issue 写「上游 issue N」。" >&2
   exit 1
 fi
+# 主题宽度门（2026-12-09，规范 = AGENTS.md「Commit messages」）：主题行显示宽度 ≤50 列
+#（CJK 双列计，≈25 个汉字）——保 git log --oneline 可扫读；背景/机理/验证写正文。
+# Merge / fixup! / squash! / Revert 直通（git 自动生成的主题不归此门管）。
+# 刻意不查正文长度——此门只管第一行；刻意不查 #N——那是上面的 T0-4 闸，勿重复。
+if [ -f "$1" ]; then
+  node -e '
+    const fs = require("fs");
+    const line = fs.readFileSync(process.argv[1], "utf8").split(/\r?\n/)[0];
+    if (/^(Merge |fixup! |squash! |Revert)/.test(line)) process.exit(0);
+    let w = 0;
+    for (const ch of line) {
+      const c = ch.codePointAt(0);
+      w += (c >= 0x1100 && (
+        c <= 0x115f ||
+        (c >= 0x2e80 && c <= 0xa4cf) ||
+        (c >= 0xac00 && c <= 0xd7a3) ||
+        (c >= 0xf900 && c <= 0xfaff) ||
+        (c >= 0xfe30 && c <= 0xfe4f) ||
+        (c >= 0xff00 && c <= 0xff60) ||
+        (c >= 0xffe0 && c <= 0xffe6))) ? 2 : 1;
+    }
+    if (w > 50) {
+      console.error("✖✖ commit-msg 门：主题行 " + w + " 列 > 50（CJK 双列计）。一行可扫读，背景/验证挪正文（规范 = AGENTS.md「Commit messages」）。");
+      process.exit(1);
+    }
+  ' "$1" || exit 1
+fi
 exit 0

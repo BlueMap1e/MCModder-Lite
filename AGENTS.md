@@ -344,6 +344,24 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   `initBbsDarkMode()` runs (bbs domain + `bbsNightMode` on); its rules never apply on the main
   site, so main-site night rules belong in `base.css`.
 
+## Commit messages
+
+- `type(scope): subject` — one line, display width ≤ 50 cols (CJK counts 2, ≈25 汉字), no
+  trailing period; blank line, then a body only when there is why/evidence worth keeping
+  (short bullets, ≤72 cols each). `git log --oneline` must stay a scannable index.
+- Subject names the change; the body carries what the diff can't say: 背景 (user report /
+  trigger), rejected alternatives (one line each), mechanism, 验证 evidence. Long-form
+  narrative (mechanism essays, decision history) belongs in the Notes repo (HANDOFF /
+  PROJECT-HISTORY / KB) — a commit message must not duplicate it.
+- One topic per commit — do not bundle unrelated fixes into one commit.
+- Enforcement lives in `.husky/commit-msg`: subject-width gate (merge / fixup! / squash! /
+  Revert pass through) after the existing T0-4 scan; the no-`#N` rule is the T0-4 gate's
+  job — don't re-check it. `--no-verify` is the deliberate bypass (post-commit poison
+  tripwire still applies). Local hooks only — GitHub web merges bypass them, pre-push is
+  the last local gate.
+- Forward-only: existing essay-subject commits stay as they are; never rewrite pushed
+  history (T0-4 rationale applies to any amend/rebase of pushed commits).
+
 ## Versioning and release
 
 - Bump `version` in both `package.json` and `vite.config.ts` (userscript metadata) together.
