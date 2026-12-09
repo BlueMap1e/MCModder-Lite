@@ -1,0 +1,773 @@
+/* base-shared：A-var。
+ * Phase 2 域拆分（2026-12-09）自 base.css 逐字节迁出，规则内容零改动；
+ * 注入顺序 = StyleLoader styles.base 拼接序（base 主文件之后）。
+ * ownership 判定 = e2e phase0/base-ownership.tsv（判决书 archive/AUDIT-2026-12-09-SPLIT-PHASE0.md）。 */
+:root {
+  /* 中文显式回退到无衬线：Firefox/Zen 下 monospace 泛型的 CJK 回退是宋体系
+     （衬线、小字号发虚），Chromium 则回退雅黑——同一段代码两种观感。栈内先钉死
+     CJK 无衬线，两个引擎一致。等宽中文与宋体同为全角，代码块对齐不受影响。 */
+  --mcmodder-font-monospace:
+    SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", "Microsoft YaHei",
+    "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", monospace;
+  --mcmodder-cursor-hand: url(//www.mcmod.cn/images/cursor/hand.png), auto;
+  --mcmodder-animation-shinyborder: mcmodder-shinyborder 2s ease-in-out infinite alternate;
+  --mcmodder-width-radius: calc(1em * var(--mcmodder-ratio-radius));
+  --mcmodder-width-padding-1: 1em;
+  --mcmodder-width-padding-2: 0.8em;
+  --mcmodder-width-padding-3: 0.6em;
+}
+
+@media (max-width: 500px) {
+  :root {
+    --mcmodder-width-padding-1: 0.5em;
+    /* --mcmodder-width-padding-2: .4em; */
+    /* --mcmodder-width-padding-3: .3em; */
+  }
+}
+
+.svg-platform-forge {
+  stroke: var(--mcmodder-color-platform-forge);
+}
+
+.svg-platform-fabric {
+  stroke: var(--mcmodder-color-platform-fabric);
+}
+
+.svg-platform-neoforge {
+  stroke: var(--mcmodder-color-platform-neoforge);
+}
+
+.svg-platform-quilt {
+  stroke: var(--mcmodder-color-platform-quilt);
+}
+
+.svg-platform-liteloader {
+  stroke: var(--mcmodder-color-platform-liteloader);
+}
+
+.modlist-filter-block ul:not(.common-class-category) li.main a:hover,
+.common-center .right .class-info .mcver .platform-block .mcver-menu .dropdown-item:hover,
+.common-center .right .class-info .mcver .platform-block .mcver-menu .dropdown-item:focus {
+  color: var(--mcmodder-color-text);
+  background-color: var(--mcmodder-color-accent-transparent1);
+}
+
+body .uknowtoomuch {
+  text-shadow: none;
+  background-color: var(--mcmodder-color-uknowtoomuch) !important;
+  color: var(--mcmodder-color-uknowtoomuch) !important;
+}
+
+body .uknowtoomuch:hover {
+  color: var(--mcmodder-color-uknowtoomuch-hover) !important;
+}
+
+.class_block .left .list .frame,
+.common-text-title-1,
+hr,
+.common-text table td,
+.common-text table th,
+.table-bordered,
+.table-bordered:not(.item-list-table) td,
+.table-bordered:not(.item-list-table) th,
+.table:not(.item-list-table) thead th,
+.common-text table,
+td,
+th,
+.table-bordered > thead > tr > th,
+.table-bordered > tbody > tr > th,
+.table-bordered > tfoot > tr > th,
+.table-bordered > thead > tr > td,
+.table-bordered > tbody > tr > td,
+.table-bordered > tfoot > tr > td,
+.panel,
+.center-card-block.background .center-card-border,
+.center-card-block.badges .center-card-border,
+.center-card-block.tracker .center-card-border.rank-1 {
+  border-color: var(--mcmodder-color-background-dark3);
+}
+
+a,
+.news_block .right .editor ul a,
+.common-imglist p.text a {
+  color: var(--mcmodder-color-link);
+}
+
+.verify-list-list td a.text-muted:hover,
+.message-list li .content-tools li a:hover,
+.version-add-btn.text-muted:hover {
+  color: var(--mcmodder-color-accent-dark2) !important;
+}
+
+a.text-danger:focus,
+a.text-danger:hover {
+  color: var(--mcmodder-color-danger-dark2) !important;
+}
+
+.result-item .head em,
+.result-item .body em {
+  color: var(--mcmodder-color-danger-dark2);
+}
+
+.common-text-red,
+.item-list-table .item-list-type-right li .null {
+  color: var(--mcmodder-color-danger-dark2) !important;
+}
+
+.common-text-red:hover,
+.item-list-table .item-list-type-right li .null:hover {
+  color: var(--mcmodder-color-danger-dark1) !important;
+}
+
+.result-item .foot,
+.result-item .foot a {
+  color: var(--mcmodder-color-link-foot);
+}
+
+.common-center .right .tab-content li.tab-li .tips.red,
+.common-center .right .tab-content li.tab-li .tips.red a,
+.L1 {
+  color: var(--mcmodder-color-text-danger);
+}
+
+.result-item a:visited {
+  color: var(--mcmodder-color-link-visited);
+}
+
+.common-comment-block .comment-row-username a,
+.comment-reply-row-username a,
+.bd-callout p {
+  color: var(--mcmodder-color-button);
+}
+
+.text-muted,
+.text-muted p {
+  color: var(--mcmodder-color-button) !important;
+}
+
+.text-muted-muted {
+  color: var(--mcmodder-color-text-dark3) !important;
+}
+
+th,
+.common-text table th,
+.bootstrap-select .no-results,
+.progress,
+.item-table-block .text,
+.common-user-card .card-container .tracker-frame .block .item,
+.nav-frame .buttons a:hover,
+.center-main.favorite .common-pages .page-link,
+.center-main.favorite .favorite-fold-info .fold-cover,
+.center-main.favorite .favorite-slot-ul.rectangle li .cover,
+.class_block .left .list .items .item_hover,
+.class_block .right li i,
+.author-user-frame .author-user-avatar img,
+.score-frame .score-one {
+  background-color: var(--mcmodder-color-background-dark1);
+}
+
+.search-result-list {
+  border-color: var(--mcmodder-color-background-dark1);
+}
+
+.item-category li,
+.center-content.post-list .post-block .cover img,
+.center-card-view,
+.notice_center,
+.notice_center .content,
+.slider-block,
+.status-block,
+.history-list,
+.nav-frame .buttons a,
+.modlist-filter-block.mcver ul .group,
+.modlist-filter-block ul:not(.common-class-category) li.main a {
+  background-color: var(--mcmodder-color-background-transparent);
+  border-color: var(--mcmodder-color-background-dark1);
+}
+
+.common-text .common-text-menu:not(.style-vertical) ul {
+  column-rule-color: var(--mcmodder-color-background-dark2);
+}
+
+.form-control:disabled,
+.form-control[readonly] {
+  background-color: var(--mcmodder-color-background-dark1);
+}
+
+.form-control::placeholder,
+.center-content.lv-info .lv-title span,
+.common-comment-block .comment-row-userinfo,
+.center-task-block .task-item .text p,
+.history-list-frame li .time,
+.center-card-block.tracker .card-item .text p,
+.un_info p,
+.un_info span,
+.post_block .title .text,
+.card_block .title .text,
+.list_block .title .text,
+.tag_block .title .text,
+.chart_block .title .text,
+.pages_system .Pbtn {
+  color: var(--mcmodder-color-text-dark3);
+}
+
+.common-comment-block .comment-row-userinfo img {
+  border-color: var(--mcmodder-color-background);
+}
+
+.relation-list .relation-remove,
+.modlist-list .modlist-remove,
+.license-list .modlist-remove,
+.tools-list .tools-remove,
+.author-list .author-remove,
+.others-list .others-remove,
+.bind-list .relation-remove,
+.name-list .name-remove,
+.name-list li.main a,
+.name-list li.main input,
+.name-list li.main input::placeholder {
+  color: var(--mcmodder-color-danger-dark2);
+}
+
+.form-control,
+.bootstrap-tagsinput,
+input,
+body .header-layer {
+  border-color: var(--mcmodder-color-background-dark2);
+  box-shadow: inset 0px 1px 0px var(--mcmodder-color-box-shadow);
+}
+
+input.form-control.slot-text.active,
+div.checkbox.slot-text.active,
+html.dark input.form-control.slot-text.active,
+html.dark div.checkbox.slot-text.active {
+  border-color: var(--mcmodder-color-accent);
+  box-shadow: 0 0 0 0.15em var(--mcmodder-color-accent-transparent2);
+}
+
+#item-used-item-btn.active,
+#item-used-itemtags-btn.active {
+  position: relative;
+  background-color: transparent;
+  color: var(--mcmodder-color-accent-dark2) !important;
+}
+
+input,
+.form-control:focus,
+.waifu .waifu-tips,
+#edui_fixedlayer .edui-default .edui-dialog-foot,
+body .tabbody #upload.panel,
+body .tabbody .panel,
+body #remote input.text,
+.common-comment-block textarea,
+.close:not(.webui-popover-inner .close),
+.close:not(.webui-popover-inner .close):focus,
+.close:not(.webui-popover-inner .close):hover {
+  background-color: var(--mcmodder-color-background-transparent);
+  color: var(--mcmodder-color-text);
+}
+
+.input-group-text {
+  color: var(--mcmodder-color-text-dark2);
+  background-color: var(--mcmodder-color-background-dark1);
+  border-color: var(--mcmodder-color-background-dark2);
+}
+
+html:not(.view),
+body:not(.view),
+.search_box #key {
+  background-color: var(--mcmodder-color-background);
+}
+
+.checkbox label::before {
+  background-color: var(--mcmodder-color-background);
+  border-color: var(--mcmodder-color-background-dark3);
+}
+
+.item-list-table th,
+.btn-light,
+.btn-light.disabled,
+.btn-light:disabled,
+.btn-outline-dark {
+  background-color: var(--mcmodder-color-background-dark1);
+  color: var(--mcmodder-color-text);
+}
+
+.btn-light:not(:disabled):not(.disabled).active,
+.btn-light:not(:disabled):not(.disabled):active,
+.show > .btn-light.dropdown-toggle {
+  color: var(--mcmodder-color-text);
+  background-color: var(--mcmodder-color-accent-light-transparent1);
+  border-color: var(--mcmodder-color-text-dark3);
+}
+
+.btn-success.disabled,
+.btn-success:disabled,
+.btn-warning.disabled,
+.btn-warning:disabled,
+.btn-danger.disabled,
+.btn-danger:disabled {
+  color: var(--mcmodder-color-text-dark2);
+}
+
+.item-list-table th,
+.item-list-table td {
+  border-color: var(--mcmodder-color-background-dark3);
+}
+
+.comment-quote-block,
+.comment-skip-block,
+.comment-skip-block .common-text table th,
+th,
+.common-class-category li .normal.gray,
+.center-item-popover-amount,
+#edui_fixedlayer .edui-default .edui-dialog-titlebar {
+  background-color: var(--mcmodder-color-background-dark1);
+  border-color: var(--mcmodder-color-background-dark2);
+  background-image: unset;
+}
+
+.comment-skip-block {
+  border-left-color: var(--mcmodder-color-text-info);
+}
+
+pre {
+  background-color: var(--mcmodder-color-background-dark1);
+  font-family: var(--mcmodder-font-monospace);
+  line-height: 1.3em;
+}
+
+#edui1 {
+  border-color: var(--mcmodder-color-primary);
+}
+
+.bd-callout,
+.common-menu-page,
+.common-fuc-group li,
+.center-content.item-list li,
+.common-world-gen-itemlist ul li,
+.class_block .left .list .block img,
+.news_block .left .block img,
+.news_block .right .editor,
+.list_block .menu li a,
+.list_block .menu li a:hover,
+.list_block .menu li a.on,
+.az_block .switch li,
+.az_block .switch li:hover,
+.az_block .switch li.on,
+.chart_block .menu,
+.chart_block .list,
+.chart_block #chart_1 .menu,
+.class_block .left .more a,
+.un_links li img,
+.logreg-suggest .member li,
+#register-email-check-btn,
+.common-center .maintext .quote_text,
+.select-row fieldset,
+#mcversion-frame fieldset,
+.relation-list fieldset,
+.modlist-list fieldset,
+.license-list fieldset,
+.version-content-right {
+  border-color: var(--mcmodder-color-background-dark2);
+}
+
+.common-menu-page li {
+  border-right-color: var(--mcmodder-color-background-dark2);
+  border-top-color: var(--mcmodder-color-background);
+}
+
+.bs-popover-auto[x-placement^="top"] .arrow::after,
+.bs-popover-auto[x-placement^="right"] .arrow::after,
+.bs-popover-auto[x-placement^="bottom"] .arrow::after,
+.bs-popover-auto[x-placement^="left"] .arrow::after,
+.tooltip.top .tooltip-arrow,
+.bs-popover-right .arrow::after,
+body .top-main .pulldown .arrow {
+  border-color: var(--mcmodder-color-background-transparent);
+}
+
+.bs-tooltip-auto[x-placement^="top"] .arrow::before,
+.bs-tooltip-top .arrow::before {
+  border-top-color: var(--mcmodder-color-background);
+}
+
+.bs-tooltip-auto[x-placement^="right"] .arrow::before,
+.bs-tooltip-right .arrow::before {
+  border-right-color: var(--mcmodder-color-background);
+}
+
+.bs-tooltip-auto[x-placement^="bottom"] .arrow::before,
+.bs-tooltip-bottom .arrow::before {
+  border-bottom-color: var(--mcmodder-color-background);
+}
+
+.bs-tooltip-auto[x-placement^="left"] .arrow::before,
+.bs-tooltip-left .arrow::before {
+  border-left-color: var(--mcmodder-color-background);
+}
+
+.webui-popover {
+  background-color: var(--mcmodder-color-background-dark2);
+}
+
+.webui-popover.top > .arrow::after,
+.webui-popover.top-right > .arrow::after,
+.webui-popover.top-left > .arrow::after {
+  border-top-color: var(--mcmodder-color-background-dark2);
+}
+
+.webui-popover.bottom > .arrow::after,
+.webui-popover.bottom-right > .arrow::after,
+.webui-popover.bottom-left > .arrow::after {
+  border-bottom-color: var(--mcmodder-color-background-dark2);
+}
+
+.webui-popover-title {
+  border-bottom-color: var(--mcmodder-color-background-dark2);
+}
+
+.webui-popover-inner .close {
+  color: var(--mcmodder-color-text);
+}
+
+.swal2-popup .swal2-styled.swal2-confirm {
+  background-color: var(--mcmodder-color-primary-dark1);
+}
+
+.swal2-popup .swal2-styled.swal2-cancel {
+  background-color: var(--mcmodder-color-background-dark4);
+}
+
+.sweet-alert,
+.sweet-alert .sa-icon.sa-success::before,
+.sweet-alert .sa-icon.sa-success::after,
+.sweet-alert .sa-icon.sa-success .sa-fix {
+  background-color: var(--mcmodder-color-background);
+}
+
+.common-rowlist-block .title,
+.common-imglist-block .title,
+.common-nav {
+  background-color: var(--mcmodder-color-background-transparent);
+}
+
+.bootstrap-select > .dropdown-toggle::after {
+  color: var(--mcmodder-color-text);
+}
+
+.common-center,
+.edui-default .edui-bubble .edui-popup-content::after,
+.tooltip-inner::after {
+  border-color: var(--mcmodder-color-background-transparent);
+}
+
+.bs-tooltip-top .arrow::before {
+  border-top-color: var(--mcmodder-color-background-transparent);
+}
+
+.swal2-popup .swal2-footer,
+.class_block .left .list .items,
+.modal-footer,
+.dropdown-divider {
+  border-top-color: var(--mcmodder-color-background-dark2);
+}
+
+.dropdown-menu .divider {
+  background-color: var(--mcmodder-color-background-dark2);
+}
+
+.dropdown-header {
+  color: var(--mcmodder-color-button);
+}
+
+.recent-buttons li.active a {
+  border-bottom-color: var(--mcmodder-color-accent-dark1);
+}
+
+.alert-primary {
+  background-color: var(--mcmodder-color-alert-primary-2);
+  border-color: var(--mcmodder-color-alert-primary-3);
+}
+
+.alert-primary p {
+  color: var(--mcmodder-color-alert-primary-1);
+}
+
+.alert-warning {
+  background-color: var(--mcmodder-color-alert-warning-2);
+  border-color: var(--mcmodder-color-alert-warning-3);
+}
+
+.alert-warning p {
+  color: var(--mcmodder-color-alert-warning-1);
+}
+
+.alert-danger {
+  background-color: var(--mcmodder-color-alert-danger-2);
+  border-color: var(--mcmodder-color-alert-danger-3);
+}
+
+.alert-danger p {
+  color: var(--mcmodder-color-alert-danger-1);
+}
+
+.center-block-head .more {
+  color: var(--mcmodder-color-text-dark2);
+  border-color: var(--mcmodder-color-background-dark2);
+}
+
+.verify-list-search-area label span {
+  color: var(--mcmodder-color-text-dark2);
+  margin-left: 0px;
+}
+
+.text-dark,
+.item-table-block .NullItem,
+.item-table-block .NullItem a:hover {
+  color: var(--mcmodder-color-text) !important;
+}
+
+.rank-head-frame fieldset {
+  border-color: var(--mcmodder-color-background-dark2);
+}
+
+.rank-list-block:first-child {
+  border-right-color: var(--mcmodder-color-background-dark2);
+}
+
+.center-content.item-list li.rank_1 {
+  background-color: var(--mcmodder-color-background-dark1);
+  background-image: radial-gradient(
+    at 60px 50px,
+    var(--mcmodder-color-background) 20%,
+    var(--mcmodder-color-background-dark2)
+  );
+}
+
+.checkbox input[type="checkbox"]:disabled + label::before,
+.checkbox input[type="radio"]:disabled + label::before {
+  background-color: var(--mcmodder-color-background-dark2);
+}
+
+.text-success,
+.badge-success {
+  color: var(--mcmodder-color-text-success) !important;
+}
+
+.text-danger,
+.badge-danger {
+  color: var(--mcmodder-color-text-danger) !important;
+}
+
+.text-warning,
+.badge-warning {
+  color: var(--mcmodder-color-text-warning) !important;
+}
+
+.text-info,
+.badge-info {
+  color: var(--mcmodder-color-text-info) !important;
+}
+
+.text-primary,
+.badge-primary {
+  color: var(--mcmodder-color-text-primary) !important;
+}
+
+.table > tbody > tr > td,
+.table > tbody > tr > th,
+.table > tfoot > tr > td,
+.table > tfoot > tr > th,
+.table > thead > tr > td,
+.table > thead > tr > th {
+  border-top-color: var(--mcmodder-color-background-dark2);
+}
+
+.h1 .small,
+.h1 small,
+.h2 .small,
+.h2 small,
+.h3 .small,
+.h3 small,
+.h4 .small,
+.h4 small,
+.h5 .small,
+.h5 small,
+.h6 .small,
+.h6 small,
+h1 .small,
+h1 small,
+h2 .small,
+h2 small,
+h3 .small,
+h3 small,
+h4 .small,
+h4 small,
+h5 .small,
+h5 small,
+h6 .small,
+h6 small {
+  color: var(--mcmodder-color-text-dark3);
+}
+
+#result .table,
+.version-content-left .node {
+  background-color: var(--mcmodder-color-background-dark1);
+  border-color: var(--mcmodder-color-background-dark2);
+  box-shadow: 1px 1px 15px var(--mcmodder-color-box-shadow);
+}
+
+#result table td {
+  color: var(--mcmodder-color-text);
+}
+
+#result code {
+  color: var(--mcmodder-color-code-text);
+  background-color: var(--mcmodder-color-code-background);
+}
+
+.common-center .left .class-rating-content span.progress-text,
+.common-center .right .class-info .class-info-left .author li .member .position,
+.common-rowlist li span.time,
+.common-imglist p.null,
+.common-center .class-card .text-block span,
+.common-center .right .class-title h4,
+.common-center .right .class-info .mcver .platform-block .mcver-row i,
+.common-center .right .class-info .mcver .platform-block .mcver-menu .dropdown-item,
+.class-excount .infos .span .t,
+.common-center .maintext .item-aspect a,
+.common-center .maintext .item-aspect li span,
+.item-table-tips,
+.container-head .content,
+.common-center .post-row .postname .tool li a,
+.post-cc p,
+.post-cc a,
+.un_info li strong,
+.common-text figcaption,
+.common-text .figcaption,
+body .top-main .navs .app-url .li .text,
+.common-center .maintext .quote_text legend a,
+.server-list-filter .filter-checkbox-group .checkbox,
+.server-online-index .server-online-list li,
+.score-frame .score-block .text,
+.sweet-alert p {
+  color: var(--mcmodder-color-text-dark2);
+}
+
+.class-status.status-1 {
+  background-color: var(--mcmodder-color-classstatus-1);
+}
+
+.class-status.status-2 {
+  background-color: var(--mcmodder-color-classstatus-2);
+}
+
+.class-status.status-3 {
+  background-color: var(--mcmodder-color-classstatus-3);
+}
+
+.class-status.status-4 {
+  background-color: var(--mcmodder-color-classstatus-4);
+}
+
+.class-status.status-5 {
+  background-color: var(--mcmodder-color-classstatus-5);
+}
+
+.class-status.status-6 {
+  background-color: var(--mcmodder-color-classstatus-6);
+}
+
+.class-source.source-1 {
+  background-color: var(--mcmodder-color-classstatus-1);
+}
+
+.class-source.source-2 {
+  background-color: var(--mcmodder-color-classstatus-3);
+}
+
+.comment-channel-list li a.c1 {
+  color: var(--mcmodder-color-channel-1);
+}
+
+.comment-channel-list li a.c2 {
+  color: var(--mcmodder-color-channel-2);
+}
+
+.common-comment-block .comment-row,
+.common-comment-block .comment-editor,
+.common-comment-block .comment-title,
+.modal-header,
+.page-header,
+.score-frame .score-one {
+  border-bottom-color: var(--mcmodder-color-background-dark2);
+}
+
+.class-official-group .class-status {
+  border-right-color: var(--mcmodder-color-background-dark1);
+}
+
+.m_center li a,
+.common-class-category li.main {
+  border-right-color: var(--mcmodder-color-background-dark3);
+}
+
+.common-user-card .card-userinfo .exp-bar .progress-bar {
+  background-color: var(--mcmodder-color-text-dark2);
+}
+
+html .edui-default .edui-editor-toolbarboxouter,
+.banner .m_menu .m_center,
+.banner .m_menu .banner .m_menu {
+  background-image: linear-gradient(
+    to bottom,
+    var(--mcmodder-color-background),
+    var(--mcmodder-color-primary-background)
+  );
+  border-bottom-color: var(--mcmodder-color-primary-light);
+}
+
+footer h5 {
+  color: var(--mcmodder-color-copyright-title);
+}
+
+footer .copyright {
+  border-top-color: var(--mcmodder-color-copyright-text);
+}
+
+footer .copyright a,
+footer .copyleft a {
+  color: var(--mcmodder-color-copyright-text);
+}
+
+body .top-main .info .user-info .separate-li,
+body .top-main .info .more-info .separate-li {
+  border-top-color: var(--mcmodder-color-background-dark2);
+  border-bottom-color: var(--mcmodder-color-background);
+}
+
+#comment-submit,
+#edit-submit-button {
+  background: linear-gradient(
+    45deg,
+    var(--mcmodder-color-primary-light),
+    var(--mcmodder-color-accent-light)
+  );
+  color: var(--mcmodder-color-text);
+  border: 1px solid var(--mcmodder-color-background);
+}
+
+#comment-submit:not(:disabled):not(.disabled):hover,
+#edit-submit-button:not(:disabled):not(.disabled):hover {
+  background-color: var(--mcmodder-color-accent-background);
+  background-image: none;
+  color: var(--mcmodder-color-accent-dark2);
+}
+
+#comment-submit:not(:disabled):not(.disabled):active,
+#edit-submit-button:not(:disabled):not(.disabled):active,
+#comment-submit:not(:disabled):not(.disabled):focus,
+#edit-submit-button:not(:disabled):not(.disabled):focus {
+  color: var(--mcmodder-color-accent-dark2);
+}
