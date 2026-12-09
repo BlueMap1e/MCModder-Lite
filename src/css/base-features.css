@@ -1,0 +1,595 @@
+/* base-feat：marker 自门控特性样式层（html.mcmodder-* 标记类作用域）。
+ * Phase 2 域拆分（2026-12-09）自 base.css 逐字节迁出，规则内容零改动；
+ * 注入顺序 = StyleLoader styles.base 拼接序（base 主文件之后）。
+ * ownership 判定 = e2e phase0/base-ownership.tsv（判决书 archive/AUDIT-2026-12-09-SPLIT-PHASE0.md）。 */
+html.mcmodder-config-disable-gradient .common-select,
+html.mcmodder-config-disable-gradient .header-search form {
+  animation: none !important;
+  border-color: var(--mcmodder-color-primary) !important;
+}
+
+html.mcmodder-ranklist-advanced .rank-list-block li {
+  width: auto;
+  display: block;
+  margin: 0;
+  padding: 6px;
+}
+
+html.mcmodder-ranklist-advanced .rank-list-block li.hover {
+  background-color: var(--mcmodder-color-danger-transparent1);
+}
+
+html.mcmodder-ranklist-advanced .rank-list-block .progress {
+  border-radius: 0rem;
+}
+
+html.mcmodder-oredict-advanced .oredict-item-list ul {
+  display: grid;
+  grid-column-gap: 0.375em;
+}
+
+html.mcmodder-oredict-advanced .oredict-item-list li {
+  margin: 0.2em var(--mcmodder-width-padding-2);
+  padding: 0;
+}
+
+html.mcmodder-oredict-advanced .oredict-item-list {
+  margin: 0;
+}
+
+html.mcmodder-ueditor-dialog.dark body {
+  background-color: var(--mcmodder-color-background);
+  color: var(--mcmodder-color-text);
+}
+
+html.mcmodder-ueditor-dialog.dark body label,
+html.mcmodder-ueditor-dialog.dark body td,
+html.mcmodder-ueditor-dialog.dark body var {
+  color: var(--mcmodder-color-text);
+}
+
+html.mcmodder-ueditor-dialog.dark body .tabhead span {
+  border-color: var(--mcmodder-color-background-dark2);
+  background-image: none;
+  background-color: var(--mcmodder-color-background-dark1);
+  color: var(--mcmodder-color-text);
+}
+
+html.mcmodder-ueditor-dialog.dark body .tabhead span.focus {
+  border-bottom-color: var(--mcmodder-color-background);
+  background-color: var(--mcmodder-color-background);
+}
+
+html.mcmodder-ueditor-dialog.dark body .tabbody {
+  border-color: var(--mcmodder-color-background-dark2);
+}
+
+html.mcmodder-ueditor-dialog.dark body .tabbody .panel {
+  background-color: var(--mcmodder-color-background);
+}
+
+html.mcmodder-ueditor-dialog .panel {
+  padding: 0;
+  margin-bottom: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html.mcmodder-ueditor-dialog.dark body #remote #preview {
+  border-color: var(--mcmodder-color-background-dark2);
+  background-color: var(--mcmodder-color-background-dark1);
+}
+
+html.mcmodder-ueditor-dialog.dark body #upload .placeholder {
+  border-color: var(--mcmodder-color-background-dark2);
+}
+
+html.mcmodder-ueditor-dialog.dark body #upload .filelist li:not(.filePickerBlock) {
+  background-image: none;
+  background-color: var(--mcmodder-color-background-dark1);
+}
+
+html.mcmodder-ueditor-dialog.dark body #upload .filelist li.filePickerBlock {
+  filter: invert(0.9);
+}
+
+html.mcmodder-ueditor-dialog.dark body #upload .statusBar .info {
+  color: var(--mcmodder-color-text-dark2);
+}
+
+html.mcmodder-ueditor-dialog.dark body #upload .statusBar .btns .webuploader-pick,
+html.mcmodder-ueditor-dialog.dark body #upload .statusBar .btns .webuploader-pick-hover {
+  border-color: var(--mcmodder-color-background-dark3);
+  background-color: var(--mcmodder-color-background-dark1);
+  color: var(--mcmodder-color-text);
+}
+
+html.mcmodder-ueditor-dialog.dark body #upload .statusBar .btns .webuploader-pick:hover {
+  background-color: var(--mcmodder-color-background-dark2);
+}
+
+html.mcmodder-ueditor-dialog.dark body #upload .statusBar .btns .uploadBtn,
+html.mcmodder-ueditor-dialog.dark body #upload .statusBar .btns .uploadBtn.state-uploading,
+html.mcmodder-ueditor-dialog.dark body #upload .statusBar .btns .uploadBtn.state-paused {
+  border-color: transparent;
+  background-color: #0e6d96;
+  color: #fff;
+}
+
+html.mcmodder-ueditor-dialog.dark body #upload .statusBar .btns .uploadBtn:hover,
+html.mcmodder-ueditor-dialog.dark body #upload .statusBar .btns .uploadBtn.state-uploading:hover,
+html.mcmodder-ueditor-dialog.dark body #upload .statusBar .btns .uploadBtn.state-paused:hover {
+  background-color: #0b5d80;
+}
+
+html.mcmodder-ueditor-dialog.dark body #online li,
+html.mcmodder-ueditor-dialog.dark body #search .searchList li p {
+  background-color: var(--mcmodder-color-background-dark1);
+}
+
+html.mcmodder-ueditor-dialog.dark body #search .searchList li {
+  border-color: var(--mcmodder-color-background-dark2);
+}
+
+html.mcmodder-ueditor-dialog.dark body #search .searchList li a {
+  border-top-color: var(--mcmodder-color-background-dark2);
+  background-color: var(--mcmodder-color-background-dark1);
+  color: var(--mcmodder-color-text-dark2);
+}
+
+html.mcmodder-ueditor-dialog.dark body #search input.text,
+html.mcmodder-ueditor-dialog.dark body #search .searchType,
+html.mcmodder-ueditor-dialog.dark body #search #searchReset {
+  border-color: var(--mcmodder-color-background-dark2);
+  background-color: var(--mcmodder-color-background-dark1);
+  color: var(--mcmodder-color-text);
+}
+
+html.dark.mcmodder-config-dim-cover .cover img,
+html.dark.mcmodder-config-dim-cover .class-cover-image img {
+  filter: brightness(0.8);
+}
+
+html.dark.mcmodder-has-img-dim .almanacs_main .frame {
+  position: relative;
+  isolation: isolate;
+}
+
+html.dark.mcmodder-has-img-dim .almanacs_main .frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: rgba(0, 0, 0, calc(1 - var(--mcmodder-img-dim, 1)));
+  pointer-events: none;
+}
+
+html.dark.mcmodder-has-img-dim .almanacs_main .frame * {
+  color: var(--mcmodder-color-text) !important;
+}
+
+html.dark.mcmodder-bug-page .common-cover::before {
+  filter: brightness(var(--mcmodder-img-dim, 1));
+}
+
+html.dark.mcmodder-bug-page .icon img {
+  filter: brightness(var(--mcmodder-img-dim, 1));
+}
+
+html.dark.mcmodder-hide-site-bg body.bgon {
+  background-image: none;
+}
+
+html.dark.mcmodder-normalize-site-colors .common-item-mold-list .mold span:not(.iconfont) {
+  color: var(--mcmodder-color-text);
+}
+
+html.dark.mcmodder-tools-page body > #content {
+  background-color: var(--mcmodder-color-background);
+}
+
+html.dark.mcmodder-tools-page #breadcrumb {
+  background-color: var(--mcmodder-color-background-dark1);
+  border-bottom-color: var(--mcmodder-color-background-dark2);
+}
+
+html.dark.mcmodder-tools-page #breadcrumb a,
+html.dark.mcmodder-tools-page #breadcrumb a:hover {
+  color: var(--mcmodder-color-text-dark1);
+}
+
+html.dark.mcmodder-tools-page .widget-box {
+  background-color: var(--mcmodder-color-background-dark1);
+  border-color: var(--mcmodder-color-background-dark2);
+}
+
+html.dark.mcmodder-tools-page .widget-title {
+  background-color: var(--mcmodder-color-background-dark1);
+}
+
+html.dark.mcmodder-tools-page .widget-title .nav-tabs li a {
+  color: var(--mcmodder-color-text-dark2);
+  border-left-color: var(--mcmodder-color-background-dark2);
+  border-right-color: var(--mcmodder-color-background-dark2);
+  /* 模板写死 text-shadow: 0 1px 0 #fff（白色光晕），深底上即「字体模糊」 */
+  text-shadow: none;
+}
+
+html.dark.mcmodder-tools-page .widget-title .nav-tabs li a:hover {
+  color: var(--mcmodder-color-text);
+}
+
+html.dark.mcmodder-tools-page .widget-title .nav-tabs li.active a {
+  background-color: var(--mcmodder-color-background-dark1) !important;
+  color: var(--mcmodder-color-text) !important;
+}
+
+html.dark.mcmodder-tools-page .modal-header {
+  background-color: var(--mcmodder-color-background-dark1);
+}
+
+html.dark.mcmodder-tools-page .modal-header h3 {
+  color: var(--mcmodder-color-text);
+  text-shadow: none;
+}
+
+html.dark.mcmodder-tools-page .bx-wrapper {
+  background-color: var(--mcmodder-color-background-dark1);
+  /* bxslider 默认 border: 5px solid #fff + box-shadow #ccc，深底上一圈白框 */
+  border-color: var(--mcmodder-color-background-dark2);
+  box-shadow: none;
+}
+
+html.dark.mcmodder-tools-page input,
+html.dark.mcmodder-tools-page textarea,
+html.dark.mcmodder-tools-page select {
+  background-color: var(--mcmodder-color-background-transparent);
+  color: var(--mcmodder-color-text);
+  border-color: var(--mcmodder-color-background-dark3);
+}
+
+html.dark.mcmodder-tools-page tr:hover,
+html.dark.mcmodder-tools-page tr:hover > td,
+html.dark.mcmodder-tools-page tr:hover > th {
+  background-color: var(--mcmodder-color-background-dark2);
+}
+
+html.dark.mcmodder-tools-page h6 {
+  color: var(--mcmodder-color-text-dark1);
+}
+
+html.dark.mcmodder-tools-page .text-error {
+  color: var(--mcmodder-color-danger-dark2);
+}
+
+html.dark.mcmodder-tools-page #sidebar ul li.active,
+html.dark.mcmodder-tools-page #sidebarDIV ul li.active {
+  background-color: var(--mcmodder-color-background-dark2) !important;
+}
+
+html.dark.mcmodder-tools-page #sidebar ul li.active a,
+html.dark.mcmodder-tools-page #sidebarDIV ul li.active a {
+  color: var(--mcmodder-color-text);
+}
+
+html.dark.mcmodder-tools-page #sidebar > ul > li:hover,
+html.dark.mcmodder-tools-page #sidebarDIV > ul > li:hover {
+  background-color: var(--mcmodder-color-background-dark2);
+}
+
+html.dark.mcmodder-tools-page .bootstrap-switch {
+  border-color: var(--mcmodder-color-background-dark3);
+}
+
+html.dark.mcmodder-tools-page .bootstrap-switch .bootstrap-switch-label {
+  background-color: var(--mcmodder-color-background-dark2);
+  color: var(--mcmodder-color-text);
+}
+
+html.dark.mcmodder-tools-page
+  .bootstrap-switch
+  .bootstrap-switch-handle-off.bootstrap-switch-default,
+html.dark.mcmodder-tools-page
+  .bootstrap-switch
+  .bootstrap-switch-handle-on.bootstrap-switch-default {
+  background-color: var(--mcmodder-color-background-dark2);
+  color: var(--mcmodder-color-text);
+}
+
+html.dark.mcmodder-tools-page .select-list {
+  background-color: var(--mcmodder-color-background-dark1);
+  border-color: var(--mcmodder-color-background-dark3);
+}
+
+html.dark.mcmodder-tools-page .json-block {
+  background-color: #3f3f3f;
+  background-blend-mode: multiply;
+}
+
+html.dark.mcmodder-tools-page .json-page {
+  color: var(--mcmodder-color-text-dark2);
+}
+
+html.dark.mcmodder-tools-page .json-area {
+  color: #fff;
+}
+
+html.dark.mcmodder-tools-page .json-area .fontColor_font_1 {
+  color: #b3b3b3;
+}
+
+html.dark.mcmodder-tools-page legend {
+  color: var(--mcmodder-color-text-dark1);
+}
+
+html.dark.mcmodder-tools-page fieldset {
+  border-color: var(--mcmodder-color-background-dark3);
+}
+
+html.dark.mcmodder-tools-page .tctool-aspect-list > li {
+  border-color: var(--mcmodder-color-background-dark3);
+}
+
+html.dark.mcmodder-tools-page .tctool-aspect-list > li.unavail {
+  background-color: var(--mcmodder-color-background-dark1);
+  border-color: var(--mcmodder-color-background-dark3);
+  color: var(--mcmodder-color-text-dark2);
+}
+
+html.dark.mcmodder-tools-page .mbx,
+html.dark.mcmodder-tools-page .mbx .home,
+html.dark.mcmodder-tools-page .mbx .line,
+html.dark.mcmodder-tools-page .mbx .mbx_left,
+html.dark.mcmodder-tools-page .mbx .mbx_right {
+  background-image: none;
+  background-color: var(--mcmodder-color-background-dark1);
+}
+
+html.dark.mcmodder-tools-page .class_menu {
+  background-color: var(--mcmodder-color-background-dark1);
+  border-color: var(--mcmodder-color-background-dark3);
+}
+
+html.dark.mcmodder-tools-page .class_menu li {
+  border-color: var(--mcmodder-color-background-dark3);
+}
+
+html.dark.mcmodder-tools-page .class_menu li a {
+  color: var(--mcmodder-color-text-dark1);
+}
+
+html.dark.mcmodder-tools-page .ReplyBlock {
+  background-color: var(--mcmodder-color-background-dark1);
+  border-color: var(--mcmodder-color-background-dark3);
+}
+
+html.dark.mcmodder-tools-page #ReplyFloor {
+  background-color: var(--mcmodder-color-background-dark2);
+}
+
+html.dark.mcmodder-tools-page .topic .T_title {
+  color: var(--mcmodder-color-text);
+}
+
+html.dark.mcmodder-tools-page .ui-dialog {
+  background-color: var(--mcmodder-color-background-dark1);
+  color: var(--mcmodder-color-text);
+}
+
+html.dark.mcmodder-tools-page .ui-dialog .ui-dialog-titlebar {
+  background-color: var(--mcmodder-color-background-dark2);
+  color: var(--mcmodder-color-text);
+}
+
+html.dark.mcmodder-tools-page .ui-dialog .ui-dialog-content {
+  color: var(--mcmodder-color-text);
+}
+
+html.dark.mcmodder-tools-page .ui-dialog .ui-dialog-titlebar-close {
+  filter: invert(1);
+}
+
+html.dark.mcmodder-tools-page .sp-replacer {
+  background-color: var(--mcmodder-color-background-dark2);
+  border-color: var(--mcmodder-color-background-dark3);
+}
+
+html.dark.mcmodder-tools-page .sp-container {
+  background-color: var(--mcmodder-color-background-dark1);
+  border-color: var(--mcmodder-color-background-dark3);
+}
+
+html.dark.mcmodder-tools-page .sp-picker-container {
+  border-color: var(--mcmodder-color-background-dark3);
+}
+
+html.dark.mcmodder-tools-page .sp-ddim {
+  filter: invert(1);
+}
+
+html.dark.mcmodder-tools-page .tools_block .ItemMenu {
+  background-color: var(--mcmodder-color-background-dark1);
+  border-color: var(--mcmodder-color-background-dark3);
+}
+
+html.dark.mcmodder-tools-page .tools_block .ItemMenu li {
+  color: var(--mcmodder-color-text-dark2);
+}
+
+html.dark.mcmodder-tools-page .tools_block .ItemMenu li.on {
+  color: var(--mcmodder-color-text);
+}
+
+html.dark.mcmodder-tools-page .pages_system .Pbtn_on {
+  background-color: var(--mcmodder-color-background-dark2) !important;
+  color: var(--mcmodder-color-text) !important;
+  border-color: var(--mcmodder-color-background-dark3);
+}
+
+html.mcmodder-block-ads ins.adsbygoogle {
+  display: none !important;
+}
+
+html.mcmodder-tab-compact #edit-form .edit-page-title {
+  display: none;
+}
+
+html.mcmodder-tab-compact #item-table-item-frame .item-used-frame {
+  /* 工具行（清空/暂停）在 DOM 里排于记忆列表之后——上限若挂在框体上会把按钮
+     推进滚动区底部（滚到按钮处标签页又消失 = 反模式，2026-11-22 用户指认）。
+     上限改挂 .tab-content（纯网格），标签行与工具行常驻可见 */
+  border-bottom: none;
+}
+
+html.mcmodder-tab-compact #item-table-item-frame .item-used-list .tab-content {
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+html.mcmodder-tab-compact ul.tab-ul > li.tab-li:has(> #item-table-gui-frame) {
+  /* 站点对 .tab-li 的 inline-block 走更高特异性选择器，同强度反制
+     （Discuz 地雷图谱：ID 压过类链；落笔前未做 matches 审计已实爆一次） */
+  display: block !important;
+}
+
+html.mcmodder-tab-compact #item-table-gui-frame {
+  display: grid;
+  grid-template-columns: auto repeat(3, 1fr);
+  gap: 6px 12px;
+  align-items: start;
+}
+
+html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li {
+  width: auto;
+  margin: 0;
+}
+
+html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li > p.title {
+  margin: 0 0 6px;
+  padding-bottom: 0;
+}
+
+html.mcmodder-tab-compact ul.tab-ul > li.tab-li {
+  margin-bottom: 6px;
+}
+
+html.mcmodder-tab-compact ul.tab-ul p.title {
+  line-height: 20px !important;
+}
+
+html.mcmodder-tab-compact #item-table-item-frame p.title {
+  margin-bottom: 8px !important;
+}
+
+html.mcmodder-tab-compact ul.tab-ul > li.tab-li > p.title {
+  margin-bottom: 6px !important;
+}
+
+html.mcmodder-tab-compact .left .text p {
+  line-height: 20px;
+  margin: 0 0 4px;
+}
+
+html.mcmodder-tab-compact .left .text br {
+  display: none;
+}
+
+html.mcmodder-tab-compact .left > .common-rowlist-block:last-child {
+  margin-bottom: 0;
+}
+
+html.mcmodder-tab-compact #item-table-gui-frame > .gui {
+  /* 纵跨 3 行：GUI 高度(160) ≤ 3 行数量格(57×3+gap=183)，行高改由数量格决定——
+     否则第 1 行被 GUI 撑到 160，1-3 号下方留 ~100px 空腔（2026-11-22 真机实测指认） */
+  grid-area: 1 / 1 / span 3 / 2;
+}
+
+html.mcmodder-tab-compact #item-table-gui-frame > p {
+  grid-area: 4 / 1;
+}
+
+html.mcmodder-tab-compact #item-table-gui-frame > div:not(.gui) {
+  display: none !important;
+}
+
+html.mcmodder-tab-compact #item-table-gui-frame > hr {
+  display: none !important;
+}
+
+html.mcmodder-tab-compact footer {
+  display: none;
+}
+
+html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li {
+  width: auto;
+}
+
+html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li:nth-of-type(1) {
+  grid-area: 1 / 2;
+}
+
+html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li:nth-of-type(2) {
+  grid-area: 1 / 3;
+}
+
+html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li:nth-of-type(3) {
+  grid-area: 1 / 4;
+}
+
+html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li:nth-of-type(4) {
+  grid-area: 2 / 2;
+}
+
+html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li:nth-of-type(5) {
+  grid-area: 2 / 3;
+}
+
+html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li:nth-of-type(6) {
+  grid-area: 2 / 4;
+}
+
+html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li:nth-of-type(7) {
+  grid-area: 3 / 2;
+}
+
+html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li:nth-of-type(8) {
+  grid-area: 3 / 3;
+}
+
+html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li:nth-of-type(9) {
+  grid-area: 3 / 4;
+}
+
+html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li:nth-of-type(10) {
+  grid-area: 4 / 2;
+}
+
+html.mcmodder-tab-compact
+  #item-table-gui-frame
+  > li.tab-li:has(input[data-multi-id="slot-out-number"])
+  > p.title,
+html.mcmodder-tab-compact
+  #item-table-gui-frame
+  > li.tab-li:has(input[data-multi-id="slot-out-chance"])
+  > p.title {
+  color: var(--mcmodder-color-accent);
+  font-weight: 600;
+}
+
+html.dark.mcmodder-play-page blockquote {
+  background-color: var(--mcmodder-color-background-dark1);
+  background-image: linear-gradient(rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.04));
+  border: 1px solid #333;
+  color: var(--mcmodder-color-text);
+}
+
+html.mcmodder-bg-plain body:not(.bgon) {
+  background: var(--mcmodder-image-background);
+  background-size: cover;
+}
+
+html.mcmodder-bg-override body {
+  background: var(--mcmodder-image-background) !important;
+  background-size: cover !important;
+}
