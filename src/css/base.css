@@ -720,31 +720,6 @@ body .top-main .info .more-info .top_content a:hover,
   left: 12px;
 }
 
-.badge-row .text-success,
-.badge.badge-success {
-  background-color: #5f55;
-}
-
-.badge-row .text-danger,
-.badge.badge-danger {
-  background-color: #f555;
-}
-
-.badge-row .text-warning,
-.badge.badge-warning {
-  background-color: #fc55;
-}
-
-.badge-row .text-info,
-.badge.badge-info {
-  background-color: #55f5;
-}
-
-.badge-row .text-primary,
-.badge.badge-primary {
-  background-color: #55f5;
-}
-
 kbd {
   color: var(--mcmodder-color-text);
   background-color: var(--mcmodder-color-background-dark1);

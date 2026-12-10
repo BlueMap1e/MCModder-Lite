@@ -1806,3 +1806,25 @@ html:not(.mcmodder-tab-compact) .mcmodder-tab-gui-tip {
 .download-list-frame {
   overflow-x: auto;
 }
+
+/* Phase 3 ② 成员拆分（原 base.css badge 族）：Lite 自建 .badge-row 容器侧。
+   站点侧 .badge.badge-* 随迁 base-decor（C-day 半透明色），两侧声明逐字不变。 */
+.badge-row .text-success {
+  background-color: #5f55;
+}
+
+.badge-row .text-danger {
+  background-color: #f555;
+}
+
+.badge-row .text-warning {
+  background-color: #fc55;
+}
+
+.badge-row .text-info {
+  background-color: #55f5;
+}
+
+.badge-row .text-primary {
+  background-color: #55f5;
+}

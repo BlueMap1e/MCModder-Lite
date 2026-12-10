@@ -257,3 +257,25 @@ body .top-main .pulldown .top_content {
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
   color: #333;
 }
+
+/* Phase 3 ② 成员拆分（原 base.css badge 族）：站点 .badge.badge-* 侧（C-day 半透明色，
+   纯观感；Lite .badge-row 侧随迁 base-lite）。 */
+.badge.badge-success {
+  background-color: #5f55;
+}
+
+.badge.badge-danger {
+  background-color: #f555;
+}
+
+.badge.badge-warning {
+  background-color: #fc55;
+}
+
+.badge.badge-info {
+  background-color: #55f5;
+}
+
+.badge.badge-primary {
+  background-color: #55f5;
+}
