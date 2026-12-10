@@ -1112,3 +1112,15 @@ body .copyleft a:hover,
   overflow: auto;
   background-color: var(--mcmodder-color-background);
 }
+
+/* Phase 3 ②（原 base.css 2204）：审核/助手操作钮间距。.assistant-* 经构造点复核为站点审核页元素（AdminVerifyInit 只 find 不建），整条随 base-shared。 */
+.verify-action-btns button,
+.assistant-action-btns button {
+  margin-right: var(--mcmodder-width-padding-3);
+}
+
+/* Phase 3 ②（原 base.css 2208）：审核/助手理由输入框下边距，同上归站点侧 → base-shared。 */
+#verify-reason,
+#assistant-reason {
+  margin-bottom: 0;
+}

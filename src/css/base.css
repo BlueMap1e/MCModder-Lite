@@ -250,16 +250,6 @@ body > .container > *,
   background-color: var(--mcmodder-color-background-transparent);
 }
 
-.verify-action-btns button,
-.assistant-action-btns button {
-  margin-right: var(--mcmodder-width-padding-3);
-}
-
-#verify-reason,
-#assistant-reason {
-  margin-bottom: 0;
-}
-
 @keyframes mcmodder-tap {
   0% {
     transform: rotate(0deg);
