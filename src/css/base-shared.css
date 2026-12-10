@@ -1094,3 +1094,21 @@ body .copyleft a:hover,
   border-radius: 5px;
   padding: 2px;
 }
+
+/* Phase 3 ② 成员拆分（原 base.css 2110）：AutoLink 列表与 Utils 加的可复制标记归 base-lite；站点 .refresh-text 归 base-shared。 */
+.refresh-text {
+  cursor: var(--mcmodder-cursor-hand);
+}
+
+/* Phase 3 ②（原 base.css 2194）：区块头副文字（字号/边距/文字色）整条随 base-shared。 */
+.center-block-head .text {
+  font-size: 12px;
+  color: var(--mcmodder-color-text-dark2);
+  margin-left: 1em;
+}
+
+/* Phase 3 ②（原 base.css 2507）：代码块溢出（内容可滚）与底色变量，整条随 base-shared。 */
+.syntaxhighlighter {
+  overflow: auto;
+  background-color: var(--mcmodder-color-background);
+}

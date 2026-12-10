@@ -1874,3 +1874,9 @@ html:not(.mcmodder-tab-compact) .mcmodder-tab-gui-tip {
     width 0.6s ease,
     margin 0.6s ease;
 }
+
+/* Phase 3 ② 成员拆分（原 base.css 2110）：AutoLink 列表与 Utils 加的可复制标记归 base-lite；站点 .refresh-text 归 base-shared。 */
+.edit-autolink-list li,
+.mcmodder-copyable {
+  cursor: var(--mcmodder-cursor-hand);
+}

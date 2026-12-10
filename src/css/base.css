@@ -250,18 +250,6 @@ body > .container > *,
   background-color: var(--mcmodder-color-background-transparent);
 }
 
-.edit-autolink-list li,
-.refresh-text,
-.mcmodder-copyable {
-  cursor: var(--mcmodder-cursor-hand);
-}
-
-.center-block-head .text {
-  font-size: 12px;
-  color: var(--mcmodder-color-text-dark2);
-  margin-left: 1em;
-}
-
 .verify-action-btns button,
 .assistant-action-btns button {
   margin-right: var(--mcmodder-width-padding-3);
@@ -341,11 +329,6 @@ body .top-main .info .more-info .top_content a:hover,
 #mcmodder-json-upload {
   font-size: 14px;
   margin-top: var(--mcmodder-width-padding-2);
-}
-
-.syntaxhighlighter {
-  overflow: auto;
-  background-color: var(--mcmodder-color-background);
 }
 
 .mcmodder-horizontal-window {
