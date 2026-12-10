@@ -83,26 +83,6 @@
   color: var(--mcmodder-color-text-dark1);
 }
 
-.item-table-gui-slot .view,
-.item-table-gui-slot .value {
-  box-shadow: none;
-  overflow: visible;
-  padding: 0;
-  background-color: transparent;
-}
-
-#item-used-item-btn.active::after,
-#item-used-itemtags-btn.active::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  border-radius: 2px;
-  background-color: var(--mcmodder-color-accent-dark2);
-}
-
 @keyframes mcmodder-shinytext {
   0% {
     background-position: 0;
@@ -123,13 +103,6 @@
 
 html.mcmodder-config-disable-gradient .mcmodder-slim-light {
   color: var(--mcmodder-color-primary);
-}
-
-.col-lg-12.mcmodder-class-page,
-.col-lg-12.common-center {
-  transition:
-    width 0.6s ease,
-    margin 0.6s ease;
 }
 
 @keyframes mcmodder-loading-first {
@@ -158,23 +131,6 @@ html.mcmodder-config-disable-gradient .mcmodder-slim-light {
 
 .waifu .waifu-tips {
   box-sizing: content-box;
-}
-
-#class-cover-preview-img,
-#item-cover-preview-img,
-#post-cover-preview-img,
-#map-cover-preview-img,
-#modpack-cover-preview-img,
-#texture-cover-preview-img,
-#author-avatar-cover-preview-img,
-#item-icon-16x-preview-img,
-#item-icon-32x-preview-img,
-#item-icon-128x-preview-img {
-  display: inline-block;
-  margin: 10px 0;
-  border: 1px solid var(--mcmodder-color-background-dark2);
-  border-radius: 5px;
-  padding: 2px;
 }
 
 #edui1,

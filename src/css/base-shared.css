@@ -1054,3 +1054,43 @@ body .copyleft a:hover,
   -webkit-transition: 0.2s ease-in;
   transition: 0.2s ease-in;
 }
+
+/* Phase 3 ②（原 base.css 737）：合成表 GUI 槽（站点 DOM）的功能性复位（去阴影/开溢出/清内距/透明底），整条随 base-shared 常驻。 */
+.item-table-gui-slot .view,
+.item-table-gui-slot .value {
+  box-shadow: none;
+  overflow: visible;
+  padding: 0;
+  background-color: transparent;
+}
+
+/* Phase 3 ②（原 base.css 801）：物品页 active 标签下划线（站点 DOM 的状态提示 + 主题强调色），整条随 base-shared，装饰关后仍保留状态位。 */
+#item-used-item-btn.active::after,
+#item-used-itemtags-btn.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(--mcmodder-color-accent-dark2);
+}
+
+/* Phase 3 ②（原 base.css 1657）：封面/图标预览图几何 + 描边变量色。整条随 base-shared：避免 border 简写拆到两文件后顺序重置描边色；预览框描边保留在常驻层。 */
+#class-cover-preview-img,
+#item-cover-preview-img,
+#post-cover-preview-img,
+#map-cover-preview-img,
+#modpack-cover-preview-img,
+#texture-cover-preview-img,
+#author-avatar-cover-preview-img,
+#item-icon-16x-preview-img,
+#item-icon-32x-preview-img,
+#item-icon-128x-preview-img {
+  display: inline-block;
+  margin: 10px 0;
+  border: 1px solid var(--mcmodder-color-background-dark2);
+  border-radius: 5px;
+  padding: 2px;
+}

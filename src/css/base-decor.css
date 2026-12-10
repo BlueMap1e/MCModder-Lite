@@ -279,3 +279,10 @@ body .top-main .pulldown .top_content {
 .badge.badge-primary {
   background-color: #55f5;
 }
+
+/* Phase 3 ② 成员拆分（原 base.css 1105）：Lite 类页标记列的宽度过渡归 base-lite；站点 .common-center 列的同一过渡属观感 → base-decor。 */
+.col-lg-12.common-center {
+  transition:
+    width 0.6s ease,
+    margin 0.6s ease;
+}
