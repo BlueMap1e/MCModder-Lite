@@ -1880,3 +1880,23 @@ html:not(.mcmodder-tab-compact) .mcmodder-tab-gui-tip {
 .mcmodder-copyable {
   cursor: var(--mcmodder-cursor-hand);
 }
+
+/* Phase 3 ② 成员拆分（原 base.css 356）：站点灰字大组随迁 base-shared；Lite AutoLink 提示文字归 base-lite。 */
+.edit-autolink-frame .tips {
+  color: var(--mcmodder-color-text-dark1);
+}
+
+/* Phase 3 ② 成员拆分（原 base.css 1786）：站点面板透明底组（透明反击族）随迁 base-shared；两个 Lite 对象（文本对比结果框、排行金色提示）归 base-lite。.class-*:not(.mcmodder-disable-modern) 为站点元素的 Lite 标记排除形态，留站点侧。 */
+#mcmodder-text-result,
+.mcmodder-golden-alert {
+  background-color: var(--mcmodder-color-background-transparent);
+}
+
+/* Phase 3 ② 成员拆分（原 base.css 2474）：Lite 滑块手柄（SliderInput.vue）归 base-lite；站点悬停高亮大组随迁 base-shared。 */
+.mcmodder-slider-tap:hover,
+.mcmodder-slider-tap.focus {
+  background-color: var(--mcmodder-color-accent);
+  color: var(--mcmodder-color-text);
+  text-decoration: none;
+  /* border-color: var(--mcmodder-color-accent-dark1); */
+}
