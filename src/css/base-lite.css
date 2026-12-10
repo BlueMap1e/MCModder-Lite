@@ -1828,3 +1828,14 @@ html:not(.mcmodder-tab-compact) .mcmodder-tab-gui-tip {
 .badge-row .text-primary {
   background-color: #55f5;
 }
+
+/* Phase 3 ② 成员拆分（原 base.css 261）：站点文字色大组随迁 base-shared；Lite 自建 AutoLink 标题归 base-lite。.verify-copy-btn 经构造点复核为站点元素（AdminVerifyInit 只 find 不建），留站点侧。 */
+.edit-autolink-frame .title {
+  color: var(--mcmodder-color-text);
+  text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow);
+}
+
+/* Phase 3 ② 成员拆分（原 base.css 466）：站点 hover 色大组随迁 base-shared；Lite 自建 .recent-refresh（HomePageInit v4）悬停归 base-lite。.item-list-style-setting 经复核为站点元素。 */
+.recent-buttons .recent-refresh:hover {
+  color: var(--mcmodder-color-accent-dark2);
+}
