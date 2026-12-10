@@ -83,36 +83,6 @@
   color: var(--mcmodder-color-text-dark1);
 }
 
-.recent-buttons .refresh,
-.recent-buttons .recent-refresh {
-  position: absolute;
-  right: 5px;
-  top: 0;
-  line-height: 30px;
-  color: var(--mcmodder-color-button);
-}
-
-.recent-buttons .refresh i,
-.recent-buttons .recent-refresh i {
-  margin-right: 5px;
-}
-
-.news_block .left .text #random_refresh,
-.news_block .left .text #new_more,
-.news_block .left .text #edit_more,
-.news_block .left .text #recent_more {
-  float: right;
-  margin: 5px 10px 0 0;
-  padding: 0 5px;
-  font-size: 12px;
-  border-radius: 5px;
-  border: 1px solid var(--mcmodder-color-background-dark2);
-  line-height: 20px;
-  color: var(--mcmodder-color-text-dark1);
-  -webkit-transition: 0.2s ease-in;
-  transition: 0.2s ease-in;
-}
-
 .item-table-gui-slot .view,
 .item-table-gui-slot .value {
   box-shadow: none;

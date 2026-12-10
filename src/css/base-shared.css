@@ -1024,3 +1024,33 @@ body .copyleft a:hover,
 .pointer:hover {
   color: var(--mcmodder-color-accent-dark2);
 }
+
+/* Phase 3 ② 成员拆分（原 base.css 470）：.recent-refresh 为 HomePageInit 自建（v4）→ base-lite；.refresh 为站点 v4 元素 → base-shared。 */
+.recent-buttons .refresh {
+  position: absolute;
+  right: 5px;
+  top: 0;
+  line-height: 30px;
+  color: var(--mcmodder-color-button);
+}
+
+/* Phase 3 ② 成员拆分（原 base.css 478，归属同 470）：图标 margin 随各自容器侧。 */
+.recent-buttons .refresh i {
+  margin-right: 5px;
+}
+
+/* Phase 3 ② 成员拆分（原 base.css 663）：#recent_more 为 HomePageInit 植入的轻量入口 → base-lite；#random_refresh/#new_more/#edit_more 站点原生 → base-shared。 */
+.news_block .left .text #random_refresh,
+.news_block .left .text #new_more,
+.news_block .left .text #edit_more {
+  float: right;
+  margin: 5px 10px 0 0;
+  padding: 0 5px;
+  font-size: 12px;
+  border-radius: 5px;
+  border: 1px solid var(--mcmodder-color-background-dark2);
+  line-height: 20px;
+  color: var(--mcmodder-color-text-dark1);
+  -webkit-transition: 0.2s ease-in;
+  transition: 0.2s ease-in;
+}
