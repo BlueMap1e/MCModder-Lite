@@ -197,6 +197,11 @@ interface Settings {
    */
   backgroundPoolEnabled: boolean;
   /**
+   * 夜间单独设置背景：关闭时夜间沿用主池（夜间图片仍保留在存储里，只是休眠）；
+   * 开启后夜间使用自己的池，夜间池为空即夜间不显示背景图。
+   */
+  backgroundPoolNightSeparate: boolean;
+  /**
    * 轮换预设：
    * 0=随机（不连续）、1=完全随机（可连续，权重主导）、2=顺序循环、
    * 3=洗牌轮完重洗、4=每天固定

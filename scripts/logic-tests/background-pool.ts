@@ -91,6 +91,10 @@ check(
   },
 );
 check("anyAvailable：有图即为 true", BackgroundPool.anyAvailable(configs) === true);
+check(
+  "迁移：夜池有图 → 自动开启夜间单独设置",
+  configs.getSettings("backgroundPoolNightSeparate") === true,
+);
 
 // ── 总开关：关闭只暂停，数据与已选缓存都不动 ──
 configs.setSettings("backgroundPoolEnabled", false);
@@ -107,6 +111,22 @@ check(
   "总开关重开：恢复原图",
   BackgroundPool.resolve("day", configs) === DAY_DATA_URL &&
     BackgroundPool.resolve("night", configs) === NIGHT_LINK,
+);
+
+// ── 统一 / 拆分：统一时夜间整体委托主池 ──
+configs.setSettings("backgroundPoolNightSeparate", false);
+BackgroundPool.resetPicked();
+check(
+  "统一：夜间沿用主池（不是夜池）",
+  BackgroundPool.resolve("night", configs) === DAY_DATA_URL,
+  BackgroundPool.resolve("night", configs),
+);
+configs.setSettings("backgroundPoolNightSeparate", true);
+BackgroundPool.resetPicked();
+check(
+  "拆分：夜间恢复使用夜池",
+  BackgroundPool.resolve("night", configs) === NIGHT_LINK,
+  BackgroundPool.resolve("night", configs),
 );
 
 check(
@@ -141,6 +161,14 @@ check(
   BackgroundPool.resolve("night", configs),
 );
 check("reload：缓存随库更新（夜间池已空）", BackgroundPool.getImages("night").length === 0);
+configs.setSettings("defaultNightBackground", "none");
+BackgroundPool.resetPicked();
+check(
+  "拆分：夜池空且旧值 none → 夜间不显示背景（不回落主池）",
+  BackgroundPool.resolve("night", configs) === null,
+  BackgroundPool.resolve("night", configs),
+);
+configs.setSettings("defaultNightBackground", LEGACY_NIGHT);
 
 // ── 两个槽都空 → 页面不应有背景 ──
 new BackgroundRepository().clear("day");

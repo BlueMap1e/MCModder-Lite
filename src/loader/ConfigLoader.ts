@@ -14,6 +14,10 @@ const backgroundPoolLimitText =
 const isBackgroundPoolEnabled = (ctx: ConfigVisibilityContext) =>
   ctx.configs.getSettings("backgroundPoolEnabled") !== false;
 
+/** 夜间是否使用独立的池；缺键按统一处理（默认关） */
+const isBackgroundPoolNightSeparate = (ctx: ConfigVisibilityContext) =>
+  ctx.configs.getSettings("backgroundPoolNightSeparate") === true;
+
 export const settings = [
   {
     id: "appearance",
@@ -64,19 +68,28 @@ export const settings = [
           },
           {
             id: "backgroundPoolDay",
-            title: "白天背景",
-            description: `非夜间模式下使用的背景图池，可放本机图片或外链。${backgroundPoolLimitText}`,
+            title: "背景图池",
+            description: `昼夜共用的背景图池，可放本机图片或外链；开启「夜间单独设置背景」后仅用于白天。${backgroundPoolLimitText}`,
             type: "backgroundPool",
             value: 0,
             visible: isBackgroundPoolEnabled,
           },
           {
+            id: "backgroundPoolNightSeparate",
+            title: "夜间单独设置背景",
+            description:
+              "关闭时昼夜共用同一图池（夜间图片仍保留）；开启后可单独选择夜间图片，留空则夜间不显示背景图。",
+            type: "checkbox",
+            value: false,
+            visible: isBackgroundPoolEnabled,
+          },
+          {
             id: "backgroundPoolNight",
             title: "夜间背景",
-            description: `夜间模式下使用的背景图池，可放本机图片或外链；夜间优先使用这里的图片。${backgroundPoolLimitText}`,
+            description: `夜间单独使用的背景图池，留空则夜间不显示背景图。${backgroundPoolLimitText}`,
             type: "backgroundPool",
             value: 0,
-            visible: isBackgroundPoolEnabled,
+            visible: (ctx) => isBackgroundPoolEnabled(ctx) && isBackgroundPoolNightSeparate(ctx),
           },
           {
             id: "backgroundPoolRotateMode",
@@ -109,7 +122,8 @@ export const settings = [
             visible: (ctx) =>
               isBackgroundPoolEnabled(ctx) &&
               ((ctx.configs.getSettings("backgroundPoolDay") ?? 0) > 1 ||
-                (ctx.configs.getSettings("backgroundPoolNight") ?? 0) > 1),
+                (isBackgroundPoolNightSeparate(ctx) &&
+                  (ctx.configs.getSettings("backgroundPoolNight") ?? 0) > 1)),
           },
           {
             id: "backgroundOverrideExisting",
@@ -121,7 +135,8 @@ export const settings = [
             visible: (ctx) =>
               isBackgroundPoolEnabled(ctx) &&
               ((ctx.configs.getSettings("backgroundPoolDay") ?? 0) > 0 ||
-                (ctx.configs.getSettings("backgroundPoolNight") ?? 0) > 0),
+                (isBackgroundPoolNightSeparate(ctx) &&
+                  (ctx.configs.getSettings("backgroundPoolNight") ?? 0) > 0)),
           },
         ],
       },

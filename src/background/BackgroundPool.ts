@@ -52,8 +52,27 @@ export class BackgroundPool {
     BackgroundPool.initialized = true;
     const repo = BackgroundPool.repo();
     repo.migrateLegacy(configs);
+    BackgroundPool.migrateSplitDefault(configs, repo);
     BackgroundPool.cache.day = repo.list("day");
     BackgroundPool.cache.night = repo.list("night");
+  }
+
+  /**
+   * 一次性迁移：把「夜间独立图池」的既有状态迁到新键上。
+   *
+   * 新键默认统一（`false`），但存量用户如果夜池里已经有图，或旧版手填的
+   * `defaultNightBackground` 还留着（`none` / 非法值不会被 `migrateLegacy` 清掉），
+   * 说明他明确设置过夜间背景，必须保持拆分，否则升级后夜间图片会突然「消失」。
+   *
+   * 只在键从未写入时判断一次；`init` 运行在 `ConfigUtils` 把默认值落库之前，
+   * 因此 `undefined` 能可靠表示「本版本第一次启动」。
+   */
+  private static migrateSplitDefault(configs: ConfigRepository, repo: BackgroundRepository): void {
+    if (configs.getSettings("backgroundPoolNightSeparate") !== undefined) return;
+    const legacyNight = configs.getSettings("defaultNightBackground")?.trim();
+    if (repo.count("night") > 0 || (legacyNight !== undefined && legacyNight !== "")) {
+      configs.setSettings("backgroundPoolNightSeparate", true);
+    }
   }
 
   /** 重新载入（配置面板增删图片后调用）：作废本页已选缓存并通知订阅者 */
@@ -94,10 +113,18 @@ export class BackgroundPool {
    */
   static resolve(slot: "day" | "night", configs: ConfigRepository): string | null {
     if (configs.getSettings("backgroundPoolEnabled") === false) return null;
+    // 统一模式：夜间整体委托给主池（不是「夜池空再回落」的两段逻辑），
+    // 这样同一页的日夜两个 CSS 变量取到同一张图。
+    const activeSlot = slot === "night" && !BackgroundPool.isNightSeparate(configs) ? "day" : slot;
     return (
-      BackgroundPool.pick(slot, BackgroundPool.readMode(configs)) ??
-      BackgroundPool.fallback(slot, configs)
+      BackgroundPool.pick(activeSlot, BackgroundPool.readMode(configs)) ??
+      BackgroundPool.fallback(activeSlot, configs)
     );
+  }
+
+  /** 夜间是否使用独立池；缺键按统一处理（默认关） */
+  private static isNightSeparate(configs: ConfigRepository): boolean {
+    return configs.getSettings("backgroundPoolNightSeparate") === true;
   }
 
   /**
@@ -114,14 +141,15 @@ export class BackgroundPool {
     return legacy;
   }
 
-  /** 页面当前是否有可用背景（任一槽有图，或旧版手填值还在兜底） */
+  /** 页面当前是否有可用背景（按总开关与昼夜模式判断，规则与 {@link resolve} 一致） */
   static anyAvailable(configs: ConfigRepository): boolean {
     if (configs.getSettings("backgroundPoolEnabled") === false) return false;
+    const nightSeparate = BackgroundPool.isNightSeparate(configs);
     return (
       BackgroundPool.cache.day.length > 0 ||
-      BackgroundPool.cache.night.length > 0 ||
+      (nightSeparate && BackgroundPool.cache.night.length > 0) ||
       BackgroundPool.fallback("day", configs) !== null ||
-      BackgroundPool.fallback("night", configs) !== null
+      (nightSeparate && BackgroundPool.fallback("night", configs) !== null)
     );
   }
 
