@@ -10,6 +10,10 @@ const backgroundPoolLimitText =
   `单张原图不超过 ${Utils.getFormattedSize(BackgroundRepository.MAX_FILE_BYTES)}` +
   `（保存前会按所选画质压缩），最多 ${BackgroundRepository.MAX_COUNT.toLocaleString()} 张。`;
 
+/** 背景图池总开关：缺键按开启处理（默认开），只有显式 false 才暂停 */
+const isBackgroundPoolEnabled = (ctx: ConfigVisibilityContext) =>
+  ctx.configs.getSettings("backgroundPoolEnabled") !== false;
+
 export const settings = [
   {
     id: "appearance",
@@ -51,11 +55,20 @@ export const settings = [
         label: "背景",
         settings: [
           {
+            id: "backgroundPoolEnabled",
+            title: "启用背景图池",
+            description:
+              "关闭后暂停使用背景图，图池内容、排序与轮换状态全部保留；页面恢复站点原生背景。",
+            type: "checkbox",
+            value: true,
+          },
+          {
             id: "backgroundPoolDay",
             title: "白天背景",
             description: `非夜间模式下使用的背景图池，可放本机图片或外链。${backgroundPoolLimitText}`,
             type: "backgroundPool",
             value: 0,
+            visible: isBackgroundPoolEnabled,
           },
           {
             id: "backgroundPoolNight",
@@ -63,6 +76,7 @@ export const settings = [
             description: `夜间模式下使用的背景图池，可放本机图片或外链；夜间优先使用这里的图片。${backgroundPoolLimitText}`,
             type: "backgroundPool",
             value: 0,
+            visible: isBackgroundPoolEnabled,
           },
           {
             id: "backgroundPoolRotateMode",
@@ -93,8 +107,9 @@ export const settings = [
               },
             },
             visible: (ctx) =>
-              (ctx.configs.getSettings("backgroundPoolDay") ?? 0) > 1 ||
-              (ctx.configs.getSettings("backgroundPoolNight") ?? 0) > 1,
+              isBackgroundPoolEnabled(ctx) &&
+              ((ctx.configs.getSettings("backgroundPoolDay") ?? 0) > 1 ||
+                (ctx.configs.getSettings("backgroundPoolNight") ?? 0) > 1),
           },
           {
             id: "backgroundOverrideExisting",
@@ -104,8 +119,9 @@ export const settings = [
             type: "checkbox",
             value: false,
             visible: (ctx) =>
-              (ctx.configs.getSettings("backgroundPoolDay") ?? 0) > 0 ||
-              (ctx.configs.getSettings("backgroundPoolNight") ?? 0) > 0,
+              isBackgroundPoolEnabled(ctx) &&
+              ((ctx.configs.getSettings("backgroundPoolDay") ?? 0) > 0 ||
+                (ctx.configs.getSettings("backgroundPoolNight") ?? 0) > 0),
           },
         ],
       },

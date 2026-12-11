@@ -783,6 +783,9 @@ export class Mcmodder {
       this.applyNightSiteOverrides(),
     );
     this.configRepository.watchSettingsRef("nightPurgePageSkin", () => this.applyPageSkinPurge());
+    // 背景图池总开关也会改变「页面是否有背景」：CSS 变量由 StyleLoader 的 computed
+    // 跟随设置缓存自动重算，这里只负责挂/摘 html.mcmodder-bg-*。
+    this.configRepository.watchSettingsRef("backgroundPoolEnabled", () => this.applyBackground());
   }
 
   main() {

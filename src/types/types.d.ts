@@ -192,6 +192,11 @@ interface Settings {
   /** 夜间图池（仅记录数量，图片实体在 GM storage） */
   backgroundPoolNight: number;
   /**
+   * 背景图池总开关（保留式）：关闭后暂停使用背景图，图池内容、排序、权重与
+   * 轮换状态全部保留，页面恢复站点原生背景。
+   */
+  backgroundPoolEnabled: boolean;
+  /**
    * 轮换预设：
    * 0=随机（不连续）、1=完全随机（可连续，权重主导）、2=顺序循环、
    * 3=洗牌轮完重洗、4=每天固定

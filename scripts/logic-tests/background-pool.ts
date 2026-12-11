@@ -92,6 +92,23 @@ check(
 );
 check("anyAvailable：有图即为 true", BackgroundPool.anyAvailable(configs) === true);
 
+// ── 总开关：关闭只暂停，数据与已选缓存都不动 ──
+configs.setSettings("backgroundPoolEnabled", false);
+BackgroundPool.resetPicked();
+check(
+  "总开关关闭：日夜 resolve 均为 null",
+  BackgroundPool.resolve("day", configs) === null &&
+    BackgroundPool.resolve("night", configs) === null,
+);
+check("总开关关闭：anyAvailable 为 false", BackgroundPool.anyAvailable(configs) === false);
+configs.setSettings("backgroundPoolEnabled", true);
+BackgroundPool.resetPicked();
+check(
+  "总开关重开：恢复原图",
+  BackgroundPool.resolve("day", configs) === DAY_DATA_URL &&
+    BackgroundPool.resolve("night", configs) === NIGHT_LINK,
+);
+
 check(
   "isOwnImage：池内的本地图 / 外链都算本脚本的图",
   BackgroundPool.isOwnImage(DAY_DATA_URL, configs) === true &&

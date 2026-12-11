@@ -93,6 +93,7 @@ export class BackgroundPool {
    * @returns 图片地址；没有可用背景时返回 `null`。
    */
   static resolve(slot: "day" | "night", configs: ConfigRepository): string | null {
+    if (configs.getSettings("backgroundPoolEnabled") === false) return null;
     return (
       BackgroundPool.pick(slot, BackgroundPool.readMode(configs)) ??
       BackgroundPool.fallback(slot, configs)
@@ -115,6 +116,7 @@ export class BackgroundPool {
 
   /** 页面当前是否有可用背景（任一槽有图，或旧版手填值还在兜底） */
   static anyAvailable(configs: ConfigRepository): boolean {
+    if (configs.getSettings("backgroundPoolEnabled") === false) return false;
     return (
       BackgroundPool.cache.day.length > 0 ||
       BackgroundPool.cache.night.length > 0 ||
