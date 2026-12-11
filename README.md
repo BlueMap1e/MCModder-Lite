@@ -12,23 +12,19 @@
 2. 打开[一键安装链接](https://github.com/BlueMap1e/MCModder-Lite/releases/latest/download/mcmodder-lite.user.js)，在安装页点「安装」；点了没反应就去 [Releases](https://github.com/BlueMap1e/MCModder-Lite/releases/latest) 手动下载 `mcmodder-lite.user.js` 拖进管理器。
 3. 打开任意百科页面即生效。设置入口：**个人中心 → 设置 → 脚本设置**。
 
-更新走脚本头部的 `@updateURL`（GitHub Releases）；更新后界面没变先刷新页面。**不要和上游 Mcmodder 同时启用**：两者 namespace 不同、互不感知，会重复注入并互相覆盖样式。
+更新走脚本头部的 `@updateURL`（GitHub Releases）；更新后界面没变先刷新页面。**尽量不要和上游 Mcmodder 同时启用**：两者 namespace 不同、互不感知，会重复注入并互相覆盖样式。
 
 ## 功能
 
-夜间模式（三态开关，主站与社群分域适配）、界面外观与主题、资料页与表格增强、编辑器（Markdown/HTML、差异对比）、审核效率（分屏、列表自动展开）、自动签到与广告屏蔽等，按页面分组放进设置面板，可逐项开关：常用项默认开，侵入性强的默认关。
+夜间模式（包含主站，社群与实用工具）、界面外观与主题、资料页与表格增强、编辑器（Markdown/HTML、差异对比）、审核效率（分屏、列表自动展开）、自动签到与广告屏蔽等，按页面分组放进设置面板，可逐项开关：常用项默认开，侵入性强的默认关。
 
 数据只存在脚本管理器的本地存储，无账号、无云端同步、无遥测；所有代码随脚本打包，无运行时远程加载。完整功能与默认值以设置面板为准，版本变更见 [CHANGELOG.md](./CHANGELOG.md)。
 
 后台与审核能力需要编辑员权限，无权限时相关页面不可达属正常；移动端只做基础兼容。
 
-## 与上游
-
-上游只读：定期审计 `upstream/dev` 增量，只移植有实际收益的修复，不合并分支。云端表态、GIF 编辑器、结构编辑器、数据看板、成就、GTCEu、娱乐彩蛋等模块已移除，默认不回归。
-
 ## 开发
 
-TypeScript + Vue 3 + Vite（`vite-plugin-monkey` 打包为单文件用户脚本）。
+TypeScript + Vue 3 + Vite（`vite-plugin-monkey` 打包为单文件用户脚本），常用指令：
 
 ```bash
 npm install
