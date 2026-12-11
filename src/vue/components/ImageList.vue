@@ -1,5 +1,9 @@
 <template>
-  <div class="mcmodder-imagelist-container" :class="editable ? 'editable' : ''">
+  <div
+    class="mcmodder-imagelist-container"
+    :class="editable ? 'editable' : ''"
+    @keydown="onListKeydown"
+  >
     <div v-if="!loadError" class="mcmodder-imagelist-grid">
       <div class="mcmodder-imagelist-preview">
         <div class="mcmodder-imagelist-preview-info">
@@ -95,7 +99,7 @@
             v-if="editable"
             class="btn btn-sm btn-danger"
             :disabled="frames.length === 0 || !allowControl"
-            :title="`删除选中的${item}`"
+            :title="`删除选中的${item}（Delete）`"
             @click="onDeleteFrame"
           >
             删除选中{{ item }}
@@ -576,6 +580,24 @@ function onFrameKeydown(ev: KeyboardEvent) {
   }
 }
 
+/**
+ * 列表级 Delete：与「删除选中图片」按钮走同一条确认路径（先弹提示，不直接删）。
+ *
+ * 只在焦点位于本组件内时生效（缩略图或工具按钮）；输入框 / 文本域 / contentEditable
+ * 不接管（否则会吞掉原生删除），带修饰键也不接管（Shift+Del 在别处常表示永久删除，
+ * 这里没有对应语义）。Mac 的删除键是 Backspace，按平台语义处理。
+ */
+function onListKeydown(ev: KeyboardEvent) {
+  const isDelete = ev.key === "Delete" || (Utils.isMac() && ev.key === "Backspace");
+  if (!isDelete || ev.repeat) return;
+  if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+  const target = ev.target as HTMLElement | null;
+  if (target?.closest("input, textarea, select") || target?.isContentEditable) return;
+  if (!editable.value || !props.allowControl || frames.value.length === 0) return;
+  ev.preventDefault();
+  onDeleteFrame();
+}
+
 function onFramePointerdown(index: number, ev?: PointerEvent) {
   currentIndex.value = index;
   if (ev?.shiftKey) {
@@ -637,6 +659,8 @@ function onDeleteFrame() {
       confirmButtonText: "删除",
       cancelButtonText: "取消",
       confirmButtonColor: "var(--mcmodder-color-danger)",
+      // Delete 键打开时也保证回车即确认（真机键盘动线：Del → Enter）
+      focusConfirm: true,
       preConfirm: () => {
         emit("deleteAll");
         return true;
@@ -652,6 +676,7 @@ function onDeleteFrame() {
     confirmButtonText: "删除",
     cancelButtonText: "取消",
     confirmButtonColor: "var(--mcmodder-color-danger)",
+    focusConfirm: true,
     preConfirm: () => {
       emit("deleteFrames", targets);
       return true;
