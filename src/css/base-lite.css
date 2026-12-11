@@ -220,13 +220,6 @@ html:not(.mcmodder-config-disable-gradient) .mcmodder-common-light {
   text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow-strong);
 }
 
-html:not(.mcmodder-config-disable-gradient) .mcmodder-slim-light {
-  background: linear-gradient(45deg, var(--mcmodder-color-primary), var(--mcmodder-color-accent));
-  background-clip: text;
-  color: transparent;
-  text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow-strong);
-}
-
 html:not(.mcmodder-config-disable-gradient) .mcmodder-common-dark {
   background: linear-gradient(
     45deg,

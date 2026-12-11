@@ -29,10 +29,6 @@
   }
 }
 
-html.mcmodder-config-disable-gradient .mcmodder-slim-light {
-  color: var(--mcmodder-color-primary);
-}
-
 @keyframes mcmodder-loading-first {
   from {
     transform: scale(0.5);
@@ -49,12 +45,6 @@ html.mcmodder-config-disable-gradient .mcmodder-slim-light {
   to {
     transform: scale(0.5);
   }
-}
-
-.mcmodder-template-delete {
-  position: absolute;
-  right: 0.5em;
-  top: 0.5em;
 }
 
 .waifu .waifu-tips {
@@ -77,126 +67,6 @@ html.mcmodder-config-disable-gradient .mcmodder-slim-light {
   100% {
     transform: rotate(0deg);
   }
-}
-
-.mcmodder-admin-container {
-  display: flex;
-  overflow: auto;
-}
-
-@media (max-width: 500px) {
-  .mcmodder-admin-container {
-    flex-direction: column;
-  }
-}
-
-.mcmodder-admin-container .title::before {
-  content: "✦ ";
-}
-
-.center-content.admin-list .title.mcmodder-admin-developer {
-  color: var(--mcmodder-color-permission-developer);
-}
-
-.center-content.admin-list .title.mcmodder-admin-editor {
-  color: var(--mcmodder-color-permission-editor);
-}
-
-.center-content.admin-list .title.mcmodder-admin-admin {
-  color: var(--mcmodder-color-permission-admin);
-}
-
-#mcmodder-json-upload {
-  font-size: 14px;
-  margin-top: var(--mcmodder-width-padding-2);
-}
-
-.mcmodder-horizontal-window {
-  position: absolute;
-  padding: var(--mcmodder-width-padding-1);
-  max-height: 100vh;
-  overflow: auto;
-  overscroll-behavior-y: contain;
-  width: 100%;
-}
-
-.mcmodder-item-display {
-  width: 32px;
-  height: 32px;
-  display: inline-block;
-  position: relative;
-  background-size: cover;
-}
-
-.mcmodder-item-display.empty {
-  border: 2px dashed var(--mcmodder-color-primary);
-}
-
-.mcmodder-item-display > * {
-  font-family: Unifont;
-  text-shadow: 1px 1px 0 black;
-  position: absolute;
-  font-size: 16px;
-  line-height: 1em;
-}
-
-.mcmodder-item-display .count {
-  color: white;
-  right: 1px;
-  bottom: 1px;
-}
-
-.mcmodder-item-display .tag {
-  color: aqua;
-  left: 1px;
-  top: 1px;
-}
-
-.mcmodder-item-display .chance {
-  color: orange;
-  right: 1px;
-  top: 1px;
-}
-
-.mcmodder-item-display .small {
-  font-size: 12px;
-}
-
-.mcmodder-item-display .count.no-consumption {
-  font-size: 12px;
-  color: lime;
-}
-
-.mcmodder-item-regname {
-  color: var(--mcmodder-color-text-dark2);
-}
-
-.mcmodder-item-classname {
-  color: var(--mcmodder-color-version-beta-1);
-}
-
-.mcmodder-item-localecount {
-  color: var(--mcmodder-color-version-release-1);
-}
-
-.mcmodder-recipe-arrow {
-  background-image: url(https://i.mcmod.cn/editor/upload/20241018/1729266514_179043_vZVb.png);
-  height: 32px;
-  width: 64px;
-  display: inline-block;
-  background-size: cover;
-  margin-left: 5px;
-  margin-right: 5px;
-  position: relative;
-}
-
-.mcmodder-tab-item-icon {
-  background-image: url(https://i.mcmod.cn/editor/upload/20241019/1729313235_179043_fNWH.png);
-  width: 34px;
-  height: 34px;
-  display: inline-block;
-  position: absolute;
-  left: 12px;
 }
 
 @font-face {
