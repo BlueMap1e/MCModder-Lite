@@ -87,29 +87,35 @@
             :data-section="section.id"
           >
             <div class="center-block-section">
-              <div
+              <button
+                type="button"
                 class="center-block-section-label"
-                title="点击展开 / 收起本节"
+                :title="isSearching ? undefined : '点击展开 / 收起本节'"
+                :aria-expanded="!isSectionFolded(section)"
+                :aria-controls="`settings-section-${section.id}`"
+                :disabled="isSearching"
                 @click="toggleSection(section)"
               >
                 {{ section.label
-                }}<span class="center-block-section-count"> （{{ visibleCount(section) }}）</span>
-              </div>
-              <template v-for="key in section.settings" :key="key.id">
-                <div
-                  class="center-block-setting-container mcmodder-interpolate-container"
-                  :class="{ collapsed: !isSettingVisible(key.id) }"
-                >
-                  <ConfigInteractor
-                    :id="key.id"
-                    :cfgutils="cfgutils"
-                    :configs="configs"
-                    :parent="parent"
-                    :matched-ranges="matchedRanges.get(key.id)"
+                }}<span class="center-block-section-count">（{{ visibleCount(section) }}）</span>
+              </button>
+              <div :id="`settings-section-${section.id}`" class="center-block-section-body">
+                <template v-for="key in section.settings" :key="key.id">
+                  <div
+                    class="center-block-setting-container mcmodder-interpolate-container"
+                    :class="{ collapsed: !isSettingVisible(key.id) }"
                   >
-                  </ConfigInteractor>
-                </div>
-              </template>
+                    <ConfigInteractor
+                      :id="key.id"
+                      :cfgutils="cfgutils"
+                      :configs="configs"
+                      :parent="parent"
+                      :matched-ranges="matchedRanges.get(key.id)"
+                    >
+                    </ConfigInteractor>
+                  </div>
+                </template>
+              </div>
             </div>
           </div>
         </div>
@@ -125,13 +131,12 @@
             :class="{ collapsed: !hasVisibleSettingInCategory(category) }"
           >
             <div>
-              <a
-                tabindex="0"
+              <button
+                type="button"
                 class="mcmodder-menutree-link mcmodder-menutree-link-category"
-                :class="{ active: activeCategoryId === category.id }"
                 @click="goto('category', category.id)"
                 v-text="category.label"
-              />
+              ></button>
               <ul class="mcmodder-menutree-section">
                 <li
                   v-for="section in category.sections"
@@ -139,13 +144,14 @@
                   class="mcmodder-interpolate-container"
                   :class="{ collapsed: !hasVisibleSettingInSection(section) }"
                 >
-                  <a
-                    tabindex="0"
+                  <button
+                    type="button"
                     class="mcmodder-menutree-link mcmodder-menutree-link-section"
                     :class="{ active: activeSectionId === section.id }"
+                    :aria-current="activeSectionId === section.id ? 'true' : undefined"
                     @click="goto('section', section.id)"
                     v-text="section.label"
-                  />
+                  ></button>
                 </li>
               </ul>
             </div>
@@ -543,16 +549,6 @@ function goto(type: "category" | "section", id: string) {
  *   避免高亮在两屏交界处反复闪烁；设置区域之上（尚未滚动到）则不高亮。
  */
 const activeSectionId = ref<string | null>(null);
-/** 当前高亮分区所属的分类，用于点亮分类链接 */
-const activeCategoryId = computed(() => {
-  if (!activeSectionId.value) return null;
-  for (const category of settings) {
-    if (category.sections.some((section) => section.id === activeSectionId.value)) {
-      return category.id;
-    }
-  }
-  return null;
-});
 
 let treeObserver: IntersectionObserver | null = null;
 
@@ -684,18 +680,49 @@ onBeforeUnmount(() => treeObserver?.disconnect());
 }
 
 .center-block-section-label {
-  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  width: 100%;
+  min-height: 32px;
+  margin: 0;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
   color: var(--mcmodder-color-text-dark1);
+  font: inherit;
+  font-size: 18px;
   font-weight: bold;
+  line-height: 1.5;
+  text-align: left;
   cursor: pointer;
   user-select: none;
+  transition: background-color 0.15s ease;
+}
+
+.center-block-section-label:not(:disabled):hover {
+  background: var(--mcmodder-color-background-dark1);
+}
+
+.center-block-section-label:focus {
+  outline: none;
+}
+
+.center-block-section-label:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--mcmodder-color-text);
+}
+
+.center-block-section-label:disabled {
+  cursor: default;
 }
 
 .center-block-section-label::before {
   content: "▸";
-  margin-right: 0.4em;
   color: var(--mcmodder-color-text-dark3);
+  font-size: 16px;
   font-weight: normal;
+  line-height: 1;
 }
 
 .center-block-section-container:not(.folded) .center-block-section-label::before {
@@ -809,55 +836,57 @@ onBeforeUnmount(() => treeObserver?.disconnect());
   margin-top: 14px;
 }
 
-a.mcmodder-menutree-link {
+.mcmodder-menutree-link {
   display: block;
-  padding: 3px 6px;
-  border-radius: 3px;
+  width: 100%;
+  margin: 0;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
   color: var(--mcmodder-color-text-dark2);
+  font: inherit;
   font-size: 14px;
   font-weight: 500;
   line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
   transition:
     color 0.15s ease,
     background-color 0.15s ease;
 }
 
-a.mcmodder-menutree-link:hover {
+.mcmodder-menutree-link:hover {
   color: var(--mcmodder-color-text);
   background: var(--mcmodder-color-background-dark1);
 }
 
-/* 子项激活：主线用主题色 + 左侧 2px 指示条；不移动文字位置 */
-a.mcmodder-menutree-link.active {
-  color: var(--mcmodder-color-primary);
-  background: var(--mcmodder-color-primary-transparent2);
+/* 激活 = 整行主题浅底 + 中性文字；不再用主题色文字压主题底 */
+.mcmodder-menutree-link.active {
+  color: var(--mcmodder-color-text);
+  background: var(--mcmodder-color-primary-transparent1);
   font-weight: 600;
 }
 
-a.mcmodder-menutree-link-section.active {
-  box-shadow: inset 2px 0 0 var(--mcmodder-color-primary);
+/* 鼠标焦点去掉 UA 默认框；键盘焦点在整行内画自绘环 */
+.mcmodder-menutree-link:focus {
+  outline: none;
 }
 
-/* 大类：更大更重、主文字色；激活只换色，不铺底 */
-a.mcmodder-menutree-link-category {
+.mcmodder-menutree-link:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--mcmodder-color-text);
+}
+
+/* 大类：更大更重、主文字色；只作为分组入口，不再有选中态 */
+.mcmodder-menutree-link-category {
   color: var(--mcmodder-color-text);
   font-size: 16px;
   font-weight: 600;
 }
 
-a.mcmodder-menutree-link-category:hover {
-  color: var(--mcmodder-color-primary);
-  background: transparent;
-}
-
-a.mcmodder-menutree-link-category.active {
-  color: var(--mcmodder-color-primary);
-  background: transparent;
-}
-
-/* 夜间激活项：主题色在夜间偏深，提亮一档保证对比 */
-:global(html.dark) a.mcmodder-menutree-link.active {
-  color: var(--mcmodder-color-primary-dark1);
+.mcmodder-menutree-link-category:hover {
+  color: var(--mcmodder-color-text);
+  background: var(--mcmodder-color-background-dark1);
 }
 
 /* 检索命中高亮：跟随主题配色，避免浏览器默认的黄色 mark 在夜间模式下刺眼 */
