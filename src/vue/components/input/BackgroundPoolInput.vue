@@ -29,7 +29,7 @@
           {{ BackgroundRepository.MAX_COUNT.toLocaleString() }} 张
         </p>
         <p>
-          总占用:
+          本池占用:
           <abbr
             :title="`${totalBytes.toLocaleString()} 字节（本地图片含 Base64 开销，外链只算地址）`"
             >{{ Utils.getFormattedSize(totalBytes) }}</abbr
@@ -176,13 +176,13 @@ const frames = computed(() =>
 );
 const subtexts = computed(() => images.value.map((image) => `×${image.weight ?? 1}`));
 
-/** 图池总占用告警阈值：超过后提示可能拖慢页面加载（不硬拦，用户自己权衡） */
+/** 单池占用告警阈值：超过后提示可能拖慢页面加载（不硬拦，用户自己权衡） */
 const POOL_SIZE_WARN_BYTES = 20 * 1024 * 1024;
 
-/** 两个槽加起来的总占用（随列表变化重算） */
+/** 本池占用（随列表变化重算；两个池不再互相显示对方的数字） */
 const totalBytes = computed(() => {
   void images.value.length;
-  return repository.totalBytes();
+  return repository.slotBytes(slot);
 });
 
 const editingFilename = ref(false);

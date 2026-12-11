@@ -179,6 +179,11 @@ export class BackgroundRepository {
     return [...data.day, ...data.night].reduce((sum, row) => sum + row.dataUrl.length, 0);
   }
 
+  /** 单个槽的图片地址总字符数（设置面板按池展示占用；与 {@link totalBytes} 同口径） */
+  slotBytes(slot: "day" | "night"): number {
+    return this.readRaw()[slot].reduce((sum, row) => sum + row.dataUrl.length, 0);
+  }
+
   /**
    * 添加一张图片。
    *

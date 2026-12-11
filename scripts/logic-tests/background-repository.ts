@@ -236,6 +236,11 @@ repo.add("day", "d2", "local", "data:image/png;base64,222");
 const night1 = repo.add("night", "n1", "local", "data:image/png;base64,333");
 const oneDataUrlLength = "data:image/png;base64,111".length;
 check("totalBytes：两槽字节数求和", repo.totalBytes() === oneDataUrlLength * 3, repo.totalBytes());
+check(
+  "slotBytes：只算指定槽，不混入另一槽",
+  repo.slotBytes("day") === oneDataUrlLength * 2 && repo.slotBytes("night") === oneDataUrlLength,
+  { day: repo.slotBytes("day"), night: repo.slotBytes("night") },
+);
 repo.remove([day1.id as number, night1.id as number]);
 check(
   "remove：一次删多张且跨槽",
