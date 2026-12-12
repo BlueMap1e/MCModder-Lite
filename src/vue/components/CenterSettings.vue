@@ -794,7 +794,11 @@ onBeforeUnmount(() => treeObserver?.disconnect());
    覆盖面从「搜索行/导入导出行」提到整个面板——页内同时出现两种按钮语言比页与页
    不一致更刺眼；页面是迁移期的语言单位。.btn:not(.btn-link) 与全局同形，靠
    .mcmodder-settings-panel 多一层类胜出。 */
-.mcmodder-settings-panel .btn:not(.btn-link) {
+/* 同一个语言覆盖「设置面板 + 它自己弹出的两个浮层」——图池的导入/压缩面板是
+   Teleport 到 body 的，不在面板 DOM 里，只能显式列出来。:is() 的特异性按最外层
+   那个类算，与逐条写等价。 */
+:is(.mcmodder-settings-panel, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
+  .btn:not(.btn-link) {
   height: 30px;
   padding: 0 12px;
   border: 1px solid var(--mcmodder-color-background-dark2);
@@ -806,16 +810,40 @@ onBeforeUnmount(() => treeObserver?.disconnect());
 }
 
 /* 全局 .btn:hover 的特异性是 5（三层 :not 链），普通选择器压不住；悬停是状态，显式接管 */
-.mcmodder-settings-panel .btn:not(.btn-link):hover {
+:is(.mcmodder-settings-panel, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
+  .btn:not(.btn-link):hover {
   background-color: var(--mcmodder-color-background-dark1) !important;
   background-image: none !important;
   color: var(--mcmodder-color-text) !important;
 }
 
 /* 危险动作用语义色，只把「红胶囊」换成「红描边」 */
-.mcmodder-settings-panel .btn.btn-danger:not(.btn-link) {
+:is(.mcmodder-settings-panel, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
+  .btn.btn-danger:not(.btn-link) {
   border-color: var(--mcmodder-color-danger);
   color: var(--mcmodder-color-danger);
+}
+
+/* 焦点：站点给按钮的是「蓝色文字 + 蓝色外发光」。本页统一成中性内描边环，
+   与节标题、目录树的 focus-visible 同一语言；鼠标聚焦不画环，键盘聚焦才画。 */
+:is(.mcmodder-settings-panel, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
+  .btn:not(.btn-link):focus {
+  outline: none;
+  color: var(--mcmodder-color-text) !important;
+  box-shadow: none !important;
+}
+
+:is(.mcmodder-settings-panel, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
+  .btn:not(.btn-link):focus-visible {
+  color: var(--mcmodder-color-text) !important;
+  box-shadow: inset 0 0 0 2px var(--mcmodder-color-text) !important;
+}
+
+:is(.mcmodder-settings-panel, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
+  .btn.btn-danger:not(.btn-link):focus,
+:is(.mcmodder-settings-panel, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
+  .btn.btn-danger:not(.btn-link):focus-visible {
+  color: var(--mcmodder-color-danger) !important;
 }
 
 .mcmodder-settings-panel .center-setting-search-row .form-control {
