@@ -1135,11 +1135,13 @@ const emit = defineEmits<{
 </script>
 
 <style lang="css">
+/* 空态 = 槽位，不是物体：虚线边框 + 透明底 + 无投影。
+   原来的 background-transparent + 下投影在夜间比卡片更暗（合成后像凹进去），
+   日间又比卡片更亮（像凸起来）——同一块两个方向，改成语义化的槽位就没有这个问题。 */
 .mcmodder-imagelist-empty {
   padding: 8px 12px;
-  border-radius: var(--mcmodder-width-radius);
-  background-color: var(--mcmodder-color-background-transparent);
-  box-shadow: 0 3px 5px var(--mcmodder-color-box-shadow);
+  border: 1px dashed var(--mcmodder-color-background-dark3);
+  border-radius: 8px;
   color: var(--mcmodder-color-text-dark2);
   display: flex;
   align-items: center;
