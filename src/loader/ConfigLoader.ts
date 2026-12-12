@@ -192,7 +192,7 @@ export const settings = [
           {
             id: "radiusRatio",
             title: "圆角大小比例",
-            description: "控制页面中绝大多数 UI 元素的边缘圆角半径。",
+            description: "控制站点元素与脚本界面的圆角比例。设置面板使用固定圆角，不受此项影响。",
             type: "slider",
             value: 1,
             range: [0, 1],
