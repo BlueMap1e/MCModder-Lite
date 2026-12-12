@@ -100,6 +100,7 @@
 import { computed, ref, shallowRef } from "vue";
 import { ConfigUtils } from "../../../config/ConfigUtils";
 import { Utils } from "../../../Utils";
+import { THEME_PRESETS } from "../../../config/themePresets";
 import CheckboxInput from "../input/CheckboxInput.vue";
 import TextInput from "../input/TextInput.vue";
 import ColorpickerInput from "../input/ColorpickerInput.vue";
@@ -188,6 +189,23 @@ function onConfigSuccessfulChange(resp: InputValidInfo<typeof value.value>) {
   }
 }
 
+/**
+ * 默认值 → 面板可读文案。
+ * 主题样式包存的是内部 id（`graphite` 等），必须换回面板上的中文名；
+ * 其余类型沿用原来的类型化显示。
+ */
+function formatDefaultValue(type: string, value: unknown): string {
+  if (type === "themepack") {
+    if (value === "custom") return "自定义";
+    const id = String(value);
+    return THEME_PRESETS.find((preset) => preset.id === id)?.name ?? id;
+  }
+  if (typeof value === "boolean") return value ? "开启" : "关闭";
+  if (typeof value === "number") return value.toLocaleString();
+  if (value !== null && typeof value === "object") return Utils.keyToString(value as Key);
+  return String(value || "空");
+}
+
 const description = computed(() => {
   const option = configOption.value;
   if (option.type === "dropdownMenu") {
@@ -195,20 +213,7 @@ const description = computed(() => {
   }
   let list = [];
   let val = option.value;
-  if (val != null)
-    list.push(
-      `默认：${
-        typeof val === "boolean"
-          ? val
-            ? "开启"
-            : "关闭"
-          : typeof val === "number"
-            ? val.toLocaleString()
-            : typeof val === "object"
-              ? Utils.keyToString(val)
-              : val || "空"
-      }`,
-    );
+  if (val != null) list.push(`默认：${formatDefaultValue(option.type, val)}`);
   const range = ("range" in option ? option.range : [null, null]) as InputValueNumericRange;
   let l = range[0],
     r = range[1];
