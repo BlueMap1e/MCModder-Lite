@@ -766,8 +766,10 @@ onBeforeUnmount(() => treeObserver?.disconnect());
   margin-top: 8px;
 }
 
+/* 行间距 24px（> 行高 20.8px）：设置项之间必须有一个比行高（20.8px）更有存在感的呼吸，
+   否则长说明会让连续几行糊成一段（2026-12-13 真机「缺少分界感」）。 */
 .center-block-setting-container {
-  margin-top: 10px;
+  margin-top: 24px;
   width: 100%;
   overflow-x: auto;
 }
@@ -1024,6 +1026,7 @@ onBeforeUnmount(() => treeObserver?.disconnect());
 .center-setting-block p.text-muted {
   /* base-shared 的 .text-muted 用 !important 钉成 button 色（#99aabb），
      壁纸底上偏虚；面板内提一档到 text-dark1。 */
+  margin-top: 4px;
   color: var(--mcmodder-color-text-dark1) !important;
   font-size: 13px;
   line-height: 1.6;
