@@ -733,3 +733,10 @@ html.dark .calendar-modal .month-grid button.cur {
 html.dark .calendar-modal .month-grid button:hover {
   background-color: var(--mcmodder-color-accent-transparent1);
 }
+
+/* 设置面板分节卡（quiet，2026-12-13）：夜间 background-dark1 比面板底色更深，
+   两者合成后几乎同色 → 卡片消失、行与行只能靠字距分辨。这里给一个「比面板亮一档」
+   的面，用白色低透明度而不是调色盘档位——夜间面板本身是 80% 透明，合成方向不可预测。 */
+html.dark .mcmodder-settings-panel .center-block-section {
+  background: rgba(255, 255, 255, 0.045);
+}

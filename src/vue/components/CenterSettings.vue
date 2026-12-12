@@ -955,13 +955,17 @@ onBeforeUnmount(() => treeObserver?.disconnect());
   font-size: 12px;
 }
 
-/* quiet：设置行正文 14px、说明 12.5px——13px 的说明在壁纸底上偏虚（2026-12-13 真机） */
+/* quiet：设置行正文 14px、说明 13px / text-dark1——12.5px + 站点 text-muted
+   在壁纸底上要盯（2026-12-13 真机反馈「对比不明显、略微吃力」） */
 .center-setting-block .setting-item {
   font-size: 14px;
 }
 
 .center-setting-block p.text-muted {
-  font-size: 12.5px;
+  /* base-shared 的 .text-muted 用 !important 钉成 button 色（#99aabb），
+     壁纸底上偏虚；面板内提一档到 text-dark1。 */
+  color: var(--mcmodder-color-text-dark1) !important;
+  font-size: 13px;
   line-height: 1.6;
 }
 </style>

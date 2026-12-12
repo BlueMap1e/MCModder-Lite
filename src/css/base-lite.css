@@ -1886,3 +1886,11 @@ html:not(.mcmodder-tab-compact) .mcmodder-tab-gui-tip {
   text-decoration: none;
   /* border-color: var(--mcmodder-color-accent-dark1); */
 }
+
+/* quiet（2026-12-13）：设置页的站点头部标题（「设置中心」）仍带着
+   mcmodderUIBase 的 4px 主题色下划线。只在「当前激活、且装着设置面板」的 tab
+   面板里摘掉：面板在 SPA 切路由时不销毁（只 height:0），单靠 :has(.mcmodder-settings-panel)
+   会误伤其他 center 路由的标题；补 .active 后切走即失效，结构变了也只是退化成「线回来」。 */
+.center-page.tab-pane.active:has(.mcmodder-settings-panel) .center-block-head .title {
+  text-decoration: none;
+}
