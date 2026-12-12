@@ -166,6 +166,15 @@ th,
   background-color: var(--mcmodder-color-background-dark1);
 }
 
+/* 内容表外框 1px solid（2026-12-12）：2px double 是「画框感」的主源。
+   表头 band 实验已否（夜间太亮、壁纸下不透明色块），表头回站点原底。
+   只动 .common-text 里的 .table-bordered；站点 UI 表、代码块（无 .table-bordered）不碰。 */
+html .common-text table.table-bordered,
+html.dark .common-text table.table-bordered {
+  border-width: 1px;
+  border-style: solid;
+}
+
 .search-result-list {
   border-color: var(--mcmodder-color-background-dark1);
 }
