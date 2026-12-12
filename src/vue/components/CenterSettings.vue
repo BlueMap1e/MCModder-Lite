@@ -790,11 +790,11 @@ onBeforeUnmount(() => treeObserver?.disconnect());
 /* quiet：本页所有按钮统一为「1px 发丝线 + 6px 圆角」，压掉全局 .btn 的渐变胶囊。
    覆盖面从「搜索行/导入导出行」提到整个面板——页内同时出现两种按钮语言比页与页
    不一致更刺眼；页面是迁移期的语言单位。.btn:not(.btn-link) 与全局同形，靠
-   .mcmodder-settings-panel 多一层类胜出。 */
+   #center-setting-frame 多一层类胜出。 */
 /* 同一个语言覆盖「设置面板 + 它自己弹出的两个浮层」——图池的导入/压缩面板是
    Teleport 到 body 的，不在面板 DOM 里，只能显式列出来。:is() 的特异性按最外层
    那个类算，与逐条写等价。 */
-:is(.mcmodder-settings-panel, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
+:is(#center-setting-frame, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
   .btn:not(.btn-link) {
   height: 30px;
   padding: 0 12px;
@@ -807,7 +807,7 @@ onBeforeUnmount(() => treeObserver?.disconnect());
 }
 
 /* 全局 .btn:hover 的特异性是 5（三层 :not 链），普通选择器压不住；悬停是状态，显式接管 */
-:is(.mcmodder-settings-panel, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
+:is(#center-setting-frame, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
   .btn:not(.btn-link):hover {
   background-color: var(--mcmodder-color-background-dark1) !important;
   background-image: none !important;
@@ -815,7 +815,7 @@ onBeforeUnmount(() => treeObserver?.disconnect());
 }
 
 /* 危险动作用语义色，只把「红胶囊」换成「红描边」 */
-:is(.mcmodder-settings-panel, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
+:is(#center-setting-frame, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
   .btn.btn-danger:not(.btn-link) {
   border-color: var(--mcmodder-color-danger);
   color: var(--mcmodder-color-danger);
@@ -823,35 +823,35 @@ onBeforeUnmount(() => treeObserver?.disconnect());
 
 /* 焦点：站点给按钮的是「蓝色文字 + 蓝色外发光」。本页统一成中性内描边环，
    与节标题、目录树的 focus-visible 同一语言；鼠标聚焦不画环，键盘聚焦才画。 */
-:is(.mcmodder-settings-panel, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
+:is(#center-setting-frame, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
   .btn:not(.btn-link):focus {
   outline: none;
   color: var(--mcmodder-color-text) !important;
   box-shadow: none !important;
 }
 
-:is(.mcmodder-settings-panel, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
+:is(#center-setting-frame, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
   .btn:not(.btn-link):focus-visible {
   color: var(--mcmodder-color-text) !important;
   box-shadow: inset 0 0 0 2px var(--mcmodder-color-text) !important;
 }
 
-:is(.mcmodder-settings-panel, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
+:is(#center-setting-frame, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
   .btn.btn-danger:not(.btn-link):focus,
-:is(.mcmodder-settings-panel, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
+:is(#center-setting-frame, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
   .btn.btn-danger:not(.btn-link):focus-visible {
   color: var(--mcmodder-color-danger) !important;
 }
 
 /* 下拉在语义上是字段，不是按钮——它恰好渲染成 .btn。给它和输入框同一材料：
    填充面 + 6px 圆角；悬停只提亮边框，不换底色（否则夜里会变成「按下去」）。 */
-:is(.mcmodder-settings-panel, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
+:is(#center-setting-frame, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
   .btn.mcmodder-dropdown-button {
   background-color: var(--mcmodder-color-background-transparent);
   font-size: 13px;
 }
 
-:is(.mcmodder-settings-panel, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
+:is(#center-setting-frame, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
   .btn.mcmodder-dropdown-button:hover {
   background-color: var(--mcmodder-color-background-transparent) !important;
   border-color: var(--mcmodder-color-background-dark3) !important;
@@ -859,16 +859,15 @@ onBeforeUnmount(() => treeObserver?.disconnect());
 
 /* 字段统一：6px 圆角 + 30px 高（输入框原来是站点令牌的 16px / 38px，和按钮、下拉不一致）。
    textarea 不受影响——只钉 input。 */
-:is(.mcmodder-settings-panel, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
-  .form-control {
+:is(#center-setting-frame, .mcmodder-imagelist-import, .mcmodder-imagelist-compress) .form-control {
   border-radius: 6px;
 }
 
-:is(.mcmodder-settings-panel, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
+:is(#center-setting-frame, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
   input.form-control {
   height: 30px;
 }
-.mcmodder-settings-panel .center-setting-search-row .form-control {
+#center-setting-frame .center-setting-search-row .form-control {
   height: 30px;
   border-color: var(--mcmodder-color-background-dark2);
   border-radius: 6px;
@@ -877,12 +876,12 @@ onBeforeUnmount(() => treeObserver?.disconnect());
 
 /* 字段与滑杆的聚焦：站点给的是主题色边框 + 外发光，本页统一成「边框提亮、不加光晕」，
    与按钮的中性内环同一语言。 */
-.mcmodder-settings-panel .form-control:focus {
+#center-setting-frame .form-control:focus {
   border-color: var(--mcmodder-color-text-dark1);
   box-shadow: none;
 }
 
-.mcmodder-settings-panel .mcmodder-slider-tap.focus {
+#center-setting-frame .mcmodder-slider-tap.focus {
   box-shadow: 0 0 0 3px var(--mcmodder-color-background-dark3);
 }
 .center-setting-search-empty {
@@ -1007,16 +1006,16 @@ onBeforeUnmount(() => treeObserver?.disconnect());
 }
 
 /* quiet：面板标题回归排版层级，去掉渐变条（渐变母题留给品牌位置，不在标题上） */
-.mcmodder-settings-panel .mcmodder-title-new {
+#center-setting-frame .mcmodder-title-new {
   font-size: 22px;
   font-weight: 500;
 }
 
-.mcmodder-settings-panel .mcmodder-title-new::after {
+#center-setting-frame .mcmodder-title-new::after {
   display: none;
 }
 
-.mcmodder-settings-panel .center-block-head .text {
+#center-setting-frame .center-block-head .text {
   margin-left: 10px;
   color: var(--mcmodder-color-text-dark3);
   font-size: 12px;
@@ -1039,9 +1038,9 @@ onBeforeUnmount(() => treeObserver?.disconnect());
 /* 页标题的下划线由 mcmodderUIBase 的 .center-block-head .title 提供（4px 主题色）。
    这条规则是页面级的，所以归页面组件，不进常驻的 base-lite——base-lite 只放跨页原语。
    只作用于「当前激活、且装着本面板」的 tab 面板：面板在 SPA 切路由时不销毁（只 height:0），
-   单靠 :has(.mcmodder-settings-panel) 会误伤主页等其他路由的标题。
+   单靠 :has(#center-setting-frame) 会误伤主页等其他路由的标题。
    组件 CSS 实际是全局注入的，所以这条的选择器照常生效。 */
-.center-page.tab-pane.active:has(.mcmodder-settings-panel) .center-block-head .title {
+.center-page.tab-pane.active:has(#center-setting-frame) .center-block-head .title {
   text-decoration: none;
 }
 </style>

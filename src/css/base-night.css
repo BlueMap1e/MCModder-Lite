@@ -737,13 +737,13 @@ html.dark .calendar-modal .month-grid button:hover {
 /* 设置面板分节卡（quiet，2026-12-13）：夜间 background-dark1 比面板底色更深，
    两者合成后几乎同色 → 卡片消失、行与行只能靠字距分辨。这里给一个「比面板亮一档」
    的面，用白色低透明度而不是调色盘档位——夜间面板本身是 80% 透明，合成方向不可预测。 */
-html.dark .mcmodder-settings-panel .center-block-section {
+html.dark #center-setting-frame .center-block-section {
   background: rgba(255, 255, 255, 0.045);
 }
 
 /* 设置面板分节标题 hover：夜间卡面是提亮面（见上一条），状态层也必须提亮；
    background-dark2 在夜间更深，压上去会变成「凹陷」。 */
-html.dark .mcmodder-settings-panel .center-block-section-label:not(:disabled):hover {
+html.dark #center-setting-frame .center-block-section-label:not(:disabled):hover {
   background: rgba(255, 255, 255, 0.06);
 }
 
@@ -751,7 +751,7 @@ html.dark .mcmodder-settings-panel .center-block-section-label:not(:disabled):ho
    background-dark1 在夜间正好也是 1e1e1e → 等于没反馈。与分节标题同一个
    方向原则：暗面提亮，亮面加深（日间那条留在组件 CSS 里）。 */
 html.dark
-  :is(.mcmodder-settings-panel, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
+  :is(#center-setting-frame, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
   .btn:not(.btn-link):hover {
   background-color: rgba(255, 255, 255, 0.06) !important;
 }
