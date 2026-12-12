@@ -662,21 +662,24 @@ onBeforeUnmount(() => treeObserver?.disconnect());
   padding-bottom: 12px;
 }
 
-/* quiet：分类是眉标，不是标题——24px + 虚线会和面板标题抢同一层 */
+/* quiet：分类是眉标，不是标题——24px + 虚线会和面板标题抢同一层。
+   颜色用 text-dark1 而不是 dark2：眉毛可以小，但不能读不动（壁纸底上 15px
+   的 9b9b9b 要凑近看；2026-12-13 真机）。 */
 .center-block-category-label {
   margin: 4px 0 10px;
   padding-bottom: 6px;
   border-bottom: 1px solid var(--mcmodder-color-background-dark2);
-  color: var(--mcmodder-color-text-dark2);
+  color: var(--mcmodder-color-text-dark1);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.5;
 }
 
 /* quiet：面替代线。折叠契约（.mcmodder-interpolate-container.collapsed > * 归零
-   块级几何）由 base-lite 那条规则兜底——这里的 padding 特异性更低，会被照常清零 */
+   块级几何）由 base-lite 那条规则兜底——这里的 padding 特异性更低，会被照常清零。
+   padding 必须对称：折叠态卡片里只剩标题，非对称留白会让标题偏上。 */
 .center-block-section {
-  padding: 2px 12px 12px;
+  padding: 6px 12px;
   border: 0;
   border-radius: 10px;
   background: var(--mcmodder-color-background-dark1);
@@ -697,7 +700,7 @@ onBeforeUnmount(() => treeObserver?.disconnect());
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--mcmodder-color-text-dark1);
+  color: var(--mcmodder-color-text);
   font: inherit;
   font-size: 16px;
   font-weight: 600;
@@ -708,8 +711,10 @@ onBeforeUnmount(() => treeObserver?.disconnect());
   transition: background-color 0.15s ease;
 }
 
+/* 状态层与面同向：日间卡面是 background-dark1，hover 再深一档；
+   夜间卡面是提亮面，由 base-night 那条改成提亮（不能共用同一个 token）。 */
 .center-block-section-label:not(:disabled):hover {
-  background: var(--mcmodder-color-background-dark1);
+  background: var(--mcmodder-color-background-dark2);
 }
 
 .center-block-section-label:focus {
@@ -823,10 +828,11 @@ onBeforeUnmount(() => treeObserver?.disconnect());
   font-size: 14px;
 }
 
+/* 刷新提示是「要读的信息」，不是元数据：dark3 在面板底上约 3.5:1，低于正文可读线 */
 .center-setting-apply-hint {
   margin: 0;
-  font-size: 12px;
-  color: var(--mcmodder-color-text-dark3);
+  color: var(--mcmodder-color-text-dark2);
+  font-size: 12.5px;
 }
 
 .center-block-settings {

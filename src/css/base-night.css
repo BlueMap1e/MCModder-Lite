@@ -740,3 +740,9 @@ html.dark .calendar-modal .month-grid button:hover {
 html.dark .mcmodder-settings-panel .center-block-section {
   background: rgba(255, 255, 255, 0.045);
 }
+
+/* 设置面板分节标题 hover：夜间卡面是提亮面（见上一条），状态层也必须提亮；
+   background-dark2 在夜间更深，压上去会变成「凹陷」。 */
+html.dark .mcmodder-settings-panel .center-block-section-label:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.06);
+}
