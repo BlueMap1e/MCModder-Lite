@@ -1003,4 +1003,12 @@ onBeforeUnmount(() => treeObserver?.disconnect());
   font-size: 13px;
   line-height: 1.6;
 }
+/* 页标题的下划线由 mcmodderUIBase 的 .center-block-head .title 提供（4px 主题色）。
+   这条规则是页面级的，所以归页面组件，不进常驻的 base-lite——base-lite 只放跨页原语。
+   只作用于「当前激活、且装着本面板」的 tab 面板：面板在 SPA 切路由时不销毁（只 height:0），
+   单靠 :has(.mcmodder-settings-panel) 会误伤主页等其他路由的标题。
+   组件 CSS 实际是全局注入的，所以这条的选择器照常生效。 */
+.center-page.tab-pane.active:has(.mcmodder-settings-panel) .center-block-head .title {
+  text-decoration: none;
+}
 </style>
