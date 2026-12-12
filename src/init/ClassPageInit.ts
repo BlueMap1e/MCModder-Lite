@@ -450,13 +450,6 @@ export class ClassPageInit extends Init {
     // maintext
     new MainText(this.parent, $(".text-area.common-text"));
 
-    $(".class-item-type .mold:not(.mold-0)").each((_, c) => {
-      $('<span class="mcmodder-mold-num" aria-hidden="true">')
-        .text(parseInt($(c).find(".count").text().slice(1)).toLocaleString())
-        .css("color", $(c).find(".title").css("color"))
-        .appendTo(c);
-    });
-
     // 广告优化
     if (this.configs.getSettings("moveAds")) {
       $(".class-text .comment-ad").insertAfter($(".class-text > *").last());

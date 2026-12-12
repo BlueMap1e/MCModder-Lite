@@ -844,18 +844,6 @@ div#mcmodder-text-result {
   font-family: var(--mcmodder-font-monospace);
 }
 
-.mcmodder-mold-num {
-  position: absolute;
-  right: 0.3em;
-  bottom: 0;
-  font-style: italic;
-  opacity: 0.1;
-  font-size: 3em !important;
-  /* 纯装饰水印：不参与命中测试，否则会盖住卡片链接的右下角（20094 实证） */
-  pointer-events: none;
-  user-select: none;
-}
-
 #mcmodder-crash-protector {
   margin-left: 10px;
 }
