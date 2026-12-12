@@ -875,6 +875,16 @@ onBeforeUnmount(() => treeObserver?.disconnect());
   font-size: 13px;
 }
 
+/* 字段与滑杆的聚焦：站点给的是主题色边框 + 外发光，本页统一成「边框提亮、不加光晕」，
+   与按钮的中性内环同一语言。 */
+.mcmodder-settings-panel .form-control:focus {
+  border-color: var(--mcmodder-color-text-dark1);
+  box-shadow: none;
+}
+
+.mcmodder-settings-panel .mcmodder-slider-tap.focus {
+  box-shadow: 0 0 0 3px var(--mcmodder-color-background-dark3);
+}
 .center-setting-search-empty {
   font-size: 14px;
 }

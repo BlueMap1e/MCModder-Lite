@@ -1193,13 +1193,12 @@ a.mcmodder-link-warn {
   width: 250px;
 }
 
+/* quiet：轨道是「槽」，用中性灰阶；主题色只留给滑块（位置/状态）。 */
 .mcmodder-slider-bar {
   margin: 0 1em;
-  height: 6px;
-  background-color: var(--mcmodder-color-primary-light);
-  /* background-color: var(--mcmodder-color-background-dark2);
-  border: 1px solid var(--mcmodder-color-background-dark3); */
-  border-radius: 3px;
+  height: 4px;
+  background-color: var(--mcmodder-color-background-dark3);
+  border-radius: 2px;
   position: relative;
   cursor: var(--mcmodder-cursor-hand);
   touch-action: none;
@@ -1207,12 +1206,11 @@ a.mcmodder-link-warn {
 }
 
 .mcmodder-slider-tap {
-  height: 16px;
-  width: 16px;
-  background-color: var(--mcmodder-color-primary);
-  /* background-color: var(--mcmodder-color-background-dark3);
-  border: 1px solid var(--mcmodder-color-background-dark4); */
-  border-radius: 8px;
+  height: 14px;
+  width: 14px;
+  /* 静止态中性（对比度日夜都够），主题色留给 hover/focus——那是状态，不是身份。 */
+  background-color: var(--mcmodder-color-text);
+  border-radius: 7px;
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
@@ -1389,10 +1387,13 @@ html.dark .mcmodder-table-pointerover-tr > .mcmodder-table-pointerover-td {
 
 .mcmodder-popover-anim {
   display: flow-root; /* 包住 .mcmodder-popover-inner 的 margin，避免外边距合并 */
-  background-color: var(--mcmodder-color-background);
+  /* quiet：浮层用「面 + 发丝线」，不再是比卡片更黑的底（夜间 background 是页面底，
+     浮在卡片上像挖了个洞）；圆角从字号令牌脱钩，固定 8px。 */
+  background-color: var(--mcmodder-color-background-transparent);
+  border: 1px solid var(--mcmodder-color-background-dark2);
   backdrop-filter: blur(10px);
-  box-shadow: 0px 2px 5px var(--mcmodder-color-box-shadow);
-  border-radius: calc(var(--mcmodder-width-radius) * 0.5);
+  box-shadow: 0px 4px 12px var(--mcmodder-color-box-shadow);
+  border-radius: 8px;
   opacity: 1;
   transform: translateY(0) scale(1);
   transform-origin: top center;
@@ -1430,9 +1431,14 @@ html.dark .mcmodder-table-pointerover-tr > .mcmodder-table-pointerover-td {
   font-size: 14px;
   padding: 0.2em var(--mcmodder-width-padding-2);
   text-wrap: nowrap;
-  border-radius: calc(var(--mcmodder-width-radius) * 0.5);
+  border-radius: 6px;
   min-height: 24px;
   color: var(--mcmodder-color-text);
+}
+
+/* 选项是 <a>，站点 a:hover 会给一层蓝灰底；这里显式接管。 */
+.mcmodder-input-option:hover {
+  background-color: var(--mcmodder-color-background-dark1);
 }
 
 .mcmodder-input-option .text {
@@ -1467,8 +1473,12 @@ html.dark .mcmodder-table-pointerover-tr > .mcmodder-table-pointerover-td {
   padding-left: var(--mcmodder-width-padding-3);
 }
 
+/* 选中 = 左侧主题条 + 中性底，和设置页目录树同一套状态语言；
+   原来的 50% 主题色实心块是全页最响的一处。 */
 .mcmodder-input-option.selected {
-  background-color: var(--mcmodder-color-primary-transparent1);
+  background-color: transparent;
+  box-shadow: inset 2px 0 0 var(--mcmodder-color-primary);
+  font-weight: 600;
 }
 
 .mcmodder-input-option.selected .mcmodder-input-extraoptions {
