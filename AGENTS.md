@@ -357,6 +357,12 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   bearing geometry / A-fix -> UIBase; site day decoration -> UIDecor (skin-gated). **Skin off =
   A-only** (not "site native"). Do not reorder the UI pair without the phase3 gates
   (flipped-pairs → swap-diff → pixel A/B; e2e `phase3/`, KB §二).
+  **quiet 界面语言（2026-12-13 起；设置页已落地）**：page-scoped rules go into the page's own
+  component `<style>` (component CSS is globally injected, so selectors still apply);
+  `base-lite` only holds cross-page primitives (buttons / fields / focus / popover / slider).
+  The settings page scope is `#center-setting-frame` (site DOM). Rules = KB §三「quiet 界面语言」;
+  order / acceptance / open decisions = `UI-QUIET-ROADMAP.md` (Notes repo). Overlays (popover)
+  are teleported to `body` — they must be listed explicitly in the `:is(...)` scope list.
 - **`bbs.css` is not in `StyleLoader`** — imported raw by `src/main.ts` and injected only when
   `initBbsDarkMode()` runs (bbs domain + `bbsNightMode` on); its rules never apply on the main
   site, so main-site night rules belong in `base-night.css` (main-site night layer; `bbs.css` stays bbs-only).
