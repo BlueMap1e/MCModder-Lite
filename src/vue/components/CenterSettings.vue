@@ -659,20 +659,27 @@ onBeforeUnmount(() => treeObserver?.disconnect());
 .center-block-category {
   display: flex;
   flex-direction: column;
-  padding-bottom: var(--mcmodder-width-padding-1);
+  padding-bottom: 12px;
 }
 
+/* quiet：分类是眉标，不是标题——24px + 虚线会和面板标题抢同一层 */
 .center-block-category-label {
-  font-size: 24px;
-  color: var(--mcmodder-color-text-dark1);
-  border-bottom: 2px dashed var(--mcmodder-color-primary-light);
-  line-height: 2em;
+  margin: 4px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--mcmodder-color-background-dark2);
+  color: var(--mcmodder-color-text-dark2);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
+/* quiet：面替代线。折叠契约（.mcmodder-interpolate-container.collapsed > * 归零
+   块级几何）由 base-lite 那条规则兜底——这里的 padding 特异性更低，会被照常清零 */
 .center-block-section {
-  padding: 0.5em var(--mcmodder-width-padding-2);
-  border: 1px solid var(--mcmodder-color-primary-light);
-  border-radius: var(--mcmodder-width-radius);
+  padding: 2px 12px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--mcmodder-color-background-dark1);
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -684,16 +691,16 @@ onBeforeUnmount(() => treeObserver?.disconnect());
   align-items: center;
   gap: 0.4em;
   width: 100%;
-  min-height: 32px;
+  min-height: 30px;
   margin: 0;
-  padding: 2px 6px;
+  padding: 4px 6px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
   color: var(--mcmodder-color-text-dark1);
   font: inherit;
-  font-size: 18px;
-  font-weight: bold;
+  font-size: 16px;
+  font-weight: 600;
   line-height: 1.5;
   text-align: left;
   cursor: pointer;
@@ -751,11 +758,11 @@ onBeforeUnmount(() => treeObserver?.disconnect());
 }
 
 .center-block-section-container {
-  margin-top: var(--mcmodder-width-padding-2);
+  margin-top: 8px;
 }
 
 .center-block-setting-container {
-  margin-top: var(--mcmodder-width-padding-1);
+  margin-top: 10px;
   width: 100%;
   overflow-x: auto;
 }
@@ -763,19 +770,53 @@ onBeforeUnmount(() => treeObserver?.disconnect());
 .center-setting-search {
   display: flex;
   flex-direction: column;
-  gap: var(--mcmodder-width-padding-3);
-  padding: var(--mcmodder-width-padding-3) 0;
+  gap: 8px;
+  padding: 8px 0;
 }
 
 .center-setting-search-row {
   display: flex;
   align-items: center;
-  gap: var(--mcmodder-width-padding-3);
+  gap: 8px;
 }
 
 .center-setting-search-row .form-control {
   flex: 1;
   min-width: 0;
+}
+
+/* quiet：面板内按钮/输入框统一为「1px 发丝线 + 6px 圆角」，压掉全局 .btn 的渐变胶囊。
+   全局层后注入，所以这里靠 .mcmodder-settings-panel 把特异性抬到 3。 */
+.mcmodder-settings-panel .center-setting-search-row .btn,
+.mcmodder-settings-panel .center-setting-port-row .btn {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--mcmodder-color-background-dark2);
+  border-radius: 6px;
+  background-color: transparent;
+  background-image: none;
+  color: var(--mcmodder-color-text);
+  font-size: 12px;
+}
+
+/* 全局 .btn:hover 的特异性是 5（三层 :not 链），普通选择器压不住；悬停是状态，显式接管 */
+.mcmodder-settings-panel .center-setting-search-row .btn:hover,
+.mcmodder-settings-panel .center-setting-port-row .btn:hover {
+  background-color: var(--mcmodder-color-background-dark1) !important;
+  background-image: none !important;
+  color: var(--mcmodder-color-text) !important;
+}
+
+.mcmodder-settings-panel .center-setting-port-row .btn.btn-danger {
+  border-color: var(--mcmodder-color-danger);
+  color: var(--mcmodder-color-danger);
+}
+
+.mcmodder-settings-panel .center-setting-search-row .form-control {
+  height: 30px;
+  border-color: var(--mcmodder-color-background-dark2);
+  border-radius: 6px;
+  font-size: 13px;
 }
 
 .center-setting-search-empty {
@@ -813,7 +854,7 @@ onBeforeUnmount(() => treeObserver?.disconnect());
 }
 
 .mcmodder-menutree {
-  padding: 0 1em 0 3em;
+  padding: 0 0 0 6px;
   line-height: 1.5;
   max-height: calc(100vh - 70px);
   overflow-y: auto;
@@ -840,13 +881,13 @@ onBeforeUnmount(() => treeObserver?.disconnect());
   display: block;
   width: 100%;
   margin: 0;
-  padding: 4px 8px;
+  padding: 3px 8px;
   border: 0;
   border-radius: 4px;
   background: transparent;
   color: var(--mcmodder-color-text-dark2);
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.5;
   text-align: left;
@@ -861,10 +902,11 @@ onBeforeUnmount(() => treeObserver?.disconnect());
   background: var(--mcmodder-color-background-dark1);
 }
 
-/* 激活 = 整行主题浅底 + 中性文字；不再用主题色文字压主题底 */
+/* 激活 = 左侧主题条 + 中性文字（安静稿：不再用整行色块） */
 .mcmodder-menutree-link.active {
+  background: transparent;
+  box-shadow: inset 2px 0 0 var(--mcmodder-color-primary);
   color: var(--mcmodder-color-text);
-  background: var(--mcmodder-color-primary-transparent1);
   font-weight: 600;
 }
 
@@ -880,7 +922,7 @@ onBeforeUnmount(() => treeObserver?.disconnect());
 /* 大类：更大更重、主文字色；只作为分组入口，不再有选中态 */
 .mcmodder-menutree-link-category {
   color: var(--mcmodder-color-text);
-  font-size: 16px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -895,5 +937,31 @@ onBeforeUnmount(() => treeObserver?.disconnect());
   color: var(--mcmodder-color-accent-dark2);
   background: inherit;
   font-weight: bold;
+}
+
+/* quiet：面板标题回归排版层级，去掉渐变条（渐变母题留给品牌位置，不在标题上） */
+.mcmodder-settings-panel .mcmodder-title-new {
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.mcmodder-settings-panel .mcmodder-title-new::after {
+  display: none;
+}
+
+.mcmodder-settings-panel .center-block-head .text {
+  margin-left: 10px;
+  color: var(--mcmodder-color-text-dark3);
+  font-size: 12px;
+}
+
+/* quiet：设置行正文 14px、说明 12.5px——13px 的说明在壁纸底上偏虚（2026-12-13 真机） */
+.center-setting-block .setting-item {
+  font-size: 14px;
+}
+
+.center-setting-block p.text-muted {
+  font-size: 12.5px;
+  line-height: 1.6;
 }
 </style>

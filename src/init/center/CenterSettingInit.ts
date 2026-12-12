@@ -72,7 +72,7 @@ export class CenterSettingInit extends CenterBaseInit {
         settingsApp = null;
       }
       const mcmodderSettingMenu = $(
-        '<div class="center-block hidden" data-menu-frame="9" style="display: none;">',
+        '<div class="center-block hidden mcmodder-settings-panel" data-menu-frame="9" style="display: none;">',
       ).appendTo(menuArea);
       settingsApp = createApp(CenterSettings, {
         parent: this.parent,
