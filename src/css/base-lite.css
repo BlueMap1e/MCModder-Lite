@@ -1483,29 +1483,29 @@ html.dark .mcmodder-table-pointerover-tr > .mcmodder-table-pointerover-td {
   font-weight: bold;
 }
 
+/* quiet（2026-12-13）：资源管理里的折叠条原来用主题色边框 + 渐变头，
+   是全页最响的一块；改成「发丝线 + 面」的同一套语言。组件只被设置页的资源
+   条目使用（ConfigResourceInteractor / ConfigResourceFileListInteractor）。 */
 .mcmodder-collapsible-container {
-  border: 1px solid var(--mcmodder-color-primary);
-  border-radius: var(--mcmodder-width-radius);
-  margin: 0.5em 0;
+  border: 1px solid var(--mcmodder-color-background-dark2);
+  border-radius: 8px;
+  margin: 6px 0;
 }
 
 .mcmodder-collapsible-header {
   position: relative;
-  padding: var(--mcmodder-width-padding-2);
-  border-radius: var(--mcmodder-width-radius);
+  padding: 10px 12px;
+  border-radius: 8px;
   color: var(--mcmodder-color-text);
-  background-image: linear-gradient(
-    45deg,
-    var(--mcmodder-color-primary-background),
-    var(--mcmodder-color-accent-background)
-  );
+  background-image: none;
+  font-size: 14px;
   cursor: var(--mcmodder-cursor-hand);
   -webkit-user-select: none;
   user-select: none;
 }
 
 .mcmodder-collapsible-container.expanded .mcmodder-collapsible-header {
-  border-radius: var(--mcmodder-width-radius) var(--mcmodder-width-radius) 0 0;
+  border-radius: 8px 8px 0 0;
 }
 
 .mcmodder-collapsible-header::after,
@@ -1529,12 +1529,12 @@ html.dark .mcmodder-table-pointerover-tr > .mcmodder-table-pointerover-td {
 
 .mcmodder-collapsible-header:hover {
   background-image: none;
-  background-color: var(--mcmodder-color-background);
+  background-color: var(--mcmodder-color-background-dark1);
 }
 
 .mcmodder-collapsible-content-inner {
-  padding: var(--mcmodder-width-padding-2);
-  border-top: 1px solid var(--mcmodder-color-primary-transparent1);
+  padding: 12px;
+  border-top: 1px solid var(--mcmodder-color-background-dark2);
 }
 
 .mcmodder-dropdown-container {
@@ -1601,8 +1601,10 @@ html.dark .mcmodder-table-pointerover-tr > .mcmodder-table-pointerover-td {
 
 .mcmodder-storage .size {
   position: absolute;
-  right: 2em;
+  right: 28px;
+  color: var(--mcmodder-color-text-dark2);
   font-weight: normal;
+  font-size: 12px;
 }
 
 .mcmodder-keybind-input {
