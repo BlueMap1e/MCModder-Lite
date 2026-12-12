@@ -790,10 +790,11 @@ onBeforeUnmount(() => treeObserver?.disconnect());
   min-width: 0;
 }
 
-/* quiet：面板内按钮/输入框统一为「1px 发丝线 + 6px 圆角」，压掉全局 .btn 的渐变胶囊。
-   全局层后注入，所以这里靠 .mcmodder-settings-panel 把特异性抬到 3。 */
-.mcmodder-settings-panel .center-setting-search-row .btn,
-.mcmodder-settings-panel .center-setting-port-row .btn {
+/* quiet：本页所有按钮统一为「1px 发丝线 + 6px 圆角」，压掉全局 .btn 的渐变胶囊。
+   覆盖面从「搜索行/导入导出行」提到整个面板——页内同时出现两种按钮语言比页与页
+   不一致更刺眼；页面是迁移期的语言单位。.btn:not(.btn-link) 与全局同形，靠
+   .mcmodder-settings-panel 多一层类胜出。 */
+.mcmodder-settings-panel .btn:not(.btn-link) {
   height: 30px;
   padding: 0 12px;
   border: 1px solid var(--mcmodder-color-background-dark2);
@@ -805,14 +806,14 @@ onBeforeUnmount(() => treeObserver?.disconnect());
 }
 
 /* 全局 .btn:hover 的特异性是 5（三层 :not 链），普通选择器压不住；悬停是状态，显式接管 */
-.mcmodder-settings-panel .center-setting-search-row .btn:hover,
-.mcmodder-settings-panel .center-setting-port-row .btn:hover {
+.mcmodder-settings-panel .btn:not(.btn-link):hover {
   background-color: var(--mcmodder-color-background-dark1) !important;
   background-image: none !important;
   color: var(--mcmodder-color-text) !important;
 }
 
-.mcmodder-settings-panel .center-setting-port-row .btn.btn-danger {
+/* 危险动作用语义色，只把「红胶囊」换成「红描边」 */
+.mcmodder-settings-panel .btn.btn-danger:not(.btn-link) {
   border-color: var(--mcmodder-color-danger);
   color: var(--mcmodder-color-danger);
 }

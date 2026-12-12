@@ -750,7 +750,6 @@ html.dark .mcmodder-settings-panel .center-block-section-label:not(:disabled):ho
 /* 面板按钮 hover：按钮常态透明，面板合成色 = 1e1e1e，而 hover 用的
    background-dark1 在夜间正好也是 1e1e1e → 等于没反馈。与分节标题同一个
    方向原则：暗面提亮，亮面加深（日间那条留在组件 CSS 里）。 */
-html.dark .mcmodder-settings-panel .center-setting-search-row .btn:hover,
-html.dark .mcmodder-settings-panel .center-setting-port-row .btn:hover {
+html.dark .mcmodder-settings-panel .btn:not(.btn-link):hover {
   background-color: rgba(255, 255, 255, 0.06) !important;
 }
