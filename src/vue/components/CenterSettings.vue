@@ -846,6 +846,31 @@ onBeforeUnmount(() => treeObserver?.disconnect());
   color: var(--mcmodder-color-danger) !important;
 }
 
+/* 下拉在语义上是字段，不是按钮——它恰好渲染成 .btn。给它和输入框同一材料：
+   填充面 + 6px 圆角；悬停只提亮边框，不换底色（否则夜里会变成「按下去」）。 */
+:is(.mcmodder-settings-panel, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
+  .btn.mcmodder-dropdown-button {
+  background-color: var(--mcmodder-color-background-transparent);
+  font-size: 13px;
+}
+
+:is(.mcmodder-settings-panel, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
+  .btn.mcmodder-dropdown-button:hover {
+  background-color: var(--mcmodder-color-background-transparent) !important;
+  border-color: var(--mcmodder-color-background-dark3) !important;
+}
+
+/* 字段统一：6px 圆角 + 30px 高（输入框原来是站点令牌的 16px / 38px，和按钮、下拉不一致）。
+   textarea 不受影响——只钉 input。 */
+:is(.mcmodder-settings-panel, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
+  .form-control {
+  border-radius: 6px;
+}
+
+:is(.mcmodder-settings-panel, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
+  input.form-control {
+  height: 30px;
+}
 .mcmodder-settings-panel .center-setting-search-row .form-control {
   height: 30px;
   border-color: var(--mcmodder-color-background-dark2);
