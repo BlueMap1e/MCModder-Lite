@@ -1135,12 +1135,13 @@ const emit = defineEmits<{
 </script>
 
 <style lang="css">
-/* 空态 = 槽位，不是物体：虚线边框 + 透明底 + 无投影。
-   原来的 background-transparent + 下投影在夜间比卡片更暗（合成后像凹进去），
-   日间又比卡片更亮（像凸起来）——同一块两个方向，改成语义化的槽位就没有这个问题。 */
+/* 空态 = 容器，不是拖放区：实线发丝边 + 透明底 + 无投影。
+   虚线在这里说了一句假话（这块不能拖放），而且全页只有它是虚线，成了外来语；
+   本页的容器语言是「发丝线」（资源条目、按钮），面只有分节卡一级，再加一个色块
+   等于凭空多出第三层。 */
 .mcmodder-imagelist-empty {
   padding: 8px 12px;
-  border: 1px dashed var(--mcmodder-color-background-dark3);
+  border: 1px solid var(--mcmodder-color-background-dark2);
   border-radius: 8px;
   color: var(--mcmodder-color-text-dark2);
   display: flex;
