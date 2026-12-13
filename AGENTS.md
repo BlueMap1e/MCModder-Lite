@@ -187,9 +187,6 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
 - **A setting gates its entire behavior surface — CSS included.** Rules that restyle
   site-native DOM for a gated feature are scoped under a marker class that the feature's
   `run()` adds to `<html>`; prefer styling the feature's own namespaced DOM (`.mcmodder-*`).
-  **`mcmodderUIBase.css` (always on: functional UI / night-theme / bearing geometry / A-fix) +
-  `mcmodderUIDecor.css` (day decoration, gated by `mcmodderUISkin`, default on; no night rules —
-  night comes from the A-var palette) since 2026-12-10**; skin off = A-only, not "site native".
 - `eslint.config.ts` exemptions are closed lists — new files don't get added to silence
   code.
 - Refactoring is allowed when the task calls for it; keep the diff explainable by the task.
@@ -204,21 +201,12 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
 - `import type` for type-only imports (`verbatimModuleSyntax`); unused locals/parameters
   fail the build.
 - Default: no bulk CSS deletes — deviate with CSS-coverage evidence and before/after
-  screenshots of every affected page (`base.css` family / `mcmodderUIBase` + `mcmodderUIDecor` /
-  `bbs.css` are the big legacy-override sheets; they have broken night mode before. `base.css` was split into
-  six ownership files on 2026-12-09; `mcmodderUI` into Base/Decor on 2026-12-10 — see the Global CSS bullet).
+  screenshots of every affected page.
 - **Global CSS rules are page-density multipliers** — a rule touching element classes
   (`.btn`, `.form-control`, `.col-lg-6`, bare `input`) fires on EVERY page. Enumerate the
   page types a rule touches; single-page exemptions use compound selectors with a comment
   naming the page. Layout flips go through the draft-screenshot loop, which surfaces
   night-mode fallout before release.
-- **CSS splits follow selector ownership, not file relocation** (2026-12-08 restart; read
-  `archive/MCModderUI-SPLIT-2026-12-04` + KB §四 first; plan = TODO §三). `base.css` family
-  done 2026-12-09 (six files, order fixed in `StyleLoader`); `mcmodderUI` split done 2026-12-10
-  (`mcmodderUIBase` always on / `mcmodderUIDecor` gated; skin off = A-only); remaining = SPLIT 26
-  member splits + B-layer decision + DEAD? 23 deletion (deferred Phase 1). Preserve
-  `StyleLoader` injection order and cascade; no bulk deletes; verify day/night and
-  `mcmodderUISkin` on/off for every affected page.
 - **Informational text walls on site pages (banners, notes, usage hints) are condensable
   or removable under an opt-in gate** — they are content, not workflow; the red lines
   protect functional controls, not text.
@@ -246,41 +234,10 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
 - **Night-mode icon fixes on bbs use CSS mask + inline data-URI SVG, never sprite sheets**
   (no FontAwesome sheet there; GIF/PNG sprites are 1-bit hard transparency) — hand-drawn-SVG
   method = KB.md §五.
-- **Toolbar/control wording names the action or the target mode, never the current state.**
-  Two named modes → segmented control (both visible, active filled, `aria-pressed`); on/off →
-  stable-label checkbox; plain target-state label only for pairs with an obvious direction
-  (开/关, 展开/收起). Stable label width; `data-*` hooks on interactive groups (probes never
-  click by copy text); **never shrink copy to fit — re-group the layout**: labels are the
-  requirement, width is the constraint (先例 = PROJECT-HISTORY 2026-12-02「五轮真机 UI 修」).
-- **Buttons inside Lite's own popovers/dialogs use plain `.btn`** so the skin layer themes
-  them; `btn-success`/`btn-warning`/`btn-danger` are fixed semantic colors and belong only
-  where the semantics matter (destructive action). Upstream's fixed green leaves one odd
-  button in a themed row (2026-12-02: 导入外链 + 应用).
-- **A dialog that re-renders while the user drags a control needs fixed geometry** — lock the
-  preview stage's width/height and give the title a `min-height`, or the popup reflows on
-  every slider tick / batch step (2026-12-02: 「整菜单拉伸再回位」). Batch operations get one
-  stable progress state, not a swapped per-item preview.
-- **List panels need a visible bulk-select entry** (全选/取消全选): Ctrl/Shift click in
-  `ImageList` is undiscoverable, and "delete one by one" is the report that follows
-  (2026-12-02, 背景图池).
-- **Selection follows platform semantics and has ONE visual state**: plain click = select
-  exactly one, Ctrl/⌘ = toggle that one, Shift = range from the last anchor (Ctrl moves it).
-  No "preview focus" vs "selected" two looks — no OS distinguishes them; one style: border +
-  **opaque** fill, translucent reads as a grid against the panel backdrop (先例 =
-  PROJECT-HISTORY 2026-12-02).
-- **No `.mcmodder-iconbg` (transparency checker) on wallpaper previews/thumbnails** — it is a
-  GIF-frame affordance and paints checker bars across letterboxed previews (2026-12-02:
-  「整个页面图片全是网格底」). Let the image `object-fit: contain`; **never crop a wallpaper
-  thumbnail** (`cover` cut the sides off and the user rejected it the same day).
-- **Column alignment is decided by design, not text length**: text labels left-aligned (CJK
-  labels differ by a glyph; right-aligning leaves a one-character hole — 2026-12-02 压缩面板),
-  numbers/amounts right-aligned. A label column keeps a fixed width and its value column shares
-  one left edge; lock it with a probe (`getBoundingClientRect().left` deduped === 1), not eyes.
-- **Dialogs inside host pages build their own structure**: fixed spacing scale (8/14px, dividers
-  only at real boundaries), headings 14px/600, descriptions 13px muted, our own footer buttons —
-  not swal's buttons, `<hr>`, or the site's `.title` class (their spacing reads as random).
-  Avoid `footer`/`header`/`nav` in injected UI: the host CSS claims them. swal auto-focuses its
-  only button, so a two-entry dialog must not rely on Enter.
+- **Self-built UI widgets, lists, and host-page dialogs** (wording, plain `.btn`, fixed
+  preview geometry, bulk-select & platform selection, wallpaper thumbnails without
+  `.mcmodder-iconbg`, column alignment, custom dialog structure without swal/`footer`/`header`/`nav`)
+  -> see `..\KB.md` §五「自建 UI 控件与弹窗规范」.
 - Conventions live here (rules); live state in the Notes repo's `HANDOFF.md`; stable
   knowledge (environment / verification / site anatomy / methods) in the Notes repo's
   `KB.md` — a rule recorded anywhere else is a rule nobody can find.
