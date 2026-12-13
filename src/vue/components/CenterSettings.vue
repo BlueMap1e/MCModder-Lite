@@ -9,12 +9,6 @@
             <span class="mcmodder-title-new">MCModder-Lite 设置</span>
             <span class="text">版本 v{{ Values.mcmodderVersion }}</span>
           </div>
-          <input
-            ref="searchInputRef"
-            class="form-control center-setting-search-input"
-            placeholder="搜索配置项.."
-            @input="onSearchInput"
-          />
           <button
             v-show="!isSearching"
             type="button"
@@ -31,6 +25,12 @@
           </button>
         </div>
         <div class="center-setting-port-row">
+          <input
+            ref="searchInputRef"
+            class="form-control center-setting-search-input"
+            placeholder="搜索配置项.."
+            @input="onSearchInput"
+          />
           <span
             v-if="portStatus"
             class="center-setting-port-status"
@@ -869,13 +869,14 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: baseline;
   flex: 0 0 auto;
-  margin: 0;
+  margin: 0 auto 0 0;
 }
 
-/* 搜索框吃掉剩余宽度；按钮不收缩，窄窗靠换行 */
+/* 搜索框在第二行左侧吃掉适度宽度，右侧留给提示与导入状态 */
 .center-setting-search-input {
-  flex: 1 1 220px;
-  min-width: 140px;
+  flex: 1 1 240px;
+  min-width: 180px;
+  max-width: 380px;
   height: 30px;
   border-color: var(--mcmodder-color-background-dark2);
   border-radius: 6px;
