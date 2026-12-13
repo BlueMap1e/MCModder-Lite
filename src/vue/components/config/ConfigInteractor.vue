@@ -182,9 +182,20 @@ const range = computed(() => opt.value.range);
 const finiteRange = computed(() => opt.value.finiteRange);
 const valueSet = computed(() => opt.value.valueSet);
 
+/**
+ * 保存成功：**刻意静默**（2026-12-13 用户裁定）。
+ *
+ * 原实现每次保存成功都 `Utils.commonMsg(...)` 弹一条站点 toast；站点那条是
+ * `iziToast` topCenter、3 秒寿命、无同族合并，于是「3 秒内改 10 项」= 屏幕上
+ * 同时叠 10 条 54px 横条（实测 8 条即占掉 487px 半屏），把设置页整个盖住。
+ *
+ * 静默的依据：控件本身即是反馈（勾选/滑杆/颜色实时生效），页面顶部另有「多数设置
+ * 修改后需刷新页面才会生效」的提示；成功确认没有新信息，属于打断式噪声。
+ * **失败仍然提示**：`useInputBase` 的校验失败路径照旧 `commonMsg(msg, false)`。
+ * 页面级动作（导入/导出、图池批量）保留各自的状态行/toast——它们有总量、低频。
+ */
 function onConfigSuccessfulChange(resp: InputValidInfo<typeof value.value>) {
   if (resp.final !== undefined) {
-    Utils.commonMsg(PublicLangData.center.setting.complete);
     value.value = resp.final;
   }
 }
