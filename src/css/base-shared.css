@@ -1340,3 +1340,11 @@ body .top-main .info .more-info .top_content a:hover,
   text-decoration: none;
   /* border-color: var(--mcmodder-color-accent-dark1); */
 }
+
+/* 站点子菜单（设置中心左侧：个性设置 / 主页设置 / …）：a 是 inline，命中区只有文字
+   本身（实测 64×21），而它所在的 li 是 100×30 —— 点行内右侧空白不响应。补成整行，
+   盒子与 li 同尺寸；这只是命中区，视觉零变化（悬停只剩变色，不再有贴字的底色）。
+   站点 DOM 的承重几何按既有分工落 base-shared（2026-12-13）。 */
+.center-sub-menu a {
+  display: block;
+}
