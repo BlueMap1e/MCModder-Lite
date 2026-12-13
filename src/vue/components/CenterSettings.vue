@@ -947,17 +947,102 @@ onBeforeUnmount(() => {
 }
 
 /* 下拉在语义上是字段，不是按钮——它恰好渲染成 .btn。给它和输入框同一材料：
-   填充面 + 6px 圆角；悬停只提亮边框，不换底色（否则夜里会变成「按下去」）。 */
+   填充面 + 6px 圆角；悬停只提亮边框，不换底色（否则夜里会变成「按下去」）。
+   同时覆盖设置中心原生标签页（个性设置等）的 bootstrap-select .dropdown-toggle。 */
 :is(#center-setting-frame, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
-  .btn.mcmodder-dropdown-button {
+  :is(.btn.mcmodder-dropdown-button, .btn.dropdown-toggle) {
   background-color: var(--mcmodder-color-background-transparent);
   font-size: 13px;
 }
 
 :is(#center-setting-frame, .mcmodder-imagelist-import, .mcmodder-imagelist-compress)
-  .btn.mcmodder-dropdown-button:hover {
+  :is(.btn.mcmodder-dropdown-button, .btn.dropdown-toggle):hover {
   background-color: var(--mcmodder-color-background-transparent) !important;
   border-color: var(--mcmodder-color-background-dark3) !important;
+}
+
+/* 原生 bootstrap-select 按钮内嵌 .filter-option，被 30px 定高 + 0 上下内边距压扁后
+   文字会顶到上缘；改用 flex 垂直居中，并让文字保持单行省略。 */
+#center-setting-frame .btn.dropdown-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#center-setting-frame .btn.dropdown-toggle .filter-option {
+  position: static;
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  text-align: left;
+}
+
+#center-setting-frame .btn.dropdown-toggle .filter-option-inner,
+#center-setting-frame .btn.dropdown-toggle .filter-option-inner-inner {
+  width: 100%;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 设置中心原生下拉菜单统一成 quiet popover 语言（只作用域在 #center-setting-frame，
+   不动全站其他页面的 .dropdown-menu）。bootstrap-select 会在外层 div 和内层 ul
+   同时挂 .dropdown-menu，内层带 .inner 必须归零，否则会出现双边框。 */
+#center-setting-frame .dropdown-menu:not(.inner) {
+  padding: 2px;
+  background: var(--mcmodder-color-background-transparent) !important;
+  border: 1px solid var(--mcmodder-color-background-dark2);
+  backdrop-filter: blur(10px);
+  box-shadow: 0px 4px 12px var(--mcmodder-color-box-shadow);
+  border-radius: 8px;
+  color: var(--mcmodder-color-text);
+}
+
+#center-setting-frame .dropdown-menu.inner {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+#center-setting-frame .dropdown-menu .dropdown-item {
+  position: relative;
+  padding: 4px 10px 4px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--mcmodder-color-text);
+  background: transparent;
+}
+
+#center-setting-frame .dropdown-menu .dropdown-item.active {
+  background: transparent;
+  color: var(--mcmodder-color-text);
+}
+
+#center-setting-frame .dropdown-menu .dropdown-item.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 15px;
+  border-radius: 999px;
+  background-color: var(--mcmodder-color-primary-dark2);
+}
+
+#center-setting-frame .dropdown-menu .dropdown-item:hover,
+#center-setting-frame .dropdown-menu .dropdown-item:focus {
+  background-color: var(--mcmodder-color-background-dark1);
+  background-image: none;
+  color: var(--mcmodder-color-text);
 }
 
 /* 字段统一：6px 圆角 + 30px 高（输入框原来是站点令牌的 16px / 38px，和按钮、下拉不一致）。

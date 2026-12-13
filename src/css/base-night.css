@@ -757,6 +757,8 @@ html.dark
 }
 
 /* 选项 hover：夜间浮层是提亮面（见 base-lite 的 popover 规则），状态层也提亮。 */
-html.dark .mcmodder-input-option:hover {
+html.dark .mcmodder-input-option:hover,
+html.dark #center-setting-frame .dropdown-menu .dropdown-item:hover,
+html.dark #center-setting-frame .dropdown-menu .dropdown-item:focus {
   background-color: rgba(255, 255, 255, 0.05);
 }
