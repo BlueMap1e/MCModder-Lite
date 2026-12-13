@@ -75,14 +75,16 @@ Campaign histories, closed campaigns and post-mortems live in `..\PROJECT-HISTOR
    is structurally identical — never a Lite-only feature, a module removal, or a
    branding/doc change.
 4. **No issue references (`#N`) anywhere in a commit message — subject AND body both
-   count** (owner/repo#N or a bare `#N`, which in a PR branch resolves against the base
-   repo). Every pushed generation posts a permanent `referenced` event — force push does
-   not retract it and every re-push posts a fresh one, so a clean subject is not compliance
-   (先例 = 上游 #144，PROJECT-HISTORY 2026-12-06 勘误条目). Write 「上游 issue N」 in
-   prose. Before any upstream-facing push `git log --format=%B <commits> | grep -E
-'#[0-9]'` must be empty; never re-amend to "clean" a pushed reference (another
-   generation = another entry). Push only from clones carrying the T0-4 mechanical gate
-   (current shape: HANDOFF §一; a bare clone has no tripwire).
+   count** (`owner/repo#N`, a bare `#N` that resolves against the base repo, and a full
+   `github.com/.../issues|pull/N` URL). Every pushed generation posts a permanent
+   `referenced` event — force push does not retract it and every re-push posts a fresh
+   one, so a clean subject is not compliance (先例 = 上游 #144，PROJECT-HISTORY 2026-12-06
+   勘误条目). Write 「上游 issue N」 in prose. Hex colour literals are fine (`#99aabb`,
+   `#fff`); a pure-digit one (`#333`) is indistinguishable from a bare number — write
+   「color 333」. Never re-amend to "clean" a pushed reference (another generation =
+   another entry). Push only from clones carrying the T0-4 mechanical gate (scan =
+   `gate/lib.sh`, fixtures = `gate/t04-fixtures.sh`; current shape: HANDOFF §一; a bare
+   clone has no tripwire).
 5. **Never read or write `_uuid`**; multi-account stays out (the browser's job).
 6. **No `@require`, no runtime remote loads** — everything bundles at build time
    (`package.json` + `import`).

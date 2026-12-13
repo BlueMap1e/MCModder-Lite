@@ -1,5 +1,6 @@
 # T0-4 后哨（2026-12-09 用户裁定：脏提交毒化改警告）：post-commit 不受 --no-verify
-# 影响——扫描全部未推送提交，有脏引用（#数字）即大声警告；不写 POISON、不冻结。
+# 影响——扫描全部未推送提交，有脏引用（issue 号 / 仓库加号 / issue 链接）即大声警告；
+# 不写 POISON、不冻结。
 # 拦截面不变：pre-push 每推全量重扫未推送历史，脏引用照拦（时间线保护同前）；
 # 投毒只保留完整性失败一途（闸文件被改动 = 冻结到 resolve.sh，防篡改语义原样）。
 # 背景：投毒在案的唯一一次触发（2026-12-09）是合法闸变更，脏提交零次——即时冻结
@@ -7,7 +8,7 @@
 . /d/Project-Files/Web-Front-End/Repos/MCModder/gate/lib.sh
 sh "$GATE_DIR/check.sh" || exit 0
 if t04_scan_unpushed; then
-  echo "✖✖ T0-4 后哨：未推送历史存在脏引用（#数字）——下次推送将被拦（pre-push 全量扫描）。" >&2
+  echo "✖✖ T0-4 后哨：未推送历史存在脏引用（issue 号 / 仓库加号 / issue 链接）——下次推送将被拦（pre-push 全量扫描）。" >&2
   echo "   处置：git log --format=%h%x20%s HEAD --not --remotes 定位脏提交，rebase reword 改写。" >&2
 fi
 exit 0

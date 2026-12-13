@@ -1,5 +1,6 @@
 # T0-4 闸（2026-12-06 PR #145 案）：完整性 → 毒化态 → 待推送 message（含正文）三连检。
 # 任何一项不过即中止推送；上游 issue 一律写「上游 issue N」。
+# 判定式自 2026-12-13 起按 GitHub 引用形态（见 gate/lib.sh）；夹具 = gate/t04-fixtures.sh。
 # （历史说明：本钩子首行曾挂 npm run verify——5a7cdd6 husky 初装旧行李，单次 52s、
 #  每次推送全额支付，2026-12-07 用户裁定移除。verify 兜底不丢：CI build 每推必跑
 #  verify 全套，发版五步另有 npm run check；本钩子只保留秒级 T0-4 三连检。）
@@ -17,9 +18,9 @@ while read local_ref local_sha remote_ref remote_sha; do
   else
     range=$(git log --format=%B "$remote_sha..$local_sha" 2>/dev/null)
   fi
-  if printf '%s\n' "$range" | grep -Eq '#[0-9]'; then
-    echo "✖✖ T0-4 拦截：待推送提交的 message 含 issue 引用（#数字）——推送已中止。" >&2
-    echo "   上游 issue 写「上游 issue N」；自查：git log --format=%B --not --remotes | grep -nE '#[0-9]'" >&2
+  if printf '%s\n' "$range" | t04_has_ref; then
+    echo "✖✖ T0-4 拦截：待推送提交的 message 含 issue 引用（issue 号 / 仓库加号 / issue 链接）——推送已中止。" >&2
+    echo "   上游 issue 写「上游 issue N」；十六进制色值可直接写，纯数字色写「color 333」。" >&2
     exit 1
   fi
 done

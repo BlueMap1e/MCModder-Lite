@@ -1,5 +1,5 @@
-# T0-4 闸：提交信息（git 清理会剥掉的注释行除外）不得含 issue 引用（#数字）。
-# 上游 issue 一律写「上游 issue N」。
+# T0-4 闸：提交信息（git 清理会剥掉的注释行除外）不得含 issue 引用
+#（issue 号 / 仓库加号 / issue 链接；判定式 = gate/lib.sh）。上游 issue 一律写「上游 issue N」。
 . /d/Project-Files/Web-Front-End/Repos/MCModder/gate/lib.sh
 sh "$GATE_DIR/check.sh" || exit 1
 if t04_is_poisoned; then
@@ -7,13 +7,13 @@ if t04_is_poisoned; then
   exit 1
 fi
 if [ -f "$1" ] && t04_scan_file "$1"; then
-  echo "✖✖ T0-4 拦截：提交信息含 issue 引用（#数字）。上游 issue 写「上游 issue N」。" >&2
+  echo "✖✖ T0-4 拦截：提交信息含 issue 引用（issue 号 / 仓库加号 / issue 链接）。上游 issue 写「上游 issue N」。" >&2
   exit 1
 fi
 # 主题宽度门（2026-12-09，规范 = AGENTS.md「Commit messages」）：主题行显示宽度 ≤50 列
 #（CJK 双列计，≈25 个汉字）——保 git log --oneline 可扫读；背景/机理/验证写正文。
 # Merge / fixup! / squash! / Revert 直通（git 自动生成的主题不归此门管）。
-# 刻意不查正文长度——此门只管第一行；刻意不查 #N——那是上面的 T0-4 闸，勿重复。
+# 刻意不查正文长度——此门只管第一行；刻意不查 issue 引用——那是上面的 T0-4 闸，勿重复。
 if [ -f "$1" ]; then
   node -e '
     const fs = require("fs");
