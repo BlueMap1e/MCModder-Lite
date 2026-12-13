@@ -817,8 +817,13 @@ onBeforeUnmount(() => {
 }
 
 /* 渐进披露：收起的分区只保留节名横条（条目容器整体隐藏，节名仍可点击展开） */
+.center-block-section-container.folded .center-block-section-body,
 .center-block-section-container.folded .center-block-setting-container {
   display: none;
+}
+
+.center-block-section-body {
+  padding-bottom: 12px;
 }
 
 .center-block-section .center-setting-block {
@@ -832,11 +837,10 @@ onBeforeUnmount(() => {
 
 /* 行间距 24px（> 行高 20.8px）：设置项之间必须有一个比行高（20.8px）更有存在感的呼吸，
    否则长说明会让连续几行糊成一段（2026-12-13 真机「缺少分界感」）。
-   展开态底部留 12px 外边距（叠加卡片 6px 内边距 = 18px），避免最后一项贴底；
-   不加在 .center-block-section 上，以免影响折叠态对称性或压过无权限分节的归零契约。 */
+   展开态底部留白放在 .center-block-section-body 上，避免被隐藏的子项
+   （.mcmodder-interpolate-container.collapsed 只归零 margin-top）叠出多份空隙。 */
 .center-block-setting-container {
   margin-top: 24px;
-  margin-bottom: 12px;
   width: 100%;
   overflow-x: auto;
 }
