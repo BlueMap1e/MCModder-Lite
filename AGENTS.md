@@ -387,6 +387,10 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   them, pre-push is the last local gate.
 - Forward-only: existing essay-subject commits stay as they are; never rewrite pushed
   history (T0-4 rationale applies to any amend/rebase of pushed commits).
+- **Gemini co-author attribution**: when Gemini substantively participates in the change,
+  append `Co-authored-by: Gemini <noreply@google.com>` as a trailer at the end of the
+  commit body (preceded by a blank line). Skip for other models or commits where the
+  agent did not substantively author/edit the change.
 
 ## Versioning and release
 
