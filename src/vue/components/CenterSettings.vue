@@ -1257,4 +1257,16 @@ body:has(.center-sub-menu a[data-menu-select="9"].active) footer {
 .center-page.tab-pane.active:has(#center-setting-frame) .center-block-head .title {
   text-decoration: none;
 }
+
+.mcmodder-storage {
+  padding-bottom: 10px;
+}
+
+.mcmodder-storage .size {
+  position: absolute;
+  right: 28px;
+  color: var(--mcmodder-color-text-dark2);
+  font-weight: normal;
+  font-size: 12px;
+}
 </style>

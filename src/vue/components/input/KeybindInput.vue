@@ -100,3 +100,11 @@ defineExpose<InputControlRef<Key>>({
   setDisplayValue,
 });
 </script>
+
+<style>
+.mcmodder-keybind-input {
+  width: 240px;
+  display: inline-block;
+  text-align: center;
+}
+</style>

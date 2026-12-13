@@ -288,3 +288,110 @@ function onModeChange(info: InputValidInfo<number>) {
   }
 }
 </script>
+
+<style>
+#mcmodder-text-area .mcmodder-text-stats {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  margin-bottom: 0.2em;
+  overflow-x: auto;
+}
+
+#mcmodder-text-area .mcmodder-text-stats .stats-num {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  padding: 4px;
+}
+
+#mcmodder-text-area .mcmodder-text-stats .stats-num > span {
+  font-size: 14px;
+  background-color: var(--mcmodder-color-background);
+  margin-right: 0.5em;
+  text-wrap: nowrap;
+}
+
+#mcmodder-text-area .mcmodder-text-stats .stats-opt {
+  margin-left: auto;
+  margin-right: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+  font-size: 14px;
+  /* 皮肤层（mcmodderUI.css 后注入）会给整个控件簇加内边距与阴影；这里给 4px
+     对称内边距，让子元素的 hover 底色与阴影不被 overflow-x 裁掉 */
+  padding: 4px;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+#mcmodder-text-area .mcmodder-text-stats .stats-opt > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 4px;
+  line-height: 1;
+  text-align: center;
+  color: var(--mcmodder-color-text);
+}
+
+#mcmodder-text-area .mcmodder-text-stats .stats-opt > .stats-opt-nav {
+  /* 固定最小宽度 + 等宽数字：翻页时「1 / 1 → 10 / 12」不会推动左右控件 */
+  min-width: 4.5em;
+  font-variant-numeric: tabular-nums;
+  color: var(--mcmodder-color-text-dark1);
+}
+
+#mcmodder-text-area .mcmodder-text-stats .stats-opt > a {
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: var(--mcmodder-cursor-hand);
+}
+
+#mcmodder-text-area .mcmodder-text-stats .stats-opt > a:hover {
+  background-color: var(--mcmodder-color-background-dark1);
+}
+
+#mcmodder-text-area .mcmodder-text-stats .stats-opt > a.prev,
+#mcmodder-text-area .mcmodder-text-stats .stats-opt > a.next {
+  width: 24px;
+  padding: 0;
+}
+
+#mcmodder-text-area .mcmodder-text-stats .stats-opt > a.toggle {
+  margin-left: 0.3em;
+  padding: 0 8px;
+  color: var(--mcmodder-color-text-dark1);
+}
+
+#mcmodder-text-area .mcmodder-text-stats .stats-opt > a.toggle:hover {
+  color: var(--mcmodder-color-text);
+}
+
+#mcmodder-text-area .mcmodder-text-stats .stats-opt > .mcmodder-dropdown-container {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+}
+
+#mcmodder-text-area
+  .mcmodder-text-stats
+  .stats-opt
+  > .mcmodder-dropdown-container
+  > .mcmodder-dropdown-button {
+  /* 7.5em 容得下四字模式名 + 箭头；16px 的 .btn 字号会压掉一个字，这里统一回 14px */
+  width: 7.5em;
+  min-width: 7.5em;
+  height: 100%;
+  padding: 0 1.8em 0 0.6em;
+  box-sizing: border-box;
+  font-size: 14px;
+  line-height: 1;
+}
+</style>

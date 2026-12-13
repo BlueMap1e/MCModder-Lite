@@ -992,3 +992,71 @@ defineExpose({
   interceptEvents,
 });
 </script>
+
+<style>
+.edit-autolink-frame i {
+  margin-right: 3px;
+}
+
+.edit-autolink-frame .title {
+  color: var(--mcmodder-color-text);
+  text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow);
+}
+
+.edit-autolink-frame .tips {
+  color: var(--mcmodder-color-text-dark1);
+}
+
+.edit-autolink-list {
+  min-height: 100px;
+  max-height: 400px;
+  overflow: auto;
+  position: relative;
+}
+
+.edit-autolink-list .mcmodder-loading-container {
+  top: 0;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+}
+
+.edit-autolink-source {
+  text-align: center;
+  display: flex;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.edit-autolink-import-file {
+  display: none;
+}
+
+.edit-autolink-import {
+  margin-left: 12px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--mcmodder-color-link);
+  cursor: var(--mcmodder-cursor-hand);
+  font-size: 14px;
+}
+
+.edit-autolink-import:hover {
+  text-decoration: underline;
+}
+
+.edit-autolink-list li {
+  position: relative;
+  cursor: var(--mcmodder-cursor-hand);
+}
+
+.edit-autolink-list li:not(.empty):not(.limit):hover,
+.edit-autolink-list li:not(.empty):not(.limit).selected:hover {
+  background-color: var(--mcmodder-color-primary-transparent1);
+}
+
+.edit-autolink-list li:not(.empty):not(.limit).selected {
+  background-color: var(--mcmodder-color-primary-transparent2);
+}
+</style>

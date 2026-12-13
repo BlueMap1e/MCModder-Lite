@@ -127,10 +127,6 @@ html:not(.dark) .mcmodder-format-color {
   image-rendering: pixelated;
 }
 
-.edit-autolink-frame i {
-  margin-right: 3px;
-}
-
 .item-type {
   margin-right: 3px;
 }
@@ -853,111 +849,6 @@ div#mcmodder-text-result {
   user-select: none;
 }
 
-#mcmodder-text-area .mcmodder-text-stats {
-  display: flex;
-  align-items: center;
-  gap: 0.3em;
-  margin-bottom: 0.2em;
-  overflow-x: auto;
-}
-
-#mcmodder-text-area .mcmodder-text-stats .stats-num {
-  display: flex;
-  align-items: center;
-  overflow-x: auto;
-  padding: 4px;
-}
-
-#mcmodder-text-area .mcmodder-text-stats .stats-num > span {
-  font-size: 14px;
-  background-color: var(--mcmodder-color-background);
-  margin-right: 0.5em;
-  text-wrap: nowrap;
-}
-
-#mcmodder-text-area .mcmodder-text-stats .stats-opt {
-  margin-left: auto;
-  margin-right: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.2em;
-  font-size: 14px;
-  /* 皮肤层（mcmodderUI.css 后注入）会给整个控件簇加内边距与阴影；这里给 4px
-     对称内边距，让子元素的 hover 底色与阴影不被 overflow-x 裁掉 */
-  padding: 4px;
-  background: transparent;
-  box-shadow: none;
-  border-radius: 0;
-}
-
-#mcmodder-text-area .mcmodder-text-stats .stats-opt > * {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  height: 26px;
-  padding: 0 6px;
-  border-radius: 4px;
-  line-height: 1;
-  text-align: center;
-  color: var(--mcmodder-color-text);
-}
-
-#mcmodder-text-area .mcmodder-text-stats .stats-opt > .stats-opt-nav {
-  /* 固定最小宽度 + 等宽数字：翻页时「1 / 1 → 10 / 12」不会推动左右控件 */
-  min-width: 4.5em;
-  font-variant-numeric: tabular-nums;
-  color: var(--mcmodder-color-text-dark1);
-}
-
-#mcmodder-text-area .mcmodder-text-stats .stats-opt > a {
-  -webkit-user-select: none;
-  user-select: none;
-  cursor: var(--mcmodder-cursor-hand);
-}
-
-#mcmodder-text-area .mcmodder-text-stats .stats-opt > a:hover {
-  background-color: var(--mcmodder-color-background-dark1);
-}
-
-#mcmodder-text-area .mcmodder-text-stats .stats-opt > a.prev,
-#mcmodder-text-area .mcmodder-text-stats .stats-opt > a.next {
-  width: 24px;
-  padding: 0;
-}
-
-#mcmodder-text-area .mcmodder-text-stats .stats-opt > a.toggle {
-  margin-left: 0.3em;
-  padding: 0 8px;
-  color: var(--mcmodder-color-text-dark1);
-}
-
-#mcmodder-text-area .mcmodder-text-stats .stats-opt > a.toggle:hover {
-  color: var(--mcmodder-color-text);
-}
-
-#mcmodder-text-area .mcmodder-text-stats .stats-opt > .mcmodder-dropdown-container {
-  display: flex;
-  align-items: center;
-  margin: 0;
-  padding: 0;
-}
-
-#mcmodder-text-area
-  .mcmodder-text-stats
-  .stats-opt
-  > .mcmodder-dropdown-container
-  > .mcmodder-dropdown-button {
-  /* 7.5em 容得下四字模式名 + 箭头；16px 的 .btn 字号会压掉一个字，这里统一回 14px */
-  width: 7.5em;
-  min-width: 7.5em;
-  height: 100%;
-  padding: 0 1.8em 0 0.6em;
-  box-sizing: border-box;
-  font-size: 14px;
-  line-height: 1;
-}
-
 .mcmodder-golden-alert {
   background-color: var(--mcmodder-color-alert-warning-2);
   width: 100%;
@@ -967,58 +858,6 @@ div#mcmodder-text-result {
 
 .mcmodder-localize-check {
   display: inherit;
-}
-
-.edit-autolink-list {
-  min-height: 100px;
-  max-height: 400px;
-  overflow: auto;
-  position: relative;
-}
-
-.edit-autolink-list .mcmodder-loading-container {
-  top: 0;
-  width: 100%;
-  height: 100%;
-  position: absolute;
-}
-
-.edit-autolink-source {
-  text-align: center;
-  display: flex;
-  justify-content: center;
-  font-size: 16px;
-}
-
-.edit-autolink-import-file {
-  display: none;
-}
-
-.edit-autolink-import {
-  margin-left: 12px;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--mcmodder-color-link);
-  cursor: var(--mcmodder-cursor-hand);
-  font-size: 14px;
-}
-
-.edit-autolink-import:hover {
-  text-decoration: underline;
-}
-
-.edit-autolink-list li {
-  position: relative;
-}
-
-.edit-autolink-list li:not(.empty):not(.limit):hover,
-.edit-autolink-list li:not(.empty):not(.limit).selected:hover {
-  background-color: var(--mcmodder-color-primary-transparent1);
-}
-
-.edit-autolink-list li:not(.empty):not(.limit).selected {
-  background-color: var(--mcmodder-color-primary-transparent2);
 }
 
 .searchtag-absolute-matches {
@@ -1504,32 +1343,6 @@ html.dark .mcmodder-table-pointerover-tr > .mcmodder-table-pointerover-td {
   font-weight: bold;
 }
 
-/* quiet（2026-12-13）：资源管理里的折叠条原来用主题色边框 + 渐变头，
-   是全页最响的一块；改成「发丝线 + 面」的同一套语言。组件只被设置页的资源
-   条目使用（ConfigResourceInteractor / ConfigResourceFileListInteractor）。 */
-.mcmodder-collapsible-container {
-  border: 1px solid var(--mcmodder-color-background-dark2);
-  border-radius: 8px;
-  margin: 6px 0;
-}
-
-.mcmodder-collapsible-header {
-  position: relative;
-  padding: 10px 12px;
-  border-radius: 8px;
-  color: var(--mcmodder-color-text);
-  background-image: none;
-  font-size: 14px;
-  cursor: var(--mcmodder-cursor-hand);
-  -webkit-user-select: none;
-  user-select: none;
-}
-
-.mcmodder-collapsible-container.expanded .mcmodder-collapsible-header {
-  border-radius: 8px 8px 0 0;
-}
-
-.mcmodder-collapsible-header::after,
 .mcmodder-dropdown-container::after {
   position: absolute;
   content: "\f0d7";
@@ -1543,19 +1356,8 @@ html.dark .mcmodder-table-pointerover-tr > .mcmodder-table-pointerover-td {
   pointer-events: none;
 }
 
-.mcmodder-collapsible-container.expanded .mcmodder-collapsible-header::after,
 .mcmodder-dropdown-container.expanded::after {
   transform: translateY(-50%) rotate(-180deg);
-}
-
-.mcmodder-collapsible-header:hover {
-  background-image: none;
-  background-color: var(--mcmodder-color-background-dark1);
-}
-
-.mcmodder-collapsible-content-inner {
-  padding: 12px;
-  border-top: 1px solid var(--mcmodder-color-background-dark2);
 }
 
 .mcmodder-dropdown-container {
@@ -1614,24 +1416,6 @@ html.dark .mcmodder-table-pointerover-tr > .mcmodder-table-pointerover-td {
   -webkit-user-select: none;
   user-select: none;
   margin: 0;
-}
-
-.mcmodder-storage {
-  padding-bottom: 10px;
-}
-
-.mcmodder-storage .size {
-  position: absolute;
-  right: 28px;
-  color: var(--mcmodder-color-text-dark2);
-  font-weight: normal;
-  font-size: 12px;
-}
-
-.mcmodder-keybind-input {
-  width: 240px;
-  display: inline-block;
-  text-align: center;
 }
 
 .mcmodder-horizontal-divider {
@@ -1836,12 +1620,7 @@ html:not(.mcmodder-tab-compact) .mcmodder-tab-gui-tip {
   background-color: #55f5;
 }
 
-/* Phase 3 ② 成员拆分（原 base.css 261）：站点文字色大组随迁 base-shared；Lite 自建 AutoLink 标题归 base-lite。.verify-copy-btn 经构造点复核为站点元素（AdminVerifyInit 只 find 不建），留站点侧。 */
-.edit-autolink-frame .title {
-  color: var(--mcmodder-color-text);
-  text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow);
-}
-
+/* Phase 3 ② 成员拆分（原 base.css 261）：站点文字色大组随迁 base-shared；Lite 自建 AutoLink 标题已迁至 AutoLink.vue。 */
 /* Phase 3 ② 成员拆分（原 base.css 466）：站点 hover 色大组随迁 base-shared；Lite 自建 .recent-refresh（HomePageInit v4）悬停归 base-lite。.item-list-style-setting 经复核为站点元素。 */
 .recent-buttons .recent-refresh:hover {
   color: var(--mcmodder-color-accent-dark2);
@@ -1882,15 +1661,9 @@ html:not(.mcmodder-tab-compact) .mcmodder-tab-gui-tip {
     margin 0.6s ease;
 }
 
-/* Phase 3 ② 成员拆分（原 base.css 2110）：AutoLink 列表与 Utils 加的可复制标记归 base-lite；站点 .refresh-text 归 base-shared。 */
-.edit-autolink-list li,
+/* Phase 3 ② 成员拆分（原 base.css 2110）：Utils 加的可复制标记归 base-lite；站点 .refresh-text 归 base-shared；AutoLink 列表项已迁至 AutoLink.vue。 */
 .mcmodder-copyable {
   cursor: var(--mcmodder-cursor-hand);
-}
-
-/* Phase 3 ② 成员拆分（原 base.css 356）：站点灰字大组随迁 base-shared；Lite AutoLink 提示文字归 base-lite。 */
-.edit-autolink-frame .tips {
-  color: var(--mcmodder-color-text-dark1);
 }
 
 /* Phase 3 ② 成员拆分（原 base.css 1786）：站点面板透明底组（透明反击族）随迁 base-shared；两个 Lite 对象（文本对比结果框、排行金色提示）归 base-lite。.class-*:not(.mcmodder-disable-modern) 为站点元素的 Lite 标记排除形态，留站点侧。 */
