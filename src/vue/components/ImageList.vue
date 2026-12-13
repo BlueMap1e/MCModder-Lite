@@ -1204,7 +1204,7 @@ const emit = defineEmits<{
    `current`（预览焦点）不再单独描边：同一张图「被点开」和「被选中」在用户眼里
    是同一件事，给它两种外观只会制造「怎么又变了」的困惑（2026-12-02 真机反馈）。 */
 .mcmodder-imagelist-imageframe.selected {
-  border: 2px solid var(--mcmodder-color-primary);
+  border: 2px solid var(--mcmodder-quiet-state);
   background-color: var(--mcmodder-color-background);
   background-image: linear-gradient(
     var(--mcmodder-color-primary-transparent1),

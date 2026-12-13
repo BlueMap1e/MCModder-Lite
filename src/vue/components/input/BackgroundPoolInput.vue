@@ -580,7 +580,7 @@ defineExpose<InputControlRef<number>>({
 }
 
 .mcmodder-bg-pool-spin:hover {
-  color: var(--mcmodder-color-primary);
+  color: var(--mcmodder-quiet-state);
 }
 
 .mcmodder-bg-pool-spin:active {

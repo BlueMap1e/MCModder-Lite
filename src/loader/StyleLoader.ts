@@ -567,6 +567,17 @@ export class StyleLoader {
       };
     });
 
+    // L1 语义令牌（quiet 语言角色别名）：底层 --mcmodder-color-* 已按 :root / :root.dark
+    // 自动切换，因此别名只需在 :root 声明一次即可随昼夜与主题色实时联动。
+    const quietSemanticTokensCss = `
+      --mcmodder-quiet-surface: var(--mcmodder-color-background-transparent);
+      --mcmodder-quiet-surface-sunken: var(--mcmodder-color-background-dark1);
+      --mcmodder-quiet-line: var(--mcmodder-color-background-dark2);
+      --mcmodder-quiet-text-secondary: var(--mcmodder-color-text-dark2);
+      --mcmodder-quiet-state: var(--mcmodder-color-primary-dark2);
+      --mcmodder-quiet-focus: var(--mcmodder-color-text);
+    `;
+
     const css = computed(() => ({
       themeColor: `
       :root {
@@ -577,6 +588,7 @@ export class StyleLoader {
         ${codemirrorPaletteCss}
         ${otherPaletteBaseCss.value}
         ${backgroundCss.value.day}
+        ${quietSemanticTokensCss}
       }
       :root.dark {
         ${nightPaletteBackgroundCss}

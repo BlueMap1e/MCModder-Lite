@@ -38,13 +38,13 @@ html.mcmodder-pinned .mcmodder-pin-toggle:hover {
 
 /* 已置顶：主题色（石墨蓝）只落在图标上，底色保持中性——灰阶皮肤里不额外加一块蓝 */
 html.mcmodder-pinned .mcmodder-pin-toggle.mcmodder-pin-active {
-  color: var(--mcmodder-color-primary);
+  color: var(--mcmodder-quiet-state);
   background: var(--mcmodder-color-background-transparent2);
 }
 
 /* 已置顶 hover = 将要取消：去强调（中性底）并把图标压暗，而不是提亮 */
 html.mcmodder-pinned .mcmodder-pin-toggle.mcmodder-pin-active:hover {
-  color: var(--mcmodder-color-primary);
+  color: var(--mcmodder-quiet-state);
   background: var(--mcmodder-color-background-dark2);
   filter: brightness(0.82);
 }

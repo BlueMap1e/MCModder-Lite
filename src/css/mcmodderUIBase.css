@@ -701,7 +701,7 @@ body div.edui-box.mcmodder-edui-upload {
 }
 body .edui-default .edui-toolbar .edui-for-mcmodderupload .edui-button-wrap:hover {
   background-color: var(--mcmodder-color-primary-transparent1);
-  border: 1px solid var(--mcmodder-color-primary);
+  border: 1px solid var(--mcmodder-quiet-state);
   padding: 0;
 }
 /* 上传中：按钮变淡并拒绝再次点击，避免重复上传 */
@@ -759,8 +759,8 @@ html.mcmodder-oredict-advanced .oredict-item-list {
   border-color: var(--mcmodder-color-background-dark2);
 }
 .radio label::after {
-  background-color: var(--mcmodder-color-primary);
-  border-color: var(--mcmodder-color-primary);
+  background-color: var(--mcmodder-quiet-state);
+  border-color: var(--mcmodder-quiet-state);
 }
 .checkbox label::after,
 .radio label::after,
@@ -800,7 +800,7 @@ body .edui-default .edui-toolbar .edui-menubutton .edui-state-hover .edui-menubu
 .dropdown-item:focus,
 .dropdown-item:hover {
   background-color: var(--mcmodder-color-primary-transparent1);
-  border-color: var(--mcmodder-color-primary);
+  border-color: var(--mcmodder-quiet-state);
   color: var(--mcmodder-color-text);
 }
 body .edui-default .edui-editor-toolbarbox {

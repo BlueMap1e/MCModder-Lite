@@ -1488,7 +1488,7 @@ const editConfigs: EditOptionsInitializer<Item> = {
 }
 .mcmodder-jf-search-nav:focus-visible,
 .mcmodder-jf-topbtn:focus-visible {
-  outline: 1px solid var(--mcmodder-color-primary) !important;
+  outline: 1px solid var(--mcmodder-quiet-state) !important;
   outline-offset: 1px;
 }
 /* 页内搜索（P1）：自绘输入框（不套站点 .form-control，夜间可控）+ 命中计数；
@@ -1510,7 +1510,7 @@ const editConfigs: EditOptionsInitializer<Item> = {
   outline: none;
 }
 .mcmodder-jf-search-input:focus {
-  border-color: var(--mcmodder-color-primary, #4a90d9);
+  border-color: var(--mcmodder-quiet-state, #4a90d9);
 }
 .mcmodder-jf-search-input.invalid {
   border-color: var(--mcmodder-color-danger, #d9534f);
@@ -1535,7 +1535,7 @@ const editConfigs: EditOptionsInitializer<Item> = {
 }
 .mcmodder-jf-search-nav:hover {
   opacity: 1;
-  border-color: var(--mcmodder-color-primary, #4a90d9);
+  border-color: var(--mcmodder-quiet-state, #4a90d9);
 }
 /* 覆盖式滚动条避让（见 syncOverlayScrollbarClass）：只在实际溢出且滚动条不占位时生效 */
 .mcmodder-jf-table-wrap.mcmodder-jf-overlay-scroll {
@@ -1905,7 +1905,7 @@ html.dark .mcmodder-jf-crawl input.form-control:focus {
   outline: none !important;
 }
 .mcmodder-jf-btn:focus-visible {
-  outline: 1px solid var(--mcmodder-color-primary) !important;
+  outline: 1px solid var(--mcmodder-quiet-state) !important;
   outline-offset: 1px;
 }
 
@@ -1984,7 +1984,7 @@ html.dark .mcmodder-jf-crawl input.form-control:focus {
 }
 
 .mcmodder-jf-seg-item:focus-visible {
-  outline: 1px solid var(--mcmodder-color-primary) !important;
+  outline: 1px solid var(--mcmodder-quiet-state) !important;
   outline-offset: 1px;
 }
 /* 矿词弹层内容：全量条目纵排链接，超高滚动（宿主限高 320）；长词条在弹层内可折行，
