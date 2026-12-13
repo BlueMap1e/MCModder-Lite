@@ -1084,6 +1084,16 @@ onBeforeUnmount(() => {
   font-weight: bold;
 }
 
+/* 页脚（站点全站导航 + 备案信息）在设置页是纯噪声：它给这页再垫 493px 滚动，
+   自身高度又落在设置列下方，最后一段把右侧 ToC 顶走。与 /json（html.mcmodder-json-page）
+   和表格 Tab 紧凑（html.mcmodder-tab-compact）同一处置；那两处是页面性质，这里是
+   center 的一个 tab，用被点亮的菜单项门控——切回「个性设置」等站点面板时页脚立刻回来，
+   没有全局改动。
+   2026-12-13 用户裁定：页脚使用频率极低、不影响任何设置流程，不设开关（无 opt-in）。 */
+body:has(.center-sub-menu a[data-menu-select="9"].active) footer {
+  display: none;
+}
+
 /* quiet：面板标题回归排版层级，去掉渐变条（渐变母题留给品牌位置，不在标题上）。
    2026-12-13 起标题并进 sticky 工具栏：18px 才装得下一行（22px 会把搜索框挤走）。 */
 #center-setting-frame .mcmodder-title-new {
