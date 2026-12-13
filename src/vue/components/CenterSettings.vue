@@ -3,7 +3,7 @@
     <div ref="settingsContentRef" class="center-block-settings-content">
       <!-- 顶部工具栏：标题 + 搜索 + 全部展开 + 导入导出，sticky 在站点顶栏之下。
            滚动到任何位置都能搜；状态/提示行随之滚走（低频信息不占常驻高度）。 -->
-      <div ref="toolbarRef" class="center-setting-toolbar">
+      <div ref="toolbarRef" class="center-setting-toolbar" :class="{ 'is-stuck': isToolbarStuck }">
         <div class="center-setting-head-row">
           <div class="center-block-head">
             <span class="mcmodder-title-new">MCModder-Lite 设置</span>
@@ -560,6 +560,16 @@ function goto(type: "category" | "section", id: string) {
  *   避免高亮在两屏交界处反复闪烁；设置区域之上（尚未滚动到）则不高亮。
  */
 const activeSectionId = ref<string | null>(null);
+const isToolbarStuck = ref(false);
+
+function updateToolbarStuck() {
+  const el = toolbarRef.value;
+  if (!el || !el.offsetParent || window.scrollY <= 0) {
+    isToolbarStuck.value = false;
+    return;
+  }
+  isToolbarStuck.value = el.getBoundingClientRect().top <= Values.headerContainerHeight + 1;
+}
 
 let treeObserver: IntersectionObserver | null = null;
 /**
@@ -659,6 +669,7 @@ function onScroll() {
   scrollRaf = requestAnimationFrame(() => {
     scrollRaf = 0;
     refreshActive?.();
+    updateToolbarStuck();
   });
 }
 
@@ -672,6 +683,7 @@ function onResize() {
 
 onMounted(() => {
   setupTreeObserver();
+  updateToolbarStuck();
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onResize);
 });
@@ -838,7 +850,12 @@ onBeforeUnmount(() => {
   padding: 8px 0 6px;
   background: var(--mcmodder-color-background-transparent);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--mcmodder-color-background-dark2);
+  border-bottom: 1px solid transparent;
+  transition: border-bottom-color 0.15s ease;
+}
+
+.center-setting-toolbar.is-stuck {
+  border-bottom-color: var(--mcmodder-color-background-dark2);
 }
 
 .center-setting-head-row {
@@ -975,6 +992,7 @@ onBeforeUnmount(() => {
 .center-block-settings {
   display: flex;
   flex-direction: row;
+  gap: 28px;
 }
 
 .center-block-settings-authbinder {
@@ -993,11 +1011,11 @@ onBeforeUnmount(() => {
 }
 
 .center-block-settings-sidebar {
-  flex: 0 0 280px;
+  flex: 0 0 220px;
 }
 
 .mcmodder-menutree {
-  padding: 0 0 0 6px;
+  padding: 0;
   line-height: 1.5;
   max-height: calc(100vh - 70px);
   overflow-y: auto;
@@ -1021,10 +1039,11 @@ onBeforeUnmount(() => {
 }
 
 .mcmodder-menutree-link {
+  position: relative;
   display: block;
   width: 100%;
   margin: 0;
-  padding: 3px 8px;
+  padding: 3px 8px 3px 10px;
   border: 0;
   border-radius: 4px;
   background: transparent;
@@ -1045,14 +1064,26 @@ onBeforeUnmount(() => {
   background: var(--mcmodder-color-background-dark1);
 }
 
-/* 激活 = 左侧主题条 + 中性文字（安静稿：不再用整行色块）。
-   条用 primary-dark2 而不是 primary：primary 在日间是浅色调 #9ec1fa，对白底只有
+/* 激活 = 左侧垂直短滑块 + 中性文字，与站点顶栏水平短滑块同一套语言；
+   不用 inset box-shadow，避免被 border-radius 4px 切弯成括号状。
+   颜色用 primary-dark2 而不是 primary：primary 在日间是浅色调 #9ec1fa，对白底只有
    1.6:1，等于看不见；dark2 日间加深（#0c61e9）、夜间提亮（#8ab5f9），与面同向。 */
 .mcmodder-menutree-link.active {
   background: transparent;
-  box-shadow: inset 2px 0 0 var(--mcmodder-color-primary-dark2);
   color: var(--mcmodder-color-text);
   font-weight: 600;
+}
+
+.mcmodder-menutree-link.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 15px;
+  border-radius: 999px;
+  background-color: var(--mcmodder-color-primary-dark2);
 }
 
 /* 鼠标焦点去掉 UA 默认框；键盘焦点在整行内画自绘环 */
