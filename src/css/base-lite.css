@@ -1479,7 +1479,6 @@ html.dark .mcmodder-table-pointerover-tr > .mcmodder-table-pointerover-td {
 .mcmodder-input-option.selected {
   background-color: transparent;
   box-shadow: inset 2px 0 0 var(--mcmodder-color-primary-dark2);
-  font-weight: 600;
 }
 
 .mcmodder-input-option.selected .mcmodder-input-extraoptions {
