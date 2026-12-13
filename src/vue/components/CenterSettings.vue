@@ -1,72 +1,73 @@
 <template>
-  <div class="center-block-head">
-    <span class="mcmodder-title-new">MCModder-Lite 设置</span>
-    <span class="text">版本 v{{ Values.mcmodderVersion }}</span>
-  </div>
-
-  <div class="center-setting-search">
-    <div class="center-setting-search-row">
-      <input
-        ref="searchInputRef"
-        class="form-control"
-        placeholder="搜索配置项.."
-        @input="onSearchInput"
-      />
-      <button
-        v-show="!isSearching"
-        type="button"
-        class="btn btn-sm btn-default mcmodder-setting-foldall"
-        @click="toggleAllSections"
-      >
-        {{ allSectionsExpanded ? "全部收起" : "全部展开" }}
-      </button>
-    </div>
-  </div>
-
-  <div class="center-setting-port-row">
-    <button type="button" class="btn btn-sm btn-default" @click="onExportSettings">导出设置</button>
-    <button type="button" class="btn btn-sm btn-default" @click="onPickSettingsFile">
-      导入设置
-    </button>
-    <span
-      v-if="portStatus"
-      class="center-setting-port-status"
-      :class="{ danger: portStatusIsError }"
-    >
-      {{ portStatus }}
-    </span>
-    <template v-if="pendingImport">
-      <span class="center-setting-port-confirm">
-        将覆盖 {{ pendingImport.applied }} 项设置（忽略
-        {{ pendingImport.skippedUnknown }} 个未知键）：
-      </span>
-      <button type="button" class="btn btn-sm btn-danger" @click="applyPendingImport">
-        确认导入
-      </button>
-      <button type="button" class="btn btn-sm btn-default" @click="cancelPendingImport">
-        取消
-      </button>
-    </template>
-    <input
-      ref="settingsFileInputRef"
-      type="file"
-      accept=".json,application/json"
-      class="center-setting-port-file"
-      @change="onSettingsFileChange"
-    />
-  </div>
-
-  <p class="center-setting-apply-hint">提示：多数设置修改后需刷新页面才会生效。</p>
-
-  <p
-    class="center-setting-search-empty text-muted mcmodder-interpolate-container"
-    :class="{ collapsed: !(isSearching && !hasVisibleSetting) }"
-  >
-    <span>没有找到与“{{ searchText.trim() }}”相关的配置项...</span>
-  </p>
-
   <div class="center-block-settings">
     <div ref="settingsContentRef" class="center-block-settings-content">
+      <!-- 顶部工具栏：标题 + 搜索 + 全部展开 + 导入导出，sticky 在站点顶栏之下。
+           滚动到任何位置都能搜；状态/提示行随之滚走（低频信息不占常驻高度）。 -->
+      <div ref="toolbarRef" class="center-setting-toolbar">
+        <div class="center-setting-head-row">
+          <div class="center-block-head">
+            <span class="mcmodder-title-new">MCModder-Lite 设置</span>
+            <span class="text">版本 v{{ Values.mcmodderVersion }}</span>
+          </div>
+          <input
+            ref="searchInputRef"
+            class="form-control center-setting-search-input"
+            placeholder="搜索配置项.."
+            @input="onSearchInput"
+          />
+          <button
+            v-show="!isSearching"
+            type="button"
+            class="btn btn-sm btn-default mcmodder-setting-foldall"
+            @click="toggleAllSections"
+          >
+            {{ allSectionsExpanded ? "全部收起" : "全部展开" }}
+          </button>
+          <button type="button" class="btn btn-sm btn-default" @click="onExportSettings">
+            导出设置
+          </button>
+          <button type="button" class="btn btn-sm btn-default" @click="onPickSettingsFile">
+            导入设置
+          </button>
+        </div>
+        <div class="center-setting-port-row">
+          <span
+            v-if="portStatus"
+            class="center-setting-port-status"
+            :class="{ danger: portStatusIsError }"
+          >
+            {{ portStatus }}
+          </span>
+          <template v-if="pendingImport">
+            <span class="center-setting-port-confirm">
+              将覆盖 {{ pendingImport.applied }} 项设置（忽略
+              {{ pendingImport.skippedUnknown }} 个未知键）：
+            </span>
+            <button type="button" class="btn btn-sm btn-danger" @click="applyPendingImport">
+              确认导入
+            </button>
+            <button type="button" class="btn btn-sm btn-default" @click="cancelPendingImport">
+              取消
+            </button>
+          </template>
+          <span class="center-setting-apply-hint">提示：多数设置修改后需刷新页面才会生效。</span>
+          <input
+            ref="settingsFileInputRef"
+            type="file"
+            accept=".json,application/json"
+            class="center-setting-port-file"
+            @change="onSettingsFileChange"
+          />
+        </div>
+      </div>
+
+      <p
+        class="center-setting-search-empty text-muted mcmodder-interpolate-container"
+        :class="{ collapsed: !(isSearching && !hasVisibleSetting) }"
+      >
+        <span>没有找到与“{{ searchText.trim() }}”相关的配置项...</span>
+      </p>
+
       <div
         v-for="category in settings"
         :key="category.id"
@@ -120,6 +121,21 @@
           </div>
         </div>
       </div>
+
+      <div class="center-block-head">
+        <span class="mcmodder-title-new">资源管理</span>
+      </div>
+
+      <div class="center-content mcmodder-storage">
+        <ul>
+          <li v-for="cfgProps in configResourceInteractorProps" :key="cfgProps.id">
+            <ConfigResourceInteractor v-bind="cfgProps" />
+          </li>
+          <li v-for="cfgProps in configResourceFileListInteractorProps" :key="cfgProps.id">
+            <ConfigResourceFileListInteractor v-bind="cfgProps" />
+          </li>
+        </ul>
+      </div>
     </div>
     <div class="center-block-settings-sidebar">
       <div class="mcmodder-menutree">
@@ -159,21 +175,6 @@
         </ul>
       </div>
     </div>
-  </div>
-
-  <div class="center-block-head">
-    <span class="mcmodder-title-new">资源管理</span>
-  </div>
-
-  <div class="center-content mcmodder-storage">
-    <ul>
-      <li v-for="cfgProps in configResourceInteractorProps" :key="cfgProps.id">
-        <ConfigResourceInteractor v-bind="cfgProps" />
-      </li>
-      <li v-for="cfgProps in configResourceFileListInteractorProps" :key="cfgProps.id">
-        <ConfigResourceFileListInteractor v-bind="cfgProps" />
-      </li>
-    </ul>
   </div>
 </template>
 
@@ -228,6 +229,8 @@ const configVisibility = computed(() => {
 const searchText = ref("");
 const searchInputRef = useTemplateRef("searchInputRef");
 const settingsContentRef = useTemplateRef("settingsContentRef");
+/** sticky 工具栏：高度参与滚动几何（goto / 观察器观察线），运行时量 */
+const toolbarRef = useTemplateRef("toolbarRef");
 
 /* ─── 设置导出 / 导入（2026-12-02）────────────────────────────────────────────
  * 纯前端：文件由本机生成、本机读回，不经过网络。导入是两段式——选文件只做解析与
@@ -521,6 +524,14 @@ const configResourceFileListInteractorProps = [
   } satisfies ConfigResourceFileListInteractorProps<"mcmodderRecipeJsonStorage">,
 ] as const;
 
+/**
+ * 视口顶端被常驻 chrome 占掉的高度：站点 fixed 顶栏 + sticky 工具栏。
+ * 工具栏高度运行时量（窄窗会换行），所以不能用常量。
+ */
+function stickyChromeHeight() {
+  return Values.headerContainerHeight + (toolbarRef.value?.offsetHeight ?? 0);
+}
+
 function goto(type: "category" | "section", id: string) {
   // 目录树点进折叠中的分区：先展开再滚动，否则目标只有一条节名横条；
   // 由目录树展开同样落盘（否则「展开状态会被记住」在纯目录树浏览时失效）
@@ -532,8 +543,8 @@ function goto(type: "category" | "section", id: string) {
     const target = $(settingsContentRef.value!).find(`[data-${type}=${id}]`);
     const el = target.get(0);
     if (!el) return;
-    // scrollIntoView 只支持 "start"/"center"/"end"，故手动滚到「视口顶端 + 顶栏高度」处
-    const top = el.getBoundingClientRect().top + window.scrollY - Values.headerContainerHeight;
+    // scrollIntoView 只支持 "start"/"center"/"end"，故手动滚到「顶栏 + 工具栏下沿」
+    const top = el.getBoundingClientRect().top + window.scrollY - stickyChromeHeight() - 8;
     window.scrollTo({ top, behavior: "smooth" });
   });
 }
@@ -551,6 +562,12 @@ function goto(type: "category" | "section", id: string) {
 const activeSectionId = ref<string | null>(null);
 
 let treeObserver: IntersectionObserver | null = null;
+/**
+ * 当前观察器「重算高亮」的入口。IntersectionObserver 只在相交比例**跨阈值**时回调，
+ * 平滑滚动停下的最后几像素不一定触发——那样高亮会停在倒数第二节（2026-12-13 实测：
+ * 从目录树跳「表格」，高亮落在「审查」）。所以额外挂一个 rAF 节流的 scroll 监听兜底。
+ */
+let refreshActive: (() => void) | null = null;
 
 /**
  * 按 `settings` 的原有顺序收集当前需要被观察的分区（检索、用户组等会改变可见性，需重新收集）。
@@ -580,6 +597,7 @@ function collectObservedSections() {
 function setupTreeObserver() {
   treeObserver?.disconnect();
   treeObserver = null;
+  refreshActive = null;
   activeSectionId.value = null;
 
   const sections = collectObservedSections();
@@ -594,9 +612,17 @@ function setupTreeObserver() {
    * 观察线位于顶栏下沿，分区越过该线（或仍有一部分露在其下）即算「相交」。
    */
   const update = () => {
+    // 观察线 = 顶栏 + sticky 工具栏的下沿（工具栏高度随窄窗换行变化，实时量）
+    const topEdge = stickyChromeHeight();
+    /**
+     * 2px 容差：`goto` 把目标落在观察线下方 8px，上一节的底边正好压在线上；
+     * 平滑滚动停在亚像素位置时（122.4 > 122）上一节会以 0.4px 的「相交」抢走高亮
+     * ——实测从目录树跳「表格」，高亮停在「审查」（2026-12-13）。
+     */
+    const line = topEdge + 2;
     const intersecting = sections.filter(({ el }) => {
       const rect = el.getBoundingClientRect();
-      return rect.bottom > Values.headerContainerHeight && rect.top < window.innerHeight;
+      return rect.bottom > line && rect.top < window.innerHeight;
     });
     if (intersecting.length) {
       // 多个分区同屏时只高亮最靠上的那个
@@ -605,18 +631,17 @@ function setupTreeObserver() {
     }
 
     // 空档期：高亮最后一个已完整滚过观察线的分区
-    const passed = sections.filter(
-      ({ el }) => el.getBoundingClientRect().bottom <= Values.headerContainerHeight,
-    );
+    const passed = sections.filter(({ el }) => el.getBoundingClientRect().bottom <= line);
     activeSectionId.value = passed.length ? passed[passed.length - 1].id : null;
   };
 
   treeObserver = new IntersectionObserver(update, {
-    // 把 fixed 顶栏的高度从观察区域顶端挖掉，命中判断与 goto 的目标位置保持一致
-    rootMargin: `-${Values.headerContainerHeight}px 0px 0px 0px`,
+    // 把顶栏 + 工具栏的高度从观察区域顶端挖掉，命中判断与 goto 的目标位置保持一致
+    rootMargin: `-${stickyChromeHeight()}px 0px 0px 0px`,
     threshold: [0, 0.01, 0.99],
   });
   sections.forEach(({ el }) => treeObserver!.observe(el));
+  refreshActive = update;
   update(); // 观察器的首次回调要等下一帧，先按当前滚动位置高亮一次
 }
 
@@ -625,19 +650,51 @@ const visibleSectionIds = computed(() =>
   settings.flatMap((c) => c.sections.filter(hasVisibleSettingInSection).map((s) => s.id)).join(","),
 );
 
-onMounted(setupTreeObserver);
+/** rAF 节流的滚动兜底：只在下一帧重算一次高亮，成本 = 一次分区矩形遍历 */
+let scrollRaf = 0;
+function onScroll() {
+  // 面板被站点切走时（display:none）不做无用的矩形遍历
+  if (!settingsContentRef.value?.offsetParent) return;
+  if (scrollRaf) return;
+  scrollRaf = requestAnimationFrame(() => {
+    scrollRaf = 0;
+    refreshActive?.();
+  });
+}
+
+/**
+ * 窄窗下工具栏会换行、`stickyChromeHeight()` 随之变化：重建观察器让 `rootMargin`
+ * 跟上（高亮判定与 goto 都按同一套偏移，偏一处就会错位）。
+ */
+function onResize() {
+  void nextTick(setupTreeObserver);
+}
+
+onMounted(() => {
+  setupTreeObserver();
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onResize);
+});
 watch(visibleSectionIds, () => nextTick(setupTreeObserver));
-onBeforeUnmount(() => treeObserver?.disconnect());
+onBeforeUnmount(() => {
+  treeObserver?.disconnect();
+  window.removeEventListener("scroll", onScroll);
+  window.removeEventListener("resize", onResize);
+  if (scrollRaf) cancelAnimationFrame(scrollRaf);
+  refreshActive = null;
+});
 </script>
 
 <style lang="css">
-/* 设置导出/导入行：与检索行同宽，状态文字随 flex 自然换行，不吃掉按钮的点击区 */
+/* 状态 / 确认 / 提示行：低频信息，跟着工具栏走但不 sticky（不占常驻高度）。
+   导入确认与状态文字都在这里，出现时只在工具栏下方一行内换行。 */
 .center-setting-port-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-top: 6px;
+  min-height: 0;
 }
 
 .center-setting-port-status,
@@ -769,22 +826,47 @@ onBeforeUnmount(() => treeObserver?.disconnect());
   overflow-x: auto;
 }
 
-.center-setting-search {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 8px 0;
+/* 顶部工具栏：标题 + 搜索 + 全部展开 + 导入导出，sticky 在站点顶栏（fixed 50px）之下。
+   背景用卡片自己的半透明色再叠一层：滚动内容从底下过时被压暗 + 模糊，文字仍可读；
+   不放纯色是因为卡片本身是 80% 半透明，纯色在壁纸上会显成一条色带。
+   站点顶栏高度是运行时读的（Values.headerContainerHeight），这里只能钉 50px，
+   与目录树 sticky top 60px 是同一处耦合。 */
+.center-setting-toolbar {
+  position: sticky;
+  top: 50px;
+  z-index: 10;
+  padding: 8px 0 6px;
+  background: var(--mcmodder-color-background-transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--mcmodder-color-background-dark2);
 }
 
-.center-setting-search-row {
+.center-setting-head-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
-.center-setting-search-row .form-control {
-  flex: 1;
-  min-width: 0;
+.center-setting-head-row .center-block-head {
+  display: flex;
+  align-items: baseline;
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+/* 搜索框吃掉剩余宽度；按钮不收缩，窄窗靠换行 */
+.center-setting-search-input {
+  flex: 1 1 220px;
+  min-width: 140px;
+  height: 30px;
+  border-color: var(--mcmodder-color-background-dark2);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.center-setting-head-row .btn {
+  flex: 0 0 auto;
 }
 
 /* quiet：本页所有按钮统一为「1px 发丝线 + 6px 圆角」，压掉全局 .btn 的渐变胶囊。
@@ -867,12 +949,6 @@ onBeforeUnmount(() => treeObserver?.disconnect());
   input.form-control {
   height: 30px;
 }
-#center-setting-frame .center-setting-search-row .form-control {
-  height: 30px;
-  border-color: var(--mcmodder-color-background-dark2);
-  border-radius: 6px;
-  font-size: 13px;
-}
 
 /* 字段与滑杆的聚焦：站点给的是主题色边框 + 外发光，本页统一成「边框提亮、不加光晕」，
    与按钮的中性内环同一语言。 */
@@ -888,9 +964,10 @@ onBeforeUnmount(() => treeObserver?.disconnect());
   font-size: 14px;
 }
 
-/* 刷新提示是「要读的信息」，不是元数据：dark3 在面板底上约 3.5:1，低于正文可读线 */
+/* 刷新提示是「要读的信息」，不是元数据：dark3 在面板底上约 3.5:1，低于正文可读线。
+   它现在与状态/确认共用一行：有内容时贴右，换行时自然落到下一行。 */
 .center-setting-apply-hint {
-  margin: 0;
+  margin: 0 0 0 auto;
   color: var(--mcmodder-color-text-dark2);
   font-size: 12.5px;
 }
@@ -1007,10 +1084,11 @@ onBeforeUnmount(() => treeObserver?.disconnect());
   font-weight: bold;
 }
 
-/* quiet：面板标题回归排版层级，去掉渐变条（渐变母题留给品牌位置，不在标题上） */
+/* quiet：面板标题回归排版层级，去掉渐变条（渐变母题留给品牌位置，不在标题上）。
+   2026-12-13 起标题并进 sticky 工具栏：18px 才装得下一行（22px 会把搜索框挤走）。 */
 #center-setting-frame .mcmodder-title-new {
-  font-size: 22px;
-  font-weight: 500;
+  font-size: 18px;
+  font-weight: 600;
 }
 
 #center-setting-frame .mcmodder-title-new::after {
