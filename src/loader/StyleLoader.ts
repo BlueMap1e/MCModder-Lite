@@ -159,6 +159,7 @@ export class StyleLoader {
     const baseDecorCss = importCSS("base-decor");
     const mcmodderUIBaseCss = importCSS("mcmodderUIBase");
     const mcmodderUIDecorCss = importCSS("mcmodderUIDecor");
+    const quietPrimitivesCss = importCSS("quietPrimitives");
     const tableThemeColorCss = importCSS("tableThemeColor");
     const tableLeftAlignCss = importCSS("tableLeftAlign");
     const splitScreenOnVerifyCss = importCSS("splitScreenOnVerify");
@@ -605,6 +606,7 @@ export class StyleLoader {
       base: baseCss + baseNightCss + baseLiteCss + baseFeaturesCss + baseSharedCss + baseDecorCss,
       mcmodderUIBase: mcmodderUIBaseCss,
       mcmodderUIDecor: mcmodderUIDecorCss,
+      quietPrimitives: quietPrimitivesCss,
       tableThemeColor: tableThemeColorCss,
       tableLeftAlign: tableLeftAlignCss,
       splitScreenOnVerify: splitScreenOnVerifyCss,
@@ -637,6 +639,8 @@ export class StyleLoader {
       const result = [styles.themeColor, styles.base];
       // 地基层常驻（Lite 自有 UI / 夜间主题 / 承重几何 / A-fix）
       result.push(styles.mcmodderUIBase);
+      // L2 quiet 原语层（仅作用域内生效，皮肤开/关均保持）
+      result.push(styles.quietPrimitives);
       // 「界面皮肤」开关（默认开）：装饰层由本开关门控；地基层（功能件/夜间主题/
       // 承重几何）常驻——关闭后只停装饰，站点排版回落到 A-only 安静形态
       // （2026-12-10 拆层定案；A/D 两文件见 mcmodderUIBase/UIDecor.css）
