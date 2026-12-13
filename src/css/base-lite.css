@@ -1474,10 +1474,11 @@ html.dark .mcmodder-table-pointerover-tr > .mcmodder-table-pointerover-td {
 }
 
 /* 选中 = 左侧主题条 + 中性底，和设置页目录树同一套状态语言；
-   原来的 50% 主题色实心块是全页最响的一处。 */
+   原来的 50% 主题色实心块是全页最响的一处。
+   条用 primary-dark2：primary 在日间是浅色调（#9ec1fa），浮层白底上只有 1.6:1。 */
 .mcmodder-input-option.selected {
   background-color: transparent;
-  box-shadow: inset 2px 0 0 var(--mcmodder-color-primary);
+  box-shadow: inset 2px 0 0 var(--mcmodder-color-primary-dark2);
   font-weight: 600;
 }
 

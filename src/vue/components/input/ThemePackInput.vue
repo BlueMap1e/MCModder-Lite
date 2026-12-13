@@ -118,6 +118,13 @@ defineExpose<InputControlRef<string>>({
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* quiet（2026-12-13）：卡片 = 发丝线 + 内容，不再填深灰面。日间 6 块 #cccccc 比
+   分节面（#f2f2f2）深两档，读成「压下去的一排槽」，还压过卡片自己的渐变条；
+   夜间那张面又比分节亮，方向一正一反。改成透明 + 发丝线后，两种模式都是
+   「内容浮在面上」，hover 才给一档底面。
+   选中 = 加深一档的主题色（日间 #0c61e9 / 夜间 #8ab5f9）：primary 在日间是浅色
+   调 #9ec1fa，对卡片面只有 1.14:1，等于看不见（2026-12-13 实测）。 */
 .mcmodder-themepack-card {
   display: inline-flex;
   flex-direction: column;
@@ -126,19 +133,35 @@ defineExpose<InputControlRef<string>>({
   padding: 6px 8px;
   border: 1px solid var(--mcmodder-color-background-dark3);
   border-radius: 6px;
-  background: var(--mcmodder-color-background-dark2);
+  background: transparent;
   cursor: pointer;
   color: var(--mcmodder-color-text-dark1);
 }
-.mcmodder-themepack-card.is-active {
-  border-color: var(--mcmodder-color-primary);
-  box-shadow: 0 0 0 1px var(--mcmodder-color-primary);
+
+.mcmodder-themepack-card:hover {
+  background: var(--mcmodder-color-background);
 }
+
+.mcmodder-themepack-card:focus {
+  outline: none;
+}
+
+.mcmodder-themepack-card.is-active {
+  border-color: var(--mcmodder-color-primary-dark2);
+  box-shadow: 0 0 0 1px var(--mcmodder-color-primary-dark2);
+}
+
+/* 键盘焦点在本语言里是中性内环；放在选中规则之后，两者同时生效时焦点仍然可见 */
+.mcmodder-themepack-card:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--mcmodder-color-text);
+}
+
 .mcmodder-themepack-chip {
   width: 72px;
   height: 18px;
   border-radius: 3px;
 }
+
 .mcmodder-themepack-name {
   font-size: 12px;
   line-height: 1.2;

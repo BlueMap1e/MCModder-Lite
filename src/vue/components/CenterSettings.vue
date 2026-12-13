@@ -968,10 +968,12 @@ onBeforeUnmount(() => treeObserver?.disconnect());
   background: var(--mcmodder-color-background-dark1);
 }
 
-/* 激活 = 左侧主题条 + 中性文字（安静稿：不再用整行色块） */
+/* 激活 = 左侧主题条 + 中性文字（安静稿：不再用整行色块）。
+   条用 primary-dark2 而不是 primary：primary 在日间是浅色调 #9ec1fa，对白底只有
+   1.6:1，等于看不见；dark2 日间加深（#0c61e9）、夜间提亮（#8ab5f9），与面同向。 */
 .mcmodder-menutree-link.active {
   background: transparent;
-  box-shadow: inset 2px 0 0 var(--mcmodder-color-primary);
+  box-shadow: inset 2px 0 0 var(--mcmodder-color-primary-dark2);
   color: var(--mcmodder-color-text);
   font-weight: 600;
 }

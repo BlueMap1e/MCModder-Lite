@@ -125,25 +125,48 @@ defineExpose<InputControlRef<string>>({
   cursor: pointer;
   padding: 0;
 }
+/* 状态分两档：hover = 中性外环（不改色块本身，色块是内容），选中 = 主题色环。
+   选中用 primary-dark2：primary 在日间是浅色调 #9ec1fa，对分节面只有 1.62:1。 */
+.mcmodder-colorpicker-swatch:hover {
+  box-shadow: 0 0 0 2px var(--mcmodder-color-background-dark3);
+}
+.mcmodder-colorpicker-swatch:focus {
+  outline: none;
+}
 .mcmodder-colorpicker-swatch.is-active {
-  outline: 2px solid var(--mcmodder-color-primary);
+  outline: 2px solid var(--mcmodder-color-primary-dark2);
   outline-offset: 1px;
 }
+/* 键盘焦点覆盖选中环（同一 offset），保证「焦点在哪」永远答得出来 */
+.mcmodder-colorpicker-swatch:focus-visible {
+  outline: 2px solid var(--mcmodder-color-text);
+  outline-offset: 1px;
+}
+/* 「自定义」= 页面按钮语言（30px / 6px / 12px / 发丝线），不再是一颗自成一体的 chip；
+   键盘焦点只能由 :focus-within 表达——原生 input 铺满且 opacity 0，它自己的焦点环不可见 */
 .mcmodder-colorpicker-custom {
   display: inline-flex;
   align-items: center;
-  height: 26px;
-  padding: 0 10px;
-  border: 1px solid var(--mcmodder-color-text-dark1);
-  border-radius: 4px;
-  color: var(--mcmodder-color-text-dark1);
-  font-size: 13px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--mcmodder-color-background-dark2);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mcmodder-color-text);
+  font-size: 12px;
   cursor: pointer;
   user-select: none;
   position: relative;
 }
+.mcmodder-colorpicker-custom:hover {
+  background: var(--mcmodder-color-background);
+}
 .mcmodder-colorpicker-custom.is-active {
-  outline: 2px solid var(--mcmodder-color-primary);
+  outline: 2px solid var(--mcmodder-color-primary-dark2);
+  outline-offset: 1px;
+}
+.mcmodder-colorpicker-custom:focus-within {
+  outline: 2px solid var(--mcmodder-color-text);
   outline-offset: 1px;
 }
 /* 原生 input 藏进标签里（点击标签即触发），DOM 上保留以承接取值链路 */
