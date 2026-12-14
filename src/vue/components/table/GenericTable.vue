@@ -19,7 +19,12 @@
     </div>
     <table class="mcmodder-table">
       <thead>
-        <th v-for="(option, index) in normalizedColumnOptions" :key="index" v-html="option.name" />
+        <th
+          v-for="(option, index) in normalizedColumnOptions"
+          :key="index"
+          :data-key="index"
+          v-html="option.name"
+        />
       </thead>
       <tbody>
         <tr class="mcmodder-table-margin-top" :style="{ height: cssMarginTopHeight + 'px' }" />
@@ -28,12 +33,15 @@
           v-for="index in renderingRowArray"
           :key="index"
           :data-index="index"
-          :class="{
-            'mcmodder-table-pointerover-tr': index === hoveringIndex,
-            'mcmodder-table-unsaved-tr':
-              currentData[index].edited && Object.keys(currentData[index].edited).length,
-            selected: currentData[index].selected,
-          }"
+          :class="[
+            {
+              'mcmodder-table-pointerover-tr': index === hoveringIndex,
+              'mcmodder-table-unsaved-tr':
+                currentData[index].edited && Object.keys(currentData[index].edited).length,
+              selected: currentData[index].selected,
+            },
+            props.rowClass?.(currentData[index].content),
+          ]"
           @pointerenter="rowOnPointerenter(index, $event)"
         >
           <td
@@ -210,13 +218,16 @@ const renderingRowArray = computed(() => {
   return Utils.createRange(l, r);
 });
 
-// 列配置初始化：把 props.columnOptions 里每列初始化器归一化为 `ColumnOption`（表头名 + 可选展示规则）。
-// 注意：这里的键是「展示列」名，通常与数据字段同名，但也可以在 displayRule 里综合多个字段展示。
-const columnOptionsConstructor: Partial<ColumnOptions<T>> = {};
-Object.entries(props.columnOptions).forEach(([key, value]) => {
-  columnOptionsConstructor[key] = TableUtils.parseColumnOptionsInitializer(value);
+// 列配置归一化（响应式）：把 props.columnOptions 里每列初始化器归一化为 `ColumnOption`
+// （表头名 + 可选展示规则）。这里的键是「展示列」名，通常与数据字段同名，但也可以在
+// displayRule 里综合多个字段展示；用 computed 包裹以支持动态表头文案。
+const normalizedColumnOptions = computed<ColumnOptions<T>>(() => {
+  const columnOptionsConstructor: Partial<ColumnOptions<T>> = {};
+  Object.entries(props.columnOptions).forEach(([key, value]) => {
+    columnOptionsConstructor[key] = TableUtils.parseColumnOptionsInitializer(value);
+  });
+  return columnOptionsConstructor as ColumnOptions<T>;
 });
-const normalizedColumnOptions = columnOptionsConstructor as ColumnOptions<T>;
 
 /**
  * 绑定全局事件（挂载时调用一次）：
@@ -566,7 +577,7 @@ function getUnitElement(index: number, key: string) {
  */
 function renderUnit(data: TableRowData<T>, key: string) {
   const rawContent = data.edited?.[key] ?? data.content[key];
-  const displayRule = normalizedColumnOptions[key].displayRule;
+  const displayRule = normalizedColumnOptions.value[key].displayRule;
   let content;
   if (
     (!displayRule || displayRule.length < 2) &&
@@ -1051,7 +1062,8 @@ function computeInputNode(
   inputData: TableInputOption,
   onSuccessfulChange: InputSuccessfulChangeCallBack<unknown>,
 ) {
-  const displayName = inputData.customName || normalizedColumnOptions[key].name || String(key);
+  const displayName =
+    inputData.customName || normalizedColumnOptions.value[key].name || String(key);
   if (inputData.type === "number") {
     inputNodeData.value = {
       type: inputData.type,

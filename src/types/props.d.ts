@@ -30,6 +30,11 @@ export interface TableProps<T extends TableAcceptable> {
    * 其它表格不传即保持原行为。
    */
   scrollContainer?: HTMLElement | null;
+  /**
+   * 可选的行级附加类名钩子（传入行内容 `T`，返回附加 class 串或 undefined）。
+   * 缺省时对既有表格零影响。
+   */
+  rowClass?: (row: T) => string | undefined;
 }
 
 export interface ConfigResourceFileListInteractorProps<K extends keyof AppStorage> {

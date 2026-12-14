@@ -1624,16 +1624,18 @@ interface CFGameVersion {
   dateCreated: number;
 }
 interface MRGameVersion {
-  id: number;
+  id: string | number;
   version_type: string;
   version_number: string;
   game_versions: string[];
+  loaders?: string[];
   date_published: number;
 }
 interface GHRelease {
   id: number;
   tag_name: string;
   name?: string | null;
+  html_url?: string;
   draft: boolean;
   prerelease: boolean;
   published_at: string | null;
@@ -1646,15 +1648,23 @@ interface GameVersionCompareEntry {
   mrid?: string;
   /** GitHub 仓库（owner/repo），platform 3 时随补全日志链接回传 */
   ghrepo?: string;
-  fileID: number;
+  fileID: number | string;
+  /** 平台文件 / 版本详情页链接（供文件 ID 列点击直达） */
+  fileUrl?: string;
   releaseType: string;
   displayName: string;
   gameVersions: string;
+  /** 平台标注的加载器列表（多加载器项目下供文件名列附加轻量后缀） */
+  loaders?: string[];
+  /** 同 MC 版本存在多个加载器时为 true，控制文件名列是否附加加载器后缀 */
+  showLoaderHint?: boolean;
   releaseTime: Date;
+  /** 匹配到的百科日志 DOM 序号（对应 `#mcmodder-log-<logid>` 锚点） */
+  logid?: number;
   mcmodVer?: string;
   mcmodMcver?: string;
   mcmodDate?: Date;
-  /** 匹配到的百科日志编辑链接；有值即视为「已匹配」，操作列给出编辑入口 */
+  /** 匹配到的百科日志编辑链接；操作列给出编辑入口（是否「已匹配」以 `mcmodVer` 为准） */
   editLink?: string;
   /** 平台发布日期与百科收录日期的差（天，绝对值；仅两侧日期都有效时计算） */
   dateDiffDays?: number;

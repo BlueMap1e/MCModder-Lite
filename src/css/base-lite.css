@@ -516,31 +516,39 @@ html.mcmodder-config-disable-gradient .mcmodder-chroma {
   padding: 0.125em 0.8em 0.125em 1.65em;
 }
 
-#mcmodder-version-menu .versiontag-alpha {
+#mcmodder-version-menu .versiontag-alpha,
+#mcmodder-version-menu .versiontag-draft {
   color: var(--mcmodder-color-version-alpha-1);
   background-color: var(--mcmodder-color-version-alpha-2);
 }
 
-#mcmodder-version-menu .versiontag-alpha::before {
+#mcmodder-version-menu .versiontag-alpha::before,
+#mcmodder-version-menu .versiontag-draft::before {
   background-color: var(--mcmodder-color-version-alpha-1);
 }
 
-#mcmodder-version-menu .versiontag-beta {
+#mcmodder-version-menu .versiontag-beta,
+#mcmodder-version-menu .versiontag-prerelease {
   color: var(--mcmodder-color-version-beta-1);
   background-color: var(--mcmodder-color-version-beta-2);
 }
 
-#mcmodder-version-menu .versiontag-beta::before {
+#mcmodder-version-menu .versiontag-beta::before,
+#mcmodder-version-menu .versiontag-prerelease::before {
   background-color: var(--mcmodder-color-version-beta-1);
 }
 
+/* quiet：Release 是常态，改中性描边（无填充、无圆点），让 Beta/Alpha/Prerelease/Draft 异常态自然跳出 */
 #mcmodder-version-menu .versiontag-release {
-  color: var(--mcmodder-color-version-release-1);
-  background-color: var(--mcmodder-color-version-release-2);
+  padding: 0.125em 0.65em;
+  color: var(--mcmodder-quiet-text-secondary);
+  background-color: transparent;
+  border: 1px solid var(--mcmodder-quiet-line);
+  font-weight: 400;
 }
 
 #mcmodder-version-menu .versiontag-release::before {
-  background-color: var(--mcmodder-color-version-release-1);
+  display: none;
 }
 
 .mcmodder-table,
