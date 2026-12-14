@@ -2023,15 +2023,15 @@ html.dark .mcmodder-jf-crawl input.form-control:focus {
   cursor: default;
 }
 
-/* 短水平滑块指示条：用 ::after 居中定位，不顺着圆角弯折 */
+/* 居中短滑块指示条：左右内缩 10px 避开 6px 圆角，贴底边（bottom: 0）拉大与文字底线的呼吸感 */
 .mcmodder-jf-seg-item.on::after {
   content: "";
   position: absolute;
   left: 10px;
   right: 10px;
-  bottom: 2px;
+  bottom: 0;
   height: 2px;
-  border-radius: 1px;
+  border-radius: 1px 1px 0 0;
   background: var(--mcmodder-quiet-state);
 }
 
