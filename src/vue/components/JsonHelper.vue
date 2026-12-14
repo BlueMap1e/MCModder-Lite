@@ -1,5 +1,5 @@
 <template>
-  <div class="mcmodder-jf">
+  <div class="mcmodder-jf mcmodder-quiet">
     <fieldset>
       <legend>物品 JSON 管理</legend>
       <div class="mcmodder-jf-bar">
@@ -9,6 +9,7 @@
           :range="fileRange"
           :on-successful-change="onFileChange"
         />
+        <span class="mcmodder-jf-bar-sep" aria-hidden="true"></span>
         <button class="mcmodder-jf-btn" type="button" @click="onImportClick">从本地导入JSON</button>
         <input
           ref="fileInput"
@@ -31,7 +32,14 @@
           从模组导入
         </button>
         <button class="mcmodder-jf-btn" type="button" @click="onNewFile">新建文件</button>
-        <button class="mcmodder-jf-btn" type="button" :disabled="!activeFileName" @click="onSave">
+        <span class="mcmodder-jf-bar-sep" aria-hidden="true"></span>
+        <button
+          class="mcmodder-jf-btn"
+          :class="{ primary: !!table?.unsaved }"
+          type="button"
+          :disabled="!activeFileName"
+          @click="onSave"
+        >
           保存修改
         </button>
         <button
@@ -46,7 +54,7 @@
           导出当前文件
         </button>
         <button
-          class="mcmodder-jf-btn danger"
+          class="mcmodder-jf-btn danger mcmodder-jf-btn-end"
           type="button"
           :disabled="!activeFileName"
           @click="onDelete"
@@ -168,9 +176,6 @@
             </button>
           </template>
         </span>
-        <span class="mcmodder-jf-note"
-          >数据仅存浏览器本地（存储可在设置面板切换），不向站点发送</span
-        >
       </div>
       <!-- 状态行常驻固定槽（2026-12-06 核验）：v-if 按需出现会让整个面板重排抖动；
            空文本占位同高，文本就地替换 -->
@@ -626,7 +631,7 @@ function onCrawlClick() {
   void swal
     .fire({
       title: "从模组导入JSON",
-      html: `<div class="mcmodder-jf-crawl">
+      html: `<div class="mcmodder-jf-crawl mcmodder-quiet">
         <label class="mcmodder-jf-crawl-row">模组 ID（百科内数字 ID）
           <input class="form-control" id="mcmodder-jf-crawl-id" type="number" min="1" placeholder="例如 187" />
         </label>
@@ -1454,10 +1459,18 @@ const editConfigs: EditOptionsInitializer<Item> = {
   /* 表头垫到与行高齐平（约 44px）：行高 45px > 表头高度时，被遮住的行会在表头
      下缘露出半截文字，看起来像「双表头」——表头与行高齐平后只露行底边 */
   padding: 12px 8px;
+  font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
+  color: var(--mcmodder-quiet-text-secondary);
   background: var(--mcmodder-color-background, #fff);
-  box-shadow: inset 0 -1px 0 var(--mcmodder-color-background-dark3, #ccc);
+  background: color-mix(
+    in srgb,
+    var(--mcmodder-color-background, #fff) 94%,
+    var(--mcmodder-color-text, #000) 6%
+  );
+  box-shadow: inset 0 -1px 0 var(--mcmodder-quiet-line);
 }
 /* 回顶部：框内右下浮动（工具栏塞不下，2026-12-02 用户裁定），滚动超过 400px 才出现 */
 .mcmodder-jf-topbtn {
@@ -1468,28 +1481,24 @@ const editConfigs: EditOptionsInitializer<Item> = {
   padding: 5px 10px;
   font-size: 12px;
   line-height: 1.4;
-  color: var(--mcmodder-color-accent, #4a90d9);
+  color: var(--mcmodder-color-text);
   background: var(--mcmodder-color-background, #fff);
-  border: 1px solid var(--mcmodder-color-background-dark3, #ccc);
-  border-radius: 4px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: 6px;
   box-shadow: 0 1px 4px var(--mcmodder-color-box-shadow, rgba(0, 0, 0, 0.25));
   cursor: pointer;
-  opacity: 0.9;
 }
 .mcmodder-jf-topbtn:hover {
-  opacity: 1;
+  background: var(--mcmodder-quiet-surface-sunken);
 }
-/* 新自绘控件（搜索跳转钮 / 回顶部钮）的焦点描边反制：站点层有 :focus outline 5px auto，
-   Firefox 渲染成锯齿点线（2026-12-02 用户报告「又打地鼠」）——鼠标点击无描边，
-   键盘焦点保留 1px 主题色框（与工具栏平钮同一套契约，见 .mcmodder-jf-btn） */
+/* 键盘聚焦保留 2px 中性内环（与工具栏平钮同一套契约） */
 .mcmodder-jf-search-nav:focus,
 .mcmodder-jf-topbtn:focus {
   outline: none !important;
 }
 .mcmodder-jf-search-nav:focus-visible,
 .mcmodder-jf-topbtn:focus-visible {
-  outline: 1px solid var(--mcmodder-quiet-state) !important;
-  outline-offset: 1px;
+  box-shadow: inset 0 0 0 2px var(--mcmodder-quiet-focus) !important;
 }
 /* 页内搜索（P1）：自绘输入框（不套站点 .form-control，夜间可控）+ 命中计数；
    命中行两档底色——全部命中淡、当前命中深（只影响显示，不动数据） */
@@ -1500,42 +1509,42 @@ const editConfigs: EditOptionsInitializer<Item> = {
 }
 .mcmodder-jf-search-input {
   width: 210px;
-  padding: 4px 8px;
+  height: 30px;
+  padding: 0 8px;
   font-size: 13px;
   line-height: 1.4;
   color: inherit;
-  background: transparent;
-  border: 1px solid var(--mcmodder-color-background-dark3, #ccc);
-  border-radius: 3px;
+  background: var(--mcmodder-quiet-surface);
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: 6px;
   outline: none;
 }
 .mcmodder-jf-search-input:focus {
-  border-color: var(--mcmodder-quiet-state, #4a90d9);
+  border-color: var(--mcmodder-color-text-dark1);
 }
 .mcmodder-jf-search-input.invalid {
-  border-color: var(--mcmodder-color-danger, #d9534f);
+  border-color: var(--mcmodder-color-danger);
 }
 .mcmodder-jf-search-count {
   min-width: 34px;
   font-size: 12px;
-  opacity: 0.7;
+  color: var(--mcmodder-quiet-text-secondary);
   white-space: nowrap;
 }
 /* 命中跳转钮：把「Enter 轮转」这条隐藏机制显性化（2026-12-02 用户反馈「靠猜」） */
 .mcmodder-jf-search-nav {
-  padding: 1px 7px 3px;
+  height: 30px;
+  padding: 0 8px;
   font-size: 13px;
   line-height: 1;
   color: inherit;
   background: transparent;
-  border: 1px solid var(--mcmodder-color-background-dark3, #ccc);
-  border-radius: 3px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: 6px;
   cursor: pointer;
-  opacity: 0.85;
 }
 .mcmodder-jf-search-nav:hover {
-  opacity: 1;
-  border-color: var(--mcmodder-quiet-state, #4a90d9);
+  background: var(--mcmodder-quiet-surface-sunken);
 }
 /* 覆盖式滚动条避让（见 syncOverlayScrollbarClass）：只在实际溢出且滚动条不占位时生效 */
 .mcmodder-jf-table-wrap.mcmodder-jf-overlay-scroll {
@@ -1588,70 +1597,97 @@ html.mcmodder-json-page footer {
 .mcmodder-jf-table-container a.mcmodder-table-goto {
   cursor: pointer;
 }
-/* 标准列（五列）宽度分配 */
+/* 标准列（五列）宽度分配：图标固定像素，余量让给英文次名与注册名，矿词自适应 */
 #mcmodder-jf-table.jf-standard thead th:nth-child(1) {
-  width: 7%;
+  width: 56px;
 }
 #mcmodder-jf-table.jf-standard thead th:nth-child(2) {
   width: 20%;
 }
 #mcmodder-jf-table.jf-standard thead th:nth-child(3) {
-  width: 21%;
+  width: 27%;
 }
 #mcmodder-jf-table.jf-standard thead th:nth-child(4) {
-  width: 24%;
-}
-#mcmodder-jf-table.jf-standard thead th:nth-child(5) {
-  width: 28%;
+  width: 31%;
 }
 /* 全列（十三列，5b 起含爬取面 关联/分类/分支——字段自爬取落地起入库，展示列补齐
-   2026-12-01 用户裁定「为 UI 砍功能不对」）：固定布局仍守表头声明列宽；总宽以
-   min-width 托底，超出视口走包一层横向滚动（.mcmodder-jf-table-wrap overflow-x），
-   不复现 auto 布局时代的抖动病 */
+   2026-12-01 用户裁定「为 UI 砍功能不对」）：短列固定像素并居中，余量让给名称/注册名/矿词 */
 #mcmodder-jf-table.jf-full {
-  min-width: 1380px;
+  min-width: 1420px;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(1) {
-  width: 5%;
+  width: 56px;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(2) {
-  width: 6%;
+  width: 72px;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(3) {
-  width: 10%;
+  width: 64px;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(4) {
-  width: 10%;
+  width: 12%;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(5) {
-  width: 10%;
+  width: 14%;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(6) {
-  width: 8%;
+  width: 80px;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(7) {
-  width: 10%;
+  width: 16%;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(8) {
-  width: 5%;
+  width: 64px;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(9) {
-  width: 5%;
+  width: 68px;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(10) {
-  width: 6%;
+  width: 76px;
 }
 #mcmodder-jf-table.jf-full thead th:nth-child(11) {
-  width: 6%;
+  width: 76px;
 }
-#mcmodder-jf-table.jf-full thead th:nth-child(12) {
-  width: 11%;
-}
+/* 第 12 列（矿物词典）不写宽度，自动吃进剩余空间 */
 #mcmodder-jf-table.jf-full thead th:nth-child(13) {
-  width: 8%;
+  width: 80px;
 }
 #mcmodder-jf-table tbody tr:hover > td {
-  background-color: var(--mcmodder-color-primary-transparent1);
+  background-color: var(--mcmodder-quiet-surface-sunken);
+}
+/* JSON 表对齐：长文本列左对齐，短列/图标/数字列居中，避免右对齐与左对齐在边界贴脸 */
+#mcmodder-jf-table tbody td,
+#mcmodder-jf-table thead th {
+  text-align: left;
+}
+#mcmodder-jf-table tbody td[data-key="smallIcon"],
+#mcmodder-jf-table tbody td[data-key="id"],
+#mcmodder-jf-table tbody td[data-key="relation"],
+#mcmodder-jf-table tbody td[data-key="creativeTabName"],
+#mcmodder-jf-table tbody td[data-key="type"],
+#mcmodder-jf-table tbody td[data-key="metadata"],
+#mcmodder-jf-table tbody td[data-key="maxStackSize"],
+#mcmodder-jf-table tbody td[data-key="maxDurability"],
+#mcmodder-jf-table tbody td[data-key="branch"] {
+  text-align: center;
+}
+#mcmodder-jf-table tbody td[data-key="id"],
+#mcmodder-jf-table tbody td[data-key="metadata"],
+#mcmodder-jf-table tbody td[data-key="maxStackSize"],
+#mcmodder-jf-table tbody td[data-key="maxDurability"] {
+  font-variant-numeric: tabular-nums;
+}
+#mcmodder-jf-table.jf-standard thead th:nth-child(1),
+#mcmodder-jf-table.jf-full thead th:nth-child(1),
+#mcmodder-jf-table.jf-full thead th:nth-child(2),
+#mcmodder-jf-table.jf-full thead th:nth-child(3),
+#mcmodder-jf-table.jf-full thead th:nth-child(6),
+#mcmodder-jf-table.jf-full thead th:nth-child(8),
+#mcmodder-jf-table.jf-full thead th:nth-child(9),
+#mcmodder-jf-table.jf-full thead th:nth-child(10),
+#mcmodder-jf-table.jf-full thead th:nth-child(11),
+#mcmodder-jf-table.jf-full thead th:nth-child(13) {
+  text-align: center;
 }
 .mcmodder-jf-bar {
   display: flex;
@@ -1660,44 +1696,50 @@ html.mcmodder-json-page footer {
   flex-wrap: wrap;
   margin-bottom: 6px;
 }
-/* 自绘控件词汇（规格 §14-1 预授权折中，2026-11-29 真机裁定触发）：站点 .btn 在
-   本页被 mcmodderUI 皮肤渲染为胶囊渐变，与日志管理页的平钮观感相悖且 label 与
-   button 基线不同源。全部工具栏控件改用 mcmodder-jf-* 平钮（零渐变、继承文字色、
-   双态 token 换肤），不与站点类叠加 —— 杂交禁令依然成立 */
+.mcmodder-jf-bar-sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 4px 2px;
+  background: var(--mcmodder-quiet-line);
+}
+/* 自绘控件词汇（规格 §14-1 预授权折中，2026-11-29 真机裁定触发）：统一到 quiet L2
+   6px 圆角 / 30px 高度 / 12px 字号 / 1px 发丝线。 */
 .mcmodder-jf-btn {
   appearance: none;
   background: transparent;
-  border: 1px solid var(--mcmodder-color-background-dark3, #bbb);
-  border-radius: 4px;
-  color: inherit;
-  font-size: 13px;
-  line-height: 1.4;
-  padding: 5px 12px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: 6px;
+  color: var(--mcmodder-color-text);
+  font-size: 12px;
+  height: 30px;
+  line-height: 1;
+  padding: 0 12px;
   cursor: pointer;
 }
-/* 文件下拉（DropdownMenuInput，Lite 组件）：在工具栏作用域内做同族平钮覆写
-   （Lite-on-Lite，非站点类杂交）——原生 select 弹层为引擎绘制、夜间不可控
-   （✎ 2026-11-29 真机裁定退回 mcmodderUI 形态）；皮肤渐变特异性 (0,2,0)，
-   此处 (0,3,0) 必胜 */
+.mcmodder-jf-btn.primary {
+  border-color: var(--mcmodder-quiet-state);
+  color: var(--mcmodder-quiet-state);
+}
+.mcmodder-jf-btn-end {
+  margin-left: auto;
+}
+/* 文件下拉（DropdownMenuInput，Lite 组件）：在工具栏作用域内做同族平钮覆写 */
 .mcmodder-jf-bar span.mcmodder-dropdown-container {
   flex: 0 1 280px;
   min-width: 150px;
   max-width: 100%;
-  /* 站点层给容器写 margin: 0 9.6px（原生浮层场景用），在 flex 工具栏里把首根控件
-     推出全站基线（2026-11-29 几何实测：图例/表头 184、首控件 193.6），工具栏内归零 */
   margin: 0;
 }
 .mcmodder-jf-bar span.mcmodder-dropdown-container > input.mcmodder-dropdown-button {
   appearance: none;
-  /* 与平钮同观感：transparent。原 dark2 实底（日间 rgb(204,204,204)）在透明平钮
-     队列里成异色，2026-11-29 几何实测后用户裁定统一 */
-  background: transparent;
-  border: 1px solid var(--mcmodder-color-background-dark3, #bbb);
-  border-radius: 4px;
-  color: inherit;
+  background: var(--mcmodder-quiet-surface);
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: 6px;
+  color: var(--mcmodder-color-text);
   font-size: 13px;
-  line-height: 1.4;
-  padding: 5px 12px;
+  height: 30px;
+  line-height: 1;
+  padding: 0 12px;
   width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1706,27 +1748,28 @@ html.mcmodder-json-page footer {
   cursor: pointer;
 }
 .mcmodder-jf-bar span.mcmodder-dropdown-container > input.mcmodder-dropdown-button:hover {
-  /* !important 反制皮肤层 .btn:hover（0,5,0 的 accent-background 近白实底压过本规则
-     0,4,2，触发器 hover 与平钮 hover 异色——2026-11-29 探针 K2b 实测） */
-  background: var(--mcmodder-color-primary-transparent1, rgba(128, 128, 128, 0.15)) !important;
+  background: var(--mcmodder-quiet-surface) !important;
+  border-color: var(--mcmodder-color-background-dark3) !important;
 }
-.mcmodder-jf-btn:hover {
-  background: var(--mcmodder-color-primary-transparent1, rgba(128, 128, 128, 0.15));
+.mcmodder-jf-btn:hover:not(:disabled) {
+  background: var(--mcmodder-quiet-surface-sunken);
 }
 .mcmodder-jf-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 .mcmodder-jf-btn.danger {
-  color: var(--mcmodder-color-danger, #d9534f);
-  border-color: var(--mcmodder-color-danger, #d9534f);
+  color: var(--mcmodder-color-text);
+  border-color: var(--mcmodder-quiet-line);
 }
-/* 提示收纳进工具栏行尾（2026-11-29 用户裁定：图例右上角悬浮观感不佳）：muted
-   小字与控件同基线，margin-left auto 推到行尾，窄屏随 flex-wrap 整体换行 */
+.mcmodder-jf-btn.danger:hover:not(:disabled) {
+  color: var(--mcmodder-color-danger);
+  border-color: var(--mcmodder-color-danger);
+}
 .mcmodder-jf-note {
   margin-left: auto;
   font-size: 12px;
-  opacity: 0.6;
+  color: var(--mcmodder-quiet-text-secondary);
   font-weight: normal;
   white-space: nowrap;
 }
@@ -1745,13 +1788,13 @@ html.mcmodder-json-page footer {
   opacity: 0.9;
 }
 .mcmodder-jf-status.danger {
-  color: var(--mcmodder-color-danger, #d9534f);
+  color: var(--mcmodder-color-danger);
   opacity: 1;
 }
 .mcmodder-jf-empty {
   padding: 18px 8px;
   text-align: center;
-  color: var(--mcmodder-color-background-dark2, #888);
+  color: var(--mcmodder-quiet-text-secondary);
 }
 .mcmodder-jf-disabled {
   padding: 24px;
@@ -1795,10 +1838,10 @@ html.mcmodder-json-page footer {
    异常面（danger 继承状态行词汇），其余等级靠字重区分。 */
 .mcmodder-jf-logpanel {
   margin: 8px 0;
-  border: 1px solid var(--mcmodder-color-background-dark3, #ccc);
-  border-left: 3px solid var(--mcmodder-color-accent, #4a90d9);
-  border-radius: 4px;
-  background: var(--mcmodder-color-background-dark1, rgba(127, 127, 127, 0.06));
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-left: 3px solid var(--mcmodder-quiet-state);
+  border-radius: 8px;
+  background: var(--mcmodder-quiet-surface-sunken);
 }
 .mcmodder-jf-loghead {
   display: flex;
@@ -1814,15 +1857,16 @@ html.mcmodder-json-page footer {
   font-weight: 600;
 }
 .mcmodder-jf-logtoggle {
-  padding: 1px 6px;
+  height: 26px;
+  padding: 0 8px;
 }
 .mcmodder-jf-log {
   max-height: 220px;
   overflow-y: auto;
   margin: 0 8px 8px;
   padding: 6px 8px;
-  border: 1px solid var(--mcmodder-color-background-dark3, #ccc);
-  border-radius: 3px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: 6px;
   font-size: 12px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -1833,7 +1877,7 @@ html.mcmodder-json-page footer {
 }
 .mcmodder-jf-log-error,
 .mcmodder-jf-log-fatal {
-  color: var(--mcmodder-color-danger, #d9534f);
+  color: var(--mcmodder-color-danger);
 }
 .mcmodder-jf-log-key {
   font-weight: 600;
@@ -1862,17 +1906,17 @@ html.dark .mcmodder-jf-crawl {
    规则（base.css 工具页段）同款。聚焦辉光（站点 bootstrap 光晕）压掉，以边框
    主题色示焦。 */
 html.dark .mcmodder-jf-crawl input.form-control {
-  background-color: var(--mcmodder-color-background-transparent);
+  background-color: var(--mcmodder-quiet-surface);
   color: var(--mcmodder-color-text);
-  border-color: var(--mcmodder-color-background-dark3);
+  border-color: var(--mcmodder-quiet-line);
 }
 html.dark .mcmodder-jf-crawl input.form-control:focus {
-  border-color: var(--mcmodder-color-accent, #4a90d9);
+  border-color: var(--mcmodder-color-text-dark1);
   box-shadow: none;
 }
 /* 复选框走原生 accent-color（主题色，昼夜同源；UA 盒模型随 color-scheme 翻转） */
 .mcmodder-jf-crawl input[type="checkbox"] {
-  accent-color: var(--mcmodder-color-accent, #4a90d9);
+  accent-color: var(--mcmodder-quiet-state);
 }
 .mcmodder-jf-crawl-check {
   display: block;
@@ -1882,8 +1926,8 @@ html.dark .mcmodder-jf-crawl input.form-control:focus {
   margin-top: 10px;
   padding: 6px 8px;
   font-size: 12px;
-  opacity: 0.85;
-  border-left: 3px solid var(--mcmodder-color-background-dark3, #ccc);
+  color: var(--mcmodder-quiet-text-secondary);
+  border-left: 3px solid var(--mcmodder-quiet-line);
 }
 /* 备份丢弃自绘钮（站点 swal 7.21.0 无 deny 按钮，见 onCrawlClick 注）：块内行尾小钮 */
 .mcmodder-jf-crawl-discard {
@@ -1905,8 +1949,7 @@ html.dark .mcmodder-jf-crawl input.form-control:focus {
   outline: none !important;
 }
 .mcmodder-jf-btn:focus-visible {
-  outline: 1px solid var(--mcmodder-quiet-state) !important;
-  outline-offset: 1px;
+  box-shadow: inset 0 0 0 2px var(--mcmodder-quiet-focus) !important;
 }
 
 /* 分段控件（2026-12-02）：一组互斥的**视图模式**选择——两档都可见、当前档实心高亮、
@@ -1934,7 +1977,7 @@ html.dark .mcmodder-jf-crawl input.form-control:focus {
 .mcmodder-jf-seg-label {
   margin-right: 6px;
   font-size: 12px;
-  color: var(--mcmodder-color-text-dark3, #888);
+  color: var(--mcmodder-quiet-text-secondary);
 }
 
 .mcmodder-jf-seg {
@@ -1943,39 +1986,53 @@ html.dark .mcmodder-jf-crawl input.form-control:focus {
 }
 
 .mcmodder-jf-seg-item {
+  position: relative;
   appearance: none;
   background: transparent;
-  border: 1px solid var(--mcmodder-color-background-dark3, #bbb);
+  border: 1px solid var(--mcmodder-quiet-line);
   border-radius: 0;
-  color: inherit;
-  font-size: 13px;
-  line-height: 1.4;
-  padding: 5px 10px;
+  color: var(--mcmodder-quiet-text-secondary);
+  font-size: 12px;
+  height: 30px;
+  line-height: 1;
+  padding: 0 10px;
   cursor: pointer;
 }
 
-/* 连体：相邻档共享一条边线，只有两端切圆角 */
+/* 连体：相邻档共享一条边线，只有两端切 6px 圆角 */
 .mcmodder-jf-seg-item + .mcmodder-jf-seg-item {
   border-left: none;
 }
 
 .mcmodder-jf-seg-item:first-child {
-  border-radius: 4px 0 0 4px;
+  border-radius: 6px 0 0 6px;
 }
 
 .mcmodder-jf-seg-item:last-child {
-  border-radius: 0 4px 4px 0;
+  border-radius: 0 6px 6px 0;
 }
 
 .mcmodder-jf-seg-item:hover:not(.on) {
-  background: var(--mcmodder-color-primary-transparent1, rgba(128, 128, 128, 0.15));
+  background: var(--mcmodder-quiet-surface-sunken);
+  color: var(--mcmodder-color-text);
 }
 
 .mcmodder-jf-seg-item.on {
-  background: var(--mcmodder-color-primary);
-  border-color: var(--mcmodder-color-primary);
-  color: #fff;
+  background: var(--mcmodder-quiet-surface-sunken);
+  color: var(--mcmodder-color-text);
   cursor: default;
+}
+
+/* 短水平滑块指示条：用 ::after 居中定位，不顺着圆角弯折 */
+.mcmodder-jf-seg-item.on::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--mcmodder-quiet-state);
 }
 
 /* 站点 :focus 5px 描边反制 + 键盘焦点环（与 mcmodder-jf-btn 同款，成套不可漏） */
@@ -1984,8 +2041,7 @@ html.dark .mcmodder-jf-crawl input.form-control:focus {
 }
 
 .mcmodder-jf-seg-item:focus-visible {
-  outline: 1px solid var(--mcmodder-quiet-state) !important;
-  outline-offset: 1px;
+  box-shadow: inset 0 0 0 2px var(--mcmodder-quiet-focus) !important;
 }
 /* 矿词弹层内容：全量条目纵排链接，超高滚动（宿主限高 320）；长词条在弹层内可折行，
    不撑破 220px 下限宽度 */
