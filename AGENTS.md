@@ -135,7 +135,7 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   settings win. Forcing everyone over needs a one-off migration.
 - The cycle gate (`scripts/check-cycles.mjs`, verify's 4th step): a cycle is benign iff at
   least one edge is a pure `import type`; all-value-import cycles fail the gate.
-- The shipped bundle is ~1.84 MB; `?raw` CSS is comment/whitespace-stripped at build by the
+- The shipped bundle is ~1.86 MB; `?raw` CSS is comment/whitespace-stripped at build by the
   `minifyRawCss` plugin in `vite.config.ts` — deliberately NOT esbuild CSS minify, whose
   cross-position rule merging rewrites cascade order.
 - The script runs at `document-start` inside mcmod.cn pages. Host globals (`$`/jQuery,
@@ -305,23 +305,26 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   `<style data-mcmodder-vue-css>`. UEditor dialog iframes get `parent.css` once their `<html>`
   carries `mcmodder-ueditor-dialog`; dialog rules live in `base-features.css` scoped by it.
   **`base.css` is a six-file family since 2026-12-09** (Phase 2), stitched in this fixed order:
-  `base.css` (SPLIT/DEAD 余量) → `base-night.css` (html.dark) → `base-lite.css` (.mcmodder-*)
-  → `base-features.css` (marker) → `base-shared.css` (palette colors) → `base-decor.css`
-  (site geometry candidates). **Landing rule for new style**: own DOM -> base-lite; night fix
-  -> base-night; marker -> base-features; palette -> base-shared; unsure -> base.css 余量 with a
-  "待归位" note. **Do not reorder without running the phase2 gates** (flipped-pairs →
+  `base.css` (余量 1：`.waifu .waifu-tips`) → `base-night.css` (html.dark) → `base-lite.css`
+  (.mcmodder-*) → `base-features.css` (marker) → `base-shared.css` (palette colors) →
+  `base-decor.css` (site geometry candidates). **Landing rule for new style**: own DOM -> base-lite;
+  night fix -> base-night; marker -> base-features; palette -> base-shared; unsure -> base.css 余量
+  with a "待归位" note. **Do not reorder without running the phase2 gates** (flipped-pairs →
   swap-diff → pixel A/B; e2e `phase2/`, KB §二).
   **`mcmodderUIBase.css` + `mcmodderUIDecor.css` since 2026-12-10** (Phase 3): Base is always
   injected after `base`; Decor only when `mcmodderUISkin` is on. Landing: Lite UI / night-theme /
   bearing geometry / A-fix -> UIBase; site day decoration -> UIDecor (skin-gated). **Skin off =
   A-only** (not "site native"). Do not reorder the UI pair without the phase3 gates
   (flipped-pairs → swap-diff → pixel A/B; e2e `phase3/`, KB §二).
-  **quiet 界面语言（2026-12-13 起；设置页已落地）**：page-scoped rules go into the page's own
-  component `<style>` (component CSS is globally injected, so selectors still apply);
-  `base-lite` only holds cross-page primitives (buttons / fields / focus / popover / slider).
-  The settings page scope is `#center-setting-frame` (site DOM). Rules = KB §三「quiet 界面语言」;
-  order / acceptance / open decisions = `UI-QUIET-ROADMAP.md` (Notes repo). Overlays (popover)
-  are teleported to `body` — they must be listed explicitly in the `:is(...)` scope list.
+  **quiet 界面语言（L1/L2/L3 已落地，下一步 L4 站点 DOM）**：L1 semantic tokens
+  (`--mcmodder-quiet-*`) live in `StyleLoader.ts` `:root`; L2 cross-page quiet primitives
+  (buttons / fields / dropdown triggers / focus ring / `.mcmodder-quiet-empty`) live in
+  `src/css/quietPrimitives.css` scoped by `:is(.mcmodder-quiet, #center-setting-frame)`
+  (injected after `mcmodderUIBase`). Own-DOM surfaces mount `.mcmodder-quiet` to opt in;
+  page-scoped rules stay in each page's component `<style>` (never bloat `base-lite.css` with
+  single-page rules). Overlays teleported to `body` (popover) stay in `base-lite.css` or must be
+  listed explicitly in the scope. Rules = KB §三「quiet 界面语言」; portable kit & 4-layer plan =
+  `UI-QUIET-KIT.md`; page order & acceptance = `UI-QUIET-ROADMAP.md` (Notes repo).
 - **`bbs.css` is not in `StyleLoader`** — imported raw by `src/main.ts` and injected only when
   `initBbsDarkMode()` runs (bbs domain + `bbsNightMode` on); its rules never apply on the main
   site, so main-site night rules belong in `base-night.css` (main-site night layer; `bbs.css` stays bbs-only).
