@@ -1,15 +1,9 @@
-/* L2 quiet 原语层：跨页可复用的安静界面原语（按钮 / 字段 / 下拉触发器 / 焦点环），
+/* L2 quiet 原语层：跨页可复用的安静界面原语（按钮 / 字段 / 下拉触发器 / 焦点环 / 空态容器），
  * 全部基于 L1 语义令牌（--mcmodder-quiet-*）。
  * 采用显式容器作用域门控（.mcmodder-quiet 及已迁移页面容器），不污染未迁移的站点页面。 */
 
 /* 动作按钮：1px 发丝线 + 6px 圆角 + 中性内环焦点 */
-:is(
-    .mcmodder-quiet,
-    #center-setting-frame,
-    .mcmodder-imagelist-import,
-    .mcmodder-imagelist-compress
-  )
-  .btn:not(.btn-link) {
+:is(.mcmodder-quiet, #center-setting-frame) .btn:not(.btn-link) {
   height: 30px;
   padding: 0 12px;
   border: 1px solid var(--mcmodder-quiet-line);
@@ -21,133 +15,71 @@
 }
 
 /* 全局 .btn:hover 的特异性是 5（三层 :not 链），普通选择器压不住；悬停是状态，显式接管 */
-:is(
-    .mcmodder-quiet,
-    #center-setting-frame,
-    .mcmodder-imagelist-import,
-    .mcmodder-imagelist-compress
-  )
-  .btn:not(.btn-link):hover {
+:is(.mcmodder-quiet, #center-setting-frame) .btn:not(.btn-link):hover {
   background-color: var(--mcmodder-quiet-surface-sunken) !important;
   background-image: none !important;
   color: var(--mcmodder-color-text) !important;
 }
 
 /* 危险动作用语义色，只把「红胶囊」换成「红描边」 */
-:is(
-    .mcmodder-quiet,
-    #center-setting-frame,
-    .mcmodder-imagelist-import,
-    .mcmodder-imagelist-compress
-  )
-  .btn.btn-danger:not(.btn-link) {
+:is(.mcmodder-quiet, #center-setting-frame) .btn.btn-danger:not(.btn-link) {
   border-color: var(--mcmodder-color-danger);
   color: var(--mcmodder-color-danger);
 }
 
 /* 焦点：鼠标聚焦不画环，键盘聚焦画中性内描边环 */
-:is(
-    .mcmodder-quiet,
-    #center-setting-frame,
-    .mcmodder-imagelist-import,
-    .mcmodder-imagelist-compress
-  )
-  .btn:not(.btn-link):focus {
+:is(.mcmodder-quiet, #center-setting-frame) .btn:not(.btn-link):focus {
   outline: none;
   color: var(--mcmodder-color-text) !important;
   box-shadow: none !important;
 }
 
-:is(
-    .mcmodder-quiet,
-    #center-setting-frame,
-    .mcmodder-imagelist-import,
-    .mcmodder-imagelist-compress
-  )
-  .btn:not(.btn-link):focus-visible {
+:is(.mcmodder-quiet, #center-setting-frame) .btn:not(.btn-link):focus-visible {
   color: var(--mcmodder-color-text) !important;
   box-shadow: inset 0 0 0 2px var(--mcmodder-quiet-focus) !important;
 }
 
-:is(
-    .mcmodder-quiet,
-    #center-setting-frame,
-    .mcmodder-imagelist-import,
-    .mcmodder-imagelist-compress
-  )
-  .btn.btn-danger:not(.btn-link):focus,
-:is(
-    .mcmodder-quiet,
-    #center-setting-frame,
-    .mcmodder-imagelist-import,
-    .mcmodder-imagelist-compress
-  )
-  .btn.btn-danger:not(.btn-link):focus-visible {
+:is(.mcmodder-quiet, #center-setting-frame) .btn.btn-danger:not(.btn-link):focus,
+:is(.mcmodder-quiet, #center-setting-frame) .btn.btn-danger:not(.btn-link):focus-visible {
   color: var(--mcmodder-color-danger) !important;
 }
 
 /* 下拉触发器在语义上是字段，不是按钮：填充面 + 6px 圆角；悬停只提亮边框，不换底色 */
-:is(
-    .mcmodder-quiet,
-    #center-setting-frame,
-    .mcmodder-imagelist-import,
-    .mcmodder-imagelist-compress
-  )
+:is(.mcmodder-quiet, #center-setting-frame)
   :is(.btn.mcmodder-dropdown-button, .btn.dropdown-toggle) {
   background-color: var(--mcmodder-quiet-surface);
   font-size: 13px;
 }
 
-:is(
-    .mcmodder-quiet,
-    #center-setting-frame,
-    .mcmodder-imagelist-import,
-    .mcmodder-imagelist-compress
-  )
+:is(.mcmodder-quiet, #center-setting-frame)
   :is(.btn.mcmodder-dropdown-button, .btn.dropdown-toggle):hover {
   background-color: var(--mcmodder-quiet-surface) !important;
   border-color: var(--mcmodder-color-background-dark3) !important;
 }
 
 /* 字段统一：6px 圆角 + 30px 高（textarea 不受影响——只钉 input） */
-:is(
-    .mcmodder-quiet,
-    #center-setting-frame,
-    .mcmodder-imagelist-import,
-    .mcmodder-imagelist-compress
-  )
-  .form-control {
+:is(.mcmodder-quiet, #center-setting-frame) .form-control {
   border-radius: 6px;
 }
 
-:is(
-    .mcmodder-quiet,
-    #center-setting-frame,
-    .mcmodder-imagelist-import,
-    .mcmodder-imagelist-compress
-  )
-  input.form-control {
+:is(.mcmodder-quiet, #center-setting-frame) input.form-control {
   height: 30px;
 }
 
 /* 字段与滑杆的聚焦：边框提亮、不加主题色外发光 */
-:is(
-    .mcmodder-quiet,
-    #center-setting-frame,
-    .mcmodder-imagelist-import,
-    .mcmodder-imagelist-compress
-  )
-  .form-control:focus {
+:is(.mcmodder-quiet, #center-setting-frame) .form-control:focus {
   border-color: var(--mcmodder-color-text-dark1);
   box-shadow: none;
 }
 
-:is(
-    .mcmodder-quiet,
-    #center-setting-frame,
-    .mcmodder-imagelist-import,
-    .mcmodder-imagelist-compress
-  )
-  .mcmodder-slider-tap.focus {
+:is(.mcmodder-quiet, #center-setting-frame) .mcmodder-slider-tap.focus {
   box-shadow: 0 0 0 3px var(--mcmodder-color-background-dark3);
+}
+
+/* 空态容器：实线发丝边 + 透明底 + 8px 圆角 + 次级文字色 */
+.mcmodder-quiet-empty {
+  padding: 8px 12px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: 8px;
+  color: var(--mcmodder-quiet-text-secondary);
 }

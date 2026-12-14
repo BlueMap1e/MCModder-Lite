@@ -1,6 +1,6 @@
 <template>
   <div
-    class="mcmodder-imagelist-container"
+    class="mcmodder-imagelist-container mcmodder-quiet"
     :class="editable ? 'editable' : ''"
     @keydown="onListKeydown"
   >
@@ -135,7 +135,7 @@
         </button>
       </div>
     </div>
-    <div v-else class="mcmodder-imagelist-empty">
+    <div v-else class="mcmodder-imagelist-empty mcmodder-quiet-empty">
       <slot name="empty">{{ loadError }}</slot>
     </div>
     <!-- 文件输入放在条件渲染之外：空列表时父组件也能借用它来添加图片 -->
@@ -156,7 +156,7 @@
       @change="onImageReplaceChange"
     />
     <Teleport :to="imageImportContainer">
-      <div class="mcmodder-imagelist-import">
+      <div class="mcmodder-imagelist-import mcmodder-quiet">
         <section class="mcmodder-imagelist-import-section">
           <p class="mcmodder-imagelist-import-heading">本地图片</p>
           <p class="mcmodder-imagelist-import-desc">
@@ -184,7 +184,7 @@
       </div>
     </Teleport>
     <Teleport :to="imageCompressContainer">
-      <div v-if="compressOpen" class="mcmodder-imagelist-compress">
+      <div v-if="compressOpen" class="mcmodder-imagelist-compress mcmodder-quiet">
         <p class="mcmodder-imagelist-compress-title">
           <template v-if="batchRunning">
             正在批量压缩（已完成 {{ batchDone.toLocaleString() }} /
@@ -1140,10 +1140,6 @@ const emit = defineEmits<{
    本页的容器语言是「发丝线」（资源条目、按钮），面只有分节卡一级，再加一个色块
    等于凭空多出第三层。 */
 .mcmodder-imagelist-empty {
-  padding: 8px 12px;
-  border: 1px solid var(--mcmodder-color-background-dark2);
-  border-radius: 8px;
-  color: var(--mcmodder-color-text-dark2);
   display: flex;
   align-items: center;
   flex-direction: column;
@@ -1235,7 +1231,7 @@ const emit = defineEmits<{
 .mcmodder-imagelist-imagetime {
   font-size: 14px;
   font-style: italic;
-  color: var(--mcmodder-color-text-dark2);
+  color: var(--mcmodder-quiet-text-secondary);
   text-wrap: nowrap;
 }
 
@@ -1303,7 +1299,7 @@ const emit = defineEmits<{
 .mcmodder-imagelist-preview-info p {
   font-size: inherit !important;
   line-height: inherit !important;
-  color: var(--mcmodder-color-text-dark2) !important;
+  color: var(--mcmodder-quiet-text-secondary) !important;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -1322,7 +1318,7 @@ const emit = defineEmits<{
 }
 
 .mcmodder-imagelist-swal p {
-  color: var(--mcmodder-color-text-dark2);
+  color: var(--mcmodder-quiet-text-secondary);
   font-size: 14px;
   line-height: 1.25rem;
 }
@@ -1347,7 +1343,7 @@ const emit = defineEmits<{
 }
 
 .mcmodder-imagelist-import-section + .mcmodder-imagelist-import-section {
-  border-top: 1px solid var(--mcmodder-color-background-dark2);
+  border-top: 1px solid var(--mcmodder-quiet-line);
 }
 
 .mcmodder-imagelist-import-heading {
@@ -1360,7 +1356,7 @@ const emit = defineEmits<{
 
 .mcmodder-imagelist-import-desc {
   margin: 0;
-  color: var(--mcmodder-color-text-dark2);
+  color: var(--mcmodder-quiet-text-secondary);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -1377,7 +1373,7 @@ const emit = defineEmits<{
   display: flex;
   justify-content: flex-end;
   padding: 12px 0 4px;
-  border-top: 1px solid var(--mcmodder-color-background-dark2);
+  border-top: 1px solid var(--mcmodder-quiet-line);
 }
 
 .mcmodder-imagelist-compress {
@@ -1417,7 +1413,7 @@ const emit = defineEmits<{
   /* 左对齐：中文标签等宽字数不同时，右对齐会在左缘留出「一个字」的缺口，读起来像
      列断了一条边。值列本来就左对齐，标签同样左对齐才是同一条视觉基准线 */
   flex: 0 0 5em;
-  color: var(--mcmodder-color-text-dark2);
+  color: var(--mcmodder-quiet-text-secondary);
   font-size: 14px;
   text-align: left;
   line-height: 32px;
@@ -1476,7 +1472,7 @@ const emit = defineEmits<{
   background-color: var(--mcmodder-color-background-transparent);
   /* 夜间的半透明画布底色几乎看不见，图片的斜线装不下边界感；补一圈发丝描边，
      让「画布」这条左缘可被眼睛抓到，与表单文字同一条内缩线 */
-  box-shadow: inset 0 0 0 1px var(--mcmodder-color-background-dark2);
+  box-shadow: inset 0 0 0 1px var(--mcmodder-quiet-line);
 }
 
 .mcmodder-imagelist-compresspreview {
@@ -1498,7 +1494,7 @@ const emit = defineEmits<{
 
 /* 「生成预览 / 逐张压缩 / 计算中」的占位文字：固定一行，避免弹窗高度抖动 */
 .mcmodder-imagelist-compress-pending {
-  color: var(--mcmodder-color-text-dark2);
+  color: var(--mcmodder-quiet-text-secondary);
 }
 
 /* 滑杆区间提示：与值列左缘对齐，端点写出来，避免「0.85 的滑块位置看着像 0.7」 */
@@ -1517,7 +1513,7 @@ const emit = defineEmits<{
   /* 数据区与动作区之间加一条分隔线留呼吸，不要挤成一团 */
   margin-top: 4px;
   padding-top: 14px;
-  border-top: 1px solid var(--mcmodder-color-background-dark2);
+  border-top: 1px solid var(--mcmodder-quiet-line);
 }
 
 .mcmodder-imagelist-compress-actions > .btn {

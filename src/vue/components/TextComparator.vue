@@ -1,5 +1,5 @@
 <template>
-  <div v-show="del_num || ins_num" id="mcmodder-text-area" ref="root">
+  <div v-show="del_num || ins_num" id="mcmodder-text-area" ref="root" class="mcmodder-quiet">
     <div class="mcmodder-text-stats">
       <span class="stats-num">
         <span v-show="del_num" class="stats-del">
@@ -334,7 +334,7 @@ function onModeChange(info: InputValidInfo<number>) {
   flex: 0 0 auto;
   height: 26px;
   padding: 0 6px;
-  border-radius: 4px;
+  border-radius: 6px;
   line-height: 1;
   text-align: center;
   color: var(--mcmodder-color-text);
@@ -344,7 +344,7 @@ function onModeChange(info: InputValidInfo<number>) {
   /* 固定最小宽度 + 等宽数字：翻页时「1 / 1 → 10 / 12」不会推动左右控件 */
   min-width: 4.5em;
   font-variant-numeric: tabular-nums;
-  color: var(--mcmodder-color-text-dark1);
+  color: var(--mcmodder-quiet-text-secondary);
 }
 
 #mcmodder-text-area .mcmodder-text-stats .stats-opt > a {
@@ -354,7 +354,7 @@ function onModeChange(info: InputValidInfo<number>) {
 }
 
 #mcmodder-text-area .mcmodder-text-stats .stats-opt > a:hover {
-  background-color: var(--mcmodder-color-background-dark1);
+  background-color: var(--mcmodder-quiet-surface-sunken);
 }
 
 #mcmodder-text-area .mcmodder-text-stats .stats-opt > a.prev,
@@ -366,7 +366,7 @@ function onModeChange(info: InputValidInfo<number>) {
 #mcmodder-text-area .mcmodder-text-stats .stats-opt > a.toggle {
   margin-left: 0.3em;
   padding: 0 8px;
-  color: var(--mcmodder-color-text-dark1);
+  color: var(--mcmodder-quiet-text-secondary);
 }
 
 #mcmodder-text-area .mcmodder-text-stats .stats-opt > a.toggle:hover {

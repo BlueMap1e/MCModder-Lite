@@ -19,33 +19,41 @@ html.mcmodder-pinned .mcmodder-pin-toggle {
   width: 22px;
   height: 22px;
   padding: 0;
-  border: none;
-  border-radius: 3px;
-  /* 半透明小底：封面颜色不可控，纯图标在亮/花封面上会消失 */
-  background: var(--mcmodder-color-background-transparent2);
-  color: var(--mcmodder-color-text-dark2);
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: 6px;
+  /* 不透明底 + 1px 边框：封面颜色不可控，彻底隔绝白底/花底封面 */
+  background: var(--mcmodder-color-background);
+  color: var(--mcmodder-quiet-text-secondary);
   cursor: pointer;
-  box-shadow: 0 1px 2px var(--mcmodder-color-box-shadow);
   transition:
     background-color 120ms ease,
+    color 120ms ease,
     filter 120ms ease;
+}
+
+html.mcmodder-pinned .mcmodder-pin-toggle:focus {
+  outline: none;
+}
+
+html.mcmodder-pinned .mcmodder-pin-toggle:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--mcmodder-quiet-focus);
 }
 
 html.mcmodder-pinned .mcmodder-pin-toggle:hover {
   color: var(--mcmodder-color-text);
-  background: var(--mcmodder-color-background-dark2);
+  background: var(--mcmodder-quiet-surface-sunken);
 }
 
-/* 已置顶：主题色（石墨蓝）只落在图标上，底色保持中性——灰阶皮肤里不额外加一块蓝 */
+/* 已置顶：主题色只落在图标上，底色保持不透明中性——日夜在任何封面上都清晰 */
 html.mcmodder-pinned .mcmodder-pin-toggle.mcmodder-pin-active {
   color: var(--mcmodder-quiet-state);
-  background: var(--mcmodder-color-background-transparent2);
+  background: var(--mcmodder-color-background);
 }
 
 /* 已置顶 hover = 将要取消：去强调（中性底）并把图标压暗，而不是提亮 */
 html.mcmodder-pinned .mcmodder-pin-toggle.mcmodder-pin-active:hover {
   color: var(--mcmodder-quiet-state);
-  background: var(--mcmodder-color-background-dark2);
+  background: var(--mcmodder-quiet-surface-sunken);
   filter: brightness(0.82);
 }
 

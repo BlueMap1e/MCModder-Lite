@@ -1,5 +1,5 @@
 <template>
-  <div class="edit-autolink-frame">
+  <div class="edit-autolink-frame mcmodder-quiet">
     <form>
       <div class="input-group edit-autolink-search">
         <input
@@ -1004,7 +1004,7 @@ defineExpose({
 }
 
 .edit-autolink-frame .tips {
-  color: var(--mcmodder-color-text-dark1);
+  color: var(--mcmodder-quiet-text-secondary);
 }
 
 .edit-autolink-list {
@@ -1053,10 +1053,11 @@ defineExpose({
 
 .edit-autolink-list li:not(.empty):not(.limit):hover,
 .edit-autolink-list li:not(.empty):not(.limit).selected:hover {
-  background-color: var(--mcmodder-color-primary-transparent1);
+  background-color: var(--mcmodder-quiet-surface-sunken);
 }
 
 .edit-autolink-list li:not(.empty):not(.limit).selected {
-  background-color: var(--mcmodder-color-primary-transparent2);
+  background-color: var(--mcmodder-quiet-surface-sunken);
+  box-shadow: inset 2px 0 0 var(--mcmodder-quiet-state);
 }
 </style>

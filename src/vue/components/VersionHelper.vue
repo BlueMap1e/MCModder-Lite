@@ -1,5 +1,5 @@
 <template>
-  <div class="version-helper">
+  <div class="version-helper mcmodder-quiet">
     <fieldset>
       <legend>从其他网站获取版本列表</legend>
       <div class="bd-callout">
@@ -788,10 +788,10 @@ function switchPlatform(p: PlatformId) {
 #mcmodder-version-menu tbody td {
   padding: 6px 8px;
   line-height: 1.55;
-  border-bottom: 1px solid var(--mcmodder-color-background-dark3);
+  border-bottom: 1px solid var(--mcmodder-quiet-line);
 }
 #mcmodder-version-menu tbody tr:hover > td {
-  background-color: var(--mcmodder-color-primary-transparent1);
+  background-color: var(--mcmodder-quiet-surface-sunken);
 }
 .mcmodder-vh-bar {
   display: flex;
@@ -806,8 +806,8 @@ function switchPlatform(p: PlatformId) {
 }
 .mcmodder-vh-platforms {
   display: inline-flex;
-  border: 1px solid rgba(128, 128, 128, 0.45);
-  border-radius: 4px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: 6px;
   overflow: hidden;
 }
 /* GitHub 匿名额度徽章：按 IP 计、共享出口下他人用量也会占用，数值可能无故
@@ -815,27 +815,35 @@ function switchPlatform(p: PlatformId) {
 .mcmodder-vh-quota {
   align-self: center;
   font-size: 12px;
-  opacity: 0.75;
+  color: var(--mcmodder-quiet-text-secondary);
   padding: 2px 8px;
   white-space: nowrap;
 }
 .mcmodder-vh-quota.exhausted {
-  color: var(--mcmodder-color-danger, #d9534f);
-  opacity: 1;
+  color: var(--mcmodder-color-danger);
 }
 .mcmodder-vh-platforms button {
   border: none;
   background: transparent;
-  color: inherit;
-  padding: 5px 12px;
+  color: var(--mcmodder-quiet-text-secondary);
+  height: 28px;
+  padding: 0 12px;
+  font-size: 12px;
   cursor: pointer;
 }
+.mcmodder-vh-platforms button:focus {
+  outline: none;
+}
+.mcmodder-vh-platforms button:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--mcmodder-quiet-focus);
+}
 .mcmodder-vh-platforms button + button {
-  border-left: 1px solid rgba(128, 128, 128, 0.45);
+  border-left: 1px solid var(--mcmodder-quiet-line);
 }
 .mcmodder-vh-platforms button.active {
-  background: var(--mcmodder-color-primary, #1e88e5);
-  color: #fff;
+  background: var(--mcmodder-quiet-surface-sunken);
+  color: var(--mcmodder-color-text);
+  box-shadow: inset 0 -2px 0 var(--mcmodder-quiet-state);
 }
 .mcmodder-vh-platforms button:disabled {
   opacity: 0.45;
@@ -843,7 +851,7 @@ function switchPlatform(p: PlatformId) {
 }
 .mcmodder-vh-status {
   font-size: 12px;
-  opacity: 0.85;
+  color: var(--mcmodder-quiet-text-secondary);
   margin: 4px 0;
 }
 </style>

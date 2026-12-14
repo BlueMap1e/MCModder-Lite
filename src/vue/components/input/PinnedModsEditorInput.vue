@@ -1,6 +1,6 @@
 <template>
-  <div class="mcmodder-pinned-editor">
-    <p v-if="ids.length === 0" class="mcmodder-pinned-editor-empty">
+  <div class="mcmodder-pinned-editor mcmodder-quiet">
+    <p v-if="ids.length === 0" class="mcmodder-pinned-editor-empty mcmodder-quiet-empty">
       暂无置顶。可在主页「最近浏览」的卡片右上角置顶，或在下方输入模组 ID 添加。
     </p>
     <div v-else class="mcmodder-pinned-editor-rows">
@@ -165,7 +165,6 @@ function move(i: number, dir: -1 | 1) {
 }
 .mcmodder-pinned-editor-empty {
   margin: 0;
-  color: var(--mcmodder-color-text-dark2);
 }
 .mcmodder-pinned-editor-rows {
   width: 100%;
@@ -177,7 +176,7 @@ function move(i: number, dir: -1 | 1) {
   gap: 6px;
   width: 100%;
   padding: 3px 0;
-  border-bottom: 1px solid var(--mcmodder-color-background-dark2);
+  border-bottom: 1px solid var(--mcmodder-quiet-line);
 }
 .mcmodder-pinned-editor-name {
   flex: 1 1 auto;
@@ -190,34 +189,40 @@ function move(i: number, dir: -1 | 1) {
 .mcmodder-pinned-editor-id {
   flex: 0 0 auto;
   min-width: 3.5ch;
-  color: var(--mcmodder-color-text-dark2);
+  color: var(--mcmodder-quiet-text-secondary);
   font-size: 12px;
   text-align: right;
 }
 .mcmodder-pinned-editor-btn {
   flex: 0 0 auto;
   width: 24px;
-  height: 20px;
+  height: 24px;
   padding: 0;
-  border: 1px solid var(--mcmodder-color-background-dark3);
-  border-radius: 3px;
-  background: var(--mcmodder-color-background);
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: 6px;
+  background: transparent;
   color: var(--mcmodder-color-text-dark1);
   font-size: 12px;
-  line-height: 18px;
+  line-height: 22px;
   text-align: center;
   cursor: pointer;
+}
+.mcmodder-pinned-editor-btn:focus {
+  outline: none;
+}
+.mcmodder-pinned-editor-btn:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--mcmodder-quiet-focus);
 }
 .mcmodder-pinned-editor-btn:disabled {
   opacity: 0.4;
   cursor: default;
 }
 .mcmodder-pinned-editor-btn:not(:disabled):hover {
-  border-color: var(--mcmodder-color-text-dark1);
+  background-color: var(--mcmodder-quiet-surface-sunken);
 }
 .mcmodder-pinned-editor-remove:not(:disabled):hover {
-  border-color: var(--mcmodder-color-alert-danger-2);
-  color: var(--mcmodder-color-alert-danger-1);
+  border-color: var(--mcmodder-color-danger);
+  color: var(--mcmodder-color-danger);
 }
 .mcmodder-pinned-editor-add {
   display: flex;
@@ -228,30 +233,42 @@ function move(i: number, dir: -1 | 1) {
 .mcmodder-pinned-editor-addinput {
   flex: 1 1 auto;
   min-width: 0;
-  border: 1px solid var(--mcmodder-color-background-dark3);
-  border-radius: 3px;
-  background: var(--mcmodder-color-background);
+  height: 30px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: 6px;
+  background: var(--mcmodder-quiet-surface);
   color: var(--mcmodder-color-text);
   font-size: 12px;
-  padding: 3px 8px;
+  padding: 0 8px;
+}
+.mcmodder-pinned-editor-addinput:focus {
+  outline: none;
+  border-color: var(--mcmodder-color-text-dark1);
 }
 .mcmodder-pinned-editor-addbtn {
   flex: 0 0 auto;
-  border: 1px solid var(--mcmodder-color-background-dark3);
-  border-radius: 3px;
-  background: var(--mcmodder-color-background);
+  height: 30px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: 6px;
+  background: transparent;
   color: var(--mcmodder-color-text);
   font-size: 12px;
-  line-height: 18px;
-  padding: 2px 10px;
+  line-height: 28px;
+  padding: 0 12px;
   cursor: pointer;
 }
 .mcmodder-pinned-editor-addbtn:hover {
-  border-color: var(--mcmodder-color-text-dark1);
+  background-color: var(--mcmodder-quiet-surface-sunken);
+}
+.mcmodder-pinned-editor-addbtn:focus {
+  outline: none;
+}
+.mcmodder-pinned-editor-addbtn:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--mcmodder-quiet-focus);
 }
 .mcmodder-pinned-editor-hint {
   margin: 6px 0 0;
   font-size: 12px;
-  color: var(--mcmodder-color-text-dark2);
+  color: var(--mcmodder-quiet-text-secondary);
 }
 </style>
