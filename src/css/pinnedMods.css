@@ -19,42 +19,54 @@ html.mcmodder-pinned .mcmodder-pin-toggle {
   width: 22px;
   height: 22px;
   padding: 0;
-  border: 1px solid var(--mcmodder-quiet-line);
+  border: none;
   border-radius: 6px;
-  /* 不透明底 + 1px 边框：封面颜色不可控，彻底隔绝白底/花底封面 */
-  background: var(--mcmodder-color-background);
-  color: var(--mcmodder-quiet-text-secondary);
+  /* 半透明深色压底（scrim）：无论封面是纯白、纯黑还是花纹，均柔和可读，不跟页面黑白底走 */
+  background: rgba(20, 20, 24, 0.45);
+  color: rgba(255, 255, 255, 0.85);
+  opacity: 0.75;
   cursor: pointer;
   transition:
+    opacity 120ms ease,
     background-color 120ms ease,
-    color 120ms ease,
-    filter 120ms ease;
+    color 120ms ease;
+}
+
+html.mcmodder-pinned .news_block .left .block:hover .mcmodder-pin-toggle {
+  opacity: 1;
 }
 
 html.mcmodder-pinned .mcmodder-pin-toggle:focus {
   outline: none;
+  opacity: 1;
 }
 
 html.mcmodder-pinned .mcmodder-pin-toggle:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--mcmodder-quiet-focus);
+  box-shadow: inset 0 0 0 2px #fff;
 }
 
 html.mcmodder-pinned .mcmodder-pin-toggle:hover {
-  color: var(--mcmodder-color-text);
-  background: var(--mcmodder-quiet-surface-sunken);
+  opacity: 1;
+  color: #fff;
+  background: rgba(20, 20, 24, 0.78);
 }
 
-/* 已置顶：主题色只落在图标上，底色保持不透明中性——日夜在任何封面上都清晰 */
+/* 已置顶：常驻清晰；日间用亮色 primary、夜间用提亮后的 --mcmodder-quiet-state，均压在深色半透底上 */
 html.mcmodder-pinned .mcmodder-pin-toggle.mcmodder-pin-active {
-  color: var(--mcmodder-quiet-state);
-  background: var(--mcmodder-color-background);
+  opacity: 1;
+  color: var(--mcmodder-color-primary);
+  background: rgba(20, 20, 24, 0.62);
 }
 
-/* 已置顶 hover = 将要取消：去强调（中性底）并把图标压暗，而不是提亮 */
-html.mcmodder-pinned .mcmodder-pin-toggle.mcmodder-pin-active:hover {
+html.dark.mcmodder-pinned .mcmodder-pin-toggle.mcmodder-pin-active {
   color: var(--mcmodder-quiet-state);
-  background: var(--mcmodder-quiet-surface-sunken);
-  filter: brightness(0.82);
+}
+
+/* 已置顶 hover = 将要取消：图标退回中性浅灰并加深底色，反馈明确 */
+html.mcmodder-pinned .mcmodder-pin-toggle.mcmodder-pin-active:hover,
+html.dark.mcmodder-pinned .mcmodder-pin-toggle.mcmodder-pin-active:hover {
+  color: rgba(255, 255, 255, 0.78);
+  background: rgba(20, 20, 24, 0.78);
 }
 
 html.mcmodder-pinned .mcmodder-pin-toggle svg {
