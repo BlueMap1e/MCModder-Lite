@@ -200,6 +200,73 @@ body > .container > * {
   box-shadow: rgba(50, 50, 100, 0.5) 0px 2px 4px 0px;
   margin-bottom: 10px;
 }
+/* 首页 quiet 试改（第一块：卡片容器）——去厚阴影，改中性发丝线 + 10px 固定圆角 */
+.center .main:has(> .news_block) > div:not(.nav, .mbx) {
+  border-radius: 10px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  box-shadow: none;
+}
+/* 首页 quiet 试改（第二块：更多/换一换动作按钮 + 标签指示条统一） */
+.center .main:has(> .news_block) .class_block .list_block .title .more {
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+.center .main:has(> .news_block) .list_block .title .more a {
+  display: block;
+  padding: 0 5px;
+  line-height: 20px;
+}
+.center
+  .main:has(> .news_block)
+  .news_block
+  .left
+  .text
+  :is(#random_refresh, #new_more, #edit_more, #recent_more),
+.center .main:has(> .news_block) .post_block .title .more a,
+.center .main:has(> .news_block) .list_block .title .more a,
+.center .main:has(> .news_block) .class_block .left .more a {
+  background-color: transparent;
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: 6px;
+  color: var(--mcmodder-color-text);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.center
+  .main:has(> .news_block)
+  .news_block
+  .left
+  .text
+  :is(#random_refresh, #new_more, #edit_more, #recent_more):hover,
+.center .main:has(> .news_block) .post_block .title .more a:hover,
+.center .main:has(> .news_block) .list_block .title .more a:hover,
+.center .main:has(> .news_block) .class_block .left .more a:hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+  border-color: color-mix(in srgb, var(--mcmodder-color-text) 30%, transparent);
+  color: var(--mcmodder-color-text);
+  text-decoration: none;
+}
+.center
+  .main:has(> .news_block)
+  .news_block
+  .left
+  .text
+  :is(#random_refresh, #new_more, #edit_more, #recent_more):focus-visible,
+.center .main:has(> .news_block) .post_block .title .more a:focus-visible,
+.center .main:has(> .news_block) .list_block .title .more a:focus-visible,
+.center .main:has(> .news_block) .class_block .left .more a:focus-visible {
+  outline: 2px solid var(--mcmodder-quiet-focus);
+  outline-offset: -2px;
+}
+.center
+  .main:has(> .news_block)
+  :is(.news_block .left, .topic_block .title, .star_block .title)
+  .hover {
+  background-image: none;
+  background-color: var(--mcmodder-quiet-state);
+}
 .panel-title {
   padding: var(--mcmodder-width-padding-1);
   margin: calc(-1 * var(--mcmodder-width-padding-1));
@@ -507,6 +574,11 @@ body .header-container {
 }
 .center .main .nav {
   right: -25px;
+}
+@media (min-width: 1360px) {
+  .center .main:has(> .news_block) .nav {
+    right: -42px;
+  }
 }
 .class-excount.mcmodder-disable-modern {
   margin: 1em 0 0.5em 0;
