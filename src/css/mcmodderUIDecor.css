@@ -358,10 +358,7 @@ body:has(.center .main > .news_block) .banner .m_menu .m_center form._search inp
 .item-list-table {
   border-radius: 0;
 }
-.mold,
 .progress-list,
-.class-item-type li,
-.post-block,
 .tools-list li > *,
 .comment-row,
 .tab-ul > .text-danger,
@@ -383,9 +380,6 @@ body:has(.center .main > .news_block) .banner .m_menu .m_center form._search inp
   border-radius: var(--mcmodder-width-radius);
   box-shadow: var(--mcmodder-color-box-shadow) 0px 2px 4px 0px;
 }
-.tag li,
-.mcver li a,
-.common-center .right .class-relation-list .relation li,
 .common-fuc-group li,
 .edit-tools > span,
 .center-content.admin-list a,
@@ -625,6 +619,10 @@ body .header-container {
 }
 .class-item-type .mold {
   position: relative;
+  padding: 0;
+}
+.class-item-type .mold > a {
+  display: block;
   padding: var(--mcmodder-width-padding-3) var(--mcmodder-width-padding-1);
 }
 .info-frame .radio {
@@ -835,4 +833,58 @@ body .header-layer {
 .common-center .maintext .itemname .tool:hover {
   background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
   border-color: color-mix(in srgb, var(--mcmodder-color-text) 30%, transparent);
+}
+
+/* 阶段 4 · 模组页 / 整合包页 quiet 皮肤（从全站大规则拆出：去厚阴影、改发丝线与固定圆角，不动骨架宽度） */
+.mold,
+.class-item-type li,
+.post-block {
+  border-radius: 8px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  padding: 0.1em var(--mcmodder-width-padding-2);
+  box-shadow: none;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+.mold:hover,
+.class-item-type li:hover,
+.post-block:hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 6%, transparent);
+  border-color: color-mix(in srgb, var(--mcmodder-color-text) 24%, transparent);
+}
+.tag li,
+.mcver li a {
+  border-radius: 6px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  box-shadow: none;
+  padding: 0.2em 0.5em;
+  line-height: unset;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+.mcver li a:hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+  border-color: color-mix(in srgb, var(--mcmodder-color-text) 30%, transparent);
+}
+.mcver .mcver-menu {
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+.mcver .mcver-menu li a {
+  border: none;
+  border-radius: 4px;
+}
+.common-center .right .class-relation-list .relation li {
+  border: none;
+  border-radius: 6px;
+  box-shadow: none;
+  padding: 0.2em 0.5em;
+  line-height: unset;
+  transition: background-color 0.15s ease;
+}
+.common-center .right .class-relation-list .relation li:hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
 }
