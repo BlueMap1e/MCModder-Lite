@@ -131,8 +131,6 @@ body .edui-default .edui-bubble .edui-popup-content {
 .btn-outline-dark {
   border-color: var(--mcmodder-color-primary-dark1-transparent1);
 }
-.common-rowlist-block .title,
-.common-imglist-block .title,
 .popover-header {
   background: linear-gradient(
     90deg,

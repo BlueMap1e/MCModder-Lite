@@ -165,8 +165,6 @@ body .star_block .title .hover {
     width: 98%;
   }
 }
-.common-nav,
-.common-center .left,
 .class-info-right:not(.mcmodder-disable-modern),
 .class-text,
 .center-block,
@@ -183,7 +181,6 @@ body .star_block .title .hover {
 .center .main > div:not(.nav, .mbx),
 .modal-content,
 *:not(.center-block) > .common-comment-block.lazy,
-.common-center .left,
 .common-center .post-row,
 .version-content-empty,
 .swal2-popup,
@@ -887,4 +884,39 @@ body .header-layer {
 }
 .common-center .right .class-relation-list .relation li:hover {
   background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+}
+
+/* 全站阅读页左栏卡片、标题条与面包屑 quiet 皮肤 */
+.common-center .left {
+  border-radius: 10px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  padding: var(--mcmodder-width-padding-1);
+  box-shadow: none;
+  margin-bottom: 10px;
+}
+.common-nav {
+  border-radius: 8px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  padding: var(--mcmodder-width-padding-1);
+  box-shadow: none;
+  margin-bottom: 10px;
+}
+.common-rowlist-block .title,
+.common-imglist-block .title {
+  background: transparent;
+  border-bottom: 1px solid var(--mcmodder-quiet-line);
+  color: var(--mcmodder-color-text);
+  font-weight: 600;
+}
+.common-rowlist-block .title .more a,
+.common-imglist-block .title .more a {
+  border-radius: 6px;
+  padding: 1px 6px;
+  transition: background-color 0.15s ease;
+}
+.common-rowlist-block .title .more a:hover,
+.common-imglist-block .title .more a:hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+  color: var(--mcmodder-color-text);
+  text-decoration: none;
 }
