@@ -132,8 +132,7 @@ html.dark body .top-main .pulldown .top_content {
 
 html.dark body .top-main .info .user-info .top_content a,
 html.dark body .top-main .info .more-info .top_content a,
-html.dark .top-main .navs .app-url .top_content a,
-html.dark .top-main .navs .app-url .top_content a:hover {
+html.dark .top-main .navs .app-url .top_content a {
   color: var(--mcmodder-color-text-dark1);
 }
 

@@ -1328,13 +1328,10 @@ body > .container > *,
 .list_block .menu li a.on,
 .az_block .switch li:hover,
 .az_block .switch li.on,
-body .top-main .info .user-info .top_content a:hover,
-body .top-main .info .more-info .top_content a:hover,
 .news_block .left .text #random_refresh:hover,
 .news_block .left .text #new_more:hover,
 .news_block .left .text #edit_more:hover,
-.news_block .left .text #recent_more:hover,
-.top-main .navs .app-url .li:hover {
+.news_block .left .text #recent_more:hover {
   background-color: var(--mcmodder-color-accent);
   color: var(--mcmodder-color-text);
   text-decoration: none;
