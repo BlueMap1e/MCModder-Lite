@@ -257,20 +257,31 @@ body > .content,
 .center-content.admin-list li,
 .center-content.edit-list li,
 .common-rowlist.borderbottom li,
-.header-layer .header-layer-block li,
 .item-used-frame {
   border-bottom: 2px dashed var(--mcmodder-color-primary-transparent1);
 }
 body .header-layer {
-  padding: 1em !important;
-  padding-left: 3em !important;
-  padding-right: 3em !important;
+  padding: 1em 1.5em !important;
   backdrop-filter: blur(10px);
   background-color: var(--mcmodder-color-background);
-  border-color: var(--mcmodder-color-background-dark2);
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: 8px;
+}
+.header-layer .title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--mcmodder-color-text);
+  margin-bottom: 8px;
+}
+.header-layer .text-muted {
+  color: var(--mcmodder-quiet-text-secondary) !important;
 }
 .header-layer .header-layer-block {
-  width: 250px;
+  width: max-content;
+}
+.header-layer .header-layer-block li {
+  white-space: nowrap;
 }
 .header-menu-widget-homepage .header-layer-block.layer-category {
   width: 170px !important;
@@ -280,7 +291,6 @@ body .header-layer {
 }
 .class-menu-page li i,
 .common-fuc-group i,
-.header-layer-block i,
 .common-center .class-edit-block li a i,
 .common-menu-page li i,
 .center-main.favorite .favorite-fold-fuc i,
@@ -342,7 +352,12 @@ body .edui-default .edui-bubble .edui-popup-content {
 .bootstrap-tagsinput .tag {
   background: linear-gradient(45deg, var(--mcmodder-color-primary), var(--mcmodder-color-accent));
 }
-body .header-user .header-user-info .header-panel.mcmodder-header-panel-fixed {
+.header-user .header-user-info .header-panel {
+  left: 0;
+  right: unset;
+  animation: fadeIn ease-out 0.2s both;
+}
+.header-user .header-user-info .header-panel.mcmodder-header-panel-fixed {
   position: fixed;
   left: unset;
   right: 50px;
@@ -353,6 +368,31 @@ body .header-user .header-user-info .header-panel.mcmodder-header-panel-fixed {
   height: 100vh;
   position: fixed;
   background-color: #0004;
+}
+.header-user .header-user-info .header-panel .header-layer {
+  padding: 12px 14px !important;
+  gap: 16px;
+}
+.header-user .header-user-info .header-panel .header-layer-block {
+  width: max-content;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.header-user .header-user-info .header-panel .header-layer .title {
+  text-align: left;
+  padding-left: 10px;
+}
+@media (min-width: 500px) {
+  .header-user .header-user-info .header-panel {
+    width: auto !important;
+  }
+}
+@media (max-width: 1200px) {
+  body .header-user .header-user-info .header-panel {
+    left: unset;
+    right: 0;
+  }
 }
 @media (max-width: 499px) {
   body .header-panel .header-panel-cover {
@@ -377,59 +417,11 @@ body .header-user .header-user-info .header-panel.mcmodder-header-panel-fixed {
     inset-block-end: 0;
     box-shadow: 0 10px 20px #0004;
   }
-  body .mcmodder-profile {
-    top: 15px;
-  }
-  body .header-user:not(.unlogin) li {
-    width: 100%;
-  }
 }
 @media (max-width: 279px) {
   body .header-user .header-user-info .header-panel .header-layer {
     flex-direction: column;
   }
-}
-@media (max-width: 1200px) {
-  body .header-user .header-user-info .header-panel {
-    left: unset;
-    right: 0;
-  }
-}
-.header-user .header-user-info .header-panel {
-  left: -200%;
-  animation: fadeIn ease-out 0.2s both;
-}
-@media (min-width: 500px) {
-  .header-user .header-user-info .header-panel {
-    width: 400px !important;
-    padding-top: 70px;
-  }
-}
-.header-user .header-user-info .header-panel .header-layer {
-  padding: 1em !important;
-}
-.header-user .header-user-info .header-panel .header-layer-block {
-  margin-top: 75px;
-}
-.mcmodder-profile {
-  position: absolute;
-  left: 50%;
-  top: -55px;
-  transform: translate(-50%);
-}
-.mcmodder-profile img {
-  width: 110px;
-  height: 110px;
-  padding: 2px;
-  background-color: var(--mcmodder-color-badges);
-  border-radius: 50%;
-  margin-bottom: 0.8em;
-}
-.mcmodder-profile p {
-  font-weight: bold;
-}
-.mcmodder-profile-lv {
-  font-size: 14px;
 }
 .syntaxhighlighter {
   background-color: var(--mcmodder-color-background-transparent);
@@ -520,47 +512,65 @@ body .edui-default .edui-editor-iframeholder {
   padding: 0.2em 0.5em;
   line-height: unset;
 }
-.header-layer-block li a,
-.header-layer-block li a span {
-  color: var(--mcmodder-color-button);
-}
-.header-layer-block li a:hover,
-.header-layer-block li a:hover span {
-  color: var(--mcmodder-color-accent-dark2);
-}
 .header-layer-block li {
   position: relative;
   height: 2em;
   line-height: 2em;
 }
 .header-layer-block li a {
-  transition: transform;
+  color: var(--mcmodder-color-text);
+  border-radius: 6px;
+  padding: 2px 6px;
+  margin: -2px -6px;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
 }
-.header-layer-block li a i:first-child {
-  left: 5px;
+.header-layer-block li a:hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 12%, transparent);
+  color: var(--mcmodder-color-text);
+  text-decoration: none;
 }
-.header-layer-block li a i:last-child {
-  transition: right 0.3s;
-  right: 5px;
+.header-user .header-user-info .header-panel .header-layer-block ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: max-content;
+  min-width: 0;
 }
-.header-layer-block li a:hover i:last-child {
-  right: 0;
+.header-user .header-user-info .header-panel .header-layer-block li {
+  width: auto;
+  min-width: 0;
+  height: auto;
+  line-height: 1.5;
+  margin-right: 0;
 }
-.header-user:not(.unlogin) li {
-  width: 180px;
-}
-.header-layer-block li a > * {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--mcmodder-color-text-dark2);
-}
-.header-layer .header-layer-block li a span {
-  font-size: 16px;
-  left: 50%;
-  transform: translate(-50%, -50%);
+.header-user .header-user-info .header-panel .header-layer-block li a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
   margin: 0;
-  text-wrap: nowrap;
+}
+.header-user .header-user-info .header-panel .header-layer-block li a i:first-child {
+  width: 16px;
+  text-align: center;
+  color: var(--mcmodder-quiet-text-secondary);
+}
+.header-user .header-user-info .header-panel .header-layer-block li a span {
+  font-size: 14px;
+}
+.header-user .header-user-info .header-panel .header-layer-block li a i:last-child {
+  margin-left: 4px;
+  font-size: 12px;
+  color: var(--mcmodder-quiet-text-secondary);
+  opacity: 0.6;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+.header-user .header-user-info .header-panel .header-layer-block li a:hover i:last-child {
+  transform: translateX(3px);
+  opacity: 1;
 }
 body .edui-default span.edui-clickable {
   color: var(--mcmodder-color-link);

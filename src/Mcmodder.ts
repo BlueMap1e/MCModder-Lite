@@ -917,44 +917,24 @@ export class Mcmodder {
     // 其他脚本管理器的后写内联会碾掉它，「覆盖页面自带背景」形同虚设。
     this.applyBackground();
 
-    // 个人菜单（旧「UI 美化」开关已移除，以下行为恒启用）
-    const insertPos = $(".header-user .header-layer-block:first-child");
-    if (insertPos.length) {
-      const myProfile = this.configRepository.getAllProfile() as Partial<Profile>;
-      // 头像地址与昵称来自站点资料，按不可信内容处理：URL 过 safeURL、文本转义
-      const avatarURL = Utils.safeURL(myProfile.avatar);
-      const nicknameSafe = Utils.escapeHTML(myProfile.nickname || $(".header-user-name").text());
-      const avatar = avatarURL
-        ? `<a href="${Utils.getCenterURL(this.currentUID)}" target="_blank">
-            <img alt="${nicknameSafe}" src="${Utils.escapeHTML(avatarURL)}">
-          </a>`
-        : $(".header-user-avatar").html();
-      const lvNumber = Number(myProfile.lv) || 0;
-      const lv = lvNumber
-        ? `<span class="mcmodder-profile-lv common-user-lv lv-${lvNumber}">Lv.${lvNumber}</span>`
-        : "";
-      $(`<div class="mcmodder-profile">${avatar}<p>${nicknameSafe} ${lv}</p></div>`).insertBefore(
-        insertPos,
+    // 个人菜单：保留图标与右箭头以便 flex 内聚排版，不再注入顶部溢出大头像
+    $(".header-user .header-layer-block li a").each((_, _c) => {
+      const c = $(_c);
+      const text = c.text();
+      // href 与文本来自站点导航 DOM：URL 过白名单、文本转义后再重建节点；
+      // 不合规格的 href 降级为无链接项（点击无效但不执行任意协议）
+      const href = c.prop("href");
+      const safeHref = href ? Utils.safeURL(href) : undefined;
+      c.replaceWith(
+        `<a${
+          text === "退出登录"
+            ? ` id="common-logout-btn"`
+            : safeHref
+              ? ` href="${Utils.escapeHTML(safeHref)}" target="_blank"`
+              : ""
+        }><i class="${(Values.iconMap as any)[text]}"/><span>${Utils.escapeHTML(text)}</span><i class="fa fa-chevron-right" /></a>`,
       );
-
-      $(".header-user .header-layer-block li a").each((_, _c) => {
-        const c = $(_c);
-        const text = c.text();
-        // href 与文本来自站点导航 DOM：URL 过白名单、文本转义后再重建节点；
-        // 不合规格的 href 降级为无链接项（点击无效但不执行任意协议）
-        const href = c.prop("href");
-        const safeHref = href ? Utils.safeURL(href) : undefined;
-        c.replaceWith(
-          `<a${
-            text === "退出登录"
-              ? ` id="common-logout-btn"`
-              : safeHref
-                ? ` href="${Utils.escapeHTML(safeHref)}" target="_blank"`
-                : ""
-          }><i class="${(Values.iconMap as any)[text]}"/><span>${Utils.escapeHTML(text)}</span><i class="fa fa-chevron-right" /></a>`,
-        );
-      });
-    }
+    });
 
     const textArea = $(".text-area.common-text, .item-content.common-text, .post-row");
     // 去除正文异常背景 + 收集夜间正文颜色：只读内联样式、单次查询、单遍处理。
