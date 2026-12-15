@@ -364,20 +364,13 @@ body:has(.center .main > .news_block) .banner .m_menu .m_center form._search inp
 .post-block,
 .tools-list li > *,
 .comment-row,
-.common-center .item-data,
-.item-table-area,
-.common-icon-text.edit-history,
-.bd-callout,
 .tab-ul > .text-danger,
 .center-task-block,
 .center-content.lv-info,
 .center-card-block.badges,
-.common-center .maintext .item-give,
 .modlist-block,
 .verify-info-table,
 .header-search form .class-info-right > ul,
-.item-text > .item-info-table,
-.common-text-menu,
 .mcmodder-golden-alert,
 .sl-state-block,
 .btn {
@@ -392,7 +385,6 @@ body:has(.center .main > .news_block) .banner .m_menu .m_center form._search inp
 }
 .tag li,
 .mcver li a,
-.common-center .maintext .itemname .tool,
 .common-center .right .class-relation-list .relation li,
 .common-fuc-group li,
 .edit-tools > span,
@@ -785,4 +777,62 @@ body .header-layer {
 .header-user .header-user-info .header-panel .header-layer-block li a:hover i:last-child {
   transform: translateX(3px);
   opacity: 1;
+}
+
+/* 阶段 3 · 资料页 quiet 皮肤（从全站大规则拆出：去厚阴影、改发丝线与固定圆角，不动骨架宽度与表格内线） */
+.common-center .item-data,
+.item-text > .item-info-table {
+  border-radius: 0;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+}
+.common-text-menu,
+.common-center .maintext .quote_text {
+  border-radius: 8px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  box-shadow: none;
+}
+.common-text-menu {
+  padding: 0.1em var(--mcmodder-width-padding-2);
+}
+.common-text .common-text-menu li a {
+  border-radius: 4px;
+  transition: background-color 0.15s ease;
+}
+.common-text .common-text-menu li a:hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+  color: var(--mcmodder-color-text);
+  text-decoration: none;
+}
+.item-table-area,
+.common-icon-text.edit-history,
+.bd-callout {
+  border-radius: 8px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  padding: 0.1em var(--mcmodder-width-padding-2);
+  box-shadow: none;
+}
+.bd-callout {
+  border-left-width: 3px;
+}
+.common-center .maintext .item-give {
+  border-radius: 6px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  padding: 0.1em var(--mcmodder-width-padding-2);
+  box-shadow: none;
+}
+.common-center .maintext .itemname .tool {
+  border-radius: 6px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  box-shadow: none;
+  padding: 0.2em 0.5em;
+  line-height: unset;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+.common-center .maintext .itemname .tool:hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+  border-color: color-mix(in srgb, var(--mcmodder-color-text) 30%, transparent);
 }
