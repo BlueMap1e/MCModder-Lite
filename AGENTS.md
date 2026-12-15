@@ -316,15 +316,18 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   bearing geometry / A-fix -> UIBase; site day decoration -> UIDecor (skin-gated). **Skin off =
   A-only** (not "site native"). Do not reorder the UI pair without the phase3 gates
   (flipped-pairs → swap-diff → pixel A/B; e2e `phase3/`, KB §二).
-  **quiet 界面语言（L1/L2/L3 + 阶段 2 首页已落地，下一步顶栏下拉 / 阶段 3 资料页）**：L1 semantic tokens
-  (`--mcmodder-quiet-*`) live in `StyleLoader.ts` `:root`; L2 cross-page quiet primitives
-  (buttons / fields / dropdown triggers / focus ring / `.mcmodder-quiet-empty`) live in
-  `src/css/quietPrimitives.css` scoped by `:is(.mcmodder-quiet, #center-setting-frame)`
-  (injected after `mcmodderUIBase`). Own-DOM surfaces mount `.mcmodder-quiet` to opt in;
-  page-scoped rules stay in each page's component `<style>` (never bloat `base-lite.css` with
-  single-page rules). Overlays teleported to `body` (popover) stay in `base-lite.css` or must be
-  listed explicitly in the scope. Rules = KB §三「quiet 界面语言」; portable kit & 4-layer plan =
-  `UI-QUIET-KIT.md`; page order & acceptance = `UI-QUIET-ROADMAP.md` (Notes repo).
+  **quiet 界面语言**：L1 semantic tokens (`--mcmodder-quiet-*`) live in `StyleLoader.ts`
+  `:root`; L2 cross-page quiet primitives (buttons / fields / dropdown triggers / focus ring /
+  `.mcmodder-quiet-empty`) live in `src/css/quietPrimitives.css` scoped by
+  `:is(.mcmodder-quiet, #center-setting-frame)` (injected after `mcmodderUIBase`). Own-DOM
+  surfaces mount `.mcmodder-quiet` to opt in; page-scoped rules stay in each page's component
+  `<style>` (never bloat `base-lite.css` with single-page rules). Overlays teleported to `body`
+  (popover) stay in `base-lite.css` or must be listed explicitly in the scope. **Site-DOM quiet
+  styling is a skin layer**: place it in `mcmodderUIDecor.css` (gated by `mcmodderUISkin`),
+  never in `mcmodderUIBase.css` (foundation) or `base-decor.css` (legacy holding pen); night-mode
+  readability fallbacks belong in `base-night.css` (`html.dark`). Rules = KB §三「quiet
+  界面语言」; portable kit & 4-layer plan = `UI-QUIET-KIT.md`; page order & acceptance =
+  `UI-QUIET-ROADMAP.md` (Notes repo).
 - **`bbs.css` is not in `StyleLoader`** — imported raw by `src/main.ts` and injected only when
   `initBbsDarkMode()` runs (bbs domain + `bbsNightMode` on); its rules never apply on the main
   site, so main-site night rules belong in `base-night.css` (main-site night layer; `bbs.css` stays bbs-only).
