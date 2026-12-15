@@ -1715,6 +1715,9 @@ html.mcmodder-json-page footer {
   line-height: 1;
   padding: 0 12px;
   cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 .mcmodder-jf-btn.primary {
   border-color: var(--mcmodder-quiet-state);
@@ -1752,7 +1755,12 @@ html.mcmodder-json-page footer {
   border-color: var(--mcmodder-color-background-dark3) !important;
 }
 .mcmodder-jf-btn:hover:not(:disabled) {
-  background: var(--mcmodder-quiet-surface-sunken);
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+  border-color: color-mix(in srgb, var(--mcmodder-color-text) 30%, transparent);
+}
+.mcmodder-jf-btn.primary:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--mcmodder-quiet-state) 12%, transparent);
+  border-color: var(--mcmodder-quiet-state);
 }
 .mcmodder-jf-btn:disabled {
   opacity: 0.45;
@@ -1763,6 +1771,7 @@ html.mcmodder-json-page footer {
   border-color: var(--mcmodder-quiet-line);
 }
 .mcmodder-jf-btn.danger:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--mcmodder-color-danger) 12%, transparent);
   color: var(--mcmodder-color-danger);
   border-color: var(--mcmodder-color-danger);
 }

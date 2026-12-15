@@ -366,8 +366,7 @@ body:has(.center .main > .news_block) .banner .m_menu .m_center form._search inp
 .verify-info-table,
 .header-search form .class-info-right > ul,
 .mcmodder-golden-alert,
-.sl-state-block,
-.btn {
+.sl-state-block {
   border-radius: var(--mcmodder-width-radius);
   padding: 0.1em var(--mcmodder-width-padding-2);
   box-shadow: var(--mcmodder-color-box-shadow) 0px 2px 4px 0px;
@@ -498,7 +497,6 @@ body .header-container {
   background-image: linear-gradient(#434c53aa, #3c454caa);
   backdrop-filter: blur(5px);
 }
-.btn,
 .alert,
 .bootstrap-tagsinput,
 .bootstrap-tagsinput .tag {
@@ -919,4 +917,85 @@ body .header-layer {
   background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
   color: var(--mcmodder-color-text);
   text-decoration: none;
+}
+
+/* 全站元素族 · .btn 按钮族 quiet 皮肤（从全站大阴影与地基渐变覆写为描边/中性悬停，保留原尺寸与特殊图标按钮） */
+.btn:not(.btn-link):not(.mcmodder-content-block),
+.btn.btn-dark:not(.btn-link),
+.btn.btn-light:not(.btn-link),
+.btn.btn-secondary:not(.btn-link),
+.btn.btn-info:not(.btn-link) {
+  border-radius: 6px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  background: transparent;
+  color: var(--mcmodder-color-text);
+  box-shadow: none;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+.btn.btn-primary:not(.btn-link),
+#login-action-btn {
+  border-radius: 6px;
+  border: 1px solid var(--mcmodder-quiet-state);
+  background: color-mix(in srgb, var(--mcmodder-quiet-state) 12%, transparent);
+  color: var(--mcmodder-color-text);
+  box-shadow: none;
+}
+.btn.btn-success:not(.btn-link) {
+  border-color: var(--mcmodder-color-success);
+  background: transparent;
+  color: var(--mcmodder-color-success);
+}
+.btn.btn-warning:not(.btn-link) {
+  border-color: var(--mcmodder-color-warning);
+  background: transparent;
+  color: var(--mcmodder-color-warning);
+}
+.btn.btn-danger:not(.btn-link) {
+  border-color: var(--mcmodder-color-danger);
+  background: transparent;
+  color: var(--mcmodder-color-danger);
+}
+.btn:not(.btn-link):not(.mcmodder-content-block):not(:disabled):not(.disabled):hover,
+.btn.btn-dark:not(:disabled):not(.disabled):hover,
+.btn.btn-light:not(:disabled):not(.disabled):hover,
+.btn.btn-secondary:not(:disabled):not(.disabled):hover,
+.btn.btn-info:not(:disabled):not(.disabled):hover {
+  background: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+  border-color: color-mix(in srgb, var(--mcmodder-color-text) 30%, transparent);
+  color: var(--mcmodder-color-text);
+}
+.btn.btn-primary:not(:disabled):not(.disabled):hover,
+#login-action-btn:not(:disabled):not(.disabled):hover {
+  background: color-mix(in srgb, var(--mcmodder-quiet-state) 20%, transparent);
+  border-color: var(--mcmodder-quiet-state);
+  color: var(--mcmodder-color-text);
+}
+.btn.btn-success:not(:disabled):not(.disabled):hover {
+  background: color-mix(in srgb, var(--mcmodder-color-success) 12%, transparent);
+  border-color: var(--mcmodder-color-success);
+  color: var(--mcmodder-color-success);
+}
+.btn.btn-warning:not(:disabled):not(.disabled):hover {
+  background: color-mix(in srgb, var(--mcmodder-color-warning) 12%, transparent);
+  border-color: var(--mcmodder-color-warning);
+  color: var(--mcmodder-color-warning);
+}
+.btn.btn-danger:not(:disabled):not(.disabled):hover {
+  background: color-mix(in srgb, var(--mcmodder-color-danger) 12%, transparent);
+  border-color: var(--mcmodder-color-danger);
+  color: var(--mcmodder-color-danger);
+}
+.btn:not(.btn-link):not(:disabled):not(.disabled):focus,
+.btn-dark:not(:disabled):not(.disabled):focus,
+.btn-light:not(:disabled):not(.disabled):focus {
+  outline: none;
+  color: var(--mcmodder-color-text);
+  box-shadow: none;
+}
+.btn:not(.btn-link):not(:disabled):not(.disabled):focus-visible,
+.btn-dark:not(:disabled):not(.disabled):focus-visible,
+.btn-light:not(:disabled):not(.disabled):focus-visible {
+  box-shadow: inset 0 0 0 2px var(--mcmodder-quiet-focus);
 }
