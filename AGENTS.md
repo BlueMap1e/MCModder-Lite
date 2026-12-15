@@ -316,7 +316,7 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   bearing geometry / A-fix -> UIBase; site day decoration -> UIDecor (skin-gated). **Skin off =
   A-only** (not "site native"). Do not reorder the UI pair without the phase3 gates
   (flipped-pairs → swap-diff → pixel A/B; e2e `phase3/`, KB §二).
-  **quiet 界面语言（L1/L2/L3 已落地，下一步 L4 站点 DOM）**：L1 semantic tokens
+  **quiet 界面语言（L1/L2/L3 + 阶段 2 首页已落地，下一步顶栏下拉 / 阶段 3 资料页）**：L1 semantic tokens
   (`--mcmodder-quiet-*`) live in `StyleLoader.ts` `:root`; L2 cross-page quiet primitives
   (buttons / fields / dropdown triggers / focus ring / `.mcmodder-quiet-empty`) live in
   `src/css/quietPrimitives.css` scoped by `:is(.mcmodder-quiet, #center-setting-frame)`
