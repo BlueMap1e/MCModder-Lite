@@ -264,15 +264,7 @@ body .header-layer {
   padding: 1em 1.5em !important;
   backdrop-filter: blur(10px);
   background-color: var(--mcmodder-color-background);
-  border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 8px;
-}
-.header-layer .title {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.6;
-  color: var(--mcmodder-color-text);
-  margin-bottom: 8px;
+  border-color: var(--mcmodder-color-background-dark2);
 }
 .header-layer .text-muted {
   color: var(--mcmodder-quiet-text-secondary) !important;
@@ -519,16 +511,9 @@ body .edui-default .edui-editor-iframeholder {
 }
 .header-layer-block li a {
   color: var(--mcmodder-color-text);
-  border-radius: 6px;
   padding: 2px 6px;
   margin: -2px -6px;
   white-space: nowrap;
-  transition: background-color 0.15s ease;
-}
-.header-layer-block li a:hover {
-  background-color: color-mix(in srgb, var(--mcmodder-color-text) 12%, transparent);
-  color: var(--mcmodder-color-text);
-  text-decoration: none;
 }
 .header-user .header-user-info .header-panel .header-layer-block ul {
   display: flex;
@@ -554,7 +539,6 @@ body .edui-default .edui-editor-iframeholder {
 .header-user .header-user-info .header-panel .header-layer-block li a i:first-child {
   width: 16px;
   text-align: center;
-  color: var(--mcmodder-quiet-text-secondary);
 }
 .header-user .header-user-info .header-panel .header-layer-block li a span {
   font-size: 14px;
@@ -562,15 +546,6 @@ body .edui-default .edui-editor-iframeholder {
 .header-user .header-user-info .header-panel .header-layer-block li a i:last-child {
   margin-left: 4px;
   font-size: 12px;
-  color: var(--mcmodder-quiet-text-secondary);
-  opacity: 0.6;
-  transition:
-    transform 0.2s ease,
-    opacity 0.2s ease;
-}
-.header-user .header-user-info .header-panel .header-layer-block li a:hover i:last-child {
-  transform: translateX(3px);
-  opacity: 1;
 }
 body .edui-default span.edui-clickable {
   color: var(--mcmodder-color-link);

@@ -125,11 +125,8 @@ body .common-nav {
 .star_block .title .hover {
   height: 100%;
   width: 50px;
-  background-image: linear-gradient(
-    90deg,
-    var(--mcmodder-color-primary-dark1),
-    var(--mcmodder-color-accent-dark1)
-  );
+  background-image: none;
+  background-color: var(--mcmodder-quiet-state);
   border-radius: 1.5px;
   transition: margin-left 0.3s;
 }
@@ -258,13 +255,6 @@ body > .container > * {
 .center .main:has(> .news_block) .class_block .left .more a:focus-visible {
   outline: 2px solid var(--mcmodder-quiet-focus);
   outline-offset: -2px;
-}
-.center
-  .main:has(> .news_block)
-  :is(.news_block .left, .topic_block .title, .star_block .title)
-  .hover {
-  background-image: none;
-  background-color: var(--mcmodder-quiet-state);
 }
 /* 首页版本检索 + 拼音检索：悬停中性微亮；版本网格用描边，拼音切换用底部指示条 */
 .center .main:has(> .news_block) .list_block .menu li a,
@@ -708,4 +698,91 @@ body .header-container {
 }
 #verify-window-label {
   display: inline-block;
+}
+
+/* 顶栏下拉菜单 quiet 皮肤（从 base-decor / mcmodderUIBase 归位，受 mcmodderUISkin 门控） */
+body .top-main .pulldown .top_content {
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+body .top-main .pulldown .arrow {
+  visibility: hidden;
+  background: transparent !important;
+}
+html.dark body .top-main .navs .current .hover,
+body .top-main .navs .current .hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+  color: var(--mcmodder-color-text);
+}
+html.dark body .top-main .navs .current .hover a,
+body .top-main .navs .current .hover a {
+  color: var(--mcmodder-color-text);
+}
+body .top-main .navs .app-url .top_content .li {
+  border-radius: 6px;
+  transition: background-color 0.15s ease;
+}
+html.dark body .top-main .navs .app-url .top_content .li:hover,
+body .top-main .navs .app-url .top_content .li:hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+}
+html.dark body .top-main .navs .app-url .top_content .li:hover .text,
+body .top-main .navs .app-url .top_content .li:hover .text {
+  color: var(--mcmodder-color-text);
+}
+body .top-main .info .user-info .top_content a,
+body .top-main .info .more-info .top_content a {
+  display: block;
+  border-radius: 6px;
+  margin: 0 6px;
+  padding-left: 0;
+  padding-right: 0;
+  width: auto;
+  text-align: center;
+  transition: background-color 0.15s ease;
+}
+html.dark body .top-main .info .user-info .top_content a:hover,
+html.dark body .top-main .info .more-info .top_content a:hover,
+body .top-main .info .user-info .top_content a:hover,
+body .top-main .info .more-info .top_content a:hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+  color: var(--mcmodder-color-text);
+  text-decoration: none;
+}
+
+/* 个人中心顶栏与用户面板 quiet 皮肤（结构排版保留在 mcmodderUIBase） */
+body .header-layer {
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: 8px;
+}
+.header-layer .title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--mcmodder-color-text);
+  margin-bottom: 8px;
+}
+.header-layer-block li a {
+  border-radius: 6px;
+  transition: background-color 0.15s ease;
+}
+.header-layer-block li a:hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 12%, transparent);
+  color: var(--mcmodder-color-text);
+  text-decoration: none;
+}
+.header-user .header-user-info .header-panel .header-layer-block li a i:first-child {
+  color: var(--mcmodder-quiet-text-secondary);
+}
+.header-user .header-user-info .header-panel .header-layer-block li a i:last-child {
+  color: var(--mcmodder-quiet-text-secondary);
+  opacity: 0.6;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+.header-user .header-user-info .header-panel .header-layer-block li a:hover i:last-child {
+  transform: translateX(3px);
+  opacity: 1;
 }

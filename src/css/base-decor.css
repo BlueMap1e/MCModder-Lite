@@ -253,60 +253,9 @@ html .item-list-filter {
 body .top-main .pulldown .top_content {
   background-color: var(--mcmodder-color-background-transparent);
   backdrop-filter: blur(12px);
-  border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 8px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
-  color: var(--mcmodder-color-text);
-}
-
-/* 隐藏 .arrow 视觉但保留其占位高度，维持菜单与用户名之间的呼吸间距及 hover 触发桥 */
-body .top-main .pulldown .arrow {
-  visibility: hidden;
-  background: transparent !important;
-}
-
-/* 主站顶栏下拉菜单 quiet 化：实用工具触发器 / 工具卡片 / 用户名菜单统一中性悬停与可读文字色 */
-body .top-main .navs .current .hover {
-  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
-  color: var(--mcmodder-color-text);
-}
-
-body .top-main .navs .current .hover a {
-  color: var(--mcmodder-color-text);
-}
-
-body .top-main .navs .app-url .top_content .li {
   border-radius: 6px;
-  transition: background-color 0.15s ease;
-}
-
-body .top-main .navs .app-url .top_content .li:hover {
-  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
-}
-
-body .top-main .navs .app-url .top_content .li:hover .text {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
   color: var(--mcmodder-color-text);
-}
-
-body .top-main .info .user-info .top_content a,
-body .top-main .info .more-info .top_content a {
-  display: block;
-  border-radius: 6px;
-  margin: 0 6px;
-  padding-left: 0;
-  padding-right: 0;
-  width: auto;
-  text-align: center;
-  transition: background-color 0.15s ease;
-}
-
-html.dark body .top-main .info .user-info .top_content a:hover,
-html.dark body .top-main .info .more-info .top_content a:hover,
-body .top-main .info .user-info .top_content a:hover,
-body .top-main .info .more-info .top_content a:hover {
-  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
-  color: var(--mcmodder-color-text);
-  text-decoration: none;
 }
 
 /* Phase 3 ② 成员拆分（原 base.css badge 族）：站点 .badge.badge-* 侧（C-day 半透明色，

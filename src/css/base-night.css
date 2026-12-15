@@ -136,6 +136,21 @@ html.dark .top-main .navs .app-url .top_content a {
   color: var(--mcmodder-color-text-dark1);
 }
 
+/* 夜间模式基础悬停兜底（防站点原生 #f5f5f5 白底在关皮肤时刺眼/白底浅字） */
+html.dark .top-main .navs .current .hover,
+html.dark .top-main .navs .app-url .top_content .li:hover,
+html.dark .top-main .info .user-info .top_content a:hover,
+html.dark .top-main .info .more-info .top_content a:hover {
+  background-color: var(--mcmodder-color-background-dark2);
+  color: var(--mcmodder-color-text);
+  text-decoration: none;
+}
+
+html.dark .top-main .navs .current .hover a,
+html.dark .top-main .navs .app-url .top_content .li:hover .text {
+  color: var(--mcmodder-color-text);
+}
+
 html.dark body .top-main .pulldown .separate-li {
   background-color: var(--mcmodder-color-background-dark3);
 }
