@@ -28,7 +28,7 @@ import { execFileSync } from "node:child_process";
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const docsRoot = resolve(repoRoot, "..");
 const e2eRoot =
-  process.env.MCMODDER_E2E ?? "E:/Dev/DSH-Workspace/projects/mcmodder-e2e";
+  process.env.MCMODDER_E2E ?? join(docsRoot, "mcmodder-e2e");
 const upstreamRoot = join(docsRoot, "Mcmodder");
 
 const LIVE_DOCS = ["HANDOFF.md", "TODO.md", "KB.md"];
