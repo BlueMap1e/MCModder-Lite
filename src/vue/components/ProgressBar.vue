@@ -1,6 +1,6 @@
 <template>
   <div class="mcmodder-progress" :class="{ hidden: isVisible }">
-    <div class="mcmodder-progress-bar" :style="{ width: cssBarWidth }" />
+    <div class="mcmodder-progress-bar" :style="{ 'clip-path': cssBarClipPath }" />
     <div class="mcmodder-progress-per" v-text="htmlPerContent" />
   </div>
 </template>
@@ -36,8 +36,11 @@ const value = ref(props.value);
 const min = ref(props.min);
 const max = ref(props.max);
 const isVisible = ref(true);
-const cssBarWidth = computed(() => {
-  return `${max.value === 0 ? 0 : ((value.value - min.value) / (max.value - min.value)) * 100}%`;
+const cssBarClipPath = computed(() => {
+  const span = max.value - min.value;
+  const pct = span <= 0 ? 0 : ((value.value - min.value) / span) * 100;
+  const clamped = Math.min(Math.max(pct, 0), 100);
+  return `inset(0 ${100 - clamped}% 0 0)`;
 });
 const htmlPerContent = computed(() => {
   return displayRule.value(value.value, min.value, max.value);
