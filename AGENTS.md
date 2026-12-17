@@ -53,11 +53,8 @@ keep code identifiers and paths verbatim.
 A trimmed hard fork of [Mcmodder](https://github.com/Charcoal-Black/Mcmodder) (AGPL-3.0).
 Removed modules (attitudes/Supabase, GIF editor, ECharts dashboards, achievements, GTCEu,
 structure editor, entertainment extras) stay removed unless the user explicitly asks.
-**JSON 导入辅助 / 请求队列族是例外**：2026-11-28 ~ 12-02 重做从零重建（工作知识 =
-`..\KB.md` §四；规格 = `..\archive\JSON-GUI-SPEC.md`），不是死代码，别按旧清单删掉。
-Campaign histories, closed campaigns and post-mortems live in `..\PROJECT-HISTORY.md`
-(the root docs — HANDOFF / TODO / KB / PROJECT-HISTORY — are versioned in the private
-`BlueMap1e/MCModder-Notes` repo; commit + push after substantive edits).
+**JSON 导入辅助 / 请求队列族属于保留核心**（非死代码，工作知识见 `..\KB.md` §四；规格见 `..\archive\JSON-GUI-SPEC.md`）。
+Campaign histories and closed post-mortems live in `..\PROJECT-HISTORY.md`; live state lives in `..\HANDOFF.md`; stable technical knowledge lives in `..\KB.md` (all root docs are versioned in `BlueMap1e/MCModder-Notes`).
 
 ## T0 — hard red lines (never violate; everything else is a default)
 
@@ -120,54 +117,14 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   nothing; verify dist metadata or a real browser.
 - The shippable artifact is `dist/mcmodder-lite.user.js` (copy into Tampermonkey).
 
-## Technical facts (how the code and site actually behave)
+## Technical facts (quick guardrails; details in `..\KB.md` §四)
 
-- `ConfigRepository.getSettings` returns the live cached object (StorageBuffer shares one
-  array/object per key) — in-place mutation corrupts the cache; copy first
-  (`[...arr].reverse()`).
-- `Utils.addStyle` injects CSS through jQuery `.html()`, which parses the text as HTML —
-  pass bare CSS, never a literal `<style>` tag string (it would split the stylesheet in two).
-- `canRun()` alone never proves a file dead — pair it with a zero-reference check before
-  declaring anything dead (先例 = `ItemTabInit` 空壳，PROJECT-HISTORY 2026-12-06).
-- Editor globals / UEditor DOM may be absent on 404 or restricted pages — guard `editor`,
-  wrap `init()` in try/catch, skip rather than throw.
-- Changing a setting's `value:` default only affects users who never toggled it — persisted
-  settings win. Forcing everyone over needs a one-off migration.
-- The cycle gate (`scripts/check-cycles.mjs`, verify's 4th step): a cycle is benign iff at
-  least one edge is a pure `import type`; all-value-import cycles fail the gate.
-- The shipped bundle is ~1.86 MB; `?raw` CSS is comment/whitespace-stripped at build by the
-  `minifyRawCss` plugin in `vite.config.ts` — deliberately NOT esbuild CSS minify, whose
-  cross-position rule merging rewrites cascade order.
-- The script runs at `document-start` inside mcmod.cn pages. Host globals (`$`/jQuery,
-  `editor`, `swal`, `PublicLangData`, `echarts`, ...) are declared in `src/Mcmod.d.ts` but
-  only exist on real pages, so they are touched inside `Init.run()` / event callbacks, not
-  at module scope. Nothing in `src/` runs under plain Node.
-- App data lives in GM storage through the `$` alias (`import { GM_getValue } from "$"`,
-  `vite-plugin-monkey/client`); `localStorage`/`sessionStorage` belong to the host page
-  realm, not to the script.
-- All network traffic goes through `Mcmodder.web.createRequest` (`WebFetchUtils`; rate
-  limit via `minimumRequestInterval`, log to `mcmodderLogger`, automatic `yxd_token`
-  retry) — a raw `GM_xmlhttpRequest` silently loses all three. `GM_cookie` is used only
-  for `yxd_token` (write is deliberately `httpOnly: false` — site-native shape; see
-  `WebFetchUtils.ts`).
-- Host pages ship different jQuery versions (measured: homepage 1.8.2, `/tools/cbcreator/`
-  1.7.2, list pages 2.1.0) — shared code stays jQuery-1.7-compatible. mcmod.cn's own
-  libraries (jQuery, `swal`, Bootstrap, UEditor, `echarts`) are the API; they are not
-  replaced with npm packages.
-- `pangu` must stay out of the bundle: it is evaluated inside the content iframe, and a
-  bundled module silently spaces the wrong document (机理 = KB.md §五).
-- Dynamic `import()` requires `inlineDynamicImports` (already set in `vite.config.ts`) —
-  without it the dynamic chunk becomes a separate file a single-file userscript cannot
-  carry. The GM-shim harness cannot reproduce this; loading-structure changes get clicked
-  once on a real machine.
-- Site-JS-rendered DOM (verify.html lists, center pages, editor surfaces) may not exist when
-  the script starts — poll for readiness (300ms × 20 pattern, see `callEditor` /
-  `pollCompacted`) before structural DOM changes; inject style only after the structural
-  change succeeded.
-- `center.mcmod.cn` is an SPA: content renders only after data fetches, so observers there
-  attach unconditionally (no `main()`-time gating). Where several defensive skips stack on
-  one call path, each is correct alone yet can silence the path together — check the whole
-  path when touching it.
+- `ConfigRepository.getSettings` returns a live cached object — copy before mutating.
+- `Utils.addStyle` parses via jQuery `.html()` — pass bare CSS only, never `<style>` tags.
+- Network requests must use `Mcmodder.web.createRequest` (`WebFetchUtils`); host data uses GM storage (`$` alias), not `localStorage`.
+- Host globals (`$`/jQuery 1.7+, `editor`, `swal`, etc.) are only touched inside `Init.run()` / callbacks, never at module scope.
+- `pangu` must stay out of the bundle; dynamic `import()` relies on `inlineDynamicImports`; cycle gate requires at least one `import type` edge per cycle.
+- Site-JS-rendered DOM (`verify.html`, `center`, UEditor) requires readiness polling (`300ms × 20`) or unconditional SPA observers; guard `editor` on restricted/404 pages.
 
 ## Working defaults (deviate when the requirement demands; state the deviation)
 
@@ -224,23 +181,10 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
 - **Warnings for destructive actions belong ON the destructive action, shown once**;
   persisted one-time hints / hover text / setting descriptions are the passive channels;
   recurring modals are the last resort.
-- `uploadFileButton` off by default (undocumented UEditor endpoints `uploadfile`/`listfile`;
-  失效风险与保留裁定 = KB.md §四); `Values.ueditorFileAccept` lists every extension the
-  description promises.
-- ConfigInteractor passes input components the **`mcmodder-setting-` prefixed DOM id**
-  (uBO collision fix), not the raw config id — components deriving identity from `props.id`
-  with strict equality silently misroute (先例 = 背景图池昼夜路由错投，`f738acc`).
-  Derive with `includes` or take an explicit raw-id prop.
-- **Night-mode icon fixes on bbs use CSS mask + inline data-URI SVG, never sprite sheets**
-  (no FontAwesome sheet there; GIF/PNG sprites are 1-bit hard transparency) — hand-drawn-SVG
-  method = KB.md §五.
-- **Self-built UI widgets, lists, and host-page dialogs** (wording, plain `.btn`, fixed
-  preview geometry, bulk-select & platform selection, wallpaper thumbnails without
-  `.mcmodder-iconbg`, column alignment, custom dialog structure without swal/`footer`/`header`/`nav`)
-  -> see `..\KB.md` §五「自建 UI 控件与弹窗规范」.
-- Conventions live here (rules); live state in the Notes repo's `HANDOFF.md`; stable
-  knowledge (environment / verification / site anatomy / methods) in the Notes repo's
-  `KB.md` — a rule recorded anywhere else is a rule nobody can find.
+- `uploadFileButton` stays off by default; `Values.ueditorFileAccept` must match its description.
+- `ConfigInteractor` passes `mcmodder-setting-` prefixed DOM ids — derive raw ids via `includes` or an explicit prop.
+- bbs night-mode icons use CSS `mask` + inline data-URI SVG (never sprites); self-built UI widgets/dialogs follow `..\KB.md` §五「自建 UI 控件与弹窗规范」.
+- Rules live here; live state in `..\HANDOFF.md`; stable knowledge in `..\KB.md`.
 
 ## Where to change what
 
@@ -258,15 +202,7 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   never constructs `Mcmodder`/`InitLoader`/`ConfigRepository`; settings read raw via
   `GM_getValue("mcmodderSettings")`, missing key = panel default, gate with `!== false`).
   Precedent: `BbsImageAspectFix.ts`.
-- **Editor behavior** -> `src/ueditor/`: `UEditor` (DOM unwrap, styles, table-wall
-  normalization, dialog styling) and `AdvancedUEditor` (Markdown/HTML, stats, autolink, tools);
-  `Mcmodder.editorLoad()` instantiates them, no `Init` subclass; item/class/tab edit rules
-  live in `src/editrule/`.
-  - Watchdog invariants: `contentChange` + body `MutationObserver` = real changes →
-    `scheduleBodySync(true)`; `selectionchange` + 1.5 s watchdog → `scheduleBodySync()` (cheap
-    trailing-paragraph check). `updateEditorStats()` serializes the body — never on that path.
-  - `ensureTrailingParagraph()` returns whether it changed the DOM, is idempotent, and never
-    rebuilds the trailing paragraph's `innerHTML` (UEditor bookmarks live there).
+- **Editor behavior** -> `src/ueditor/`: `UEditor` and `AdvancedUEditor`, instantiated by `Mcmodder.editorLoad()` (no `Init` subclass); edit rules live in `src/editrule/`. Watchdog invariants (`scheduleBodySync`, `ensureTrailingParagraph`) -> `..\KB.md` §四.
 - **New setting** -> key in `Settings` (`src/types/types.d.ts`) + one declarative entry in
   `ConfigLoader.settings` (id/title/description/type/default/`visible`) plus the matching
   control and its reader, all in one change. Place by page/workflow domain (合成表 feature ->
@@ -300,37 +236,11 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   `usePopoverHost.ts`. Positioning uses document coords, so the offset parent must be `body`
   (controllers mount into `createPopoverContainer()`, hosts wrap in `<Teleport to="body">`) —
   `.center` and friends are `position:relative` and would reinterpret the coordinates.
-- **Global CSS** -> `src/css/*.css` collected by `StyleLoader` into the `--mcmodder-*` palette
-  plus one `<style>`; component CSS auto-collected by `cssSideEffects` into
-  `<style data-mcmodder-vue-css>`. UEditor dialog iframes get `parent.css` once their `<html>`
-  carries `mcmodder-ueditor-dialog`; dialog rules live in `base-features.css` scoped by it.
-  **`base.css` is a six-file family since 2026-12-09** (Phase 2), stitched in this fixed order:
-  `base.css` (余量 1：`.waifu .waifu-tips`) → `base-night.css` (html.dark) → `base-lite.css`
-  (.mcmodder-*) → `base-features.css` (marker) → `base-shared.css` (palette colors) →
-  `base-decor.css` (site geometry candidates). **Landing rule for new style**: own DOM -> base-lite;
-  night fix -> base-night; marker -> base-features; palette -> base-shared; unsure -> base.css 余量
-  with a "待归位" note. **Do not reorder without running the phase2 gates** (flipped-pairs →
-  swap-diff → pixel A/B; e2e `phase2/`, KB §二).
-  **`mcmodderUIBase.css` + `mcmodderUIDecor.css` since 2026-12-10** (Phase 3): Base is always
-  injected after `base`; Decor only when `mcmodderUISkin` is on. Landing: Lite UI / night-theme /
-  bearing geometry / A-fix -> UIBase; site day decoration -> UIDecor (skin-gated). **Skin off =
-  A-only** (not "site native"). Do not reorder the UI pair without the phase3 gates
-  (flipped-pairs → swap-diff → pixel A/B; e2e `phase3/`, KB §二).
-  **quiet 界面语言**：L1 semantic tokens (`--mcmodder-quiet-*`) live in `StyleLoader.ts`
-  `:root`; L2 cross-page quiet primitives (buttons / fields / dropdown triggers / focus ring /
-  `.mcmodder-quiet-empty`) live in `src/css/quietPrimitives.css` scoped by
-  `:is(.mcmodder-quiet, #center-setting-frame)` (injected after `mcmodderUIBase`). Own-DOM
-  surfaces mount `.mcmodder-quiet` to opt in; page-scoped rules stay in each page's component
-  `<style>` (never bloat `base-lite.css` with single-page rules). Overlays teleported to `body`
-  (popover) stay in `base-lite.css` or must be listed explicitly in the scope. **Site-DOM quiet
-  styling is a skin layer**: place it in `mcmodderUIDecor.css` (gated by `mcmodderUISkin`),
-  never in `mcmodderUIBase.css` (foundation) or `base-decor.css` (legacy holding pen); night-mode
-  readability fallbacks belong in `base-night.css` (`html.dark`). Rules = KB §三「quiet
-  界面语言」; portable kit & 4-layer plan = `UI-QUIET-KIT.md`; page order & acceptance =
-  `UI-QUIET-ROADMAP.md` (Notes repo).
-- **`bbs.css` is not in `StyleLoader`** — imported raw by `src/main.ts` and injected only when
-  `initBbsDarkMode()` runs (bbs domain + `bbsNightMode` on); its rules never apply on the main
-  site, so main-site night rules belong in `base-night.css` (main-site night layer; `bbs.css` stays bbs-only).
+- **Global CSS** -> `src/css/*.css` collected by `StyleLoader` (`parent.css` also reaches `mcmodder-ueditor-dialog` iframes):
+  - `base` 6-file order: `base.css` (margin `.waifu`) → `base-night.css` (`html.dark`) → `base-lite.css` (`.mcmodder-*`) → `base-features.css` (marker) → `base-shared.css` (palette) → `base-decor.css` (legacy site decor). Do not reorder without running e2e `phase2/` gates (`..\KB.md` §二).
+  - UI pair: `mcmodderUIBase.css` (always on: Lite UI / night / bearing geometry / A-fix) → `mcmodderUIDecor.css` (`mcmodderUISkin`-gated: site day decor & quiet skin; skin off = A-only). Do not reorder without `phase3/` gates.
+  - **quiet 界面语言**：L1 tokens (`--mcmodder-quiet-*`) in `StyleLoader.ts` `:root`; L2 primitives in `src/css/quietPrimitives.css` (`:is(.mcmodder-quiet, #center-setting-frame)`); page rules in Vue component `<style>`; site-DOM quiet rules in `mcmodderUIDecor.css` (never `mcmodderUIBase.css` or `base-decor.css`). Details = `..\KB.md` §三、`..\UI-QUIET-KIT.md`、`..\UI-QUIET-ROADMAP.md`.
+- **`bbs.css` is not in `StyleLoader`** — imported raw by `src/main.ts` for `initBbsDarkMode()` only; main-site night rules belong in `base-night.css`.
 
 ## Commit messages
 
@@ -361,15 +271,4 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
 - Add a `## [x.y.z] - YYYY-MM-DD` section to `CHANGELOG.md` for the version being released
   (the section title must match `package.json` exactly); the release job extracts that
   section into the GitHub release notes — a mismatched title means empty notes.
-- CI (`.github/workflows/build.yaml`): push triggers only when code/build paths change
-  (docs-only pushes skip CI entirely) and runs **build only** (verify + vue-tsc + vite —
-  deterministic, zero false red). Both smokes run only as the weekly cron sentry
-  (Mon 05:00 UTC+8) and via manual `workflow_dispatch`. Publishing is restricted to `main`
-  **push events** and waits for build only — behavioral verification happens pre-release
-  via local `npm run check` (2026-11-28 ruling: smokes never caught a real regression,
-  only false reds). The tag is created at the pushed commit (`--target`), and
-  `release.cjs` refuses to publish unless the first `## [...]` heading in `CHANGELOG.md`
-  equals `package.json`'s version. `npm run pack` enforces the same check.
-- The literal `[release]` anywhere in a push's head commit message triggers the release job.
-  Later commits touching a released version avoid that literal — `release.cjs` skips when
-  the tag already exists, but keeping it out of messages keeps CI history clean.
+- CI (`.github/workflows/build.yaml`): push runs build only (`verify` + `vue-tsc` + `vite`, skipping docs-only pushes); smokes run on weekly cron / manual `workflow_dispatch`. Release tags use `--target`, `release.cjs` / `npm run pack` enforce the version triple, and `[release]` in the head commit message triggers publishing.
