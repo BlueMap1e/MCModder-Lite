@@ -77,7 +77,7 @@ export interface SettingsImportPlan {
 }
 
 export type SettingsFileParseResult =
-  { file: SettingsPortFile } | { error: string } | { error: string; missingApp?: boolean };
+  { file: SettingsPortFile } | { error: string; missingApp?: boolean };
 
 /** 危险键：无论文件里怎么写都不写进设置对象（T1 注入纪律，阻断原型链污染面） */
 const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);

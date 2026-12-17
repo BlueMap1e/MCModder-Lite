@@ -18,6 +18,13 @@ const isBackgroundPoolEnabled = (ctx: ConfigVisibilityContext) =>
 const isBackgroundPoolNightSeparate = (ctx: ConfigVisibilityContext) =>
   ctx.configs.getSettings("backgroundPoolNightSeparate") === true;
 
+/** 背景图池是否已启用且至少有一侧图池数量超过 `minCount` */
+const hasBackgroundPoolAbove = (ctx: ConfigVisibilityContext, minCount: number) =>
+  isBackgroundPoolEnabled(ctx) &&
+  ((ctx.configs.getSettings("backgroundPoolDay") ?? 0) > minCount ||
+    (isBackgroundPoolNightSeparate(ctx) &&
+      (ctx.configs.getSettings("backgroundPoolNight") ?? 0) > minCount));
+
 export const settings = [
   {
     id: "appearance",
@@ -119,11 +126,7 @@ export const settings = [
                 desc: "只在跨天时重新抽取",
               },
             },
-            visible: (ctx) =>
-              isBackgroundPoolEnabled(ctx) &&
-              ((ctx.configs.getSettings("backgroundPoolDay") ?? 0) > 1 ||
-                (isBackgroundPoolNightSeparate(ctx) &&
-                  (ctx.configs.getSettings("backgroundPoolNight") ?? 0) > 1)),
+            visible: (ctx) => hasBackgroundPoolAbove(ctx, 1),
           },
           {
             id: "backgroundOverrideExisting",
@@ -132,11 +135,7 @@ export const settings = [
               "启用后，背景图池会覆盖页面已有背景，包括用户自行设置的个人页背景，以及部分模组区域下资料的背景。",
             type: "checkbox",
             value: false,
-            visible: (ctx) =>
-              isBackgroundPoolEnabled(ctx) &&
-              ((ctx.configs.getSettings("backgroundPoolDay") ?? 0) > 0 ||
-                (isBackgroundPoolNightSeparate(ctx) &&
-                  (ctx.configs.getSettings("backgroundPoolNight") ?? 0) > 0)),
+            visible: (ctx) => hasBackgroundPoolAbove(ctx, 0),
           },
         ],
       },
@@ -753,7 +752,7 @@ export const settings = [
             id: "crawlMinInterval",
             title: "爬取发包间隔",
             description:
-              "「从模组导入」批量抓取时相邻请求的最小间隔，单位 ms。当前值偏保守且仍在标定中，不懂请勿调小——过密会触发站点限流（表现为 429 或「页面重载开启」页）。实际节奏还会被「杂项 → 最短发包间隔」全局键托底（两层取较大者）。",
+              "「从模组导入」批量抓取时相邻请求的最小间隔，单位 ms。当前值偏保守且仍在标定中，不懂请勿调小——过密会触发站点限流（表现为 429 或「页面重载开启」页）。实际节奏还会被「网络请求 → 最短发包间隔」全局键托底（两层取较大者）。",
             type: "number",
             value: 750,
             range: [500, null],
@@ -944,7 +943,8 @@ export const settings = [
           {
             id: "keybindFastLink",
             title: "自动链接",
-            description: `在此可修改打开本脚本所提供“自动链接”功能的快捷键。编辑页站点的全部自动链接入口（原生键位 Alt+X / Alt+A 与「相关链接搜索按钮」）。旧默认 Alt+C 与原生「快速排版设置」（Alt+C / Alt+Q）冲突，启动时自动迁移。`,
+            description:
+              "在此可修改打开本脚本“自动链接”功能的快捷键。旧默认 Alt+C 与原生「快速排版设置」（Alt+C / Alt+Q）冲突，启动时自动迁移。",
             type: "keybind",
             value: { altKey: true, key: "X", keyCode: 88 },
             visible: (ctx) => !ctx.mobile,

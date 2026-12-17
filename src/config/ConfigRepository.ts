@@ -96,8 +96,15 @@ export class ConfigRepository {
    * @param item 存储键名。
    * @returns 解析后的对象；键不存在时为 undefined。
    */
+  /** 将字符串（逗号分隔）或数组值统一解析为数字数组 */
+  private static parseNumberList(value: unknown): number[] | undefined {
+    if (typeof value === "string") {
+      return value.replaceAll(" ", "").split(",").map(Number);
+    }
+    return (value as (number | string)[] | undefined)?.map(Number);
+  }
+
   getAll<T extends keyof AppStorage>(item: T) {
-    // item ??= "mcmodderSettings" as T;
     const isCacheable = this.buffer.isCacheable(item);
     let data: AppStorage[T] | undefined;
     if (isCacheable) data = this.buffer.storageRef[item]!.value;
@@ -188,10 +195,7 @@ export class ConfigRepository {
   ) {
     const config = this.get(item, key);
     if (config === undefined) return undefined;
-    if (typeof config === "string") {
-      return config.replaceAll(" ", "").split(",").map(Number);
-    }
-    return (config as (number | string)[] | undefined)?.map(Number);
+    return ConfigRepository.parseNumberList(config);
   }
 
   /** 以数字数组读取一个设置项（等价于 `getAsNumberList("mcmodderSettings", key)`） */
@@ -213,16 +217,13 @@ export class ConfigRepository {
     const ref = this.getStorageRef(item);
     return computed(() => {
       const value = (ref.value as Required<AppStorage>[T] | undefined)?.[key];
-      if (typeof value === "string") {
-        return value.replaceAll(" ", "").split(",").map(Number);
-      }
-      return (value as (number | string)[] | undefined)?.map(Number) ?? [];
+      return ConfigRepository.parseNumberList(value) ?? [];
     });
   }
 
   /** 以 computed 数字数组读取一个设置项（等价于 `getRefAsNumberList("mcmodderSettings", key)`） */
   getSettingsRefAsNumberList<K extends keyof Settings>(key: K) {
-    return this.getRefAsNumberList("mcmodderSettings", key) ?? [];
+    return this.getRefAsNumberList("mcmodderSettings", key);
   }
 
   /**
@@ -238,8 +239,8 @@ export class ConfigRepository {
   set<
     T extends KeysOfType<Required<AppStorage>, Record<string, any>>,
     K extends keyof Required<AppStorage>[T],
-  >(item: T, key: K, value: /* Required<AppStorage>[T][K] */ unknown) {
-    const obj = JSON.parse(GM_getValue(item) ?? "{}"); // as Required<AppStorage>[T];
+  >(item: T, key: K, value: unknown) {
+    const obj = JSON.parse(GM_getValue(item) ?? "{}");
     obj[key] = value;
     GM_setValue(item, JSON.stringify(obj));
     if (this.parent.storageBuffer.isCacheable(item)) {
@@ -254,7 +255,7 @@ export class ConfigRepository {
   }
 
   /** 写入一个设置项（等价于 `set("mcmodderSettings", key, value)`） */
-  setSettings<K extends keyof Settings>(key: K, value: /* Required<AppStorage>[T][K] */ unknown) {
+  setSettings<K extends keyof Settings>(key: K, value: unknown) {
     this.set("mcmodderSettings", key, value);
   }
 
@@ -302,7 +303,7 @@ export class ConfigRepository {
     K extends keyof Required<AppStorage>[T],
     V = undefined,
   >(item: T, key: K, defaultValue: V = undefined as V) {
-    const ref = this.getRef(item, key as /* 这是一场豪赌 */ any) as ComputedRef<
+    const ref = this.getRef(item, key as any) as ComputedRef<
       Required<AppStorage>[T][K] | undefined
     >;
     return computed<Required<AppStorage>[T][K] | V>({
@@ -338,11 +339,10 @@ export class ConfigRepository {
     T extends KeysOfType<Required<AppStorage>, Record<string, any>>,
     K extends keyof Required<AppStorage>[T],
   >(item: T, key: K, defaultValue: number[] = []) {
-    const ref = this.getRefAsNumberList(item, key as /* 这是一场豪赌 */ any);
+    const ref = this.getRefAsNumberList(item, key as any);
     return computed({
       get: () => ref.value ?? defaultValue,
-      set: (value) =>
-        this.setAsNumberList(item, key as /* 这是一场豪赌 */ any, value ?? defaultValue),
+      set: (value) => this.setAsNumberList(item, key as any, value ?? defaultValue),
     });
   }
 
@@ -359,8 +359,7 @@ export class ConfigRepository {
     const ref = this.getRefAsNumberList("mcmodderSettings", key);
     return computed({
       get: () => onGetValue(ref.value ?? []),
-      set: (value) =>
-        this.setAsNumberList("mcmodderSettings", key as /* 这是一场豪赌 */ any, value),
+      set: (value) => this.setAsNumberList("mcmodderSettings", key as any, value),
     });
   }
 
@@ -391,7 +390,7 @@ export class ConfigRepository {
     T extends KeysOfType<Required<AppStorage>, Record<string, any>>,
     K extends keyof Required<AppStorage>[T],
   >(item: T, key: K) {
-    const obj = JSON.parse(GM_getValue(item) ?? "{}"); // as Required<AppStorage>[T];
+    const obj = JSON.parse(GM_getValue(item) ?? "{}");
     delete obj[key];
     GM_setValue(item, JSON.stringify(obj));
   }
@@ -512,6 +511,23 @@ export class ConfigRepository {
   }
 
   /**
+   * 写入前读取并解析既有记录表与指定 `id` 的记录对象；若存储值损坏则回退为空记录。
+   */
+  private readRecordForWrite<
+    T extends Profile | Class,
+    K extends KeysOfType<Required<AppStorage>, Record<string, string>>,
+  >(storageKey: K, id: number): { profiles: Record<string, string>; profile: Partial<T> } {
+    try {
+      const profiles = JSON.parse(GM_getValue(storageKey) || "{}") as Record<string, string>;
+      const profile = JSON.parse(profiles[id] || "{}") as Partial<T>;
+      return { profiles, profile };
+    } catch {
+      // 既有值损坏：从空记录重建该键（读取端已自愈为空，旧数据不可信）
+      return { profiles: {}, profile: {} };
+    }
+  }
+
+  /**
    * 覆盖写入某个记录对象中的一个字段。
    *
    * @param storageKey 记录型存储键（`userProfile` 或 `classData`）。
@@ -524,16 +540,7 @@ export class ConfigRepository {
     K extends KeysOfType<Required<AppStorage>, Record<string, string>>,
     P extends keyof T,
   >(storageKey: K, key: P, value: T[P], id: number) {
-    let profiles: Record<string, string>;
-    let profile: Partial<T>;
-    try {
-      profiles = JSON.parse(GM_getValue(storageKey) || "{}");
-      profile = JSON.parse(profiles[id] || "{}");
-    } catch {
-      // 既有值损坏：从空记录重建该键（读取端已自愈为空，旧数据不可信）
-      profiles = {};
-      profile = {};
-    }
+    const { profiles, profile } = this.readRecordForWrite<T, K>(storageKey, id);
     profile[key] = value;
     profiles[id] = JSON.stringify(profile);
     GM_setValue(storageKey, JSON.stringify(profiles));
@@ -550,17 +557,8 @@ export class ConfigRepository {
     T extends Profile | Class,
     K extends KeysOfType<Required<AppStorage>, Record<string, string>>,
   >(storageKey: K, content: T, id: number) {
-    let profiles: Record<string, string>;
-    let profile: Partial<T>;
-    try {
-      profiles = JSON.parse(GM_getValue(storageKey) || "{}");
-      profile = JSON.parse(profiles[id] || "{}");
-    } catch {
-      // 既有值损坏：从空记录重建该键（读取端已自愈为空，旧数据不可信）
-      profiles = {};
-      profile = {};
-    }
-    profile = Object.assign(profile, content);
+    const { profiles, profile } = this.readRecordForWrite<T, K>(storageKey, id);
+    Object.assign(profile, content);
     profiles[id] = JSON.stringify({ ...profile, lastUpdated: Date.now() });
     GM_setValue(storageKey, JSON.stringify(profiles));
   }

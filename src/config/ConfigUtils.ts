@@ -47,11 +47,10 @@ export class ConfigUtils {
    * 注册一个配置项。
    *
    * `type` 决定 `id` 与 `value` 的类型；`range` 仅数值、滑块与下拉类输入有效；
-   * `Suggestion` 仅下拉文本输入有效。若该配置项此前从未写入过，则以 `value`
+   * `suggestion` 仅下拉文本输入有效。若该配置项此前从未写入过，则以 `value`
    * （或该输入类型的默认值）作为初始值写入配置仓库。
    *
    * @param params 注册参数。
-   * @returns 返回自身，以便链式注册多个配置项。
    */
   private add<T extends ConfigurableSettings>(
     params: T,
@@ -74,7 +73,6 @@ export class ConfigUtils {
     if (this.configs.getSettings(id) === undefined) {
       this.configs.setSettings(id, value);
     }
-    return this;
   }
 
   /**

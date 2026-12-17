@@ -173,9 +173,7 @@ interface Settings {
   bbsImageDim: number;
   bbsNightMode: boolean;
   bbsImageAspectFix: boolean;
-  // mcmodderUI: boolean,
   disableAutoStyleFix: boolean;
-  // unlockHeaderContainer: boolean,
   classDataTypesetting: boolean;
   fastCopyName: boolean;
   autoCheckin: boolean;
@@ -240,7 +238,6 @@ interface Settings {
   linkMark: boolean;
   removePostProtection: boolean;
   compactedChild: boolean;
-  // compactedTablist: boolean,
   verifyMetaLine: boolean;
   advancedRanklist: boolean;
   advancedOredictPage: boolean;
@@ -250,7 +247,7 @@ interface Settings {
   uploadFileButton: boolean;
   ignoreEmptyLine: boolean;
   replyLink: boolean;
-  /** 是否启用短评跨页定位（关闭后 #comment-xxx 链接与楼层输入框都不工作） */
+  /** 短评长度超过阈值时是否弹出核弹警告 */
   missileAlert: boolean;
   missileAlertHeight: number;
   commentExpandHeight: number;
@@ -946,13 +943,11 @@ type InputListOnModifySuggestion = (list: InputSuggestion[]) => boolean;
 
 /** 候选数据提供方式之一：手动指定初始化与修改时的回调函数（只读场景不需 `onModifySuggestion`） */
 interface SuggestionCallbackManager {
-  // 手动指定初始化与修改时的回调函数
   onInitSuggestion: InputListOnInitSuggestion;
   onModifySuggestion?: InputListOnModifySuggestion;
 }
 /** 候选数据提供方式之二：给出配置读写器与配置键名，候选列表自动从配置中加载与保存 */
 interface SuggestionConfigManager {
-  // 或是：设定好配置提供器和配置键名，组件自动从配置中获取推荐列表
   configs: import("../config/ConfigRepository").ConfigRepository;
   configKey: string;
 }
@@ -1514,14 +1509,7 @@ type ContextMenuItem = {
 type ContextMenuItems = ContextMenuItem[];
 
 /** 宿主传给 `ContextMenu.addItem` 的注册项（与 `ContextMenuItem` 形状一致，此处单列一份表示「注册」语义） */
-type ContextMenuItemOption = {
-  key: string;
-  classList?: string | string[];
-  text: string;
-  shortcut?: Key;
-  displayRule: ContextMenuDisplayRule;
-  callback: ContextMenuCallback;
-};
+type ContextMenuItemOption = ContextMenuItem;
 
 type ProgressBarDisplayRule = (val: number, min: number, max: number) => string;
 
