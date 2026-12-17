@@ -1,5 +1,5 @@
 <template>
-  <ul class="tab-ul">
+  <ul class="tab-ul mcmodder-quiet">
     <li class="tab-li mcmodder-json-autofill">
       <p class="title">JSON快速填充:</p>
       <input
@@ -157,6 +157,16 @@ defineExpose({
 
 .mcmodder-json-autofill .form-control {
   font-size: inherit;
+  border-radius: 6px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  background-color: var(--mcmodder-quiet-surface-sunken);
+  box-shadow: none;
+}
+
+.mcmodder-json-autofill .form-control:focus {
+  outline: none;
+  border-color: var(--mcmodder-quiet-line);
+  box-shadow: inset 0 0 0 2px var(--mcmodder-quiet-focus);
 }
 
 .mcmodder-json-autofill strong {
