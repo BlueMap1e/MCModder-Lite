@@ -1050,53 +1050,6 @@ export class Mcmodder {
       window.dispatchEvent(new Event("resize"));
     }
 
-    // 实时通讯
-    const autoNotifyDelay = this.configRepository.getSettings("alwaysNotify");
-    if (
-      !window.location.href.includes("https://admin.mcmod.cn/") &&
-      typeof fuc_topmenu_sync != "undefined" &&
-      autoNotifyDelay &&
-      autoNotifyDelay >= 0.1
-    )
-      setInterval(
-        () => {
-          // 轮询失败已由 createRequest 内部通知用户；这里显式 void 掉链式 Promise
-          void this.web
-            .createRequest(
-              {
-                url: `${this.hostname}/frame/CommonHeader/`,
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-                  "X-Requested-With": "XMLHttpRequest",
-                  Origin: this.hostname,
-                  Referer: window.location.href,
-                  Priority: "u=0",
-                  Pragma: "no-cache",
-                  "Cache-Control": "no-cache",
-                },
-                data: "version=4.0",
-              },
-              "实时通讯",
-            )
-            .then((resp) => {
-              try {
-                const data = JSON.parse(resp.responseText);
-                const siteCount =
-                  data.state || !data.user.login || !data.user.msg_count ? 0 : data.user.msg_count;
-                this.msgSiteCount = siteCount;
-                // 站点刷新消息数时同步页头铃铛
-                this.applyBellNotify();
-              } catch (e) {
-                if (e instanceof SyntaxError) {
-                  console.error("Failed to parse data (len=" + resp.responseText.length + ")");
-                }
-              }
-            });
-        },
-        Math.max(autoNotifyDelay * 1e3 * 60, 6e3),
-      );
-
     // 单个 Init 的异常只记日志不中断循环：document-start 时页面 DOM 残缺，
     // 任何 init 都可能踩到未就绪的结构，不能让一个 init 带死其余全部功能。
     // canRun() 一并收进 try（审计 B22：canRun 在分发器 try 之外求值，任何一个实现的

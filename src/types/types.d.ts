@@ -243,20 +243,11 @@ interface Settings {
   advancedOredictPage: boolean;
   rememberVisitedMods: boolean;
   pinnedMods: boolean;
-  unlockComment: boolean;
+  commentAutoFold: boolean;
   uploadFileButton: boolean;
-  ignoreEmptyLine: boolean;
-  replyLink: boolean;
-  /** 短评长度超过阈值时是否弹出核弹警告 */
-  missileAlert: boolean;
-  missileAlertHeight: number;
-  commentExpandHeight: number;
-  commentJumpRequestLimit: number;
-  userBlacklist: string;
   splitScreenOnVerify: boolean;
   itemListStylePreview: boolean;
   itemListStyleFix: boolean;
-  alwaysNotify: number;
   alwaysNotifyVerification: number;
   fastUrge: boolean;
   itemRepository: 0 | 1;

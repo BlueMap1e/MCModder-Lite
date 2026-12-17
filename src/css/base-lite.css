@@ -492,10 +492,6 @@ html.mcmodder-config-disable-gradient .mcmodder-chroma {
   width: 50px;
 }
 
-#mcmodder-gotofloor {
-  width: 75px;
-}
-
 #mcmodder-version-menu {
   margin-top: var(--mcmodder-width-padding-1);
 }
@@ -661,20 +657,6 @@ html.mcmodder-config-disable-gradient .mcmodder-chroma {
   bottom: 0;
   width: 100%;
   background-image: linear-gradient(180deg, #0000, var(--mcmodder-color-background));
-}
-
-.mcmodder-comment-jump-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5em;
-  padding: 0.75em 0;
-  color: var(--mcmodder-color-text-info);
-}
-
-.mcmodder-comment-jump-loading-block .comment-floor {
-  opacity: 0.55;
-  transition: opacity 0.2s ease;
 }
 
 .mcmodder-mark-gold {

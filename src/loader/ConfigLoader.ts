@@ -375,6 +375,13 @@ export const settings = [
             type: "checkbox",
             value: false,
           },
+          {
+            id: "commentAutoFold",
+            title: "长短评自动折叠",
+            description: "限制过长短评的默认展示高度（300 px），超出部分由站点折叠按钮收起。",
+            type: "checkbox",
+            value: true,
+          },
         ],
       },
     ],
@@ -823,85 +830,6 @@ export const settings = [
             type: "checkbox",
             value: false,
             visible: (ctx) => Utils.hasVerifyOperateAccess(ctx.permission),
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: "community",
-    label: "社交",
-    sections: [
-      {
-        id: "comment",
-        label: "短评区/留言板",
-        settings: [
-          {
-            id: "unlockComment",
-            title: "无限制留言板",
-            description:
-              "强行显示目标用户留言板，或是模组/作者的短评区，即使其主动关闭。请勿滥用，除非你想见到重生亲手把这个特性毙掉。",
-            type: "checkbox",
-          },
-          {
-            id: "replyLink",
-            title: "楼中楼跳转链接",
-            description:
-              "轻触短评楼中楼里出现的链接来快捷访问。该功能可能无法正确识别后文紧随其他文字的链接。",
-            type: "checkbox",
-          },
-          {
-            id: "missileAlert",
-            title: "核弹警告",
-            description: "当短评长度超过特定值时，弹出核弹警告。",
-            type: "checkbox",
-          },
-          {
-            id: "missileAlertHeight",
-            title: "核弹触发最短长度",
-            description: "设置核弹警告触发所需的短评长度下限，单位为 px。",
-            type: "number",
-            value: 1000,
-            range: [0, null],
-            visible: (ctx) => ctx.configs.getSettings("missileAlert"),
-          },
-          {
-            id: "commentExpandHeight",
-            title: "短评折叠最短长度",
-            description: "设置短评被折叠时所显示的长度，单位为 px。",
-            type: "number",
-            value: 300,
-            range: [0, null],
-          },
-          {
-            id: "commentJumpRequestLimit",
-            title: "短评跳转查找请求上限",
-            description:
-              "通过 #comment-${id} 链接跨页跳转短评时，二分查找目标页最多发出的请求数。超过上限仍未定位则停止查找。",
-            type: "number",
-            value: 12,
-            range: [1, null],
-          },
-          {
-            id: "userBlacklist",
-            title: "用户黑名单",
-            description:
-              "自动屏蔽所选定用户发布的短评和回复。输入要屏蔽的用户 UID，多个 UID 间用半角逗号隔开。",
-            type: "text",
-          },
-          {
-            id: "alwaysNotify",
-            title: "实时通讯",
-            description: "设置短评动态提醒自动刷新间隔，单位为分钟，设置为小于 0.1 以禁用。",
-            type: "number",
-            value: 0,
-            range: [0, null],
-          },
-          {
-            id: "ignoreEmptyLine",
-            title: "忽略短评空白行",
-            description: "隐藏短评正文中的空白行。",
-            type: "checkbox",
           },
         ],
       },

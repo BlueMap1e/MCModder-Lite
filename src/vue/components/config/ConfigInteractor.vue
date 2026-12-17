@@ -146,14 +146,7 @@ const value = props.configs.getSettingsWritableRef(props.id);
 
 const opt = computed(() => {
   const data = configOption.value;
-  const type = data.type;
-  switch (type) {
-    case "checkbox":
-      return {};
-    case "text":
-      return {};
-    case "colorpicker":
-      return {};
+  switch (data.type) {
     case "number":
       return { range: data.range as InputValueNumericRange };
     case "slider":
@@ -168,14 +161,9 @@ const opt = computed(() => {
       }
       return { valueSet };
     }
-    case "keybind":
-      return {};
-    case "backgroundPool":
-      return {};
-    case "pinnedModsEditor":
+    default:
       return {};
   }
-  throw new Error("未支持的设置控件类型（InputType），请检查 ConfigLoader 的 type 字段");
 });
 const range = computed(() => opt.value.range);
 const finiteRange = computed(() => opt.value.finiteRange);
