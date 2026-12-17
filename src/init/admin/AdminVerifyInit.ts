@@ -1371,6 +1371,11 @@ export class AdminVerifyInit extends AdminBaseInit {
     ) {
       return;
     }
+    const notifyFail = () =>
+      Utils.commonMsg(
+        "待审列表自动更新失败，请检查登录状态和网络环境，或是检查控制台报错...",
+        false,
+      );
     const resp = await this.parent.web
       .createRequest(
         {
@@ -1387,10 +1392,7 @@ export class AdminVerifyInit extends AdminBaseInit {
         // 不可达面（admin）静态收口（审计 B17）：网络层失败与下方 JSON/状态失败
         // 同一用户提示口径；失败 Toast 已由 createRequest 弹出
         console.error("[MCModder-Lite] 待审列表请求失败：", error);
-        Utils.commonMsg(
-          "待审列表自动更新失败，请检查登录状态和网络环境，或是检查控制台报错...",
-          false,
-        );
+        notifyFail();
         return undefined;
       });
     if (!resp) return;
@@ -1400,19 +1402,13 @@ export class AdminVerifyInit extends AdminBaseInit {
     try {
       parsed = JSON.parse(resp.responseText);
     } catch {
-      Utils.commonMsg(
-        "待审列表自动更新失败，请检查登录状态和网络环境，或是检查控制台报错...",
-        false,
-      );
+      notifyFail();
       console.error("返回内容不是有效 JSON (len=" + resp.responseText.length + ")");
       return;
     }
     const state = parsed?.state;
     if (state === undefined || state > 0) {
-      Utils.commonMsg(
-        "待审列表自动更新失败，请检查登录状态和网络环境，或是检查控制台报错...",
-        false,
-      );
+      notifyFail();
       console.error("返回状态异常: ", resp);
       return;
     }

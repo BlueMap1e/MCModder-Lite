@@ -10,15 +10,6 @@ export class GeneralEditInit extends Init {
   }
 
   run() {
-    // Mac 支持
-    /* if (this.isMac) {
-      let t = $(".edit-tools");
-      t.find(".save a").contents().last().get(0).data = "⌘S";
-      t.find(".new a").contents().last().get(0).data = "⌘⇧S";
-      t.find(".load a").contents().last().get(0).data = "⌘O";
-      t = $(".left .text").get(0);
-      t.innerHTML = t.innerHTML.replace("Alt + X", "⌥X").replace("Ctrl + Enter", "⌘⏎");
-    } */
     const leftText = $(".left .text").get(0);
     if (!leftText) {
       console.warn("[MCModder-Lite] 未找到编辑器提示栏，跳过编辑增强。");

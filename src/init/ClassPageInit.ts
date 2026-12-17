@@ -304,38 +304,20 @@ export class ClassPageInit extends Init {
         else if (d[0] === "运作方式") {
           htmlBuilt = true;
           const a = d[1].split(", ");
+          const platformIcons: Record<string, string> = {
+            forge: svgPlarformForge,
+            fabric: svgPlatformFabric,
+            neoforge: svgPlatformNeoForge,
+            quilt: svgPlatformQuilt,
+            rift: svgPlatformRift,
+            liteloader: svgPlatformLiteLoader,
+            nilloader: svgPlatformNilLoader,
+            javaagent: svgPlatformJavaAgent,
+          };
           let innerHTML = "";
           let tooltipHTML = "";
           a.forEach((e, index) => {
-            let svg;
-            switch (e.toLowerCase()) {
-              case "forge":
-                svg = svgPlarformForge;
-                break;
-              case "fabric":
-                svg = svgPlatformFabric;
-                break;
-              case "neoforge":
-                svg = svgPlatformNeoForge;
-                break;
-              case "quilt":
-                svg = svgPlatformQuilt;
-                break;
-              case "rift":
-                svg = svgPlatformRift;
-                break;
-              case "liteloader":
-                svg = svgPlatformLiteLoader;
-                break;
-              case "nilloader":
-                svg = svgPlatformNilLoader;
-                break;
-              case "javaagent":
-                svg = svgPlatformJavaAgent;
-                break;
-              default:
-                svg = svgPlatformDefault;
-            }
+            const svg = platformIcons[e.toLowerCase()] ?? svgPlatformDefault;
             const icon = `<img src="${svg}" />`;
             // 运作方式取自页面文本，进 HTML / 内联样式前先转义
             const loaderName = Utils.escapeHTML(a[index]);
@@ -504,33 +486,21 @@ export class ClassPageInit extends Init {
               const infoMRID = doc.find("#class-mrprojectid").val();
               const lastElement = $(".col-lg-6").last();
               // 三个 ID 取自远端编辑页的输入框，按不可信文本转义后再拼进 HTML
-              if (infoModID)
+              for (const [val, label] of [
+                [infoModID, "MODID"],
+                [infoCFID, "CFID"],
+                [infoMRID, "MRID"],
+              ] as const) {
+                if (!val) continue;
                 Utils.addClickCopyEvent(
                   $(
-                    `<li class="col-lg-6"><a><span class="title">${Utils.escapeHTML(String(infoModID))}</span></a><span class="text">MODID</span></li>`,
+                    `<li class="col-lg-6"><a><span class="title">${Utils.escapeHTML(String(val))}</span></a><span class="text">${label}</span></li>`,
                   )
                     .insertAfter(lastElement)
                     .find("a"),
-                  "MODID ",
+                  `${label} `,
                 );
-              if (infoCFID)
-                Utils.addClickCopyEvent(
-                  $(
-                    `<li class="col-lg-6"><a><span class="title">${Utils.escapeHTML(String(infoCFID))}</span></a><span class="text">CFID</span></li>`,
-                  )
-                    .insertAfter(lastElement)
-                    .find("a"),
-                  "CFID ",
-                );
-              if (infoMRID)
-                Utils.addClickCopyEvent(
-                  $(
-                    `<li class="col-lg-6"><a><span class="title">${Utils.escapeHTML(String(infoMRID))}</span></a><span class="text">MRID</span></li>`,
-                  )
-                    .insertAfter(lastElement)
-                    .find("a"),
-                  "MRID ",
-                );
+              }
               button.remove();
             })
             .catch(() => {

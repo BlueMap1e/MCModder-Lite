@@ -9,7 +9,6 @@
  *   （`PublicLangData.editor.inform.list`）里的键名，便于与百科编辑页的提示逐条对照；
  *   提示文案为硬编码中文。
  * - 正文中的机翻 / 第一人称 / 不确定 / 不规范词库，以及「未修改任何项」的检查尚未移植。
- * -
  *
  * 提示级别（error / warning / info）与原生实现可能存在少量差异。
  */
@@ -60,15 +59,15 @@ export class ItemEditRules {
     } // item_type_empty
 
     if (data.category?.[0] === "1" && data.type !== "{文本}") {
-      const isSmallIconValid =
-        ((!isAdd && data["icon-32x-data"] === undefined) ||
-          (data["icon-32x-data"] && !isPlaceholderIcon(data["icon-32x-data"], 32))) &&
-        data["icon-32x-delete"]?.[0] !== "1";
-      const isLargeIconValid =
-        ((!isAdd && data["icon-128x-data"] === undefined) ||
-          (data["icon-128x-data"] && !isPlaceholderIcon(data["icon-128x-data"], 128))) &&
-        data["icon-128x-delete"]?.[0] !== "1";
-      if (!isSmallIconValid || !isLargeIconValid) {
+      const isIconValid = (size: 32 | 128) => {
+        const iconData = data[`icon-${size}x-data`];
+        return (
+          ((!isAdd && iconData === undefined) ||
+            (iconData && !isPlaceholderIcon(iconData, size))) &&
+          data[`icon-${size}x-delete`]?.[0] !== "1"
+        );
+      };
+      if (!isIconValid(32) || !isIconValid(128)) {
         result.warning.push(
           "除用于综合的主物品/方块外，其余物品/方块必须包含完整的“小图标”与“大图标”，推荐用 IRR 批量导出的方式添加物品。",
         );

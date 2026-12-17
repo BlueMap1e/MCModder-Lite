@@ -207,12 +207,6 @@ export class EditorInit extends Init {
       ),
       new EditorAlertFormLink(
         this.getEditor(),
-        langList.common_name_empty,
-        EditorAlertLink.appendButton,
-        () => $("[data-multi-id=name]"),
-      ),
-      new EditorAlertFormLink(
-        this.getEditor(),
         [
           langList.common_link_empty,
           langList.common_link_blank,
@@ -356,13 +350,7 @@ export class EditorInit extends Init {
           const warningContent = $(c).text();
           this.links
             .filter((link) => link.check(warningContent))
-            .forEach((link) => {
-              link.modifier(c as HTMLElement);
-              $(c)
-                .find("a:not(.mcmodder-editor-link)")
-                .addClass("badge mcmodder-editor-link")
-                .click(() => link.run());
-            });
+            .forEach((link) => this.attachAlertLink(c, link));
           // 原条件「/正文介绍中含有疑似.+的/.test(warningContent)」已停用：对所有
           // 警告条目的 <b> 序列统一做链接化（恒真条件改为直调，消除常量条件）
           this.linkifyWarningBold(c);
@@ -381,6 +369,14 @@ export class EditorInit extends Init {
     }
   });
 
+  private attachAlertLink(c: Element, link: EditorAlertLink) {
+    link.modifier(c as HTMLElement);
+    $(c)
+      .find("a:not(.mcmodder-editor-link)")
+      .addClass("badge mcmodder-editor-link")
+      .click(() => link.run());
+  }
+
   /** 警告条目里的 <b> 序列（逗号分隔文本）逐段包上「正文链接化」徽章按钮 */
   private linkifyWarningBold(c: Element) {
     $(c)
@@ -393,11 +389,7 @@ export class EditorInit extends Init {
             (cc) => EditorAlertLink.replaceText(cc, text),
             text,
           );
-          link.modifier(c as HTMLElement);
-          $(c)
-            .find("a:not(.mcmodder-editor-link)")
-            .addClass("badge mcmodder-editor-link")
-            .click(() => link.run());
+          this.attachAlertLink(c, link);
         });
       });
   }
@@ -415,16 +407,12 @@ export class EditorInit extends Init {
     //（审计 B20 定性豁免）。
     Utils.addStyle(".swal2-show {animation: swal2-show .01s; -webkit-animation: swal2-show .01s}");
 
-    if ($(".edit-tools").length) {
-      if ($(".edit-user-alert.locked").length) {
-        // 改动说明提前
-        const desc = $(
-          ".col-lg-12.left .common-rowlist-block:last-child .text p:last-child",
-        ).text();
-        $("<p>")
-          .text("改动说明: " + desc)
-          .appendTo(".edit-user-alert");
-      }
+    if ($(".edit-tools").length && $(".edit-user-alert.locked").length) {
+      // 改动说明提前
+      const desc = $(".col-lg-12.left .common-rowlist-block:last-child .text p:last-child").text();
+      $("<p>")
+        .text("改动说明: " + desc)
+        .appendTo(".edit-user-alert");
     }
 
     this.swalObserver.observe(document.body, { childList: true });

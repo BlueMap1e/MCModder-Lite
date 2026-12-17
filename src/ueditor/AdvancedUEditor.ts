@@ -339,8 +339,6 @@ export class AdvancedUEditor extends UEditor {
     // 高度自适应 + 编辑量实时统计
     if (this.autoUpdateEditorStatsThreshold > 0) {
       if (!editTools.length && postRow.length) {
-        // $("div.col-lg-12.left").remove();
-        // $("div.col-lg-12.right").css("padding-left", "0px");
         this.statsBar = $(
           '<span style="font-size: 12px; margin-top: 10px; position: relative;">',
         ).appendTo(postRow);
@@ -556,7 +554,6 @@ export class AdvancedUEditor extends UEditor {
               },
             });
             this.turndownSurvice.addRule("mcmodderStrikethrough", {
-              // <strike> 是废弃标签，不在 HTMLElementTagNameMap 里，用函数式过滤覆盖三个同义标签
               // <strike> 是废弃标签，不在 HTMLElementTagNameMap 里，用函数式过滤；
               // 且 UEditor 输入过滤会把 del/s/strike 改写成 line-through 样式的 span
               //（2026-12-08 探针实证），span 分支才是站点正文的真实形态
@@ -1222,15 +1219,6 @@ export class AdvancedUEditor extends UEditor {
       s += "</tr>";
     }
     $(s).appendTo(colorpicker);
-
-    // 自定义颜色
-    /* $('<tr style="border-bottom: 1px solid #ddd;font-size: 13px;line-height: 25px;color:#39C;" class="edui-default"><td colspan="10" class="edui-default" id="mcmodder-custom-column">自定义颜色</td></tr><tr class="edui-default"><td style="padding: 6px 2px 0 2px;" class="edui-default"><input id="mcmodder-customcolor-input"><a id="mcmodder-customcolor-select" hidefocus="" onclick="return false;" href="javascript:" unselectable="on" class="edui-box edui-colorpicker-colorcell edui-default" data-color="#000000" style="background-color:#000000;border:solid #ccc;border-width:1px;"></a></td></tr>').appendTo(colorPicker).find("#mcmodder-customcolor-input").change(e => {
-      let val = e.target.value;
-      if (/^#?([0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/.test(val)) {
-        if (val[0] != "#") val = "#" + val;
-        $("#mcmodder-customcolor-select").attr("data-color", val).attr("title", val).css("background-color", val);
-      }
-    }); */
   }
 
   /**
@@ -1518,7 +1506,6 @@ export class AdvancedUEditor extends UEditor {
   showAutoLinkList() {
     Utils.createModal(
       {
-        // 初始化
         title: PublicLangData.editor.autolink.title,
         html: `<div class="mcmodder-autolink-outerframe" />`,
         showConfirmButton: false,

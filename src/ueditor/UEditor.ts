@@ -463,10 +463,6 @@ export class UEditor {
       const rect = this.$body.children().last().get(0)?.getBoundingClientRect();
       if (rect) height += rect.top + rect.height + this.window.pageYOffset;
     }
-    /* this.$body.children().each((_, e) => {
-      let cs = getComputedStyle(e);
-      height += (e.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth) + 0.2);
-    }); */
     height = Math.max(height, 120);
     return height;
   }

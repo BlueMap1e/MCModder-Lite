@@ -72,61 +72,52 @@ export class PlayServerPageInit extends Init {
     });
   }
 
+  /** 写入 tooltip / 坐标轴配色 */
+  private writeChrome(chart: ChartInstance, c: ChartOriginals) {
+    chart.setOption({
+      tooltip: {
+        backgroundColor: c.tooltipBg,
+        borderColor: c.tooltipBorder,
+        textStyle: { color: c.tooltipText },
+      },
+      xAxis: {
+        axisLabel: { color: c.xLabel },
+        axisLine: { lineStyle: { color: c.xLine } },
+        axisTick: { lineStyle: { color: c.xLine } },
+      },
+      yAxis: {
+        axisLabel: { color: c.yLabel },
+        axisLine: { lineStyle: { color: c.yLine } },
+        axisTick: { lineStyle: { color: c.yLine } },
+        splitLine: { lineStyle: { color: c.ySplit } },
+      },
+    });
+  }
+
   /** 夜间 tooltip / 坐标轴配色：只写颜色，不动数据与布局（日间原值由捕获片段保存） */
   private applyNightChrome(chart: ChartInstance) {
     const current = chart.getOption();
     if (!current) return;
-    const target = {
-      tooltipBg: chartCssVar("--mcmodder-color-background-dark2", "#232323"),
+    const tooltipBg = chartCssVar("--mcmodder-color-background-dark2", "#232323");
+    // 幂等标记：tooltip 底色已是夜间目标则跳过
+    if (current.tooltip?.[0]?.backgroundColor === tooltipBg) return;
+    const label = chartCssVar("--mcmodder-color-text-dark1", "#bbb");
+    const axis = chartCssVar("--mcmodder-color-text-dark2", "#999");
+    this.writeChrome(chart, {
+      tooltipBg,
       tooltipBorder: chartCssVar("--mcmodder-color-background-dark4", "#3a3a3a"),
       tooltipText: chartCssVar("--mcmodder-color-text", "#ddd"),
-      label: chartCssVar("--mcmodder-color-text-dark1", "#bbb"),
-      axis: chartCssVar("--mcmodder-color-text-dark2", "#999"),
-      split: chartCssVar("--mcmodder-color-background-dark2", "#232323"),
-    };
-    const tooltip = current.tooltip?.[0];
-    // 幂等标记：tooltip 底色已是夜间目标则跳过
-    if (tooltip?.backgroundColor === target.tooltipBg) return;
-    chart.setOption({
-      tooltip: {
-        backgroundColor: target.tooltipBg,
-        borderColor: target.tooltipBorder,
-        textStyle: { color: target.tooltipText },
-      },
-      xAxis: {
-        axisLabel: { color: target.label },
-        axisLine: { lineStyle: { color: target.axis } },
-        axisTick: { lineStyle: { color: target.axis } },
-      },
-      yAxis: {
-        axisLabel: { color: target.label },
-        axisLine: { lineStyle: { color: target.axis } },
-        axisTick: { lineStyle: { color: target.axis } },
-        splitLine: { lineStyle: { color: target.split } },
-      },
+      xLabel: label,
+      xLine: axis,
+      yLabel: label,
+      yLine: axis,
+      ySplit: chartCssVar("--mcmodder-color-background-dark2", "#232323"),
     });
   }
 
   /** 日间还原 tooltip / 坐标轴原值 */
   private restoreDayChrome(chart: ChartInstance, o: ChartOriginals) {
-    chart.setOption({
-      tooltip: {
-        backgroundColor: o.tooltipBg,
-        borderColor: o.tooltipBorder,
-        textStyle: { color: o.tooltipText },
-      },
-      xAxis: {
-        axisLabel: { color: o.xLabel },
-        axisLine: { lineStyle: { color: o.xLine } },
-        axisTick: { lineStyle: { color: o.xLine } },
-      },
-      yAxis: {
-        axisLabel: { color: o.yLabel },
-        axisLine: { lineStyle: { color: o.yLine } },
-        axisTick: { lineStyle: { color: o.yLine } },
-        splitLine: { lineStyle: { color: o.ySplit } },
-      },
-    });
+    this.writeChrome(chart, o);
   }
 
   private setupNightChartFix() {
