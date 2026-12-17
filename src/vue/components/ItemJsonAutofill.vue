@@ -5,7 +5,7 @@
       <input
         v-model="raw"
         class="mcmodder-monospace form-control"
-        placeholder="粘贴 JSON 物品导出行于此处以快速填充基本信息.."
+        placeholder="粘贴 JSON 物品导出行于此处以快速填充基本信息..."
       />
       <div class="mcmodder-interpolate-container" :class="raw.trim() ? '' : 'collapsed'">
         <div class="interpolate-inner">

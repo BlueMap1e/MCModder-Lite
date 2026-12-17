@@ -427,7 +427,7 @@ export class AdminVerifyInit extends AdminBaseInit {
       );
       this.reasonInput.attr(
         "placeholder",
-        `填写附言或退回理由.... (按下 ${Utils.keyToString(
+        `填写附言或退回理由... (按下 ${Utils.keyToString(
           this.configs.getSettings("keybindVerifyReason")!,
         )} 以快速聚焦)`,
       );

@@ -2,7 +2,7 @@
   <input
     ref="inputRef"
     class="form-control"
-    :placeholder="title + '..'"
+    :placeholder="title + '...'"
     :aria-label="title"
     @input="onInput"
     @change="onChange"

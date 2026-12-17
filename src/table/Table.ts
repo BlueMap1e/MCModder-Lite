@@ -82,10 +82,10 @@ export class TableUtils {
     const row = data.split(",");
     return `<a target="_blank" href="${Utils.getCenterURL(Number(row[0]))}">${Utils.escapeHTML(row[1] ?? "")}`;
   };
-  /** 长文本悬停展示全文：超 10 字符截断加「..」，悬停 tooltip 里放原文（换行转 `<br>`） */
+  /** 长文本悬停展示全文：超 10 字符截断加「...」，悬停 tooltip 里放原文（换行转 `<br>`） */
   static readonly DISPLAYRULE_HOVER = (data: string) => {
     const safeText = Utils.escapeHTML(data);
-    const omittedText = data.length > 10 ? `${Utils.escapeHTML(data.slice(0, 10))}..` : safeText;
+    const omittedText = data.length > 10 ? `${Utils.escapeHTML(data.slice(0, 10))}...` : safeText;
     return `<a data-toggle="tooltip" data-html="true" data-original-title="${safeText.replaceAll(/\n+/g, "<br>")}">${omittedText}</a>`;
   };
 

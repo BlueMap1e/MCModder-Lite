@@ -71,7 +71,7 @@ export class TemplateFrame {
     this.newTitle = $("#mcmodder-template-newtitle").hide();
     this.newDescription = $("#mcmodder-template-newdescription").hide();
 
-    $('<input id="mcmodder-template-search" class="form-control" placeholder="搜索..">')
+    $('<input id="mcmodder-template-search" class="form-control" placeholder="搜索...">')
       .insertAfter(".common-template-frame .input-group")
       .bind("change", () => {
         const s: string[] = $(".common-template-frame .form-control").val().trim().split(" ");

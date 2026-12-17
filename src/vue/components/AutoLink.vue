@@ -7,7 +7,7 @@
           class="form-control"
           name="key"
           value=""
-          placeholder="搜索模组与资料.."
+          placeholder="搜索模组与资料..."
           maxlength="255"
           autocomplete="off"
           @click="onInputClick"
