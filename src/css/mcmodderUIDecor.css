@@ -1124,3 +1124,37 @@ body .edui-default .edui-toolbar .edui-menubutton .edui-state-opened .edui-menub
   border: 1px solid var(--mcmodder-quiet-line);
   box-shadow: none;
 }
+
+/* dict.mcmod.cn 词典页 quiet 布局（受 mcmodderUISkin 门控）：剥离过度卡片化容器，保留工具页呼吸感 */
+html.mcmodder-dict-page body > .container > * {
+  background-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+html.mcmodder-dict-page .page-header {
+  margin-top: 24px;
+  margin-bottom: 20px;
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--mcmodder-quiet-line);
+}
+html.mcmodder-dict-page .row.footer {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--mcmodder-quiet-line);
+  color: var(--mcmodder-quiet-text-secondary);
+}
+html.mcmodder-dict-page #result table {
+  border: 1px solid var(--mcmodder-quiet-line);
+}
+/* 搜索命中高亮：<code> 在词典结果中承担命中标记角色，与设置页检索一致，用主题色文字+加粗而非胶囊底框 */
+html.mcmodder-dict-page #result code {
+  background-color: transparent;
+  color: var(--mcmodder-quiet-state);
+  font-weight: 600;
+  font-size: inherit;
+  border-radius: 0;
+  padding: 0;
+}

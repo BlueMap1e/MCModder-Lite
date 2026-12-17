@@ -292,6 +292,8 @@ import { installBbsImageAspectFix } from "./init/BbsImageAspectFix";
         // 避免 .icon img 这类通用选择器波及主站界面图标
         if (window.location.hostname === "bug.mcmod.cn") {
           document.documentElement.classList.add("mcmodder-bug-page");
+        } else if (window.location.hostname === "dict.mcmod.cn") {
+          document.documentElement.classList.add("mcmodder-dict-page");
         }
         new Mcmodder();
       } catch (error) {
