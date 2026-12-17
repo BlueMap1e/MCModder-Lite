@@ -1113,3 +1113,24 @@ body .edui-default .edui-toolbar .edui-menubutton .edui-state-opened .edui-menub
   border: 1px solid var(--mcmodder-quiet-line);
   box-shadow: none;
 }
+
+/* 阶段 6 待审 / 后台 quiet 收口（受 mcmodderUISkin 门控；admin 仅做低风险卡片/按钮去阴影） */
+.common-center .center:has(.verify-list-list-head) > div:not(.right, .logreg-frame),
+.common-center .center:has(.verify-list-list) > .center-total,
+.verify-list-list-head,
+.verify-list-list,
+.verify-info-table,
+.verify-rowlist li {
+  border-radius: 10px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  box-shadow: none;
+}
+.verify-list-list-head fieldset {
+  border-radius: 8px;
+  border-color: var(--mcmodder-quiet-line);
+}
+.center-content.admin-list a {
+  border-radius: 6px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  box-shadow: none;
+}
