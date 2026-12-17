@@ -28,7 +28,7 @@
           <input
             ref="searchInputRef"
             class="form-control center-setting-search-input"
-            placeholder="搜索配置项.."
+            placeholder="搜索配置项..."
             @input="onSearchInput"
           />
           <span

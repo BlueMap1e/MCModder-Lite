@@ -380,25 +380,6 @@ export const settings = [
     ],
   },
   {
-    id: "center",
-    label: "个人中心",
-    sections: [
-      {
-        id: "center",
-        label: "个人中心",
-        settings: [
-          {
-            id: "autoCheckin",
-            title: "自动签到",
-            description: "每日首次访问百科，或是本机时间为 00:00:00 时，自动执行签到操作。",
-            type: "checkbox",
-            value: true,
-          },
-        ],
-      },
-    ],
-  },
-  {
     id: "editor",
     label: "编辑与资料",
     sections: [
@@ -543,6 +524,23 @@ export const settings = [
             type: "slider",
             value: 2,
             range: [0, 20],
+          },
+          {
+            id: "takeoverNativeAutolink",
+            title: "接管原生自动链接面板",
+            description:
+              "开启后，编辑页站点的全部自动链接入口——原生键位 Alt+X / Alt+A 与「相关链接搜索按钮」都将被脚本的面板覆盖。关闭后恢复原生面板，仅下方快捷键打开本面板。若站点更改其接口返回结构导致本面板异常，可关闭此项临时回退。重新载入页面后生效。",
+            type: "checkbox",
+            value: true,
+            visible: (ctx) => !ctx.mobile,
+          },
+          {
+            id: "codeBrushLanguages",
+            title: "YAML / TOML / TS 代码块支持",
+            description:
+              "开启后，阅读页为 YAML / TOML / TS 代码块补装语法着色，「插入代码」菜单追加这三项，支持Markdown代码块转换。关闭后退回原生。刷新页面后生效。",
+            type: "checkbox",
+            value: true,
           },
         ],
       },
@@ -914,29 +912,6 @@ export const settings = [
     label: "其他",
     sections: [
       {
-        id: "editAssist",
-        label: "编辑增强",
-        settings: [
-          {
-            id: "takeoverNativeAutolink",
-            title: "接管原生自动链接面板",
-            description:
-              "开启后，编辑页站点的全部自动链接入口——原生键位 Alt+X / Alt+A 与「相关链接搜索按钮」都将被脚本的面板覆盖。关闭后恢复原生面板，仅下方快捷键打开本面板。若站点更改其接口返回结构导致本面板异常，可关闭此项临时回退。重新载入页面后生效。",
-            type: "checkbox",
-            value: true,
-            visible: (ctx) => !ctx.mobile,
-          },
-          {
-            id: "codeBrushLanguages",
-            title: "YAML / TOML / TS 代码块支持",
-            description:
-              "开启后，阅读页为 YAML / TOML / TS 代码块补装语法着色，「插入代码」菜单追加这三项，支持Markdown代码块转换。关闭后退回原生。刷新页面后生效。",
-            type: "checkbox",
-            value: true,
-          },
-        ],
-      },
-      {
         id: "keybind",
         label: "快捷键",
         settings: [
@@ -996,8 +971,8 @@ export const settings = [
         ],
       },
       {
-        id: "storage",
-        label: "数据存储",
+        id: "misc",
+        label: "高级与杂项",
         settings: [
           {
             id: "itemRepository",
@@ -1008,12 +983,6 @@ export const settings = [
             value: 0,
             range: { 0: "脚本存储", 1: "IndexedDB (推荐)" },
           },
-        ],
-      },
-      {
-        id: "web",
-        label: "网络请求",
-        settings: [
           {
             id: "minimumRequestInterval",
             title: "最短发包间隔",
@@ -1023,12 +992,13 @@ export const settings = [
             value: 750,
             range: [500, null],
           },
-        ],
-      },
-      {
-        id: "misc",
-        label: "杂项",
-        settings: [
+          {
+            id: "autoCheckin",
+            title: "自动签到",
+            description: "每日首次访问百科，或是本机时间为 00:00:00 时，自动执行签到操作。",
+            type: "checkbox",
+            value: true,
+          },
           {
             id: "uploadFileButton",
             title: "上传文件按钮",

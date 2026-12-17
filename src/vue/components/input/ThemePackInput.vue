@@ -21,7 +21,20 @@
       @click="pickCustom"
     >
       <span class="mcmodder-themepack-chip" :style="{ background: chip(currentColors) }" />
-      <span class="mcmodder-themepack-name">自定义</span>
+      <span class="mcmodder-themepack-name mcmodder-themepack-name-custom">
+        <svg
+          class="mcmodder-themepack-custom-icon"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M2 4h3M8 4h6M5 2.5v3M2 8h7M12 8h2M9 6.5v3M2 12h4M9 12h5M6 10.5v3" />
+        </svg>
+        自定义
+      </span>
     </button>
   </div>
 </template>
@@ -165,5 +178,17 @@ defineExpose<InputControlRef<string>>({
 .mcmodder-themepack-name {
   font-size: 12px;
   line-height: 1.2;
+}
+
+.mcmodder-themepack-name-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.mcmodder-themepack-custom-icon {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
 }
 </style>
