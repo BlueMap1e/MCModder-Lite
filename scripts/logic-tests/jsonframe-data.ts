@@ -12,7 +12,8 @@
  * 运行 `npx tsx --tsconfig tsconfig.test.json scripts/logic-tests/jsonframe-data.ts`。
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   convertToImportableFormat,
   exportItemsNdjson,
@@ -371,7 +372,9 @@ function ok(cond: unknown, name: string, detail = ""): asserts cond {
 }
 
 // ── 9. 语料扫测（JSON-Sample 三套；目录不存在则跳过，不依赖用户本机路径）──
-const CORPUS = "E:/Dev/DSH-Workspace/projects/mcmodder-e2e/JSON-Sample";
+const CORPUS =
+  process.env.MCMODDER_JSON_SAMPLE ??
+  resolve(dirname(fileURLToPath(import.meta.url)), "../../../mcmodder-e2e/JSON-Sample");
 if (!existsSync(CORPUS)) {
   console.log("  SKIP 语料目录不存在（非用户本机，CI 同样全绿）");
 } else {
