@@ -239,7 +239,7 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
 - **Global CSS** -> `src/css/*.css` collected by `StyleLoader` (`parent.css` also reaches `mcmodder-ueditor-dialog` iframes):
   - `base` 6-file order: `base.css` (margin `.waifu`) → `base-night.css` (`html.dark`) → `base-lite.css` (`.mcmodder-*`) → `base-features.css` (marker) → `base-shared.css` (palette) → `base-decor.css` (legacy site decor). Do not reorder without running e2e `phase2/` gates (`..\KB.md` §二).
   - UI pair: `mcmodderUIBase.css` (always on: Lite UI / night / bearing geometry / A-fix) → `mcmodderUIDecor.css` (`mcmodderUISkin`-gated: site day decor & quiet skin; skin off = A-only). Do not reorder without `phase3/` gates.
-  - **quiet 界面语言**：L1 tokens (`--mcmodder-quiet-*`) in `StyleLoader.ts` `:root`; L2 primitives in `src/css/quietPrimitives.css` (`:is(.mcmodder-quiet, #center-setting-frame)`); page rules in Vue component `<style>`; site-DOM quiet rules in `mcmodderUIDecor.css` (never `mcmodderUIBase.css` or `base-decor.css`). Details = `..\KB.md` §三、`..\UI-QUIET-KIT.md`、`..\UI-QUIET-ROADMAP.md`.
+  - **quiet 界面语言**：L1 tokens (`--mcmodder-quiet-*`) in `StyleLoader.ts` `:root`; L2 primitives in `src/css/quietPrimitives.css` (`:is(.mcmodder-quiet, #center-setting-frame)`); page rules in Vue component `<style>`; site-DOM quiet rules in `mcmodderUIDecor.css` (never `mcmodderUIBase.css` or `base-decor.css`). Details = `..\KB.md` §三、`..\archive\UI-QUIET-KIT.md`、`..\archive\UI-QUIET-ROADMAP.md`.
 - **`bbs.css` is not in `StyleLoader`** — imported raw by `src/main.ts` for `initBbsDarkMode()` only; main-site night rules belong in `base-night.css`.
 
 ## Commit messages
