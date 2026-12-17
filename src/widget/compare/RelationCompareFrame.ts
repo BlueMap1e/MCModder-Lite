@@ -75,26 +75,20 @@ export class RelationCompareFrame {
     nodes: NodeMap,
     className: string | string[],
   ) {
-    Object.entries(from).forEach(([fromCategoryName, fromCategory]) => {
+    const classes = Array.isArray(className) ? className : [className];
+    for (const [fromCategoryName, fromCategory] of Object.entries(from)) {
       const toCategory = to[fromCategoryName] ?? {};
-      Object.entries(fromCategory).forEach(([fromTypeName, fromType]) => {
+      for (const [fromTypeName, fromType] of Object.entries(fromCategory)) {
         const toType = toCategory[fromTypeName] ?? new Set();
+        const nodeRecord = nodes.get(fromType);
+        if (nodeRecord === undefined) continue;
         for (const fromID of fromType) {
           if (!toType.has(fromID)) {
-            const nodeRecord = nodes.get(fromType);
-            if (nodeRecord !== undefined) {
-              const node = nodeRecord[fromID];
-              if (!(className instanceof Array)) {
-                className = [className];
-              }
-              className.forEach((e) => {
-                node.classList.add(e);
-              });
-            }
+            nodeRecord[fromID].classList.add(...classes);
           }
         }
-      });
-    });
+      }
+    }
   }
 
   private static convert(data: RelationMap) {

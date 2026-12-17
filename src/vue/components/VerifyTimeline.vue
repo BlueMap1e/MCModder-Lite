@@ -48,6 +48,13 @@ const oldest = ref(0);
 const now = ref(Date.now());
 const selected = shallowRef<TimeNode>();
 
+const suggestionTypeMap: Record<string, TimeNode["type"]> = {
+  success: "pass",
+  warning: "check",
+  danger: "refund",
+  "": "waiting",
+};
+
 /**
  * 原始 HTML 预览：
  * ```html
@@ -68,17 +75,8 @@ watchEffect(() => {
   props.assistantSuggestionElement.value.find("li").each((_, li) => {
     const element = $(li);
     const className = element.find("b").attr("class").slice(10);
-    let type: TimeNode["type"];
-
-    if (className === "success") {
-      type = "pass";
-    } else if (className === "warning") {
-      type = "check";
-    } else if (className === "danger") {
-      type = "refund";
-    } else if (className === "") {
-      type = "waiting";
-    } else {
+    const type = suggestionTypeMap[className];
+    if (!type) {
       throw new Error("未知的助理意见类型: " + className);
     }
 
@@ -90,14 +88,8 @@ watchEffect(() => {
       time,
     };
     result.push(node);
-    element.get(0).addEventListener("pointerenter", () => {
-      selected.value = node;
-      node.element.addClass("mcmodder-verify-sug-hover");
-    });
-    element.get(0).addEventListener("pointerleave", () => {
-      selected.value = undefined;
-      node.element.removeClass("mcmodder-verify-sug-hover");
-    });
+    element.get(0).addEventListener("pointerenter", () => onPointerenter(node));
+    element.get(0).addEventListener("pointerleave", () => onPointerleave(node));
 
     if (lastRefund.value !== null && time <= lastRefund.value) {
       element.addClass("mcmodder-verify-sug-outdated");

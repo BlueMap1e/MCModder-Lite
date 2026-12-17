@@ -1117,10 +1117,6 @@ export class Utils {
             .split("]")[0]
             .replace("[" + i, "");
           if (i.indexOf("=") > -1) e = e.replace(e.slice(p).split("]")[0] + "]", s);
-          /* else if (i === "icon:" && s.includes("=")) {
-            s = s.split("=")[1].replace(",", "");
-            e = e.replace(e.slice(p).split("]")[0] + "]", s);
-          } */
           else e = e.replace(e.slice(p).split("]")[0] + "]", "");
         }
       });

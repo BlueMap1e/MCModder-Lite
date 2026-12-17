@@ -35,15 +35,10 @@ export class OredictCompareFrame {
     nodes: NodeMap,
     className: string | string[],
   ) {
+    const classes = Array.isArray(className) ? className : [className];
     for (const oredict of from) {
       if (to.size && !to.has(oredict)) {
-        const node = nodes[oredict];
-        if (!(className instanceof Array)) {
-          className = [className];
-        }
-        className.forEach((e) => {
-          node.classList.add(e);
-        });
+        nodes[oredict].classList.add(...classes);
       }
     }
   }

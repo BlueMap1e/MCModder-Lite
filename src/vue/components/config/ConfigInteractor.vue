@@ -143,7 +143,6 @@ const domId = computed(() => `mcmodder-setting-${props.id}`);
 /** 标题（含紧跟其后的冒号与两侧空格）；命中区间相对标题本体，故结尾附加内容不影响高亮位置 */
 const titleText = computed(() => `${title.value}: `);
 const value = props.configs.getSettingsWritableRef(props.id);
-// computed(() => configs.getSettings(id) ?? configOption.value.value);
 
 const opt = computed(() => {
   const data = configOption.value;

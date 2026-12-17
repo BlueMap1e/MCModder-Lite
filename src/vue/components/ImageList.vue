@@ -650,35 +650,22 @@ function onDeleteFrame() {
   if (!editable.value || frames.value.length === 0) return;
   const targets = getEditTargets();
   const total = frames.value.length;
-  if (targets.length >= total) {
-    void swal.fire({
-      type: "warning",
-      title: "警告",
-      text: `您选中了全部 ${total.toLocaleString()} ${unit.value}${item.value}，继续将删除所有内容，此操作不可逆，确定要继续吗？`,
-      showCancelButton: true,
-      confirmButtonText: "删除",
-      cancelButtonText: "取消",
-      confirmButtonColor: "var(--mcmodder-color-danger)",
-      // Delete 键打开时也保证回车即确认（真机键盘动线：Del → Enter）
-      focusConfirm: true,
-      preConfirm: () => {
-        emit("deleteAll");
-        return true;
-      },
-    });
-    return;
-  }
+  const deletingAll = targets.length >= total;
   void swal.fire({
     type: "warning",
     title: "警告",
-    text: `您正在尝试删除 ${targets.length.toLocaleString()} ${unit.value}${item.value}，此操作不可逆，确定要继续吗？`,
+    text: deletingAll
+      ? `您选中了全部 ${total.toLocaleString()} ${unit.value}${item.value}，继续将删除所有内容，此操作不可逆，确定要继续吗？`
+      : `您正在尝试删除 ${targets.length.toLocaleString()} ${unit.value}${item.value}，此操作不可逆，确定要继续吗？`,
     showCancelButton: true,
     confirmButtonText: "删除",
     cancelButtonText: "取消",
     confirmButtonColor: "var(--mcmodder-color-danger)",
+    // Delete 键打开时也保证回车即确认（真机键盘动线：Del → Enter）
     focusConfirm: true,
     preConfirm: () => {
-      emit("deleteFrames", targets);
+      if (deletingAll) emit("deleteAll");
+      else emit("deleteFrames", targets);
       return true;
     },
   });

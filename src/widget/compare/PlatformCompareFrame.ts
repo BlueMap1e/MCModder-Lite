@@ -44,26 +44,20 @@ export class PlatformCompareFrame {
     nodes: NodeMap,
     className: string | string[],
   ) {
-    Object.entries(from).forEach(([loaderName, versions]) => {
+    const classes = Array.isArray(className) ? className : [className];
+    for (const [loaderName, versions] of Object.entries(from)) {
       const toType = to[loaderName] ?? new Set();
+      const nodeRecord = nodes.get(versions);
+      if (nodeRecord === undefined) continue;
       for (const version of versions) {
-        if (!toType.has(version)) {
-          const nodeRecord = nodes.get(versions);
-          if (nodeRecord !== undefined) {
-            const node = nodeRecord[version];
-            if (!(className instanceof Array)) {
-              className = [className];
-            }
-            className.forEach((e) => {
-              node.classList.add(e);
-            });
-            if (!Utils.validateVersionForLoaderName(version, loaderName)) {
-              node.classList.add("mcmodder-compare-invalidversion");
-            }
-          }
+        if (toType.has(version)) continue;
+        const node = nodeRecord[version];
+        node.classList.add(...classes);
+        if (!Utils.validateVersionForLoaderName(version, loaderName)) {
+          node.classList.add("mcmodder-compare-invalidversion");
         }
       }
-    });
+    }
   }
 
   static performCompare(prev: JQuery, next: JQuery) {

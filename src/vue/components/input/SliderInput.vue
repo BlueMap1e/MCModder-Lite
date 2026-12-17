@@ -87,28 +87,25 @@ function getTapWidth() {
   return tapRef.value!.getBoundingClientRect().width;
 }
 
-function onTapPointerdown(e: PointerEvent) {
+function beginDrag(e: PointerEvent, offset: number) {
   dragging = true;
-  dragOffset = e.clientX - getTapCenterPos() - getBarLeftPos();
+  dragOffset = offset;
   classTapFocus.value = true;
   oldValue = valueRef.value;
-  e.stopPropagation();
   const target = barRef.value;
   if (target && !target.hasPointerCapture(e.pointerId)) {
     target.setPointerCapture(e.pointerId);
   }
 }
 
+function onTapPointerdown(e: PointerEvent) {
+  beginDrag(e, e.clientX - getTapCenterPos() - getBarLeftPos());
+  e.stopPropagation();
+}
+
 function onBarPointerdown(e: PointerEvent) {
-  dragging = true;
-  dragOffset = 0;
-  classTapFocus.value = true;
-  oldValue = valueRef.value;
+  beginDrag(e, 0);
   onBarPointermove(e);
-  const target = barRef.value;
-  if (target && !target.hasPointerCapture(e.pointerId)) {
-    target.setPointerCapture(e.pointerId);
-  }
 }
 
 function onBarPointermove(e: PointerEvent) {

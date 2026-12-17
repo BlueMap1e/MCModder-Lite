@@ -50,7 +50,7 @@
           <a
             v-if="!editingFilename"
             class="mcmodder-bg-pool-editfilename"
-            title="修改尺寸"
+            title="修改文件名"
             @click="onModifyFilename"
             ><i class="fa fa-pencil"
           /></a>
