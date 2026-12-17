@@ -310,7 +310,7 @@ export const settings = [
             id: "blockAds",
             title: "屏蔽 AdSense 广告",
             description:
-              "隐藏百科页面中的 Google AdSense 广告单元（ins.adsbygoogle）及其空壳容器；同时把主页 / 整合包区的「广告」条目替换成可关闭的占位，并移除矿词、世界生成列表页的站点广告位。其余站点原生内容不受影响。",
+              "隐藏 Google AdSense 广告单元及其空壳容器，并将主页/整合包/矿词/世界生成页的站点广告位替换为可关闭占位或移除。",
             type: "checkbox",
             value: true,
           },
@@ -443,14 +443,13 @@ export const settings = [
             id: "tabCompactLayout",
             title: "合成表页紧凑布局",
             description:
-              "把合成表编辑页压缩为单屏：隐藏说明性文字，数量框移到合成表右侧，记忆栏过长时在框内滚动；该 GUI 的注意事项收进左栏「编辑帮助」，可展开阅读；同时隐藏站点页脚。",
+              "将合成表编辑页压缩为单屏（数量框右移、记忆栏内滚动、隐藏页脚，注意事项收进左栏「编辑帮助」）。",
             type: "checkbox",
           },
           {
             id: "tabFillFocusQty",
             title: "选择后自动聚焦数量框",
-            description:
-              "落槽后（点选记忆栏 / 搜索结果 / 自定义矿词）自动聚焦对应的数量输入框，直接键入数量即可。数量本就为 1 的合成表用不到。仅在紧凑布局下生效：非紧凑布局数量框在视口外，聚焦不滚动页面，没有意义。",
+            description: "向槽位填入物品后自动聚焦对应数量框（仅在紧凑布局下生效）。",
             type: "checkbox",
             sub: true,
             visible: (ctx) => !!ctx.configs.getSettings("tabCompactLayout"),
@@ -480,7 +479,7 @@ export const settings = [
             id: "editorStats",
             title: "编辑量实时统计",
             description:
-              "实时显示编辑器中的有效正文字节数和字节变动量，该配置值大于 0 时启用该特性，字节量超过该配置值时，字节数自动统计和源代码编辑器的内容自动同步会暂停，以避免卡顿。字节数统计不保证 100% 精确，且除正文改动外的其他操作也可能会影响最终的字节变动量。",
+              "实时统计正文字节数与变动量（设为 0 关闭）。正文超过该阈值后，将暂停自动统计与源码双向同步以防卡顿；统计结果仅供参考。",
             type: "number",
             value: 10000,
             range: [0, null],
@@ -488,8 +487,7 @@ export const settings = [
           {
             id: "mdEditorInlineCodeConverter",
             title: "Markdown 编辑器行内代码标签转换方式",
-            description:
-              "选择在将 Markdown 编辑器的内容转换为富文本中，遇到由反引号括起的内容所转换而成的行内代码标签时，脚本所自动执行的操作。",
+            description: "Markdown 转富文本时，对反引号行内代码的处理方式。",
             type: "dropdownMenu",
             range: {
               0: "保留并警告",
@@ -500,8 +498,7 @@ export const settings = [
           {
             id: "mdEditorBlockquoteConverter",
             title: "Markdown 编辑器块引用标签转换方式",
-            description:
-              '选择在将 Markdown 编辑器的内容转换为富文本中，遇到由 ">" 开头的段落所转换而成的块引用标签时，脚本所自动执行的操作。',
+            description: 'Markdown 转富文本时，对 ">" 开头块引用的处理方式。',
             type: "dropdownMenu",
             range: {
               0: "保留并警告",
@@ -536,7 +533,7 @@ export const settings = [
             id: "takeoverNativeAutolink",
             title: "接管原生自动链接面板",
             description:
-              "开启后，编辑页站点的全部自动链接入口——原生键位 Alt+X / Alt+A 与「相关链接搜索按钮」都将被脚本的面板覆盖。关闭后恢复原生面板，仅下方快捷键打开本面板。若站点更改其接口返回结构导致本面板异常，可关闭此项临时回退。重新载入页面后生效。",
+              "覆盖编辑页原生自动链接入口（Alt+X / Alt+A 与「相关链接搜索」按钮）；若站点改版导致面板异常可关闭回退（仅保留下方快捷键触发）。刷新后生效。",
             type: "checkbox",
             value: true,
             visible: (ctx) => !ctx.mobile,
@@ -559,7 +556,7 @@ export const settings = [
             id: "disableAutoStyleFix",
             title: "禁用正文样式修复",
             description:
-              "通常情况下，脚本会自动去除正文资料中的异常白色背景颜色和黑色文字颜色，并在夜间模式下微调文字亮度，以保证阅读体验。想要针对性编辑修复异常样式问题时，推荐启用此配置项。",
+              "关闭脚本对正文异常白底、黑字及夜间亮度的自动修正，以便在编辑时排查并修复原生样式问题。",
             type: "checkbox",
           },
           {
@@ -683,7 +680,7 @@ export const settings = [
             id: "rememberModRelation",
             title: "模组关系记录器",
             description:
-              "打开模组主页时，自动记忆该模组的前置、拓展信息，供编辑页「自动链接」的候选排序参考：属于前置或拓展模组的物品会优先出现在候选列表前列。",
+              "浏览模组页时自动记忆其前置与拓展模组，在编辑页「自动链接」中优先排在候选前列。",
             type: "checkbox",
             value: true,
           },
@@ -757,7 +754,7 @@ export const settings = [
             id: "crawlMinInterval",
             title: "爬取发包间隔",
             description:
-              "「从模组导入」批量抓取时相邻请求的最小间隔，单位 ms。当前值偏保守且仍在标定中，不懂请勿调小——过密会触发站点限流（表现为 429 或「页面重载开启」页）。实际节奏还会被「网络请求 → 最短发包间隔」全局键托底（两层取较大者）。",
+              "「从模组导入」批量抓取的请求间隔（ms），过小易触发站点限流（429）；实际不会快于「高级与杂项 → 最短发包间隔」。",
             type: "number",
             value: 750,
             range: [500, null],
@@ -767,7 +764,7 @@ export const settings = [
             id: "crawlConcurrency",
             title: "爬取并发数",
             description:
-              "「从模组导入」批量抓取时同时排队/在飞的请求上限。<b>它不决定速度</b>——发包由全局队列串行调度，速度只由上面的「爬取发包间隔」决定；只有站点响应明显变慢（超过间隔）时，它才用来填补空档。6 够用，调大不会更快，不懂请勿调大。",
+              "「从模组导入」并发请求上限（默认 6 即可）。发包速率由「爬取发包间隔」决定，仅在站点响应变慢时补位，调大不会加速。",
             type: "number",
             value: 6,
             range: [1, 10],
@@ -777,7 +774,7 @@ export const settings = [
             id: "jfWasdScroll",
             title: "WASD 滚动表格",
             description:
-              "在 /json 页面用 W/S 上下滚动页面、A/D 左右滚动表格（「更多列」的横向浏览），方向键行为不受影响，按住可连发。焦点在输入框/编辑单元格或弹窗打开时不生效，避免干扰打字。留给左手键位另有安排的用户；开启即生效。",
+              "在 /json 页用 W/S 上下滚动、A/D 横向滚动表格（不影响方向键，输入或弹窗打开时自动暂停）。",
             type: "checkbox",
             value: false,
             visible: (ctx) => ctx.configs.getSettings("enableJsonHelper"),
@@ -906,7 +903,7 @@ export const settings = [
             id: "itemRepository",
             title: "本地 JSON 存储方式",
             description:
-              "「JSON 管理」的 JSON 文件与「自动链接」本地搜索共用的存储容器。切换后已存储的文件不会自动迁移，请先导出再导入；IndexedDB 容量大，适合携带物品图标的文件，脚本存储在文件很大时可能触及浏览器的单值上限。",
+              "「JSON 管理」与「自动链接」本地搜索共用的存储后端（切换后不自动迁移，请先导出再导入）。含图标的大文件建议选 IndexedDB。",
             type: "dropdownMenu",
             value: 0,
             range: { 0: "脚本存储", 1: "IndexedDB (推荐)" },
@@ -915,7 +912,7 @@ export const settings = [
             id: "minimumRequestInterval",
             title: "最短发包间隔",
             description:
-              "限制脚本所有网络请求（含实时通知轮询、自动展开等批量操作）发往百科的最短间隔，单位为 ms，避免请求过于密集。通常不用改；调大会使批量操作变慢。",
+              "限制脚本发往百科的所有请求最短间隔（ms），避免触发限流；调大会使批量操作变慢。",
             type: "number",
             value: 750,
             range: [500, null],
