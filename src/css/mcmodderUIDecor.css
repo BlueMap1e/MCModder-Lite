@@ -1119,10 +1119,13 @@ body .edui-default .edui-toolbar .edui-menubutton .edui-state-opened .edui-menub
 .common-center .center:has(.verify-list-list) > .center-total,
 .verify-list-list-head,
 .verify-list-list,
-.verify-info-table,
-.verify-rowlist li {
+.verify-info-table {
   border-radius: 10px;
   border: 1px solid var(--mcmodder-quiet-line);
+  box-shadow: none;
+}
+.verify-rowlist li {
+  border: none;
   box-shadow: none;
 }
 .verify-list-list-head fieldset {
