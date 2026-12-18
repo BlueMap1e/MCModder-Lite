@@ -593,3 +593,12 @@ html.mcmodder-bg-override body {
   background: var(--mcmodder-image-background) !important;
   background-size: cover !important;
 }
+
+/* 隐藏页面页脚（opt-in，默认关）：只隐藏站点主页脚，保留 dict.mcmod.cn .row.footer 与弹窗页脚 */
+html.mcmodder-hide-footer :is(body > footer, body > .un_links, body > .under) {
+  display: none;
+}
+
+html.mcmodder-hide-footer body {
+  padding-bottom: 24px;
+}

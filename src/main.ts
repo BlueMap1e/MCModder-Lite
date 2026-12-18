@@ -257,6 +257,12 @@ import { installBbsImageAspectFix } from "./init/BbsImageAspectFix";
       // 帖内图片比例修复：与夜间模式无关（日间同样受益），独立开关；
       // bbs 域设置走裸读，历史存储缺键时按默认开（!== false）
       installBbsImageAspectFix(bbsSettings.bbsImageAspectFix !== false);
+      if (bbsSettings.hideFooter === true) {
+        const hideFooterStyle = document.createElement("style");
+        hideFooterStyle.textContent =
+          "body > .under { display: none; } body { padding-bottom: 24px; }";
+        (document.head ?? document.documentElement).appendChild(hideFooterStyle);
+      }
     } else if (typeof jQuery === "undefined" && document.body != null) {
       // 已被封禁
       if ((document.body.textContent ?? "").includes("您已被系统封禁")) {

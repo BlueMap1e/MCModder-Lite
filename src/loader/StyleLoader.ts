@@ -632,6 +632,12 @@ export class StyleLoader {
       (on) => htmlNode.toggleClass("mcmodder-config-dim-cover", on),
       { immediate: true },
     );
+    const hideFooter = configs.getSettingsRef("hideFooter", false);
+    watch(
+      () => !!hideFooter.value,
+      (on) => htmlNode.toggleClass("mcmodder-hide-footer", on),
+      { immediate: true },
+    );
 
     /** 按当前设置拼接要注入的样式表：静态 CSS + 由设置派生的调色板 */
     const enabledStyles = computed(() => {

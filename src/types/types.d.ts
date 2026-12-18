@@ -244,6 +244,7 @@ interface Settings {
   rememberVisitedMods: boolean;
   pinnedMods: boolean;
   commentAutoFold: boolean;
+  hideFooter: boolean;
   uploadFileButton: boolean;
   splitScreenOnVerify: boolean;
   itemListStylePreview: boolean;

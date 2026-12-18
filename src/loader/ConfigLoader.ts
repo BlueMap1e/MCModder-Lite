@@ -382,6 +382,14 @@ export const settings = [
             type: "checkbox",
             value: true,
           },
+          {
+            id: "hideFooter",
+            title: "隐藏页面页脚",
+            description:
+              "隐藏百科底部的页脚、友情链接与版权栏（保留词典页来源声明），减少无效滚动；开启后反馈与帮助入口也会一并隐藏。",
+            type: "checkbox",
+            value: false,
+          },
         ],
       },
     ],
