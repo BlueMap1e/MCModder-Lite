@@ -13,14 +13,14 @@
 
 ## 与上游的差异
 
-- **功能精简**：移除表态系统、GIF 编辑器、ECharts 数据面板、成就、GTCEu 专版工具、结构编辑器灯光模块，专注主站、社群与实用工具的日常体验。
+- **功能精简**：移除表态系统、GIF 编辑器、ECharts 数据面板、成就、GTCEu 专版工具、结构编辑器等模块，专注主站、社群与实用工具的日常体验。
 - **样式改造**：深度适配夜间模式，支持主题色预设/自定义与本地/外链背景图池。站点皮肤层可选。
 - **重做的 JSON 导入工作区**：接管 `/json` 页面，支持从模组爬取整理并送入编辑页快速填充。
 - **纯本地构建**：所有依赖在构建期打包进单文件脚本，无 `@require`、无运行时远程加载、无遥测，数据仅保存在脚本管理器的本地存储中。
 
-  <img width="1323" height="902" alt="图片" src="https://github.com/user-attachments/assets/6113c7b2-32a5-4948-8ad2-c513f7f543c6" />
-  
-  <img width="1325" height="880" alt="图片" src="https://github.com/user-attachments/assets/853c5ae8-9483-411b-9b6d-efa223107651" />
+<img width="1323" height="902" alt="效果预览 1" src="https://github.com/user-attachments/assets/6113c7b2-32a5-4948-8ad2-c513f7f543c6" />
+
+<img width="1325" height="880" alt="效果预览 2" src="https://github.com/user-attachments/assets/853c5ae8-9483-411b-9b6d-efa223107651" />
 
 ## 安装与使用
 
