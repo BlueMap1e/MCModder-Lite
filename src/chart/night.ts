@@ -137,6 +137,13 @@ export class ChartNightManager {
     this.captured.delete(containerId);
   }
 
+  /** 主动触发一次有界补打（用于年份切换等不重建 DOM/实例的异步重绘场景） */
+  recheck() {
+    if (document.documentElement.classList.contains("dark")) {
+      this.queue.arm();
+    }
+  }
+
   /** 全量刷新：对所有注册项按当前昼夜状态应用/还原（幂等，缺图表的项静默跳过） */
   refresh() {
     const night = document.documentElement.classList.contains("dark");

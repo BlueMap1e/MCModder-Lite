@@ -49,7 +49,12 @@ export class CenterInit extends Init {
     chartNight().register({
       containerId: "center-editchart-obj",
       adapter: {
-        isNightStyled: (chart) => chart.getOption()?.calendar?.[0]?.itemStyle?.color === emptyColor,
+        isNightStyled: (chart) => {
+          const cal = chart.getOption()?.calendar?.[0];
+          return (
+            cal?.itemStyle?.color === emptyColor && (!useGithubSkin || cal?.cellSize?.[1] === 16)
+          );
+        },
         applyNight: (chart) => {
           if (!useGithubSkin) {
             chart.setOption({
@@ -129,6 +134,14 @@ export class CenterInit extends Init {
           ),
       },
     });
+    if (useGithubSkin) {
+      // 年份切换只走 AJAX + setOption，不重建实例；监听下拉 change 触发一次有界补打，零常驻开销
+      $(document)
+        .off("change.mcmodderGithubChart")
+        .on("change.mcmodderGithubChart", ".edit-chart-frame select.selectpicker", () => {
+          chartNight().recheck();
+        });
+    }
   }
 
   /**
