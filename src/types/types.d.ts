@@ -140,6 +140,8 @@ interface Settings {
   blockAds: boolean;
   inputSuggestions: boolean;
   mcmodderUISkin: boolean;
+  /** 个人中心活跃度热力图夜间重绘为 GitHub 风格（默认关） */
+  centerGithubChart: boolean;
   diffComparator: boolean;
   /** JSON 导入辅助页总开关（「JSON 管理」节） */
   enableJsonHelper: boolean;

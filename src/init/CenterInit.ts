@@ -1,7 +1,7 @@
 import { BackgroundPool } from "../background/BackgroundPool";
 import { Values } from "../Values";
 import { Utils } from "../Utils";
-import { chartAccent, chartNight } from "../chart/night";
+import { chartAccent, chartCssVar, chartNight } from "../chart/night";
 import { CenterCardInit } from "./center/CenterCardInit";
 import { CenterSettingInit } from "./center/CenterSettingInit";
 import { Init } from "./Init";
@@ -44,30 +44,89 @@ export class CenterInit extends Init {
    * 片段原样还原，尚无内容时什么都不做（站点随后到达的 setOption 本身就是日间样式）。
    */
   private setupNightChartFix() {
+    const useGithubSkin = Boolean(this.configs.getSettings("centerGithubChart"));
+    const emptyColor = useGithubSkin ? "#2c2c2c" : "#3330";
     chartNight().register({
       containerId: "center-editchart-obj",
       adapter: {
-        isNightStyled: (chart) => chart.getOption()?.calendar?.[0]?.itemStyle?.color === "#3330",
+        isNightStyled: (chart) => chart.getOption()?.calendar?.[0]?.itemStyle?.color === emptyColor,
         applyNight: (chart) => {
+          if (!useGithubSkin) {
+            chart.setOption({
+              tooltip: { backgroundColor: "#222", textStyle: { color: "#aaa" } },
+              calendar: {
+                itemStyle: { color: "#3330", borderColor: "#444" },
+                dayLabel: { color: "#fff" },
+                monthLabel: { color: "#fff" },
+                yearLabel: { color: chartAccent() },
+              },
+            });
+            return;
+          }
+          const cardBg = chartCssVar("--mcmodder-quiet-surface", "#212121");
           chart.setOption({
             tooltip: { backgroundColor: "#222", textStyle: { color: "#aaa" } },
+            visualMap: {
+              type: "piecewise",
+              show: false,
+              pieces: [
+                { max: 0, color: "#2c2c2c" },
+                { min: 1, max: 4, color: "#164328" },
+                { min: 5, max: 12, color: "#1f6f3b" },
+                { min: 13, max: 24, color: "#2ea043" },
+                { min: 25, color: "#56d364" },
+              ],
+            },
             calendar: {
-              itemStyle: { color: "#3330", borderColor: "#444" },
-              dayLabel: { color: "#fff" },
-              monthLabel: { color: "#fff" },
+              cellSize: ["auto", 16],
+              splitLine: { show: false },
+              itemStyle: { color: "#2c2c2c", borderColor: cardBg, borderWidth: 3, borderRadius: 3 },
+              dayLabel: { color: "#8b949e" },
+              monthLabel: { color: "#8b949e" },
               yearLabel: { color: chartAccent() },
             },
+            series: [
+              {
+                itemStyle: { borderColor: cardBg, borderWidth: 3, borderRadius: 3 },
+              },
+            ],
           });
         },
         captureDay: (chart) => {
           const current = chart.getOption();
           // 站点 setOption 尚未到达时无可捕获，返回空串——日间还原即 no-op
           //（站点随后到达的 setOption 本身就是日间样式）
-          return current?.calendar?.length
-            ? JSON.stringify({ tooltip: current.tooltip, calendar: current.calendar })
-            : "";
+          if (!current?.calendar?.length) return "";
+          return JSON.stringify({
+            tooltip: current.tooltip,
+            calendar: current.calendar,
+            ...(useGithubSkin
+              ? {
+                  visualMap: current.visualMap,
+                  series: current.series?.map(
+                    (s: {
+                      itemStyle?: {
+                        borderWidth?: number;
+                        borderColor?: string;
+                        borderRadius?: number;
+                      };
+                    }) => ({
+                      itemStyle: {
+                        borderWidth: s.itemStyle?.borderWidth ?? 0,
+                        borderColor: s.itemStyle?.borderColor ?? "transparent",
+                        borderRadius: s.itemStyle?.borderRadius ?? 0,
+                      },
+                    }),
+                  ),
+                }
+              : {}),
+          });
         },
-        restoreDay: (chart, captured) => chart.setOption(JSON.parse(captured)),
+        restoreDay: (chart, captured) =>
+          chart.setOption(
+            JSON.parse(captured),
+            useGithubSkin ? { replaceMerge: ["visualMap"] } : undefined,
+          ),
       },
     });
   }
