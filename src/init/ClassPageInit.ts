@@ -10,7 +10,7 @@ import svgPlatformNilLoader from "../assets/platform/nilloader.svg";
 import svgPlatformJavaAgent from "../assets/platform/javaagent.svg";
 import svgPlatformDefault from "../assets/platform/default.svg";
 import { MainText } from "../widget/MainText";
-import { chartAccent, chartNight } from "../chart/night";
+import { chartAccent, chartCssVar, chartNight } from "../chart/night";
 
 export class ClassPageInit extends Init {
   static readonly maxRecentlyVisitedLength = 50;
@@ -65,13 +65,36 @@ export class ClassPageInit extends Init {
     night.register({
       containerId: "class-rating",
       adapter: {
-        isNightStyled: (chart) => chart.getOption()?.backgroundColor === "transparent",
+        isNightStyled: (chart) => {
+          const opt = chart.getOption();
+          return (
+            opt?.backgroundColor === "transparent" &&
+            opt?.series?.[0]?.data?.[0]?.areaStyle?.color !== "rgba(0, 0, 0, 0.25)"
+          );
+        },
         applyNight: (chart) => {
           const accent = chartAccent();
+          const areaColor = Utils.setColorAlpha(accent, 0.25);
+          const existingData = chart.getOption()?.series?.[0]?.data;
+          const nextData = Array.isArray(existingData)
+            ? existingData.map((item: Record<string, unknown>) => ({
+                ...item,
+                areaStyle: {
+                  ...(item?.areaStyle as Record<string, unknown> | undefined),
+                  color: areaColor,
+                },
+              }))
+            : undefined;
           chart.setOption({
             backgroundColor: "transparent",
             color: [accent],
             radar: {
+              axisName: {
+                color: chartCssVar("--mcmodder-color-text", "#ddd"),
+                backgroundColor: "transparent",
+                borderRadius: 0,
+                padding: 0,
+              },
               splitLine: { lineStyle: { color: "rgba(255,255,255,0.3)" } },
               axisLine: { lineStyle: { color: "rgba(255,255,255,0.35)" } },
               splitArea: {
@@ -82,7 +105,10 @@ export class ClassPageInit extends Init {
               {
                 lineStyle: { color: accent },
                 itemStyle: { color: accent },
-                areaStyle: { color: Utils.setColorAlpha(accent, 0.2) },
+                areaStyle: { color: areaColor },
+                // 站点把 areaStyle: rgba(0,0,0,0.25) 写在了 data[0] 上，会盖掉外层 series.areaStyle；
+                // 必须保留原 data[0].value 等字段，不能只传 { areaStyle } 导致数据被清空
+                ...(nextData ? { data: nextData } : {}),
               },
             ],
           });
