@@ -317,7 +317,7 @@ html.dark .main .nav ul li.today:hover,
 html.dark .main .nav ul li.bt:hover,
 html.dark .main .nav ul li.category:hover,
 html.dark .main .nav ul li.pyaz:hover {
-  background-color: var(--mcmodder-color-background-dark1);
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 12%, transparent);
   color: var(--mcmodder-color-text);
 }
 
