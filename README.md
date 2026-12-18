@@ -18,6 +18,10 @@
 - **重做的 JSON 导入工作区**：接管 `/json` 页面，支持从模组爬取整理并送入编辑页快速填充。
 - **纯本地构建**：所有依赖在构建期打包进单文件脚本，无 `@require`、无运行时远程加载、无遥测，数据仅保存在脚本管理器的本地存储中。
 
+  <img width="1323" height="902" alt="图片" src="https://github.com/user-attachments/assets/6113c7b2-32a5-4948-8ad2-c513f7f543c6" />
+  
+  <img width="1325" height="880" alt="图片" src="https://github.com/user-attachments/assets/853c5ae8-9483-411b-9b6d-efa223107651" />
+
 ## 安装与使用
 
 1. 安装用户脚本管理器：
