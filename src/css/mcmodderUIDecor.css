@@ -527,7 +527,7 @@ body .header-container {
   margin: unset;
 }
 .center-card-view {
-  margin: 4em 1em;
+  margin: 1.5em 1em 0;
 }
 .center-content.post-list .post-block {
   padding: 0.2em var(--mcmodder-width-padding-3);
@@ -1211,4 +1211,12 @@ html.mcmodder-tools-page .ui-spinner .ui-spinner-button .ui-icon {
   line-height: 1;
   color: inherit;
   overflow: visible;
+}
+
+/* 个人中心名片页：闭合右栏浮动防止捅穿底框，并统一夜间右栏边框 */
+#center-page-card.active {
+  display: flow-root;
+}
+html.dark #center-page-card .common-user-card {
+  border-color: var(--mcmodder-quiet-line);
 }
