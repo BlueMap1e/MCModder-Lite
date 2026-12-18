@@ -4,37 +4,56 @@
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](./LICENSE)
 [![Install](https://img.shields.io/badge/install-latest-brightgreen.svg)](https://github.com/BlueMap1e/MCModder-Lite/releases/latest/download/mcmodder-lite.user.js)
 
-面向 [MC 百科](https://www.mcmod.cn) 日常编审的用户脚本：夜间模式、界面 QoL、编辑器与审核效率增强。基于 [Charcoal-Black/Mcmodder](https://github.com/Charcoal-Black/Mcmodder)（AGPL-3.0）精简后独立维护；想要功能更全的版本请用上游。
+面向 [MC 百科](https://www.mcmod.cn) 日常浏览与编审的用户脚本。
 
-## 安装
+基于 [Charcoal-Black/Mcmodder](https://github.com/Charcoal-Black/Mcmodder)（AGPL-3.0）硬分叉而来——保留核心浏览、编审与生产力工具，移除重型及娱乐向模块，并独立修改了外观与工作流。
 
-1. 安装用户脚本管理器：[Tampermonkey（Chrome）](https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo) 或 [Tampermonkey（Firefox）](https://addons.mozilla.org/firefox/addon/tampermonkey/)（Firefox 也可用 [Violentmonkey](https://addons.mozilla.org/en-US/firefox/addon/violentmonkey/)）。
-2. 打开[一键安装链接](https://github.com/BlueMap1e/MCModder-Lite/releases/latest/download/mcmodder-lite.user.js)，在安装页点「安装」；点了没反应就去 [Releases](https://github.com/BlueMap1e/MCModder-Lite/releases/latest) 手动下载 `mcmodder-lite.user.js` 拖进管理器。
-3. 打开任意百科页面即生效。设置入口：**个人中心 → 设置 → 脚本设置**。
+> [!NOTE]
+> 如果你需要完整、丰富的功能，推荐使用上游 [Mcmodder](https://github.com/Charcoal-Black/Mcmodder)。请勿同时启用两个脚本：两者独立维护且互相覆盖样式与 DOM。
 
-更新走脚本头部的 `@updateURL`（GitHub Releases）；更新后界面没变先刷新页面。**尽量不要和上游 Mcmodder 同时启用**：两者 namespace 不同、互不感知，会重复注入并互相覆盖样式。
+## 与上游的差异
 
-## 功能
+- **功能精简**：移除表态系统、GIF 编辑器、ECharts 数据面板、成就、GTCEu 专版工具、结构编辑器灯光模块，专注主站、社群与实用工具的日常体验。
+- **样式改造**：深度适配夜间模式，支持主题色预设/自定义与本地/外链背景图池。站点皮肤层可选。
+- **重做的 JSON 导入工作区**：接管 `/json` 页面，支持从模组爬取整理并送入编辑页快速填充。
+- **纯本地构建**：所有依赖在构建期打包进单文件脚本，无 `@require`、无运行时远程加载、无遥测，数据仅保存在脚本管理器的本地存储中。
 
-夜间模式（包含主站，社群与实用工具）、界面外观与主题、资料页与表格增强、编辑器（Markdown/HTML、差异对比）、审核效率（分屏、列表自动展开）、自动签到与广告屏蔽等，按页面分组放进设置面板，可逐项开关：常用项默认开，侵入性强的默认关。
+## 安装与使用
 
-数据只存在脚本管理器的本地存储，无账号、无云端同步、无遥测；所有代码随脚本打包，无运行时远程加载。完整功能与默认值以设置面板为准，版本变更见 [CHANGELOG.md](./CHANGELOG.md)。
+1. 安装用户脚本管理器：
+   - Chrome / Edge：[Tampermonkey](https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo)
+   - Firefox：[Tampermonkey](https://addons.mozilla.org/firefox/addon/tampermonkey/) 或 [Violentmonkey](https://addons.mozilla.org/en-US/firefox/addon/violentmonkey/)
+2. 点击[一键安装](https://github.com/BlueMap1e/MCModder-Lite/releases/latest/download/mcmodder-lite.user.js)并在管理器中确认；若无反应，可前往 [Releases](https://github.com/BlueMap1e/MCModder-Lite/releases/latest) 下载 `mcmodder-lite.user.js` 手动拖入安装。
+3. 打开百科任意页面即可生效。设置入口：**个人中心 → 设置 → 脚本设置**。
 
-后台与审核能力需要编辑员权限，无权限时相关页面不可达属正常；移动端只做基础兼容。
+脚本通过头部的 `@updateURL` 从 GitHub Releases 自动检查更新；更新后若页面样式未刷新，重新加载页面即可。
 
-## 开发
+## 主要功能
 
-TypeScript + Vue 3 + Vite（`vite-plugin-monkey` 打包为单文件用户脚本），常用指令：
+所有功能均按页面与场景分组收入设置面板，默认开启常用项、关闭高侵入性选项，完整说明以设置面板为准（版本变更见 [CHANGELOG.md](./CHANGELOG.md)）：
+
+- **外观与夜间模式**：覆盖主站、BBS 社群与实用工具的深色主题、主题色预设、背景图池与页面去噪。
+- **浏览与资料页**：首页自定义（最近浏览 / 置顶模组）、表格样式与对齐优化、链接预览等。
+- **编辑与编审**：Markdown / HTML 双向编辑、代码高亮、差异对比、JSON 导入工作区、审核分屏与列表增强等。
+- **日常辅助**：自动签到、可选广告屏蔽等。
+
+> 后台与审核类功能依赖百科编辑员权限，无权限时对应页面不可达属正常现象。脚本主要面向桌面端浏览器设计，移动端仅保留防误伤的基础兼容。
+
+## 本地开发
+
+使用 TypeScript + Vue 3 + Vite（`vite-plugin-monkey`）构建为单文件用户脚本：
 
 ```bash
 npm install
-npm run dev     # 开发服务器，装进脚本管理器即可热更新
-npm run build   # 构建 -> dist/mcmodder-lite.user.js
-npm run check   # 完整门禁（verify + 构建 + smoke）
+npm run dev         # 启动开发服务器，装入管理器后支持热更新
+npm run build       # 类型检查并构建 dist/mcmodder-lite.user.js
+npm run test:logic  # 运行纯逻辑单元测试
+npm run check       # 完整门禁（lint / 格式 / 循环依赖 / 构建 / smoke）
 ```
 
-代码约定、架构与改动落点见 [AGENTS.md](./AGENTS.md)。PR 请按主题拆分；涉及布局/样式的改动附前后截图。
+项目约定与架构说明见 [AGENTS.md](./AGENTS.md)。
 
 ## 反馈与许可
 
-Bug 与建议请提 [issue](https://github.com/BlueMap1e/MCModder-Lite/issues)，附脚本版本、浏览器与复现步骤即可。许可：[AGPL-3.0](./LICENSE)，上游版权归 [Charcoal-Black](https://github.com/Charcoal-Black) 及贡献者。
+- 问题反馈与建议请提交 [Issue](https://github.com/BlueMap1e/MCModder-Lite/issues)，附上脚本版本、浏览器环境与复现步骤。
+- 本项目基于 [AGPL-3.0](./LICENSE) 开源，上游版权归 [Charcoal-Black](https://github.com/Charcoal-Black) 及原项目贡献者所有。
