@@ -58,6 +58,7 @@ const userscriptMeta = {
   exclude: [
     "https://i.mcmod.cn/*",
     "https://api.mcmod.cn/*",
+    "https://help.mcmod.cn/*",
     "https://www.mcmod.cn/v2/*",
     "https://play.mcmod.cn/add/*",
     // 注意：不要排除 https://www.mcmod.cn/tools/*/* —— 实用工具页（成就生成器、命令方块
