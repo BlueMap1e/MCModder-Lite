@@ -477,12 +477,13 @@ export class Mcmodder {
     // 留在 head 里只是一次白费的请求
     $("#mcmodder-style-font").remove();
     document.getElementById("mcmodder-font-link")?.remove();
+    if (font !== 1 && font !== 2 && font !== 3) return;
+    const fontFamily = Values.assets.font.fontFamily[font];
+    // 用精确排除替代裸 * 选择器：压过站点 html,body 与类/标签规则，同时保住图标字体与等宽代码/指令区
+    const fontCss = `html, body, body :not(i, .fa, .fas, .far, .fab, [class*="fa-"], .iconfont, .glyphicon, code, pre, kbd, .syntaxhighlighter *, .CodeMirror *, .item-give *, .item-dict *, [class*="edui-icon"]) { font-family: ${fontFamily} !important; }`;
     switch (font) {
       case 1: {
-        Utils.addStyle(
-          `* {font-family: ${Values.assets.font.fontFamily[font]};}`,
-          "mcmodder-style-font",
-        );
+        Utils.addStyle(fontCss, "mcmodder-style-font");
         break;
       }
       case 2:
@@ -509,10 +510,7 @@ export class Mcmodder {
         window.setTimeout(() => {
           if (fontLink.isConnected && fontLink.media === "print") fontLink.remove();
         }, 3000);
-        Utils.addStyle(
-          `* {font-family: ${Values.assets.font.fontFamily[font]};}`,
-          "mcmodder-style-font",
-        );
+        Utils.addStyle(fontCss, "mcmodder-style-font");
         break;
       }
     }
