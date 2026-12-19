@@ -1294,3 +1294,16 @@ html.mcmodder-tools-page .ui-spinner .ui-spinner-button .ui-icon {
 html.dark #center-page-card .common-user-card {
   border-color: var(--mcmodder-quiet-line);
 }
+
+/* 全站 hover 气泡（Quiet）：去 2px 呼吸闪边与大圆角大留白；资料链接预览容器单独保留宽裕内边距 */
+.tooltip-inner {
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: 6px;
+  padding: 5px 10px;
+  box-shadow: 0 2px 8px var(--mcmodder-color-box-shadow);
+  animation: fadeIn 0.15s ease-out forwards;
+}
+.tooltip-inner:has(.mcmodder-preview-frame) {
+  border-radius: 8px;
+  padding: 12px 14px;
+}
