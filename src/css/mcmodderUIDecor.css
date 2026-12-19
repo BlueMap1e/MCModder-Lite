@@ -1378,17 +1378,25 @@ body .common-nav {
   box-shadow: inset 0 0 0 2px var(--mcmodder-quiet-focus);
 }
 
-/* 阶段 5 编辑页 Matrix：UEditor 外框去边 + 直角几何，保留不透明底与工具栏静音分隔线 */
+/* 阶段 5 编辑页 Matrix：UEditor 静音细框 + 直角几何，保留不透明底与工具栏静音分隔线 */
 html #edui1.edui-editor,
 html .edui-default .edui-editor {
   background-color: color-mix(
     in srgb,
-    var(--mcmodder-color-background) 96%,
+    var(--mcmodder-color-background) 97%,
     var(--mcmodder-color-text)
   );
-  border: 0;
+  border: 1px solid var(--mcmodder-quiet-line);
   border-radius: var(--mcmodder-matrix-radius-lg);
   box-shadow: none;
+}
+html.dark #edui1.edui-editor,
+html.dark .edui-default .edui-editor {
+  background-color: color-mix(
+    in srgb,
+    var(--mcmodder-color-background) 91%,
+    var(--mcmodder-color-text)
+  );
 }
 html.dark #edui1_toolbarboxouter.edui-editor-toolbarboxouter,
 html #edui1_toolbarboxouter.edui-editor-toolbarboxouter,
