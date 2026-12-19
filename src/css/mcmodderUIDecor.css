@@ -116,6 +116,31 @@ body .common-nav {
 .center-menu li.active i {
   color: var(--mcmodder-quiet-state);
 }
+/* 个人中心导航徽标（如名片 beta）：收敛为小圆角低存在感标签，尺寸对齐站点原生（~36×18），激活时随主题状态色高亮 */
+.center-menu .badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 18px;
+  padding: 0 5px;
+  margin-left: 3px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: 4px;
+  background-color: transparent;
+  color: var(--mcmodder-quiet-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  text-shadow: none;
+  vertical-align: middle;
+  position: relative;
+  top: -1px;
+}
+.center-menu li.active .badge {
+  border-color: color-mix(in srgb, var(--mcmodder-quiet-state) 45%, transparent);
+  color: var(--mcmodder-quiet-state);
+}
 /* 模组页作者/成员列表恢复站点原生：早期「现代卡片」皮肤把 li 改成 60px 卡片、 给成员名/职位套 padding 卡、并把 .frame 的高度限制解除——结果 ① 一屏全展开， ② 「显示更多成员」点了没反应（auto 与全展开同高），③ 日间观感比原站还差。 2026-12-03 用户报告后整块移除，行高、头像、折叠全部交回站点 CSS/JS。 */
 .common-center .right .class-info .class-info-lest .tag li {
   margin: 2px 5px 2px 0;
