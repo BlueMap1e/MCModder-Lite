@@ -346,6 +346,14 @@ export const settings = [
             type: "checkbox",
           },
           {
+            id: "itemIdFlip",
+            title: "资料页相邻 ID 跳转",
+            description:
+              "在资料页标题旁显示上一条/下一条数字 ID 快捷跳转链接；仅对按顺序批量录入的模组有效，ID 离散的模组易跳到其他模组。",
+            type: "checkbox",
+            value: false,
+          },
+          {
             id: "verifyMetaLine",
             title: "审核记录紧凑排版",
             description:

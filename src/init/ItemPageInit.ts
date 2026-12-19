@@ -95,7 +95,7 @@ export class ItemPageInit extends Init {
     if (!isCompactable)
       $(".item-data").each((_, _c) => {
         const c = $(_c);
-        c.insertBefore(c.parent().find(".item-content").children().first());
+        c.insertBefore(c.parent().children().first());
         const n = c.parents(".item-text").find(".name h5 > a").text();
         $(`<th colspan="2" align="center">${Utils.escapeHTML(n)}</th>`).insertBefore(
           c.find("tbody").children().first(),
@@ -110,19 +110,21 @@ export class ItemPageInit extends Init {
           });
       });
 
-    // 根据ID快速跳转
-    const h = $("span.name > h5").parent().get(0);
-    if (h) {
-      const s = $('<span class="small badge-row mcmodder-item-flip">').appendTo(h);
-      const isTabPage = this.parent.href.includes("/tab/") ? "tab/" : "";
-      const itemId = parseInt(this.parent.href.split("item/" + isTabPage)[1]);
-      if (itemId > 1)
+    // 根据ID快速跳转（仅对 ID 连续录入的模组实用，默认关闭）
+    if (this.configs.getSettings("itemIdFlip")) {
+      const h = $("span.name > h5").parent().get(0);
+      if (h) {
+        const s = $('<span class="small badge-row mcmodder-item-flip">').appendTo(h);
+        const isTabPage = this.parent.href.includes("/tab/") ? "tab/" : "";
+        const itemId = parseInt(this.parent.href.split("item/" + isTabPage)[1]);
+        if (itemId > 1)
+          s.append(
+            `<a href="/item/${isTabPage}${itemId - 1}.html"><i class="fas fa-arrow-left" />${itemId - 1}</a>`,
+          );
         s.append(
-          `<a href="/item/${isTabPage}${itemId - 1}.html" class="text-danger"><i class="fas fa-arrow-left" />${itemId - 1}</a>`,
+          `<a href="/item/${isTabPage + (itemId + 1)}.html">${itemId + 1}<i class="fas fa-arrow-right" /></a>`,
         );
-      s.append(
-        `<a href="/item/${isTabPage + (itemId + 1)}.html" class="text-success">${itemId + 1}<i class="fas fa-arrow-right" /></a>`,
-      );
+      }
     }
 
     if (isCompactable && this.configs.getSettings("compactedChild")) {

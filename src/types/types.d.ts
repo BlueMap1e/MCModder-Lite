@@ -240,6 +240,7 @@ interface Settings {
   linkMark: boolean;
   removePostProtection: boolean;
   compactedChild: boolean;
+  itemIdFlip: boolean;
   verifyMetaLine: boolean;
   advancedRanklist: boolean;
   advancedOredictPage: boolean;
