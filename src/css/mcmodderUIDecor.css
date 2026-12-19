@@ -454,8 +454,8 @@ body:has(.center .main > .news_block) .banner .m_menu {
   top: -47px;
 }
 body:has(.center .main > .news_block) .banner .m_menu .CreeperRand img {
-  top: -100px;
-  bottom: 0;
+  top: -93px;
+  bottom: -7px;
 }
 body:has(.center .main > .news_block) .banner .m_menu .m_center {
   box-sizing: border-box;
