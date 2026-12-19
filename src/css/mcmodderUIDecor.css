@@ -848,7 +848,8 @@ body .header-layer {
 }
 
 /* 阶段 3 · 资料页 quiet 皮肤（从全站大规则拆出：去厚阴影、改发丝线与固定圆角，不动骨架宽度与表格内线） */
-.item-row {
+.item-row,
+*:not(.center-block) > .common-comment-block.lazy {
   border-radius: 10px;
   border: 1px solid var(--mcmodder-quiet-line);
   box-shadow: none;
@@ -869,7 +870,8 @@ body .header-layer {
   line-height: 1.35;
 }
 .common-center .maintext .itemname .name h5,
-.itemname h5 {
+.itemname h5,
+.common-comment-block .comment-title {
   text-decoration: none;
   line-height: 1.35;
   margin: 0;
@@ -1102,7 +1104,8 @@ body .header-layer {
     border-color 0.15s ease;
 }
 .btn.btn-primary:not(.btn-link),
-#login-action-btn {
+#login-action-btn,
+#comment-submit.btn {
   border-radius: 6px;
   border: 1px solid color-mix(in srgb, var(--mcmodder-color-text) 22%, transparent);
   background: color-mix(in srgb, var(--mcmodder-color-text) 10%, transparent);
@@ -1135,7 +1138,8 @@ body .header-layer {
   color: var(--mcmodder-color-text);
 }
 .btn.btn-primary:not(:disabled):not(.disabled):hover,
-#login-action-btn:not(:disabled):not(.disabled):hover {
+#login-action-btn:not(:disabled):not(.disabled):hover,
+#comment-submit.btn:not(:disabled):not(.disabled):hover {
   background: color-mix(in srgb, var(--mcmodder-color-text) 16%, transparent);
   border-color: color-mix(in srgb, var(--mcmodder-color-text) 34%, transparent);
   color: var(--mcmodder-color-text);
