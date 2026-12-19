@@ -152,6 +152,9 @@ body .common-nav {
 .common-fuc-group .action {
   padding: 2px;
 }
+.mcmodder-swiper-tab {
+  height: 2px;
+}
 .mcmodder-swiper-cursor,
 .news_block .left .hover,
 .topic_block .title .hover,
@@ -165,12 +168,18 @@ body .common-nav {
 }
 body .news_block .left .hover {
   width: 62px;
-  height: 3px;
+  height: 2px;
 }
 body .topic_block .title .hover,
 body .star_block .title .hover {
   width: 28px;
-  height: 3px;
+  height: 2px;
+}
+body:has(.center .main > .news_block) .news_block .left .text li.on,
+body:has(.center .main > .news_block) .topic_block .title .text li.on,
+body:has(.center .main > .news_block) .star_block .title .text li.on,
+body:has(.center .main > .news_block) .class_block .right .title .text li.on {
+  color: var(--mcmodder-color-accent-dark2);
 }
 .col-lg-12.server-listtype-switch {
   padding-left: 1em;
@@ -251,6 +260,99 @@ body #center-setting-frame .center-main > .center-block {
   border-radius: var(--mcmodder-matrix-radius-lg);
   border: 0;
   box-shadow: none;
+}
+/* 首页 Matrix 精修：原生残留圆角收口 + 副标题对比度与层级修正 */
+body:has(.center .main > .news_block) .news_block .door img,
+body:has(.center .main > .news_block) .news_block .left .block img,
+body:has(.center .main > .news_block) .news_block .right .editor,
+body:has(.center .main > .news_block) .news_block .right .addArea a,
+body:has(.center .main > .news_block) .topic_block img,
+body:has(.center .main > .news_block) .card_block img,
+body:has(.center .main > .news_block) .star_block img,
+body:has(.center .main > .news_block) .chart_block img,
+body:has(.center .main > .news_block) .video_block img,
+body:has(.center .main > .news_block) .class_block .left .list .block img,
+body:has(.center .main > .news_block) .class_block .right .list .no1 img,
+body:has(.center .main > .news_block) .main .nav ul,
+body:has(.center .main > .news_block) .main .nav ul li {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+}
+body:has(.center .main > .news_block) .post_block .title .text,
+body:has(.center .main > .news_block) .card_block .title .text,
+body:has(.center .main > .news_block) .list_block .title .text,
+body:has(.center .main > .news_block) .tag_block .title .text,
+body:has(.center .main > .news_block) .chart_block .title .text,
+body:has(.center .main > .news_block) .class_block .left .title .text,
+body:has(.center .main > .news_block) .class_block .left .title .text span {
+  color: color-mix(in srgb, var(--mcmodder-color-text) 68%, transparent);
+}
+body:has(.center .main > .news_block) .class_block .title .text span {
+  z-index: auto;
+}
+/* 首页 Matrix 精修（第二波）：评比排行去叠框、分类模组卡片去框抬升、标题描述防溢出、排行榜角标直角降刺眼 */
+body:has(.center .main > .news_block) .chart_block .block .menu,
+body:has(.center .main > .news_block) .chart_block .block .list,
+body:has(.center .main > .news_block) .chart_block #chart_1 .list {
+  border: none;
+}
+body:has(.center .main > .news_block) .chart_block .block + .block {
+  border-left: 1px solid var(--mcmodder-matrix-line-muted);
+}
+body:has(.center .main > .news_block) .chart_block .block .menu {
+  background-color: var(--mcmodder-matrix-surface-head);
+  border-bottom: 1px solid var(--mcmodder-matrix-line-muted);
+}
+body:has(.center .main > .news_block) .chart_block .block .list li {
+  transition: background-color 0.15s ease;
+}
+body:has(.center .main > .news_block) .chart_block .block .list li:hover {
+  background-color: var(--mcmodder-matrix-surface-hover);
+}
+body:has(.center .main > .news_block) .class_block .left .list .frame {
+  border: none;
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  background-color: var(--mcmodder-matrix-surface-row);
+  transition: background-color 0.15s ease;
+}
+body:has(.center .main > .news_block) .class_block .left .list .frame:hover {
+  background-color: var(--mcmodder-matrix-surface-hover);
+}
+body:has(.center .main > .news_block) .class_block .left .title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+body:has(.center .main > .news_block) .class_block .left .title .icon {
+  flex-shrink: 0;
+  float: none;
+}
+body:has(.center .main > .news_block) .class_block .left .title .text {
+  flex: 1;
+  min-width: 0;
+  float: none;
+  margin-left: 0;
+  position: relative;
+  height: 40px;
+  overflow: hidden;
+}
+body:has(.center .main > .news_block) .class_block .left .title .text span {
+  left: 0;
+  right: 0;
+  top: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body:has(.center .main > .news_block) .class_block .left .title .more {
+  flex-shrink: 0;
+  width: auto;
+  margin-left: auto;
+}
+body:has(.center .main > .news_block) .class_block .right .list li i {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+}
+html.dark body:has(.center .main > .news_block) .class_block .right .list li i:is(.n1, .n2, .n3) {
+  filter: saturate(0.72) brightness(0.82);
 }
 /* 首页 quiet 试改（第二块：更多/换一换动作按钮 + 标签指示条统一） */
 .center .main:has(> .news_block) .class_block .list_block .title .more {
@@ -350,6 +452,10 @@ body #center-setting-frame .center-main > .center-block {
 body:has(.center .main > .news_block) .banner .m_menu {
   opacity: 1 !important;
   top: -47px;
+}
+body:has(.center .main > .news_block) .banner .m_menu .CreeperRand img {
+  top: -100px;
+  bottom: 0;
 }
 body:has(.center .main > .news_block) .banner .m_menu .m_center {
   box-sizing: border-box;
