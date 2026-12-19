@@ -147,10 +147,12 @@ body > .content,
 .syntaxhighlighter .line.alt2 {
   background-color: transparent;
 }
-.center-block-head .title,
 .mcmodder-preview-frame .class-title h3 {
   text-decoration: underline 4px var(--mcmodder-color-primary);
   text-underline-position: under;
+}
+.center-block-head .title,
+.mcmodder-preview-frame .class-title h3 {
   position: relative;
   line-height: 2;
   font-size: 24px;
@@ -253,7 +255,9 @@ body > .content,
   margin-right: 0.5em;
 }
 .center-content.admin-list li,
-.center-content.edit-list li,
+.center-content.edit-list li {
+  border-bottom: 1px solid var(--mcmodder-quiet-line);
+}
 .common-rowlist.borderbottom li,
 .item-used-frame {
   border-bottom: 2px dashed var(--mcmodder-color-primary-transparent1);
@@ -330,11 +334,7 @@ body .edui-default .edui-bubble .edui-popup-content {
 .mcmodder-swiper-cursor {
   height: 100%;
   width: 50px;
-  background-image: linear-gradient(
-    90deg,
-    var(--mcmodder-color-primary-dark1),
-    var(--mcmodder-color-accent-dark1)
-  );
+  background-color: var(--mcmodder-quiet-state);
   border-radius: 1.5px;
   transition: margin-left 0.3s;
 }
