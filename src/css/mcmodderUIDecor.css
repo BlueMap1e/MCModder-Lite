@@ -535,14 +535,15 @@ body .header-container {
 .center-card-view {
   margin: 1.5em 1em 0;
 }
-/* 个人中心编辑动态向 history.html 紧凑列表靠拢：收紧垂直间距，链接改用高对比度主题状态色 */
+/* 个人中心编辑动态向 history.html 紧凑列表靠拢：收紧垂直间距，链接改用高对比度主题状态色；
+ * .more 用 margin-left: auto 推到最右，避免 space-between 把收藏夹等多子项区块头拉散 */
 .center-block-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
 }
 .center-block-head .more {
   position: static;
+  margin-left: auto;
   height: 30px;
   line-height: 28px;
   padding: 0 12px;
