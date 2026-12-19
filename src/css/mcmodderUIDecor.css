@@ -899,16 +899,54 @@ body .header-layer {
   color: var(--mcmodder-color-text);
   text-decoration: none;
 }
-.item-table-area,
-.common-icon-text.edit-history,
+.common-icon-text.edit-history {
+  background-color: transparent;
+}
 .bd-callout {
   border-radius: 8px;
   border: 1px solid var(--mcmodder-quiet-line);
+  border-left-width: 3px;
   padding: 0.1em var(--mcmodder-width-padding-2);
   box-shadow: none;
 }
-.bd-callout {
-  border-left-width: 3px;
+.common-fuc-group li {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: 6px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  padding: 0;
+  box-shadow: none;
+  overflow: hidden;
+}
+.common-fuc-group .action {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: 0;
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 4%, transparent);
+  transition: background-color 0.15s ease;
+}
+.common-fuc-group li:hover .action {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+}
+.common-fuc-group i {
+  width: auto;
+  height: auto;
+  line-height: 30px;
+  margin-right: 6px;
+  float: none;
+}
+.common-fuc-group span {
+  padding: 0;
+  line-height: 30px;
+}
+.common-fuc-group .nums {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 9px;
+  line-height: 30px;
+  border-left: 1px solid var(--mcmodder-quiet-line);
+  color: var(--mcmodder-quiet-text-secondary);
 }
 .common-center .maintext .item-give {
   display: flow-root;
@@ -1017,6 +1055,9 @@ body .header-layer {
   padding: var(--mcmodder-width-padding-1);
   box-shadow: none;
   margin-bottom: 10px;
+}
+.common-center .left .title {
+  padding-left: 0;
 }
 .common-nav {
   border-radius: 8px;

@@ -246,7 +246,9 @@ html.dark img.favicon,
 html.dark .favicon img,
 html.dark .common-index-block .body-content img,
 html.dark .common-text img,
-html.dark .class-text img {
+html.dark .class-text img,
+html.dark .common-center .left img,
+html.dark .common-center .item-table i {
   filter: brightness(var(--mcmodder-img-dim, 1));
 }
 

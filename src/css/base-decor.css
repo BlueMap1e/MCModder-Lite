@@ -22,13 +22,6 @@ body .top-main .pulldown .separate-li {
   background-color: #e3e4e8;
 }
 
-.common-center .item-table i {
-  background-image: url(//i.mcmod.cn/editor/upload/20241019/1729313235_179043_fNWH.png);
-  background-position: -0px -0px;
-  width: 34px;
-  height: 34px;
-}
-
 #item-used-item,
 #item-search-item {
   margin-top: 0.5em;
