@@ -12,6 +12,10 @@
   background-image: none;
   color: var(--mcmodder-color-text);
   font-size: 12px;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 /* 全局 .btn:hover 的特异性是 5（三层 :not 链），普通选择器压不住；悬停是状态，显式接管 */

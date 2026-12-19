@@ -1487,6 +1487,7 @@ const editConfigs: EditOptionsInitializer<Item> = {
   border-radius: 6px;
   box-shadow: 0 1px 4px var(--mcmodder-color-box-shadow, rgba(0, 0, 0, 0.25));
   cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 .mcmodder-jf-topbtn:hover {
   background: var(--mcmodder-quiet-surface-sunken);
@@ -1542,6 +1543,7 @@ const editConfigs: EditOptionsInitializer<Item> = {
   border: 1px solid var(--mcmodder-quiet-line);
   border-radius: 6px;
   cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 .mcmodder-jf-search-nav:hover {
   background: var(--mcmodder-quiet-surface-sunken);
@@ -1749,6 +1751,7 @@ html.mcmodder-json-page footer {
   white-space: nowrap;
   text-align: left;
   cursor: pointer;
+  transition: border-color 0.15s ease;
 }
 .mcmodder-jf-bar span.mcmodder-dropdown-container > input.mcmodder-dropdown-button:hover {
   background: var(--mcmodder-quiet-surface) !important;
@@ -2006,6 +2009,9 @@ html.dark .mcmodder-jf-crawl input.form-control:focus {
   line-height: 1;
   padding: 0 10px;
   cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 /* 连体：相邻档共享一条边线，只有两端切 6px 圆角 */

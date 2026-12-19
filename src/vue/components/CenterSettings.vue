@@ -952,6 +952,7 @@ onBeforeUnmount(() => {
   font-size: 14px;
   color: var(--mcmodder-color-text);
   background: transparent;
+  transition: background-color 0.15s ease;
 }
 
 #center-setting-frame .dropdown-menu .dropdown-item.active {

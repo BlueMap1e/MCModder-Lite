@@ -1122,6 +1122,9 @@ function switchPlatform(p: PlatformId) {
   padding: 0 12px;
   font-size: 13px;
   cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .mcmodder-vh-platforms button:hover:not(.active):not(:disabled) {
@@ -1219,6 +1222,9 @@ function switchPlatform(p: PlatformId) {
   padding: 0 10px;
   font-size: 12px;
   cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .mcmodder-vh-filters button:hover:not(.active):not(:disabled) {
