@@ -486,6 +486,8 @@ body .edui-default .edui-bubble .edui-popup-content {
   border-top-right-radius: 0 !important;
 }
 #edui1 {
+  max-width: 100%;
+  box-sizing: border-box;
   border-radius: var(--mcmodder-width-radius);
 }
 body .edui-default .edui-editor-toolbarboxouter,
@@ -493,6 +495,8 @@ body .edui-default .edui-editor-toolbarboxouter,
   border-radius: var(--mcmodder-width-radius) var(--mcmodder-width-radius) 0 0;
 }
 body .edui-default .edui-editor-iframeholder {
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 0 0.5em;
 }
 .mcmodder-text-stats .stats-num > span,

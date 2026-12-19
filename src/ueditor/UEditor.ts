@@ -143,6 +143,7 @@ export class UEditor {
       // 若此时漏掉 dark 类，iframe 会继续使用亮色变量；
       // 而 UEditor 又在 iframe 内写死了 p { color:#333 }，于是出现深色底 + 深色字。
       e.$document?.find("html").toggleClass("dark", isDark);
+      e.iframe?.setAttribute("data-mcmodder-styled", "1");
     });
 
     // 弹窗内容 iframe 的样式注入整页挂一次即可，多个编辑器实例不会重复挂载

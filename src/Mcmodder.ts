@@ -137,7 +137,7 @@ export class Mcmodder {
 
   private callEditor(attempt = 0) {
     const useAdvanced = !!$(".edit-tools").length || /\/sandbox\/[0-9]+.html/.test(this.href);
-    setTimeout(() => {
+    const tryInit = () => {
       // 站点主编辑器挂在全局 editor 上；部分场景（如 center 留言板）赋值时机
       // 或变量名不同，兜底取 UE.getEditor 登记的最后一个实例
       const editorInstance =
@@ -147,24 +147,34 @@ export class Mcmodder {
         console.warn("[MCModder-Lite] 未找到编辑器实例，跳过增强。");
         return;
       }
-      // iframe / document 由 UEditor 异步渲染，慢页面上 300ms 时可能尚未就绪
+      // iframe / document 由 UEditor 异步渲染，慢页面上首拍可能尚未就绪
       // （center 留言板实测：静默跳过后永不重试，夜间化随之失效）——轮询等待
       if (!editorInstance.iframe || !editorInstance.document) {
         if (attempt < 20) this.callEditor(attempt + 1);
-        else console.warn("[MCModder-Lite] 编辑器 iframe 就绪超时，跳过增强。", editorInstance);
+        else {
+          console.warn("[MCModder-Lite] 编辑器 iframe 就绪超时，跳过增强。", editorInstance);
+          editorInstance.iframe?.setAttribute("data-mcmodder-styled", "1");
+        }
         return;
       }
       try {
         if (useAdvanced) new AdvancedUEditor(editorInstance, this);
         else new UEditor(editorInstance, this);
       } catch (error) {
+        editorInstance.iframe?.setAttribute("data-mcmodder-styled", "1");
         console.error("[MCModder-Lite] 编辑器增强初始化失败：", error);
         if (!this.editorErrorNotified) {
           this.editorErrorNotified = true;
           Utils.commonMsg("编辑器增强加载失败，正文编辑仍可正常使用。", false);
         }
       }
-    }, 3e2);
+    };
+    // 首次调用若实例已就绪则立即注入夜间样式与增强，消除白闪空窗；仅在等待 iframe 就绪时轮询
+    if (attempt === 0) {
+      tryInit();
+    } else {
+      setTimeout(tryInit, 100);
+    }
   }
 
   /** 编辑器增强初始化失败时只提示一次，避免多编辑器/重复触发刷屏 */
