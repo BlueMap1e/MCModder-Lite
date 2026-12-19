@@ -545,7 +545,7 @@ export class Mcmodder {
     // .on（金色辉光）仍表示当前生效为日间
     icon.attr(
       "class",
-      `${preference === 0 ? "fa fa-adjust" : preference === 2 ? "fa fa-moon-o" : "fa fa-lightbulb-o"}${nightMode ? "" : " on"}`,
+      `${preference === 0 ? "fa fa-adjust" : preference === 2 ? "fa fa-moon-o" : "fa fa-sun-o"}${nightMode ? "" : " on"}`,
     );
     $("#mcmodder-night-switch").attr(
       "data-original-title",
