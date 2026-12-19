@@ -568,15 +568,30 @@ export class StyleLoader {
       };
     });
 
-    // L1 语义令牌（quiet 语言角色别名）：底层 --mcmodder-color-* 已按 :root / :root.dark
-    // 自动切换，因此别名只需在 :root 声明一次即可随昼夜与主题色实时联动。
+    // L1 语义令牌（Matrix / quiet 角色别名）：底层 --mcmodder-color-* 已按 :root / :root.dark
+    // 自动切换；日间与夜间采用不对称表面阶梯（日间贴近原站白底、夜间拉大嵌套明度差）。
     const quietSemanticTokensCss = `
       --mcmodder-quiet-surface: var(--mcmodder-color-background-transparent);
-      --mcmodder-quiet-surface-sunken: var(--mcmodder-color-background-dark1);
-      --mcmodder-quiet-line: var(--mcmodder-color-background-dark2);
+      --mcmodder-quiet-surface-sunken: color-mix(in srgb, var(--mcmodder-color-text) 4%, transparent);
+      --mcmodder-quiet-line: color-mix(in srgb, var(--mcmodder-color-text) 10%, transparent);
       --mcmodder-quiet-text-secondary: var(--mcmodder-color-text-dark2);
       --mcmodder-quiet-state: var(--mcmodder-color-primary-dark2);
       --mcmodder-quiet-focus: var(--mcmodder-color-text);
+      --mcmodder-matrix-surface-row: transparent;
+      --mcmodder-matrix-surface-head: color-mix(in srgb, var(--mcmodder-color-text) 3.5%, transparent);
+      --mcmodder-matrix-surface-hover: color-mix(in srgb, var(--mcmodder-color-text) 5%, transparent);
+      --mcmodder-matrix-line-muted: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+      --mcmodder-matrix-radius-sm: 0px;
+      --mcmodder-matrix-radius-md: 0px;
+      --mcmodder-matrix-radius-lg: 0px;
+    `;
+    const quietNightTokensCss = `
+      --mcmodder-quiet-surface-sunken: color-mix(in srgb, var(--mcmodder-color-text) 6%, transparent);
+      --mcmodder-quiet-line: color-mix(in srgb, var(--mcmodder-color-text) 9%, transparent);
+      --mcmodder-matrix-surface-row: color-mix(in srgb, var(--mcmodder-color-text) 2.5%, transparent);
+      --mcmodder-matrix-surface-head: color-mix(in srgb, var(--mcmodder-color-text) 6%, transparent);
+      --mcmodder-matrix-surface-hover: color-mix(in srgb, var(--mcmodder-color-text) 5.5%, transparent);
+      --mcmodder-matrix-line-muted: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
     `;
 
     const css = computed(() => ({
@@ -598,6 +613,7 @@ export class StyleLoader {
         ${codemirrorPaletteNightCss}
         ${otherPaletteNightCss.value}
         ${backgroundCss.value.night}
+        ${quietNightTokensCss}
       }`,
       // Phase 2 域拆分：base 桶文件按判决书拼接序组装（N-night 在后 =
       // 夜间规则以 html.dark 特异性胜出为主，置后是保守方向；计算样式

@@ -37,28 +37,44 @@ function onCollapsibleClick(e: PointerEvent) {
 </script>
 
 <style>
-/* quiet（2026-12-13）：资源管理里的折叠条原来用主题色边框 + 渐变头，
-   是全页最响的一块；改成「发丝线 + 面」的同一套语言。 */
+/* Matrix：折叠态零横线，展开态亮起表头带 + 2px 状态竖条 + 静音底线收尾（与设置分节同款） */
 .mcmodder-collapsible-container {
-  border: 1px solid var(--mcmodder-color-background-dark2);
-  border-radius: 8px;
-  margin: 6px 0;
+  border: 0;
+  border-radius: var(--mcmodder-matrix-radius-md);
+  margin: 0;
+  transition:
+    border-color 0.18s ease,
+    padding-bottom 0.18s ease,
+    margin-bottom 0.18s ease;
+}
+
+.mcmodder-collapsible-container.expanded:not(:last-child) {
+  border-bottom: 1px solid var(--mcmodder-matrix-line-muted);
+  padding-bottom: 8px;
+  margin-bottom: 8px;
 }
 
 .mcmodder-collapsible-header {
   position: relative;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   color: var(--mcmodder-color-text);
   background-image: none;
   font-size: 14px;
   cursor: var(--mcmodder-cursor-hand);
   -webkit-user-select: none;
   user-select: none;
+  transition:
+    background-color 0.18s ease,
+    box-shadow 0.18s ease,
+    padding-left 0.18s ease;
 }
 
-.mcmodder-collapsible-container.expanded .mcmodder-collapsible-header {
-  border-radius: 8px 8px 0 0;
+.mcmodder-collapsible-container.expanded > .mcmodder-collapsible-header {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  background-color: var(--mcmodder-matrix-surface-head);
+  box-shadow: inset 2px 0 0 var(--mcmodder-quiet-state);
+  padding-left: 14px;
 }
 
 .mcmodder-collapsible-header::after {
@@ -80,11 +96,14 @@ function onCollapsibleClick(e: PointerEvent) {
 
 .mcmodder-collapsible-header:hover {
   background-image: none;
-  background-color: var(--mcmodder-color-background-dark1);
+  background-color: var(--mcmodder-matrix-surface-hover);
+}
+
+.mcmodder-collapsible-container.expanded > .mcmodder-collapsible-header:hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
 }
 
 .mcmodder-collapsible-content-inner {
   padding: 12px;
-  border-top: 1px solid var(--mcmodder-color-background-dark2);
 }
 </style>

@@ -2,12 +2,12 @@
  * 全部基于 L1 语义令牌（--mcmodder-quiet-*）。
  * 采用显式容器作用域门控（.mcmodder-quiet 及已迁移页面容器），不污染未迁移的站点页面。 */
 
-/* 动作按钮：1px 发丝线 + 6px 圆角 + 中性内环焦点 */
+/* 动作按钮：1px 静音线 + 直角几何 + 中性内环焦点 */
 :is(.mcmodder-quiet, #center-setting-frame) .btn:not(.btn-link) {
   height: 30px;
   padding: 0 12px;
   border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   background-color: transparent;
   background-image: none;
   color: var(--mcmodder-color-text);
@@ -61,9 +61,9 @@
   border-color: var(--mcmodder-color-background-dark3) !important;
 }
 
-/* 字段统一：6px 圆角 + 30px 高（textarea 不受影响——只钉 input） */
+/* 字段统一：直角几何 + 30px 高（textarea 不受影响——只钉 input） */
 :is(.mcmodder-quiet, #center-setting-frame) .form-control {
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
 }
 
 :is(.mcmodder-quiet, #center-setting-frame) input.form-control {
@@ -80,10 +80,10 @@
   box-shadow: 0 0 0 3px var(--mcmodder-color-background-dark3);
 }
 
-/* 空态容器：实线发丝边 + 透明底 + 8px 圆角 + 次级文字色 */
+/* 空态容器：实线静音边 + 透明底 + 直角几何 + 次级文字色 */
 .mcmodder-quiet-empty {
   padding: 8px 12px;
   border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 8px;
+  border-radius: var(--mcmodder-matrix-radius-md);
   color: var(--mcmodder-quiet-text-secondary);
 }

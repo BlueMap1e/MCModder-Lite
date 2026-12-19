@@ -737,25 +737,45 @@ onBeforeUnmount(() => {
 .center-block-category-label {
   margin: 4px 0 10px;
   padding-bottom: 6px;
-  border-bottom: 1px solid var(--mcmodder-color-background-dark2);
+  border-bottom: 1px solid var(--mcmodder-quiet-line);
   color: var(--mcmodder-color-text-dark1);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.5;
 }
 
-/* quiet：面替代线。折叠契约（.mcmodder-interpolate-container.collapsed > * 归零
-   块级几何）由 base-lite 那条规则兜底——这里的 padding 特异性更低，会被照常清零。
-   padding 必须对称：折叠态卡片里只剩标题，非对称留白会让标题偏上。 */
+/* Matrix：折叠态零横线，仅保留行距与悬停反馈；展开态才在底部加静音线收尾（末项免双线） */
 .center-block-section {
-  padding: 6px 12px;
+  padding: 2px 0;
   border: 0;
-  border-radius: 10px;
-  background: var(--mcmodder-color-background-dark1);
+  border-radius: var(--mcmodder-matrix-radius-lg);
+  background: transparent;
   display: flex;
   flex-direction: column;
   width: 100%;
   overflow-x: auto;
+  transition:
+    border-color 0.18s ease,
+    padding-bottom 0.18s ease,
+    margin-bottom 0.18s ease;
+}
+
+.center-block-section-container:not(.folded):not(:last-child) > .center-block-section {
+  border-bottom: 1px solid var(--mcmodder-matrix-line-muted);
+  padding-bottom: 12px;
+  margin-bottom: 10px;
+}
+
+.center-block-section-container:not(.folded) > .center-block-section > .center-block-section-label {
+  background: var(--mcmodder-matrix-surface-head);
+  box-shadow: inset 2px 0 0 var(--mcmodder-quiet-state);
+  padding-left: 10px;
+}
+
+.center-block-section-container:not(.folded)
+  > .center-block-section
+  > .center-block-section-label:not(:disabled):hover {
+  background: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
 }
 
 .center-block-section-label {
@@ -765,9 +785,9 @@ onBeforeUnmount(() => {
   width: 100%;
   min-height: 30px;
   margin: 0;
-  padding: 4px 6px;
+  padding: 5px 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   background: transparent;
   color: var(--mcmodder-color-text);
   font: inherit;
@@ -777,13 +797,14 @@ onBeforeUnmount(() => {
   text-align: left;
   cursor: pointer;
   user-select: none;
-  transition: background-color 0.15s ease;
+  transition:
+    background-color 0.18s ease,
+    box-shadow 0.18s ease,
+    padding-left 0.18s ease;
 }
 
-/* 状态层与面同向：日间卡面是 background-dark1，hover 再深一档；
-   夜间卡面是提亮面，由 base-night 那条改成提亮（不能共用同一个 token）。 */
 .center-block-section-label:not(:disabled):hover {
-  background: var(--mcmodder-color-background-dark2);
+  background: var(--mcmodder-matrix-surface-hover);
 }
 
 .center-block-section-label:focus {
@@ -850,19 +871,24 @@ onBeforeUnmount(() => {
    不放纯色是因为卡片本身是 80% 半透明，纯色在壁纸上会显成一条色带。
    站点顶栏高度是运行时读的（Values.headerContainerHeight），这里只能钉 50px，
    与目录树 sticky top 60px 是同一处耦合。 */
+/* Matrix：未吸顶时保持透明底避免叠出矩形色带；吸顶（.is-stuck）时才启用半透明磨砂与静音底线 */
 .center-setting-toolbar {
   position: sticky;
   top: 50px;
   z-index: 10;
   padding: 8px 0 6px;
-  background: var(--mcmodder-color-background-transparent);
-  backdrop-filter: blur(12px);
+  background: transparent;
+  backdrop-filter: none;
   border-bottom: 1px solid transparent;
-  transition: border-bottom-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-bottom-color 0.15s ease;
 }
 
 .center-setting-toolbar.is-stuck {
-  border-bottom-color: var(--mcmodder-color-background-dark2);
+  background: var(--mcmodder-color-background-transparent);
+  backdrop-filter: blur(12px);
+  border-bottom-color: var(--mcmodder-quiet-line);
 }
 
 .center-setting-head-row {
@@ -929,10 +955,10 @@ onBeforeUnmount(() => {
 #center-setting-frame .dropdown-menu:not(.inner) {
   padding: 2px;
   background: var(--mcmodder-color-background-transparent) !important;
-  border: 1px solid var(--mcmodder-color-background-dark2);
+  border: 1px solid var(--mcmodder-quiet-line);
   backdrop-filter: blur(10px);
   box-shadow: 0px 4px 12px var(--mcmodder-color-box-shadow);
-  border-radius: 8px;
+  border-radius: var(--mcmodder-matrix-radius-md);
   color: var(--mcmodder-color-text);
 }
 
@@ -948,7 +974,7 @@ onBeforeUnmount(() => {
 #center-setting-frame .dropdown-menu .dropdown-item {
   position: relative;
   padding: 4px 10px 4px 12px;
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   font-size: 14px;
   color: var(--mcmodder-color-text);
   background: transparent;
@@ -968,7 +994,7 @@ onBeforeUnmount(() => {
   transform: translateY(-50%);
   width: 3px;
   height: 15px;
-  border-radius: 999px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   background-color: var(--mcmodder-color-primary-dark2);
 }
 
@@ -1047,7 +1073,7 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: 3px 8px 3px 10px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   background: transparent;
   color: var(--mcmodder-color-text-dark2);
   font: inherit;
@@ -1084,7 +1110,7 @@ onBeforeUnmount(() => {
   transform: translateY(-50%);
   width: 3px;
   height: 15px;
-  border-radius: 999px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   background-color: var(--mcmodder-color-primary-dark2);
 }
 

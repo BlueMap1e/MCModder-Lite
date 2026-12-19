@@ -334,7 +334,7 @@ function onModeChange(info: InputValidInfo<number>) {
   flex: 0 0 auto;
   height: 26px;
   padding: 0 6px;
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   line-height: 1;
   text-align: center;
   color: var(--mcmodder-color-text);

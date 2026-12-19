@@ -120,7 +120,7 @@ defineExpose<InputControlRef<string>>({
 .mcmodder-colorpicker-swatch {
   width: 22px;
   height: 22px;
-  border-radius: 4px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   border: 1px solid var(--mcmodder-color-background);
   cursor: pointer;
   padding: 0;
@@ -150,7 +150,7 @@ defineExpose<InputControlRef<string>>({
   height: 30px;
   padding: 0 12px;
   border: 1px solid var(--mcmodder-color-background-dark2);
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   background: transparent;
   color: var(--mcmodder-color-text);
   font-size: 12px;

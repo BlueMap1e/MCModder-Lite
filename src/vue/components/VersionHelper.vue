@@ -1108,7 +1108,7 @@ function switchPlatform(p: PlatformId) {
   display: inline-flex;
   height: 30px;
   border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   overflow: hidden;
   box-sizing: border-box;
 }
@@ -1158,7 +1158,7 @@ function switchPlatform(p: PlatformId) {
   right: 10px;
   bottom: 0;
   height: 2px;
-  border-radius: 1px 1px 0 0;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   background: var(--mcmodder-quiet-state);
 }
 
@@ -1207,7 +1207,7 @@ function switchPlatform(p: PlatformId) {
   display: inline-flex;
   height: 26px;
   border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   overflow: hidden;
   box-sizing: border-box;
   font-variant-numeric: tabular-nums;
@@ -1257,7 +1257,7 @@ function switchPlatform(p: PlatformId) {
   right: 10px;
   bottom: 0;
   height: 2px;
-  border-radius: 1px 1px 0 0;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   background: var(--mcmodder-quiet-state);
 }
 

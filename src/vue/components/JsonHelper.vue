@@ -1484,7 +1484,7 @@ const editConfigs: EditOptionsInitializer<Item> = {
   color: var(--mcmodder-color-text);
   background: var(--mcmodder-color-background, #fff);
   border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   box-shadow: 0 1px 4px var(--mcmodder-color-box-shadow, rgba(0, 0, 0, 0.25));
   cursor: pointer;
   transition: background-color 0.15s ease;
@@ -1517,7 +1517,7 @@ const editConfigs: EditOptionsInitializer<Item> = {
   color: inherit;
   background: var(--mcmodder-quiet-surface);
   border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   outline: none;
 }
 .mcmodder-jf-search-input:focus {
@@ -1541,7 +1541,7 @@ const editConfigs: EditOptionsInitializer<Item> = {
   color: inherit;
   background: transparent;
   border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   cursor: pointer;
   transition: background-color 0.15s ease;
 }
@@ -1710,7 +1710,7 @@ html.mcmodder-json-page footer {
   appearance: none;
   background: transparent;
   border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   color: var(--mcmodder-color-text);
   font-size: 12px;
   height: 30px;
@@ -1739,7 +1739,7 @@ html.mcmodder-json-page footer {
   appearance: none;
   background: var(--mcmodder-quiet-surface);
   border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   color: var(--mcmodder-color-text);
   font-size: 13px;
   height: 30px;
@@ -1852,7 +1852,7 @@ html.mcmodder-json-page footer {
   margin: 8px 0;
   border: 1px solid var(--mcmodder-quiet-line);
   border-left: 3px solid var(--mcmodder-quiet-state);
-  border-radius: 8px;
+  border-radius: var(--mcmodder-matrix-radius-md);
   background: var(--mcmodder-quiet-surface-sunken);
 }
 .mcmodder-jf-loghead {
@@ -1878,7 +1878,7 @@ html.mcmodder-json-page footer {
   margin: 0 8px 8px;
   padding: 6px 8px;
   border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   font-size: 12px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -2020,11 +2020,11 @@ html.dark .mcmodder-jf-crawl input.form-control:focus {
 }
 
 .mcmodder-jf-seg-item:first-child {
-  border-radius: 6px 0 0 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm) 0 0 var(--mcmodder-matrix-radius-sm);
 }
 
 .mcmodder-jf-seg-item:last-child {
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 var(--mcmodder-matrix-radius-sm) var(--mcmodder-matrix-radius-sm) 0;
 }
 
 .mcmodder-jf-seg-item:hover:not(.on) {
@@ -2046,7 +2046,7 @@ html.dark .mcmodder-jf-crawl input.form-control:focus {
   right: 10px;
   bottom: 0;
   height: 2px;
-  border-radius: 1px 1px 0 0;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   background: var(--mcmodder-quiet-state);
 }
 

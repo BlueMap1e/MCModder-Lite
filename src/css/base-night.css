@@ -755,17 +755,13 @@ html.dark .calendar-modal .month-grid button:hover {
   background-color: var(--mcmodder-color-accent-transparent1);
 }
 
-/* 设置面板分节卡（quiet，2026-12-13）：夜间 background-dark1 比面板底色更深，
-   两者合成后几乎同色 → 卡片消失、行与行只能靠字距分辨。这里给一个「比面板亮一档」
-   的面，用白色低透明度而不是调色盘档位——夜间面板本身是 80% 透明，合成方向不可预测。 */
+/* Matrix：分节行在夜间保持透明底 + 静音底线，避免多行叠加成“百叶窗” */
 html.dark #center-setting-frame .center-block-section {
-  background: rgba(255, 255, 255, 0.045);
+  background: transparent;
 }
 
-/* 设置面板分节标题 hover：夜间卡面是提亮面（见上一条），状态层也必须提亮；
-   background-dark2 在夜间更深，压上去会变成「凹陷」。 */
 html.dark #center-setting-frame .center-block-section-label:not(:disabled):hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--mcmodder-matrix-surface-hover);
 }
 
 /* 面板按钮 hover：按钮常态透明，面板合成色 = 1e1e1e，而 hover 用的

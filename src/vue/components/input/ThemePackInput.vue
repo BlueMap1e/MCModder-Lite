@@ -144,8 +144,8 @@ defineExpose<InputControlRef<string>>({
   align-items: center;
   gap: 4px;
   padding: 6px 8px;
-  border: 1px solid var(--mcmodder-color-background-dark3);
-  border-radius: 6px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: var(--mcmodder-matrix-radius-sm);
   background: transparent;
   cursor: pointer;
   color: var(--mcmodder-color-text-dark1);
@@ -172,7 +172,7 @@ defineExpose<InputControlRef<string>>({
 .mcmodder-themepack-chip {
   width: 72px;
   height: 18px;
-  border-radius: 3px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
 }
 
 .mcmodder-themepack-name {

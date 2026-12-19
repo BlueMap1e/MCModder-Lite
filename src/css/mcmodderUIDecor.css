@@ -126,7 +126,7 @@ body .common-nav {
   padding: 0 5px;
   margin-left: 3px;
   border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 4px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   background-color: transparent;
   color: var(--mcmodder-quiet-text-secondary);
   font-size: 12px;
@@ -152,6 +152,7 @@ body .common-nav {
 .common-fuc-group .action {
   padding: 2px;
 }
+.mcmodder-swiper-cursor,
 .news_block .left .hover,
 .topic_block .title .hover,
 .star_block .title .hover {
@@ -159,7 +160,7 @@ body .common-nav {
   width: 50px;
   background-image: none;
   background-color: var(--mcmodder-quiet-state);
-  border-radius: 1.5px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   transition: margin-left 0.3s;
 }
 body .news_block .left .hover {
@@ -225,10 +226,30 @@ body > .container > * {
   box-shadow: rgba(50, 50, 100, 0.5) 0px 2px 4px 0px;
   margin-bottom: 10px;
 }
-/* 首页 quiet 试改（第一块：卡片容器）——去厚阴影，改中性发丝线 + 10px 固定圆角 */
+/* Matrix：个人中心导航条（.common-menu-area）与主块（.center-block / .center-page / 模组页容器）去圆角与阴影 */
+body .common-center .center > div.common-menu-area,
+body .common-center .center > div.center-page,
+body .common-menu-area,
+body .center-block,
+body .class-info-right:not(.mcmodder-disable-modern),
+body .class-text {
+  border-radius: var(--mcmodder-matrix-radius-lg);
+  box-shadow: none;
+  border: 0;
+}
+/* Matrix：设置中心内部 .center-block 不再叠第二层底面（避免夜间盒中盒），改用左侧静音竖线分栏 */
+body #center-setting-frame .center-main.setting.menuarea {
+  border-left: 1px solid var(--mcmodder-matrix-line-muted);
+  padding-left: 20px;
+}
+body #center-setting-frame .center-main > .center-block {
+  background: transparent;
+  padding-top: 0;
+}
+/* 首页 Matrix：静态卡片去外框 + 直角几何；保留表面与间距区分 */
 .center .main:has(> .news_block) > div:not(.nav, .mbx) {
-  border-radius: 10px;
-  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: var(--mcmodder-matrix-radius-lg);
+  border: 0;
   box-shadow: none;
 }
 /* 首页 quiet 试改（第二块：更多/换一换动作按钮 + 标签指示条统一） */
@@ -253,7 +274,7 @@ body > .container > * {
 .center .main:has(> .news_block) .class_block .left .more a {
   background-color: transparent;
   border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   color: var(--mcmodder-color-text);
   transition:
     background-color 0.15s ease,
@@ -290,7 +311,7 @@ body > .container > * {
 .center .main:has(> .news_block) .az_block .switch li {
   background-color: transparent;
   border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   color: var(--mcmodder-color-text);
   transition:
     background-color 0.15s ease,
@@ -322,7 +343,7 @@ body > .container > * {
   bottom: 0;
   width: 60%;
   height: 2px;
-  border-radius: 1px 1px 0 0;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   background-color: var(--mcmodder-quiet-state);
 }
 /* 首页顶部副导航条（.m_center）：毛玻璃贴底栏 + 去竖线 + 矢量放大镜 */
@@ -337,7 +358,7 @@ body:has(.center .main > .news_block) .banner .m_menu .m_center {
   backdrop-filter: blur(8px);
   border: 1px solid var(--mcmodder-quiet-line);
   border-bottom: none;
-  border-radius: 10px 10px 0 0;
+  border-radius: var(--mcmodder-matrix-radius-md) var(--mcmodder-matrix-radius-md) 0 0;
 }
 body:has(.center .main > .news_block) .banner .m_menu .m_center li a {
   border-right: none;
@@ -355,7 +376,7 @@ body:has(.center .main > .news_block) .banner .m_menu .m_center form._search inp
     var(--mcmodder-quiet-surface)
   );
   border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   color: var(--mcmodder-color-text);
 }
 body:has(.center .main > .news_block) .banner .m_menu .m_center form._search input.text:focus {
@@ -403,8 +424,8 @@ body:has(.center .main > .news_block) .banner .m_menu .m_center form._search inp
 }
 /* .form-control 不参与批量 padding 压扁（0.1em 全向把 bootstrap 表单控件压成 扁胶囊，2026-11-21 真机报告「输入框被强制压扁、毫无轻重感」）：圆角与阴影 保留，padding 回归 bootstrap 原生 0.375rem 0.75rem */
 .form-control {
-  border-radius: var(--mcmodder-width-radius);
-  box-shadow: var(--mcmodder-color-box-shadow) 0px 2px 4px 0px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  box-shadow: none;
 }
 .common-fuc-group li,
 .edit-tools > span,
@@ -424,6 +445,10 @@ body:has(.center .main > .news_block) .banner .m_menu .m_center form._search inp
 }
 .common-comment-block .comment-row {
   padding: 10px 20px 20px 10px;
+  border-radius: var(--mcmodder-matrix-radius-lg);
+  border: 0;
+  border-bottom: 1px solid var(--mcmodder-matrix-line-muted);
+  box-shadow: none;
 }
 .tooltip.show {
   opacity: 1;
@@ -552,14 +577,14 @@ body .header-container {
   width: 100%;
   height: 100%;
   margin: 0;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  background-color: color-mix(in srgb, var(--mcmodder-color-text) 3%, transparent);
+  border-radius: var(--mcmodder-matrix-radius-md);
+  border: 0;
+  background-color: var(--mcmodder-matrix-surface-row);
   box-shadow: none;
   transition: background-color 0.15s ease;
 }
 .center-task-block:hover {
-  background-color: color-mix(in srgb, var(--mcmodder-color-text) 6%, transparent);
+  background-color: var(--mcmodder-matrix-surface-hover);
 }
 .center-task-border,
 .center-card-border {
@@ -582,7 +607,7 @@ body .header-container {
   line-height: 28px;
   padding: 0 12px;
   border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   background-color: transparent;
   color: var(--mcmodder-color-text);
   font-size: 12px;
@@ -647,7 +672,7 @@ body .header-container {
 }
 .class-excount .star .block-left {
   text-shadow: 2px 2px 2px #333;
-  border-radius: var(--mcmodder-width-radius) 0;
+  border-radius: var(--mcmodder-matrix-radius-sm);
 }
 .common-center .class-edit-block {
   width: unset;
@@ -763,7 +788,7 @@ body .header-container {
 /* 顶栏下拉菜单 quiet 皮肤（从 base-decor / mcmodderUIBase 归位，受 mcmodderUISkin 门控） */
 body .top-main .pulldown .top_content {
   border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 8px;
+  border-radius: var(--mcmodder-matrix-radius-md);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
 }
 body .top-main .pulldown .arrow {
@@ -780,7 +805,7 @@ body .top-main .navs .current .hover a {
   color: var(--mcmodder-color-text);
 }
 body .top-main .navs .app-url .top_content .li {
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   transition: background-color 0.15s ease;
 }
 html.dark body .top-main .navs .app-url .top_content .li:hover,
@@ -794,7 +819,7 @@ body .top-main .navs .app-url .top_content .li:hover .text {
 body .top-main .info .user-info .top_content a,
 body .top-main .info .more-info .top_content a {
   display: block;
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   margin: 0 6px;
   padding-left: 0;
   padding-right: 0;
@@ -814,7 +839,7 @@ body .top-main .info .more-info .top_content a:hover {
 /* 个人中心顶栏与用户面板 quiet 皮肤（结构排版保留在 mcmodderUIBase） */
 body .header-layer {
   border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 8px;
+  border-radius: var(--mcmodder-matrix-radius-md);
 }
 .header-layer .title {
   font-size: 15px;
@@ -824,7 +849,7 @@ body .header-layer {
   margin-bottom: 8px;
 }
 .header-layer-block li a {
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   transition: background-color 0.15s ease;
 }
 .header-layer-block li a:hover {
@@ -847,11 +872,11 @@ body .header-layer {
   opacity: 1;
 }
 
-/* 阶段 3 · 资料页 quiet 皮肤（从全站大规则拆出：去厚阴影、改发丝线与固定圆角，不动骨架宽度与表格内线） */
+/* 阶段 3 · 资料页 Matrix 皮肤（去外框改表面 + 静音水平线 + 无框表格 + 直角几何） */
 .item-row,
 *:not(.center-block) > .common-comment-block.lazy {
-  border-radius: 10px;
-  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: var(--mcmodder-matrix-radius-lg);
+  border: 0;
   box-shadow: none;
 }
 .common-center .maintext .itemname {
@@ -883,17 +908,18 @@ body .header-layer {
   padding: 0;
   box-shadow: none;
 }
-.common-text-menu,
-.common-center .maintext .quote_text {
-  border-radius: 8px;
-  border: 1px solid var(--mcmodder-quiet-line);
+body .common-text .common-text-menu,
+body .common-center .maintext .quote_text {
+  border-radius: var(--mcmodder-matrix-radius-md);
+  border: 0;
+  background-color: var(--mcmodder-matrix-surface-row);
   box-shadow: none;
 }
 .common-text-menu {
   padding: 0.1em var(--mcmodder-width-padding-2);
 }
 .common-text .common-text-menu li a {
-  border-radius: 4px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   transition: background-color 0.15s ease;
 }
 .common-text .common-text-menu li a:hover {
@@ -905,16 +931,17 @@ body .header-layer {
   background-color: transparent;
 }
 .bd-callout {
-  border-radius: 8px;
-  border: 1px solid var(--mcmodder-quiet-line);
-  border-left-width: 3px;
+  border-radius: var(--mcmodder-matrix-radius-md);
+  border: 0;
+  border-left: 3px solid var(--mcmodder-quiet-line);
+  background-color: var(--mcmodder-matrix-surface-row);
   padding: 0.1em var(--mcmodder-width-padding-2);
   box-shadow: none;
 }
 .common-fuc-group li {
   display: inline-flex;
   align-items: stretch;
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   border: 1px solid var(--mcmodder-quiet-line);
   padding: 0;
   box-shadow: none;
@@ -952,18 +979,15 @@ body .header-layer {
 }
 .common-center .maintext .item-give {
   display: flow-root;
-  border-radius: 6px;
-  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  border: 0;
   padding: 0.15em var(--mcmodder-width-padding-2);
-  background: color-mix(in srgb, var(--mcmodder-color-text) 4%, transparent);
+  background: var(--mcmodder-matrix-surface-row);
   box-shadow: none;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
+  transition: background-color 0.15s ease;
 }
 .common-center .maintext .item-give:hover {
-  background: color-mix(in srgb, var(--mcmodder-color-text) 7%, transparent);
-  border-color: color-mix(in srgb, var(--mcmodder-color-text) 24%, transparent);
+  background: var(--mcmodder-matrix-surface-hover);
 }
 /* 皮肤开启时 .tool 已改为流内紧跟标题、不再覆盖文字，压制站点 mc.item.functions.js 的 mouseenter .hide() 防闪烁与高度跳变；
  * 去掉外层 ul.tool 边框，仅保留单个动作链接的轻量悬停底色 */
@@ -986,7 +1010,7 @@ body .header-layer {
   align-items: center;
   gap: 4px;
   padding: 2px 6px;
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   transition:
     background-color 0.15s ease,
     color 0.15s ease;
@@ -996,27 +1020,70 @@ body .header-layer {
   text-decoration: none;
 }
 
-/* 阶段 4 · 模组页 / 整合包页 quiet 皮肤（从全站大规则拆出：去厚阴影、改发丝线与固定圆角，不动骨架宽度） */
+/* Matrix · 无框表格（Borderless Table）：正文表与资料卡内表去外框/竖线/斑马纹，改用表面抬升与静音水平线 */
+html .common-text table.table-bordered,
+html.dark .common-text table.table-bordered,
+.item-data .item-info-table table {
+  border: none !important;
+  border-collapse: collapse;
+}
+.common-text table.table-bordered > thead > tr > th,
+.common-text table.table-bordered > tbody > tr > th,
+.common-text table.table-bordered > tbody > tr > td,
+.item-data .item-info-table table th,
+.item-data .item-info-table table td {
+  border-left: none !important;
+  border-right: none !important;
+  border-top: none !important;
+  border-bottom: 1px solid var(--mcmodder-matrix-line-muted) !important;
+}
+.common-text table.table-bordered > thead > tr > th,
+.item-data .item-info-table table thead th {
+  background-color: var(--mcmodder-matrix-surface-head) !important;
+}
+.common-text table.table-bordered > tbody > tr > td,
+.common-text table.table-bordered > tbody > tr > th,
+.item-data .item-info-table table tbody td,
+.item-data .item-info-table table tbody th {
+  background-color: var(--mcmodder-matrix-surface-row) !important;
+  transition: background-color 0.12s ease;
+}
+.common-text table.table-bordered > tbody > tr:hover > td,
+.common-text table.table-bordered > tbody > tr:hover > th,
+.item-data .item-info-table table tbody tr:hover > td,
+.item-data .item-info-table table tbody tr:hover > th {
+  background-color: var(--mcmodder-matrix-surface-hover) !important;
+}
+.common-text table.table-bordered > tbody > tr:last-child > td,
+.common-text table.table-bordered > tbody > tr:last-child > th,
+.item-data .item-info-table table tbody tr:last-child > td,
+.item-data .item-info-table table tbody tr:last-child > th,
+.item-data .item-info-table table th[colspan="2"][align="center"] {
+  border-bottom: none !important;
+}
+.common-text .common-text-title-1 {
+  border-bottom-color: var(--mcmodder-matrix-line-muted);
+}
+
+/* 阶段 4 · 模组页 / 整合包页 Matrix 皮肤（去外框改表面 + 静音线 + 直角几何） */
 .mold,
 .class-item-type li,
 .post-block {
-  border-radius: 8px;
-  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: var(--mcmodder-matrix-radius-md);
+  border: 0;
+  background-color: var(--mcmodder-matrix-surface-row);
   padding: 0.1em var(--mcmodder-width-padding-2);
   box-shadow: none;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
+  transition: background-color 0.15s ease;
 }
 .mold:hover,
 .class-item-type li:hover,
 .post-block:hover {
-  background-color: color-mix(in srgb, var(--mcmodder-color-text) 6%, transparent);
-  border-color: color-mix(in srgb, var(--mcmodder-color-text) 24%, transparent);
+  background-color: var(--mcmodder-matrix-surface-hover);
 }
 .tag li,
 .mcver li a {
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   border: 1px solid var(--mcmodder-quiet-line);
   box-shadow: none;
   padding: 0.2em 0.5em;
@@ -1031,16 +1098,16 @@ body .header-layer {
 }
 .mcver .mcver-menu {
   border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 8px;
+  border-radius: var(--mcmodder-matrix-radius-md);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
 }
 .mcver .mcver-menu li a {
   border: none;
-  border-radius: 4px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
 }
 .common-center .right .class-relation-list .relation li {
   border: none;
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   box-shadow: none;
   padding: 0.2em 0.5em;
   line-height: unset;
@@ -1050,20 +1117,22 @@ body .header-layer {
   background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
 }
 
-/* 全站阅读页左栏卡片、标题条与面包屑 quiet 皮肤 */
-.common-center .left {
-  border-radius: 10px;
-  border: 1px solid var(--mcmodder-quiet-line);
+/* 全站阅读页左栏卡片、标题条与面包屑 Matrix 皮肤 */
+body .common-center .center > div.left,
+body .common-center .left {
+  border-radius: var(--mcmodder-matrix-radius-lg);
+  border: 0;
   padding: var(--mcmodder-width-padding-1);
   box-shadow: none;
   margin-bottom: 10px;
 }
-.common-center .left .title {
+body .common-center .left .title {
   padding-left: 0;
+  border-bottom-color: var(--mcmodder-matrix-line-muted);
 }
-.common-nav {
-  border-radius: 8px;
-  border: 1px solid var(--mcmodder-quiet-line);
+body .common-nav {
+  border-radius: var(--mcmodder-matrix-radius-md);
+  border: 0;
   padding: var(--mcmodder-width-padding-1);
   box-shadow: none;
   margin-bottom: 10px;
@@ -1094,7 +1163,7 @@ body .header-layer {
 .btn.btn-light:not(.btn-link),
 .btn.btn-secondary:not(.btn-link),
 .btn.btn-info:not(.btn-link) {
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   border: 1px solid var(--mcmodder-quiet-line);
   background: transparent;
   color: var(--mcmodder-color-text);
@@ -1106,7 +1175,7 @@ body .header-layer {
 .btn.btn-primary:not(.btn-link),
 #login-action-btn,
 #comment-submit.btn {
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   border: 1px solid color-mix(in srgb, var(--mcmodder-color-text) 22%, transparent);
   background: color-mix(in srgb, var(--mcmodder-color-text) 10%, transparent);
   color: var(--mcmodder-color-text);
@@ -1172,7 +1241,7 @@ body .header-layer {
   box-shadow: inset 0 0 0 2px var(--mcmodder-quiet-focus);
 }
 
-/* 阶段 5 编辑页 quiet 试改：UEditor 外框/工具栏、编辑工具条与表单字段（受 mcmodderUISkin 门控） */
+/* 阶段 5 编辑页 Matrix：UEditor 外框去边 + 直角几何，保留不透明底与工具栏静音分隔线 */
 html #edui1.edui-editor,
 html .edui-default .edui-editor {
   background-color: color-mix(
@@ -1180,8 +1249,8 @@ html .edui-default .edui-editor {
     var(--mcmodder-color-background) 96%,
     var(--mcmodder-color-text)
   );
-  border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 10px;
+  border: 0;
+  border-radius: var(--mcmodder-matrix-radius-lg);
   box-shadow: none;
 }
 html.dark #edui1_toolbarboxouter.edui-editor-toolbarboxouter,
@@ -1193,12 +1262,12 @@ html .edui-default .edui-editor-toolbarboxouter {
     var(--mcmodder-color-text)
   );
   background-image: none;
-  border-bottom: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 10px 10px 0 0;
+  border-bottom: 1px solid var(--mcmodder-matrix-line-muted);
+  border-radius: var(--mcmodder-matrix-radius-lg) var(--mcmodder-matrix-radius-lg) 0 0;
   box-shadow: none;
 }
 body .edui-default .edui-toolbar .edui-combox .edui-combox-body {
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   border-color: var(--mcmodder-quiet-line);
   background: var(--mcmodder-quiet-surface-sunken) !important;
 }
@@ -1208,7 +1277,7 @@ body .edui-default .edui-toolbar .edui-combox-body .edui-arrow {
 body .edui-default .edui-toolbar .edui-button .edui-button-wrap,
 body .edui-default .edui-toolbar .edui-splitbutton .edui-splitbutton-body,
 body .edui-default .edui-toolbar .edui-menubutton .edui-menubutton-body {
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
 }
 body .edui-default .edui-toolbar .edui-button .edui-state-hover .edui-button-wrap,
 body .edui-default .edui-toolbar .edui-splitbutton .edui-state-hover .edui-splitbutton-body,
@@ -1232,7 +1301,7 @@ body .edui-default .edui-toolbar .edui-menubutton .edui-state-opened .edui-menub
 }
 .edit-tools > span:not(:has(> a)),
 .edit-tools > span > a {
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   border: 1px solid var(--mcmodder-quiet-line);
   background: transparent;
   box-shadow: none;
@@ -1248,14 +1317,14 @@ body .edui-default .edui-toolbar .edui-menubutton .edui-state-opened .edui-menub
 #edit-form .form-control,
 .common-center .left .form-control,
 #edit-form .bootstrap-tagsinput {
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   border: 1px solid var(--mcmodder-quiet-line);
   background-color: var(--mcmodder-quiet-surface-sunken);
   box-shadow: none;
 }
 #edit-form textarea.form-control,
 .common-center .left textarea.form-control {
-  border-radius: 8px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
 }
 #edit-form .form-control:focus,
 .common-center .left .form-control:focus,
@@ -1267,19 +1336,19 @@ body .edui-default .edui-toolbar .edui-menubutton .edui-state-opened .edui-menub
 #edit-form .bootstrap-tagsinput .tag,
 #edit-form .tools-list > span,
 #edit-form .tools-list .tools-remove {
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   border: 1px solid var(--mcmodder-quiet-line);
   box-shadow: none;
 }
 
-/* 阶段 6 待审 / 后台 quiet 收口（受 mcmodderUISkin 门控；admin 仅做低风险卡片/按钮去阴影） */
+/* 阶段 6 待审 / 后台 Matrix 收口（受 mcmodderUISkin 门控；静态卡片去框 + 直角几何） */
 .common-center .center:has(.verify-list-list-head) > div:not(.right, .logreg-frame),
 .common-center .center:has(.verify-list-list) > .center-total,
 .verify-list-list-head,
 .verify-list-list,
 .verify-info-table {
-  border-radius: 10px;
-  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: var(--mcmodder-matrix-radius-lg);
+  border: 0;
   box-shadow: none;
 }
 .verify-rowlist li {
@@ -1287,11 +1356,12 @@ body .edui-default .edui-toolbar .edui-menubutton .edui-state-opened .edui-menub
   box-shadow: none;
 }
 .verify-list-list-head fieldset {
-  border-radius: 8px;
-  border-color: var(--mcmodder-quiet-line);
+  border-radius: var(--mcmodder-matrix-radius-md);
+  border: 0;
+  border-top: 1px solid var(--mcmodder-matrix-line-muted);
 }
 .center-content.admin-list a {
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   border: 1px solid var(--mcmodder-quiet-line);
   box-shadow: none;
 }
@@ -1395,12 +1465,12 @@ html.dark #center-page-card .common-user-card {
 /* 全站 hover 气泡（Quiet）：去 2px 呼吸闪边与大圆角大留白；资料链接预览容器单独保留宽裕内边距 */
 .tooltip-inner {
   border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   padding: 5px 10px;
   box-shadow: 0 2px 8px var(--mcmodder-color-box-shadow);
   animation: fadeIn 0.15s ease-out forwards;
 }
 .tooltip-inner:has(.mcmodder-preview-frame) {
-  border-radius: 8px;
+  border-radius: var(--mcmodder-matrix-radius-md);
   padding: 12px 14px;
 }
