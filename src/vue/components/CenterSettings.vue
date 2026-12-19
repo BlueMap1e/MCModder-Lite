@@ -760,7 +760,8 @@ onBeforeUnmount(() => {
     margin-bottom 0.18s ease;
 }
 
-.center-block-section-container:not(.folded):not(:last-child) > .center-block-section {
+.center-block-section-container:not(.folded):not(.collapsed):not(:last-child)
+  > .center-block-section {
   border-bottom: 1px solid var(--mcmodder-matrix-line-muted);
   padding-bottom: 12px;
   margin-bottom: 10px;
