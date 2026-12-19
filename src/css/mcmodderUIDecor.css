@@ -366,7 +366,6 @@ body:has(.center .main > .news_block) .banner .m_menu .m_center form._search inp
 .tools-list li > *,
 .comment-row,
 .tab-ul > .text-danger,
-.center-task-block,
 .center-card-block.badges,
 .modlist-block,
 .verify-info-table,
@@ -512,20 +511,29 @@ body .header-container {
 .item-list-filter .form-control {
   border-radius: var(--mcmodder-width-radius) !important;
 }
+/* 成就页保持 3 列紧凑密度并留 10px 呼吸间距；用极淡中性底面替代密集线框（避免边框贴边撞车） */
 #center-task-frame .center-content {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
-  gap: calc(2 * var(--mcmodder-width-padding-3));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
 }
 #center-task-frame .center-content hr,
 .center-block-subhead {
   grid-column: 1 / -1;
   width: 100%;
 }
-#center-task-frame .center-task-block {
+.center-task-block {
   width: 100%;
   height: 100%;
   margin: 0;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 3%, transparent);
+  box-shadow: none;
+  transition: background-color 0.15s ease;
+}
+.center-task-block:hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 6%, transparent);
 }
 .center-task-border,
 .center-card-border {
