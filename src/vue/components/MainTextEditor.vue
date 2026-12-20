@@ -102,7 +102,6 @@ defineExpose({
     var(--mcmodder-color-primary-background)
   );
   border-bottom: 1px solid var(--mcmodder-color-primary-light);
-  box-shadow: 0 1px 4px var(--mcmodder-color-primary-light-transparent2);
   width: 100%;
   height: 32px;
 }
@@ -129,7 +128,7 @@ defineExpose({
   min-height: 300px;
   margin: var(--mcmodder-width-padding-3);
   padding: 50px 10%;
-  border-radius: var(--mcmodder-width-radius);
+  border-radius: var(--mcmodder-matrix-radius-sm);
   border: 2px dashed var(--mcmodder-color-warning);
 }
 

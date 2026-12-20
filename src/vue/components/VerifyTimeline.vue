@@ -149,7 +149,6 @@ function onPointerleave(node: TimeNode) {
   );
   border: 2px solid var(--mcmodder-color-background);
   border-radius: 5px;
-  box-shadow: inset 1px 1px 3px var(--mcmodder-color-box-shadow);
   position: relative;
 }
 
@@ -179,7 +178,6 @@ function onPointerleave(node: TimeNode) {
 .mcmodder-verify-timeline-node.tap {
   border: 2px solid var(--mcmodder-color-background);
   border-radius: 50%;
-  box-shadow: 1px 1px 5px var(--mcmodder-color-box-shadow);
 }
 
 .mcmodder-verify-timeline-node.pass {

@@ -1569,7 +1569,7 @@ html.mcmodder-json-page footer {
 #mcmodder-jf-table tbody td {
   padding: 6px 8px;
   line-height: 1.55;
-  border-bottom: 1px solid var(--mcmodder-color-background-dark3);
+  border-bottom: 1px solid var(--mcmodder-matrix-line-muted);
 }
 /* 单元格截断形态：由工具栏「省略截断/完整展示」钮控制的 jf-truncate 类承载（内部键
    jfCellTruncate 持久化，默认开 = 两套列集的既定密度）。截断时长内容裁切显示、完整
@@ -1755,7 +1755,7 @@ html.mcmodder-json-page footer {
 }
 .mcmodder-jf-bar span.mcmodder-dropdown-container > input.mcmodder-dropdown-button:hover {
   background: var(--mcmodder-quiet-surface) !important;
-  border-color: var(--mcmodder-color-background-dark3) !important;
+  border-color: color-mix(in srgb, var(--mcmodder-color-text) 30%, transparent) !important;
 }
 .mcmodder-jf-btn:hover:not(:disabled) {
   background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
