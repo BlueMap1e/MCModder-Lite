@@ -1122,15 +1122,15 @@ const emit = defineEmits<{
 </script>
 
 <style lang="css">
-/* 空态 = 容器，不是拖放区：实线发丝边 + 透明底 + 无投影。
-   虚线在这里说了一句假话（这块不能拖放），而且全页只有它是虚线，成了外来语；
-   本页的容器语言是「发丝线」（资源条目、按钮），面只有分节卡一级，再加一个色块
-   等于凭空多出第三层。 */
+/* Matrix 空态：外层静态容器去框改极淡底面，避免与内部带框按钮形成框套框 */
 .mcmodder-imagelist-empty {
   display: flex;
   align-items: center;
   flex-direction: column;
   gap: 4px;
+  border: 0 !important;
+  background-color: var(--mcmodder-matrix-surface-row);
+  padding: 20px 16px;
 }
 
 .mcmodder-imagelist-grid {
@@ -1155,16 +1155,15 @@ const emit = defineEmits<{
   /* 序号角标已移除，横向不再留 25px 的「角标走廊」 */
   padding: 8px 10px;
   gap: 4px;
-  background-color: var(--mcmodder-color-background-transparent);
-  border-radius: var(--mcmodder-width-radius);
-  box-shadow: 0 3px 5px var(--mcmodder-color-box-shadow);
+  background-color: var(--mcmodder-matrix-surface-row);
+  border-radius: var(--mcmodder-matrix-radius-md);
+  box-shadow: none;
   cursor: var(--mcmodder-cursor-hand);
-  border: 2px solid var(--mcmodder-color-background);
+  border: 1px solid var(--mcmodder-matrix-line-muted);
   box-sizing: border-box;
-  transform: translateY(0);
   transition:
-    background-color 0.3s ease,
-    transform 0.3s ease;
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .mcmodder-imagelist-imageframe:focus {
@@ -1172,22 +1171,14 @@ const emit = defineEmits<{
 }
 
 .mcmodder-imagelist-imageframe:hover {
-  background-color: var(--mcmodder-color-accent-background);
-  transform: translateY(-3px);
+  background-color: var(--mcmodder-matrix-surface-hover);
+  border-color: var(--mcmodder-quiet-line);
 }
 
-/* 两个状态用两条不同的视觉通道，避免「选中」被「当前」吃掉：
-   - current（预览焦点）只看描边；
-   - selected（多选集合）看底色 + 描边。
-   旧实现把底色给了 current、selected 只有描边，二者同为 2px primary——对当前项
-   Ctrl 取消选中时外观几乎不变，读起来就是「点了没用」（2026-12-02 实测反馈）。 */
-/* 只有一种「选中」外观（和资源管理器一致）：描边 + 不透明铺底。
-   底色必须不透明——半透明会把面板背纹透出来，真机读成「蓝底+网格」；
-   用不透明底 + 一层主题色 alpha 渐变复合，昼夜都由调色板派生，不依赖 color-mix。
-   `current`（预览焦点）不再单独描边：同一张图「被点开」和「被选中」在用户眼里
-   是同一件事，给它两种外观只会制造「怎么又变了」的困惑（2026-12-02 真机反馈）。 */
+/* 只有一种「选中」外观（和资源管理器一致）：描边 + 不透明铺底（用 inset 补足 2px 视觉，避免边框变粗引起 1px 抖动）。 */
 .mcmodder-imagelist-imageframe.selected {
-  border: 2px solid var(--mcmodder-quiet-state);
+  border-color: var(--mcmodder-quiet-state);
+  box-shadow: inset 0 0 0 1px var(--mcmodder-quiet-state);
   background-color: var(--mcmodder-color-background);
   background-image: linear-gradient(
     var(--mcmodder-color-primary-transparent1),
@@ -1200,7 +1191,7 @@ const emit = defineEmits<{
      （背景图池按 16:10 出框，避免壁纸缩略图上下永久留白） */
   width: var(--mcmodder-imagelist-thumb-width, var(--mcmodder-imagelist-thumb-size, 32px));
   height: var(--mcmodder-imagelist-thumb-size, 32px);
-  border-radius: 4px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   /* 不铺「透明棋盘」（上游 GIF 帧用）：壁纸缩略图留边时，棋盘会在每条缩略图上下各铺
      一条。这里留透明、让卡片底色自然透出即可。 */
   overflow: hidden;
@@ -1224,35 +1215,50 @@ const emit = defineEmits<{
 
 .mcmodder-imagelist-preview {
   min-height: 80px;
-  display: flex;
-  background-color: var(--mcmodder-color-background-transparent);
-  box-shadow: 0 3px 5px var(--mcmodder-color-box-shadow);
-  border-radius: var(--mcmodder-width-radius);
-  position: relative;
+  display: grid;
+  grid-template-columns: minmax(180px, auto) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  grid-template-areas:
+    "info img"
+    "controls controls";
+  gap: 12px 16px;
+  padding: 12px 14px;
+  background-color: var(--mcmodder-matrix-surface-row);
+  border: 1px solid var(--mcmodder-matrix-line-muted);
+  border-radius: var(--mcmodder-matrix-radius-md);
+  box-shadow: none;
+}
+
+@media (max-width: 720px) {
+  .mcmodder-imagelist-preview {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "info"
+      "img"
+      "controls";
+  }
 }
 
 .mcmodder-imagelist-preview-imgcontainer {
+  grid-area: img;
   width: 100%;
   box-sizing: border-box;
   display: flex;
   justify-content: center;
+  align-items: center;
   min-width: 0;
-  margin: 30px auto;
+  margin: 0;
   line-height: 0;
 }
 
-.mcmodder-imagelist-container.editable .mcmodder-imagelist-preview-imgcontainer {
-  margin-bottom: 50px;
-}
-
 .mcmodder-imagelist-preview-controls {
-  position: absolute;
-  right: 0.3em;
-  bottom: 0;
-  padding: 0.3em;
+  grid-area: controls;
+  padding: 0;
   display: flex;
-  gap: 0.3em;
-  width: calc(100% - 0.6em);
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
   overflow-x: auto;
   text-wrap: nowrap;
 }
@@ -1265,6 +1271,10 @@ const emit = defineEmits<{
   margin-left: auto;
 }
 
+.mcmodder-imagelist-preview-controls > button.btn.btn-danger {
+  margin-left: 4px;
+}
+
 .mcmodder-imagelist-preview-imgcontainer img {
   image-rendering: var(--mcmodder-imagelist-image-rendering, pixelated);
   margin: 0;
@@ -1274,13 +1284,10 @@ const emit = defineEmits<{
 }
 
 .mcmodder-imagelist-preview-info {
-  position: absolute;
-  left: 0.3em;
-  top: 0.3em;
-  max-width: 40%;
-  max-height: calc(100% - 35px);
-  overflow: auto;
-  direction: rtl;
+  grid-area: info;
+  align-self: start;
+  min-width: 0;
+  max-width: 260px;
 }
 
 .mcmodder-imagelist-preview-info p {
@@ -1455,7 +1462,7 @@ const emit = defineEmits<{
   height: 240px;
   padding: 8px;
   margin: 0 auto 10px;
-  border-radius: var(--mcmodder-width-radius);
+  border-radius: var(--mcmodder-matrix-radius-md);
   background-color: var(--mcmodder-color-background-transparent);
   /* 夜间的半透明画布底色几乎看不见，图片的斜线装不下边界感；补一圈发丝描边，
      让「画布」这条左缘可被眼睛抓到，与表单文字同一条内缩线 */

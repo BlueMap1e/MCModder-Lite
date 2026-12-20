@@ -494,14 +494,6 @@ defineExpose<InputControlRef<number>>({
   --mcmodder-imagelist-image-rendering: auto;
 }
 
-/* 背景图会铺满预览区，给左上角的信息加一层底，避免文字直接压在图上 */
-.mcmodder-bg-pool-imagelist :deep(.mcmodder-imagelist-preview-info) {
-  padding: 2px 6px;
-  border-radius: var(--mcmodder-width-radius);
-  background-color: var(--mcmodder-color-background-transparent);
-  box-shadow: 0 0 4px var(--mcmodder-color-box-shadow);
-}
-
 .mcmodder-bg-pool-name {
   min-width: 0;
   overflow: hidden;
