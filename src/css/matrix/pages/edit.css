@@ -1,0 +1,94 @@
+/* matrix/pages/edit.css
+ * 编辑页专属适配器：限定在 #edit-form / .edit-tools / .edui-toolbar 交互态作用域内。
+ */
+
+.info-frame .radio {
+  display: inline-block;
+  margin-right: 1em;
+}
+
+.col-lg-12.server-listtype-switch {
+  padding-left: 1em;
+}
+
+body .edui-default .edui-toolbar .edui-button .edui-state-checked .edui-button-wrap,
+body .edui-default .edui-toolbar .edui-splitbutton .edui-state-checked .edui-splitbutton-body,
+body .edui-default .edui-toolbar .edui-menubutton .edui-state-checked .edui-menubutton-body,
+body .edui-default .edui-toolbar .edui-splitbutton .edui-state-opened .edui-splitbutton-body,
+body .edui-default .edui-toolbar .edui-menubutton .edui-state-opened .edui-menubutton-body {
+  background-color: color-mix(in srgb, var(--mcmodder-quiet-state) 16%, transparent);
+  border-color: var(--mcmodder-quiet-state);
+}
+
+.edit-tools > span {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  box-shadow: none;
+  padding: 0.2em var(--mcmodder-width-padding-3);
+  line-height: unset;
+}
+
+.edit-tools a {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  box-shadow: none;
+  padding: 0.2em 0.5em;
+  line-height: unset;
+}
+
+.edit-tools > span:has(> a) {
+  border: none;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.edit-tools > span:not(:has(> a)),
+.edit-tools > span > a {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  border: 1px solid var(--mcmodder-quiet-line);
+  background: transparent;
+  box-shadow: none;
+  padding: 0.2em 0.5em;
+  line-height: unset;
+}
+
+.edit-tools > span > a:hover {
+  background: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+  border-color: color-mix(in srgb, var(--mcmodder-color-text) 30%, transparent);
+}
+
+.edit-tools span.autosave {
+  float: right;
+  position: inherit;
+  border-color: var(--mcmodder-quiet-line);
+  color: var(--mcmodder-quiet-text-secondary);
+}
+
+#edit-form .form-control,
+.common-center .left .form-control,
+#edit-form .bootstrap-tagsinput {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  border: 1px solid var(--mcmodder-quiet-line);
+  background-color: var(--mcmodder-quiet-surface-sunken);
+  box-shadow: none;
+}
+
+#edit-form textarea.form-control,
+.common-center .left textarea.form-control {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+}
+
+#edit-form .form-control:focus,
+.common-center .left .form-control:focus,
+#edit-form .bootstrap-tagsinput:focus-within {
+  outline: none;
+  border-color: var(--mcmodder-quiet-line);
+  box-shadow: inset 0 0 0 2px var(--mcmodder-quiet-focus);
+}
+
+#edit-form .bootstrap-tagsinput .tag,
+#edit-form .tools-list > span,
+#edit-form .tools-list .tools-remove {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  border: 1px solid var(--mcmodder-quiet-line);
+  box-shadow: none;
+}

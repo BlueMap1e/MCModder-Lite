@@ -828,3 +828,92 @@ body .edui-default .edui-editor-toolbarbox {
   -webkit-box-shadow: none;
   -moz-box-shadow: none;
 }
+
+/* 自 base-decor.css 归位的功能/结构几何（皮肤关闭时仍保持可用） */
+#verify-window {
+  z-index: 998;
+}
+#icon-32x-editor,
+#icon-128x-editor {
+  width: 50%;
+  display: inline-block;
+  margin-right: 1em;
+}
+.swal2-popup-wider {
+  width: 80em;
+}
+.swal2-popup .pagination {
+  justify-content: center;
+  margin-bottom: 0;
+}
+.pagination {
+  text-wrap: nowrap;
+  overflow: auto;
+}
+.common-center .center {
+  max-width: unset;
+}
+.item-table-hover,
+.item-table-block .TableBlock,
+#item-table-gui-frame .gui,
+.item-used-frame .item-table-hover img,
+.item-search-frame .item-table-hover img {
+  image-rendering: pixelated;
+}
+.center-header {
+  background-size: cover;
+}
+body .center-header .user-icon .user-icon-img.tapped {
+  animation: mcmodder-tap 0.15s linear 5;
+  transform-origin: bottom;
+}
+.center-content.admin-list {
+  width: 100%;
+}
+div#editor-ueeditor {
+  margin: 0;
+}
+#editor-ueeditor:not(script) {
+  display: flex;
+  width: 100%;
+  gap: var(--mcmodder-width-padding-2);
+}
+#editor-ueeditor.vertical {
+  flex-direction: column;
+}
+#editor-ueeditor > * {
+  flex: 1;
+}
+.item-used-frame,
+.item-search-frame {
+  max-height: 500px;
+  margin-bottom: 0.5em;
+}
+.item-h5-ename::before {
+  content: " ";
+}
+#block-selector label {
+  margin-bottom: 0;
+}
+.top-main .info .login a.qq {
+  margin-left: 1em;
+  display: inline-block;
+  width: 63px;
+}
+.top-main .info .login a.qq img {
+  position: absolute;
+  right: 0;
+  top: calc(50% - 13px);
+}
+body .top-main .pulldown .top_content {
+  background-color: var(--mcmodder-color-background-transparent);
+  backdrop-filter: blur(12px);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  color: var(--mcmodder-color-text);
+}
+.col-lg-12.common-center {
+  transition:
+    width 0.6s ease,
+    margin 0.6s ease;
+}

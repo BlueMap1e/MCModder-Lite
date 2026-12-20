@@ -1,0 +1,11 @@
+/* matrix/00-reset.css
+ * 全局极简重置：仅保留 Matrix 容器去阴影与直角基线（不额外扩写原皮肤层未覆盖的 Bootstrap 组件）。
+ */
+
+.panel,
+.panel-default {
+  border-radius: var(--mcmodder-matrix-radius-lg);
+  padding: var(--mcmodder-width-padding-1);
+  box-shadow: none;
+  margin-bottom: 10px;
+}

@@ -144,7 +144,7 @@ export class StyleLoader {
    */
   static run(parent: Mcmodder) {
     const configs = parent.configRepository;
-    const module = import.meta.glob("../css/*.css", {
+    const module = import.meta.glob(["../css/*.css", "../css/matrix/**/*.css"], {
       query: "?raw",
       eager: true,
     });
@@ -156,9 +156,19 @@ export class StyleLoader {
     const baseLiteCss = importCSS("base-lite");
     const baseFeaturesCss = importCSS("base-features");
     const baseSharedCss = importCSS("base-shared");
-    const baseDecorCss = importCSS("base-decor");
     const mcmodderUIBaseCss = importCSS("mcmodderUIBase");
-    const mcmodderUIDecorCss = importCSS("mcmodderUIDecor");
+    const mcmodderUIDecorCss = [
+      importCSS("matrix/00-reset"),
+      importCSS("matrix/01-controls"),
+      importCSS("matrix/02-layout"),
+      importCSS("matrix/pages/verify"),
+      importCSS("matrix/pages/home"),
+      importCSS("matrix/pages/center"),
+      importCSS("matrix/pages/edit"),
+      importCSS("matrix/pages/class"),
+      importCSS("matrix/pages/item"),
+      importCSS("matrix/pages/tools-dict"),
+    ].join("\n");
     const quietPrimitivesCss = importCSS("quietPrimitives");
     const tableThemeColorCss = importCSS("tableThemeColor");
     const tableLeftAlignCss = importCSS("tableLeftAlign");
@@ -619,7 +629,7 @@ export class StyleLoader {
       // 夜间规则以 html.dark 特异性胜出为主，置后是保守方向；计算样式
       // A/B 差分与 16 页像素对照双验）。规则逐字节迁移，multiset 记账
       // PASS（e2e phase2/split-base.cjs）。
-      base: baseCss + baseNightCss + baseLiteCss + baseFeaturesCss + baseSharedCss + baseDecorCss,
+      base: baseCss + baseNightCss + baseLiteCss + baseFeaturesCss + baseSharedCss,
       mcmodderUIBase: mcmodderUIBaseCss,
       mcmodderUIDecor: mcmodderUIDecorCss,
       quietPrimitives: quietPrimitivesCss,

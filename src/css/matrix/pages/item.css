@@ -1,0 +1,233 @@
+/* matrix/pages/item.css
+ * 物品资料页专属适配器：.item-row / .item-data / .common-text-menu / .item-give / .common-fuc-group。
+ */
+
+.item-row {
+  border-radius: var(--mcmodder-matrix-radius-lg);
+  padding: var(--mcmodder-width-padding-1);
+  border: 0;
+  box-shadow: none;
+  margin-bottom: 10px;
+}
+
+.item-list-table {
+  border-radius: 0;
+  padding: var(--mcmodder-width-padding-1);
+  box-shadow: none;
+  margin-bottom: 10px;
+}
+
+.item-row .maintext td .item-table-hover {
+  width: initial;
+  display: inline-block;
+}
+
+@media (min-width: 992px) {
+  .item-text > .item-info-table {
+    display: none;
+  }
+}
+
+@media (max-width: 991px) {
+  .common-center .maintext .item-text > .item-data {
+    display: none;
+  }
+}
+
+.common-center .maintext .item-give span {
+  font-size: 14px;
+  color: unset;
+  font-family: var(--mcmodder-font-monospace);
+}
+
+.common-center .maintext .item-text {
+  padding-right: 0;
+}
+
+.common-center .item-data {
+  width: 220px;
+  position: relative;
+  z-index: 1;
+  float: right;
+  margin: 0 0 12px 16px;
+}
+
+.common-center .item-data,
+.item-text > .item-info-table {
+  border-radius: 0;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+}
+
+.common-text .item-info-table table {
+  width: 100%;
+}
+
+/* 标题与行内工具栏 */
+.common-center .maintext .itemname {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: auto;
+  margin-bottom: 0.5em;
+}
+
+.common-center .maintext .itemname .name {
+  width: auto;
+  min-width: 0;
+  flex: 0 1 auto;
+  line-height: 1.35;
+}
+
+.common-center .maintext .itemname .name h5,
+.itemname h5 {
+  text-decoration: none;
+  line-height: 1.35;
+  margin: 0;
+}
+
+.common-center .maintext .itemname .tool {
+  display: flex !important;
+  align-items: center;
+  gap: 4px;
+  position: static;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+  line-height: unset;
+}
+
+.common-center .maintext .itemname .tool li a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.common-center .maintext .itemname .tool li a:hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+  text-decoration: none;
+}
+
+/* 目录 / 引用 / 分节标题 BFC 自动避让右侧浮动 .item-data */
+.common-text .common-text-menu:not(.style-vertical),
+.common-text .common-text-title-1,
+.common-text .common-text-title-2,
+.common-text .common-text-title-3 {
+  display: flow-root;
+  width: auto;
+}
+
+.common-center .maintext .quote_text {
+  width: auto;
+  display: flow-root;
+  min-width: 0;
+}
+
+body .common-text .common-text-menu,
+body .common-center .maintext .quote_text {
+  border-radius: var(--mcmodder-matrix-radius-md);
+  border: 0;
+  background-color: var(--mcmodder-matrix-surface-row);
+  box-shadow: none;
+}
+
+.common-text-menu {
+  padding: 0.1em var(--mcmodder-width-padding-2);
+}
+
+.common-text .common-text-menu li a {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  transition: background-color 0.15s ease;
+}
+
+.common-text .common-text-menu li a:hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+  color: var(--mcmodder-color-text);
+  text-decoration: none;
+}
+
+.common-icon-text.edit-history {
+  background-color: transparent;
+}
+
+.bd-callout {
+  border-radius: var(--mcmodder-matrix-radius-md);
+  border: 0;
+  border-left: 3px solid var(--mcmodder-quiet-line);
+  background-color: var(--mcmodder-matrix-surface-row);
+  padding: 0.1em var(--mcmodder-width-padding-2);
+  box-shadow: none;
+}
+
+/* 互动按钮组与命令条 */
+.common-fuc-group li {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  border: 1px solid var(--mcmodder-quiet-line);
+  padding: 0;
+  line-height: unset;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.common-fuc-group .action {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: 0;
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 4%, transparent);
+  transition: background-color 0.15s ease;
+}
+
+.common-fuc-group li:hover .action {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+}
+
+.common-fuc-group i {
+  width: auto;
+  height: auto;
+  line-height: 30px;
+  margin-right: 6px;
+  float: none;
+}
+
+.common-fuc-group span {
+  padding: 0;
+  line-height: 30px;
+}
+
+.common-fuc-group .nums {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 9px;
+  line-height: 30px;
+  border-left: 1px solid var(--mcmodder-quiet-line);
+  color: var(--mcmodder-quiet-text-secondary);
+}
+
+.common-center .maintext .item-give {
+  display: flow-root;
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  border: 0;
+  padding: 0.15em var(--mcmodder-width-padding-2);
+  background: var(--mcmodder-matrix-surface-row);
+  box-shadow: none;
+  transition: background-color 0.15s ease;
+}
+
+.common-center .maintext .item-give:hover {
+  background: var(--mcmodder-matrix-surface-hover);
+}

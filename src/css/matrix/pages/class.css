@@ -1,0 +1,203 @@
+/* matrix/pages/class.css
+ * 模组页 / 整合包页专属适配器：.class-text / .class-info / .modpack-card / .class-item-type 等。
+ */
+
+.class-info-right:not(.mcmodder-disable-modern),
+.class-text {
+  border-radius: var(--mcmodder-matrix-radius-lg);
+  padding: var(--mcmodder-width-padding-1);
+  box-shadow: none;
+  margin-bottom: 10px;
+}
+
+body .class-info-right:not(.mcmodder-disable-modern),
+body .class-text {
+  border-radius: var(--mcmodder-matrix-radius-lg);
+  box-shadow: none;
+  border: 0;
+}
+
+.class-title .short-name {
+  font-size: 18px;
+  font-weight: bold;
+  margin-right: 5px;
+  display: inline-block;
+}
+
+.class-title h3 {
+  font-size: 18px;
+  font-weight: bold;
+  display: inline-block;
+  margin: 0;
+}
+
+.class-title h4 {
+  font-size: 15px;
+  color: #777;
+  display: inline-block;
+  margin: 0 0 0 10px;
+}
+
+.class-excount:not(.mcmodder-disable-modern) {
+  padding: 0;
+  border-radius: var(--mcmodder-matrix-radius-sm);
+}
+
+.class-excount {
+  width: unset;
+}
+
+.class-excount.mcmodder-disable-modern {
+  margin: 1em 0 0.5em 0;
+}
+
+.class-excount .star .fire i {
+  color: goldenrod;
+}
+
+.class-menu-page li,
+.class-menu-page li.active,
+.class-menu-page li:hover {
+  border-top: 0;
+  border-bottom: 0;
+}
+
+.common-center .right .class-info .class-info-lest .tag li {
+  margin: 2px 5px 2px 0;
+}
+
+.class-item-type .mold {
+  position: relative;
+  padding: 0;
+}
+
+.class-item-type .mold > a {
+  display: block;
+  padding: var(--mcmodder-width-padding-3) var(--mcmodder-width-padding-1);
+}
+
+.modlist-filter-block ul:not(.common-class-category) li.main span {
+  background: linear-gradient(45deg, var(--mcmodder-color-primary), var(--mcmodder-color-accent));
+}
+
+.common-center .right .class-info .class-info-right {
+  top: 0;
+  right: 0.5em;
+  width: 270px;
+}
+
+.class-info-right {
+  width: 20%;
+  vertical-align: top;
+  display: inline-block;
+}
+
+.common-center .class-edit-block {
+  width: unset;
+}
+
+.common-center .right .class-info .mcver ul ul li {
+  margin-right: unset;
+}
+
+.class-excount .star .block-left {
+  text-shadow: 2px 2px 2px #333;
+  border-radius: var(--mcmodder-matrix-radius-sm);
+}
+
+.common-class-category li .normal {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+}
+
+.mold,
+.class-item-type li,
+.post-block {
+  border-radius: var(--mcmodder-matrix-radius-md);
+  border: 0;
+  background-color: var(--mcmodder-matrix-surface-row);
+  padding: 0.1em var(--mcmodder-width-padding-2);
+  box-shadow: none;
+  transition: background-color 0.15s ease;
+}
+
+.mold:hover,
+.class-item-type li:hover,
+.post-block:hover {
+  background-color: var(--mcmodder-matrix-surface-hover);
+}
+
+.class-item-type ul,
+.common-center .right .class-post-frame {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: calc(2 * var(--mcmodder-width-padding-3));
+}
+
+.common-center .right .class-post-frame .post-block {
+  width: unset;
+  padding: 0;
+  margin: 0;
+}
+
+.common-center .right .class-post-frame .post-block .info {
+  padding: 0.2em var(--mcmodder-width-padding-3);
+}
+
+.class-item-type li {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.class-item-type li .title {
+  font-size: 16px;
+}
+
+.tag li,
+.mcver li a {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  border: 1px solid var(--mcmodder-quiet-line);
+  box-shadow: none;
+  padding: 0.2em 0.5em;
+  line-height: unset;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.mcver li a:hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+  border-color: color-mix(in srgb, var(--mcmodder-color-text) 30%, transparent);
+}
+
+.mcver .mcver-menu {
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: var(--mcmodder-matrix-radius-md);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+.mcver .mcver-menu li a {
+  border: none;
+  border-radius: var(--mcmodder-matrix-radius-sm);
+}
+
+.common-center .right .class-relation-list ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--mcmodder-width-padding-3);
+}
+
+.common-center .right .class-relation-list .relation li {
+  width: 100%;
+  height: auto;
+  border: none;
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  box-shadow: none;
+  padding: 0.2em 0.5em;
+  line-height: unset;
+  transition: background-color 0.15s ease;
+}
+
+.common-center .right .class-relation-list .relation li:hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+}

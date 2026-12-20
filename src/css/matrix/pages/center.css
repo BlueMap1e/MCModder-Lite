@@ -1,0 +1,379 @@
+/* matrix/pages/center.css
+ * 个人中心与设置页专属适配器：限定在 .center-page / .center-header / .center-menu / #center-* 作用域内。
+ */
+
+/* --- 个人中心主块与导航条 --- */
+.center-block,
+.center-total,
+.common-menu-area {
+  border-radius: var(--mcmodder-matrix-radius-lg);
+  padding: var(--mcmodder-width-padding-1);
+  box-shadow: none;
+  margin-bottom: 10px;
+}
+
+body .common-center .center > div.common-menu-area,
+body .common-center .center > div.center-page,
+body .common-center .center > div.center-header,
+body .common-menu-area,
+body .center-header,
+body .center-total,
+body .center-block {
+  border-radius: var(--mcmodder-matrix-radius-lg);
+  box-shadow: none;
+  border: 0;
+}
+
+body .common-menu-page {
+  border: 0;
+  border-bottom: 1px solid var(--mcmodder-matrix-line-muted);
+}
+
+.center-menu li a,
+.center-menu li.active a,
+.center-menu li:hover a,
+.common-menu-page li,
+.common-menu-page li.active,
+.common-menu-page li:hover {
+  border-top: 0;
+  border-bottom: 0;
+}
+
+.center-total li .title {
+  overflow: unset;
+}
+
+.center-total ul {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+}
+
+@media (max-width: 1200px) {
+  .center-total ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .center-total ul {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.center-total ul li {
+  width: 100%;
+}
+
+.center-card-block.badges {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  padding: 0.1em var(--mcmodder-width-padding-2);
+  box-shadow: none;
+}
+
+.center-item-popover-b {
+  background: linear-gradient(45deg, var(--mcmodder-color-primary), var(--mcmodder-color-accent));
+}
+
+.center-content.admin-list a {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  border: 1px solid var(--mcmodder-quiet-line);
+  box-shadow: none;
+  padding: 0.2em 0.5em;
+  line-height: unset;
+}
+
+.center-menu li i {
+  color: var(--mcmodder-quiet-text-secondary);
+}
+
+.center-menu li.active i {
+  color: var(--mcmodder-quiet-state);
+}
+
+.center-menu .badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 18px;
+  padding: 0 5px;
+  margin-left: 3px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  background-color: transparent;
+  color: var(--mcmodder-quiet-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  text-shadow: none;
+  vertical-align: middle;
+  position: relative;
+  top: -1px;
+}
+
+.center-menu li.active .badge {
+  border-color: color-mix(in srgb, var(--mcmodder-quiet-state) 45%, transparent);
+  color: var(--mcmodder-quiet-state);
+}
+
+/* --- 顶栏用户面板 --- */
+body .header-layer {
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: var(--mcmodder-matrix-radius-md);
+}
+
+.header-layer .title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--mcmodder-color-text);
+  margin-bottom: 8px;
+}
+
+.header-layer-block ul {
+  line-height: 1;
+}
+
+.header-layer-block li a {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  transition: background-color 0.15s ease;
+}
+
+.header-layer-block li a:hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 12%, transparent);
+  color: var(--mcmodder-color-text);
+  text-decoration: none;
+}
+
+.header-user .header-user-info .header-panel .header-layer-block li a i:first-child {
+  color: var(--mcmodder-quiet-text-secondary);
+}
+
+.header-user .header-user-info .header-panel .header-layer-block li a i:last-child {
+  color: var(--mcmodder-quiet-text-secondary);
+  opacity: 0.6;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.header-user .header-user-info .header-panel .header-layer-block li a:hover i:last-child {
+  transform: translateX(3px);
+  opacity: 1;
+}
+
+/* --- 个人中心主页区块头 / 统计 / 教程 / 编辑动态 --- */
+body .center-total {
+  padding: 12px 16px;
+}
+
+.center-block-head {
+  display: flex;
+  align-items: center;
+  margin-top: 0;
+  margin-bottom: 8px;
+}
+
+.center-block-head .title {
+  padding-top: 0;
+  line-height: 1.5;
+}
+
+.center-block-head .more {
+  position: static;
+  margin-left: auto;
+  height: 30px;
+  line-height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  background-color: transparent;
+  color: var(--mcmodder-color-text);
+  font-size: 12px;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.center-block-head .more:hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+  border-color: color-mix(in srgb, var(--mcmodder-color-text) 30%, transparent);
+  color: var(--mcmodder-color-text);
+}
+
+body .center-content.post-list {
+  background: transparent;
+}
+
+.center-content.post-list .post-block,
+.center-content.post-list .post-block:hover {
+  border-color: transparent;
+}
+
+body .center-content.post-list .post-block .cover,
+body .center-content.post-list .post-block .cover img {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  border: 0;
+}
+
+.center-content.post-list .post-block .info .other .click {
+  display: inline-block;
+  max-width: calc(100% - 3em);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body .center-content.edit-chart-frame {
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.center-content.edit-list li {
+  padding: 5px 0;
+  line-height: 1.5;
+}
+
+.center-content.edit-list li a {
+  color: var(--mcmodder-quiet-state);
+}
+
+/* --- 设置中心 --- */
+body #center-setting-frame .center-main.setting.menuarea {
+  padding-left: 20px;
+}
+
+body #center-setting-frame .center-main > .center-block {
+  background: transparent;
+  padding-top: 0;
+}
+
+body .center-frame hr,
+body .modal-content hr {
+  border-color: var(--mcmodder-matrix-line-muted);
+}
+
+/* --- 等级页 --- */
+.center-content.lv-info {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body .center-content.lv-info .lv-bar,
+body .center-content.lv-info .lv-bar .progress-bar {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  box-shadow: none;
+}
+
+body .center-content.lv-info .common-user-lv {
+  background: var(--mcmodder-matrix-surface-head);
+  border: 1px solid var(--mcmodder-matrix-line-muted);
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  color: var(--mcmodder-color-text-dark1);
+  text-shadow: none;
+  box-shadow: none;
+}
+
+/* --- 收藏页与排序弹窗 --- */
+body .center-main.favorite .favorite-fold-list a,
+body .center-main.favorite .favorite-fold-info .fold-cover,
+body .center-main.favorite .favorite-slot-menu ol a,
+body .center-main.favorite .favorite-slot-menu ol a li,
+body .center-main.favorite .favorite-slot-ul li,
+body .center-main.favorite .favorite-slot-ul li .cover,
+body .center-main.favorite .favorite-slot-ul li .cover img,
+body .center-main.favorite .favorite-slot-ul.rectangle li .cover,
+body .center-main.favorite .favorite-slot-ul.rectangle li .cover img,
+body .center-main.favorite .common-pages .page-link {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+}
+
+.center-main.favorite .favorite-fold-list a.active span,
+.center-main.favorite .favorite-fold-list a:hover span {
+  color: inherit;
+}
+
+body #favorite-solt-sort-frame .modal-body li {
+  margin: 2px 0;
+}
+
+body #favorite-solt-sort-frame .modal-body li a {
+  display: block;
+  height: auto;
+  line-height: 1.5;
+  padding: 6px 10px;
+  border-left: 2px solid var(--mcmodder-matrix-line-muted);
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease;
+}
+
+body #favorite-solt-sort-frame .modal-body li a:hover {
+  background-color: var(--mcmodder-matrix-surface-hover);
+  border-left-color: var(--mcmodder-quiet-state);
+  text-decoration: none;
+}
+
+/* --- 短评页表态图标 --- */
+body .center-main.attitude li i {
+  color: var(--mcmodder-color-text-dark2);
+}
+
+/* --- 成就页 --- */
+#center-task-frame .center-content {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#center-task-frame .center-content hr,
+.center-block-subhead {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+html.dark body .center-task-block,
+.center-task-block {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: var(--mcmodder-matrix-radius-md);
+  border: 0;
+  background-color: var(--mcmodder-matrix-surface-row);
+  box-shadow: none;
+  transition: background-color 0.15s ease;
+}
+
+html.dark body .center-task-block:hover,
+.center-task-block:hover {
+  background-color: var(--mcmodder-matrix-surface-hover);
+}
+
+.center-card-border {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  box-shadow: none;
+  padding: 0.2em 0.5em;
+  line-height: unset;
+}
+
+.center-task-border,
+.center-card-border {
+  border: unset;
+  margin: unset;
+}
+
+/* --- 名片页 --- */
+.center-card-view {
+  margin: 1.5em 1em 0;
+}
+
+#center-page-card.active {
+  display: flow-root;
+}
+
+html.dark #center-page-card .common-user-card {
+  border-color: var(--mcmodder-quiet-line);
+}

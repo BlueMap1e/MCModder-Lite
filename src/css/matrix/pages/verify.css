@@ -1,0 +1,45 @@
+/* matrix/pages/verify.css
+ * 待审页专属适配器：严格限定在 .verify-list-* / .verify-info-table 作用域内。
+ */
+
+.common-center .center:has(.verify-list-list-head) > div:not(.right, .logreg-frame),
+.common-center .center:has(.verify-list-list) > .center-total,
+.verify-list-list-head,
+.verify-list-list,
+.verify-info-table {
+  border-radius: var(--mcmodder-matrix-radius-lg);
+  padding: var(--mcmodder-width-padding-1);
+  border: 0;
+  box-shadow: none;
+  margin-bottom: 10px;
+}
+
+.verify-info-table {
+  border-radius: var(--mcmodder-matrix-radius-lg);
+  padding: 0.1em var(--mcmodder-width-padding-2);
+}
+
+.verify-rowlist li {
+  width: 10em;
+  display: inline-block;
+  border: none;
+  box-shadow: none;
+}
+
+.verify-list-list td p {
+  max-width: unset;
+}
+
+.verify-list-list .slidetips {
+  display: block;
+}
+
+#verify-window-label {
+  display: inline-block;
+}
+
+.verify-list-list-head fieldset {
+  border-radius: var(--mcmodder-matrix-radius-md);
+  border: 0;
+  border-top: 1px solid var(--mcmodder-matrix-line-muted);
+}

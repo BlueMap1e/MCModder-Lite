@@ -1,0 +1,433 @@
+/* matrix/01-controls.css
+ * 全站通用控件：.btn 家族、.form-control、.badge、.alert、无框表格、
+ * Modal / Popover / Swal2 / Tooltip 与顶栏下拉菜单。
+ */
+
+/* --- 头像圆形豁免 --- */
+.common-imglist a[rel="nofollow"] img,
+.sidebar .user-info img {
+  border-radius: 50%;
+}
+
+/* --- 搜索框 / 滑块 / 轮播指示条 --- */
+.header-search form {
+  border-width: 1px;
+  animation: var(--mcmodder-animation-shinyborder);
+}
+
+.mcmodder-swiper-tab {
+  height: 2px;
+}
+
+.mcmodder-swiper-cursor {
+  height: 100%;
+  width: 50px;
+  background-image: none;
+  background-color: var(--mcmodder-quiet-state);
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  transition: margin-left 0.3s;
+}
+
+/* --- 栅格与输入框组修复 --- */
+.col-lg-6 {
+  padding: 0;
+  display: inline-block;
+}
+
+.col-lg-6.input-group {
+  display: flex;
+}
+
+.modal-open {
+  overflow: auto;
+}
+
+.checkbox label,
+.radio label {
+  transition: color 0.3s ease;
+}
+
+.checkbox label::before,
+.radio label::before {
+  outline-width: 0;
+  outline-offset: -2px;
+  transition:
+    outline-width 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.mcmodder-content-block:hover {
+  background-color: var(--mcmodder-color-accent-background);
+}
+
+.panel-title {
+  padding: var(--mcmodder-width-padding-1);
+  margin: calc(-1 * var(--mcmodder-width-padding-1));
+  margin-bottom: calc(2 * var(--mcmodder-width-padding-3));
+  border-radius: var(--mcmodder-matrix-radius-lg) var(--mcmodder-matrix-radius-lg) 0 0;
+}
+
+.progress-list,
+.tools-list li > *,
+.tab-ul > .text-danger,
+.modlist-block,
+.header-search form .class-info-right > ul,
+.mcmodder-golden-alert,
+.sl-state-block,
+.ta_date,
+.ta_calendar,
+.logreg-suggest,
+.logreg-panel {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  padding: 0.1em var(--mcmodder-width-padding-2);
+  box-shadow: none;
+}
+
+.ta_date,
+.ta_calendar,
+.logreg-suggest,
+.logreg-panel {
+  padding: 0.2em 0.5em;
+  line-height: unset;
+}
+
+.logreg-panel .input-group-text {
+  border-radius: 1rem;
+}
+
+.top-main .top-main .navs .def-nav,
+.top-main .top-main .navs .pulldown-nav,
+.top-main .top-main .navs .separate {
+  font-family: unset;
+}
+
+/* --- 按钮家族 (.btn) --- */
+.btn:not(.btn-link):not(.mcmodder-content-block),
+.btn.btn-dark:not(.btn-link),
+.btn.btn-light:not(.btn-link),
+.btn.btn-secondary:not(.btn-link),
+.btn.btn-info:not(.btn-link) {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  border: 1px solid var(--mcmodder-quiet-line);
+  background: transparent;
+  color: var(--mcmodder-color-text);
+  box-shadow: none;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.btn.btn-primary:not(.btn-link),
+body .modal-content :is(button, input)[type="submit"].btn,
+#login-action-btn,
+#comment-submit.btn {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  border: 1px solid color-mix(in srgb, var(--mcmodder-color-text) 22%, transparent);
+  background: color-mix(in srgb, var(--mcmodder-color-text) 10%, transparent);
+  color: var(--mcmodder-color-text);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.btn.btn-success:not(.btn-link),
+.btn.btn-warning:not(.btn-link),
+.btn.btn-danger:not(.btn-link) {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+}
+
+.btn.btn-success:not(.btn-link) {
+  border-color: var(--mcmodder-color-success);
+  background: transparent;
+  color: var(--mcmodder-color-success);
+}
+
+.btn.btn-warning:not(.btn-link) {
+  border-color: var(--mcmodder-color-warning);
+  background: transparent;
+  color: var(--mcmodder-color-warning);
+}
+
+.btn.btn-danger:not(.btn-link) {
+  border-color: var(--mcmodder-color-danger);
+  background: transparent;
+  color: var(--mcmodder-color-danger);
+}
+
+.btn:not(.btn-link):not(.mcmodder-content-block):not(:disabled):not(.disabled):hover,
+.btn.btn-dark:not(:disabled):not(.disabled):hover,
+.btn.btn-light:not(:disabled):not(.disabled):hover,
+.btn.btn-secondary:not(:disabled):not(.disabled):hover,
+.btn.btn-info:not(:disabled):not(.disabled):hover {
+  background: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+  border-color: color-mix(in srgb, var(--mcmodder-color-text) 30%, transparent);
+  color: var(--mcmodder-color-text);
+}
+
+.btn.btn-primary:not(:disabled):not(.disabled):hover,
+body .modal-content :is(button, input)[type="submit"].btn:not(:disabled):not(.disabled):hover,
+#login-action-btn:not(:disabled):not(.disabled):hover,
+#comment-submit.btn:not(:disabled):not(.disabled):hover {
+  background: color-mix(in srgb, var(--mcmodder-color-text) 16%, transparent);
+  border-color: color-mix(in srgb, var(--mcmodder-color-text) 34%, transparent);
+  color: var(--mcmodder-color-text);
+}
+
+.btn.btn-success:not(:disabled):not(.disabled):hover {
+  background: color-mix(in srgb, var(--mcmodder-color-success) 12%, transparent);
+  border-color: var(--mcmodder-color-success);
+  color: var(--mcmodder-color-success);
+}
+
+.btn.btn-warning:not(:disabled):not(.disabled):hover {
+  background: color-mix(in srgb, var(--mcmodder-color-warning) 12%, transparent);
+  border-color: var(--mcmodder-color-warning);
+  color: var(--mcmodder-color-warning);
+}
+
+.btn.btn-danger:not(:disabled):not(.disabled):hover {
+  background: color-mix(in srgb, var(--mcmodder-color-danger) 12%, transparent);
+  border-color: var(--mcmodder-color-danger);
+  color: var(--mcmodder-color-danger);
+}
+
+.btn:not(.btn-link):not(:disabled):not(.disabled):focus,
+.btn-dark:not(:disabled):not(.disabled):focus,
+.btn-light:not(:disabled):not(.disabled):focus {
+  outline: none;
+  color: var(--mcmodder-color-text);
+  box-shadow: none;
+}
+
+.btn:not(.btn-link):not(:disabled):not(.disabled):focus-visible,
+.btn-dark:not(:disabled):not(.disabled):focus-visible,
+.btn-light:not(:disabled):not(.disabled):focus-visible {
+  box-shadow: inset 0 0 0 2px var(--mcmodder-quiet-focus);
+}
+
+/* --- 表单控件 / 徽章 / 提示框 / 标签输入 --- */
+.form-control {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  box-shadow: none;
+  outline-width: 0;
+  transition:
+    outline-width 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.badge {
+  line-height: 1.5;
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  font-weight: unset;
+  padding: 0.25em var(--mcmodder-width-padding-2);
+}
+
+.alert,
+.bootstrap-tagsinput,
+.bootstrap-tagsinput .tag {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  box-shadow: none;
+}
+
+/* --- 无框表格 (Borderless Table) --- */
+html .common-text table.table-bordered,
+html.dark .common-text table.table-bordered,
+.item-data .item-info-table table,
+.center-content.exp-log table.table-bordered,
+.center-content.item-log table.table-bordered {
+  border: none !important;
+  border-collapse: collapse;
+}
+
+.common-text table.table-bordered > thead > tr > th,
+.common-text table.table-bordered > tbody > tr > th,
+.common-text table.table-bordered > tbody > tr > td,
+.item-data .item-info-table table th,
+.item-data .item-info-table table td,
+.center-content.exp-log table.table-bordered > thead > tr > th,
+.center-content.exp-log table.table-bordered > tbody > tr > th,
+.center-content.exp-log table.table-bordered > tbody > tr > td,
+.center-content.item-log table.table-bordered > thead > tr > th,
+.center-content.item-log table.table-bordered > tbody > tr > th,
+.center-content.item-log table.table-bordered > tbody > tr > td {
+  border-left: none !important;
+  border-right: none !important;
+  border-top: none !important;
+  border-bottom: 1px solid var(--mcmodder-matrix-line-muted) !important;
+}
+
+.common-text table.table-bordered > thead > tr > th,
+.item-data .item-info-table table thead th,
+.center-content.exp-log table.table-bordered > thead > tr > th,
+.center-content.item-log table.table-bordered > thead > tr > th {
+  background-color: var(--mcmodder-matrix-surface-head) !important;
+}
+
+.common-text table.table-bordered > tbody > tr > td,
+.common-text table.table-bordered > tbody > tr > th,
+.item-data .item-info-table table tbody td,
+.item-data .item-info-table table tbody th,
+.center-content.exp-log table.table-bordered > tbody > tr > td,
+.center-content.exp-log table.table-bordered > tbody > tr > th,
+.center-content.item-log table.table-bordered > tbody > tr > td,
+.center-content.item-log table.table-bordered > tbody > tr > th {
+  background-color: var(--mcmodder-matrix-surface-row) !important;
+  transition: background-color 0.12s ease;
+}
+
+.common-text table.table-bordered > tbody > tr:hover > td,
+.common-text table.table-bordered > tbody > tr:hover > th,
+.item-data .item-info-table table tbody tr:hover > td,
+.item-data .item-info-table table tbody tr:hover > th,
+.center-content.exp-log table.table-bordered > tbody > tr:hover > td,
+.center-content.exp-log table.table-bordered > tbody > tr:hover > th,
+.center-content.item-log table.table-bordered > tbody > tr:hover > td,
+.center-content.item-log table.table-bordered > tbody > tr:hover > th {
+  background-color: var(--mcmodder-matrix-surface-hover) !important;
+}
+
+.common-text table.table-bordered > tbody > tr:last-child > td,
+.common-text table.table-bordered > tbody > tr:last-child > th,
+.item-data .item-info-table table tbody tr:last-child > td,
+.item-data .item-info-table table tbody tr:last-child > th,
+.item-data .item-info-table table th[colspan="2"][align="center"],
+.center-content.exp-log table.table-bordered > tbody > tr:last-child > td,
+.center-content.exp-log table.table-bordered > tbody > tr:last-child > th,
+.center-content.item-log table.table-bordered > tbody > tr:last-child > td,
+.center-content.item-log table.table-bordered > tbody > tr:last-child > th {
+  border-bottom: none !important;
+}
+
+/* --- 弹窗与气泡 (Modal / Popover / Swal2 / Tooltip) --- */
+body .modal-content,
+body .popover,
+body .swal2-popup {
+  border-radius: var(--mcmodder-matrix-radius-lg);
+  border: 1px solid var(--mcmodder-quiet-line);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+
+.modal-content,
+.swal2-popup {
+  border-radius: var(--mcmodder-matrix-radius-lg);
+  padding: var(--mcmodder-width-padding-1);
+  box-shadow: none;
+  margin-bottom: 10px;
+}
+
+body .popover-header {
+  border-radius: 0;
+  border-bottom-color: var(--mcmodder-matrix-line-muted);
+}
+
+body .popover hr {
+  border-color: var(--mcmodder-matrix-line-muted);
+}
+
+body .modal-header {
+  border-bottom-color: var(--mcmodder-matrix-line-muted);
+}
+
+body .modal-footer {
+  border-top-color: var(--mcmodder-matrix-line-muted);
+}
+
+body .modal-title {
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+body .modal-content .modal-header .close {
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  box-shadow: none;
+  text-shadow: none;
+  padding: 4px 8px;
+  margin: -4px -8px -4px auto;
+}
+
+body .modal-content .modal-header .close:hover {
+  background-color: var(--mcmodder-matrix-surface-hover);
+}
+
+body .swal2-popup .swal2-actions .swal2-styled {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+}
+
+.tooltip.show {
+  opacity: 1;
+}
+
+.tooltip-inner {
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  padding: 5px 10px;
+  box-shadow: 0 2px 8px var(--mcmodder-color-box-shadow);
+  animation: fadeIn 0.15s ease-out forwards;
+}
+
+.tooltip-inner:has(.mcmodder-preview-frame) {
+  border-radius: var(--mcmodder-matrix-radius-md);
+  padding: 12px 14px;
+}
+
+/* --- 顶栏下拉菜单 --- */
+body .top-main .pulldown .top_content {
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: var(--mcmodder-matrix-radius-md);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+body .top-main .pulldown .arrow {
+  visibility: hidden;
+  background: transparent !important;
+}
+
+html.dark body .top-main .navs .current .hover,
+body .top-main .navs .current .hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+  color: var(--mcmodder-color-text);
+}
+
+html.dark body .top-main .navs .current .hover a,
+body .top-main .navs .current .hover a {
+  color: var(--mcmodder-color-text);
+}
+
+body .top-main .navs .app-url .top_content .li {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  transition: background-color 0.15s ease;
+}
+
+html.dark body .top-main .navs .app-url .top_content .li:hover,
+body .top-main .navs .app-url .top_content .li:hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+}
+
+html.dark body .top-main .navs .app-url .top_content .li:hover .text,
+body .top-main .navs .app-url .top_content .li:hover .text {
+  color: var(--mcmodder-color-text);
+}
+
+body .top-main .info .user-info .top_content a,
+body .top-main .info .more-info .top_content a {
+  display: block;
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  margin: 0 6px;
+  padding-left: 0;
+  padding-right: 0;
+  width: auto;
+  text-align: center;
+  transition: background-color 0.15s ease;
+}
+
+html.dark body .top-main .info .user-info .top_content a:hover,
+html.dark body .top-main .info .more-info .top_content a:hover,
+body .top-main .info .user-info .top_content a:hover,
+body .top-main .info .more-info .top_content a:hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+  color: var(--mcmodder-color-text);
+  text-decoration: none;
+}

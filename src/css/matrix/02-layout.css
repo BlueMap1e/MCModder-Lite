@@ -1,0 +1,276 @@
+/* matrix/02-layout.css
+ * 全站通用阅读骨架：面包屑、左右栏、列表块标题、短评区与 UEditor 外壳。
+ */
+
+/* --- 全站主容器与左右分栏骨架 --- */
+.common-frame {
+  padding: 0px;
+  max-width: unset;
+}
+
+.common-center {
+  border: unset;
+  padding: 0.5em;
+  border-radius: 0px;
+  margin-left: 10%;
+  margin-right: 10%;
+  width: 80%;
+}
+
+@media (min-width: 741px) {
+  .common-center .left,
+  .common-center .right:not(.col-lg-12) {
+    width: 275px;
+  }
+  .common-center .left {
+    position: absolute;
+    left: 0;
+  }
+  .common-center .right {
+    padding-left: 280px;
+  }
+}
+
+@media (max-width: 1280px) {
+  .common-center .right:not(.col-lg-12) {
+    display: none;
+  }
+  .common-center {
+    margin-left: 1%;
+    margin-right: 1%;
+    width: 98%;
+  }
+}
+
+/* --- 阅读页通用标题层级 --- */
+.common-center .maintext .itemname .name h5,
+.itemname h5,
+.common-center .post-row .postname .name h5,
+.common-center .right .class-title h3,
+.common-comment-block .comment-title,
+.modal-title,
+.tools-title {
+  position: relative;
+  line-height: 2;
+  font-size: 24px;
+  color: var(--mcmodder-color-text);
+}
+
+.center-content.admin-list .title,
+.modlist-filter-block .title,
+.common-center .right .tab-content ul.tab-ul p.title {
+  position: relative;
+  line-height: 2;
+  font-size: 18px;
+  font-weight: unset;
+  color: var(--mcmodder-color-text);
+}
+
+/* --- 通用主块间距与去阴影 --- */
+.common-center .center > div:not(.right, .logreg-frame, :has(> ins.adsbygoogle)),
+.author-row > div:not(.dropdown),
+.center > fieldset,
+.center > ul:not(.common-item-mold-list),
+.center .main > div:not(.nav, .mbx, :has(> ins.adsbygoogle)),
+.common-center .post-row,
+.rank-head-frame,
+.rank-list-frame,
+.version-content-empty,
+.edit-unlogining,
+body > .container > * {
+  border-radius: var(--mcmodder-matrix-radius-lg);
+  padding: var(--mcmodder-width-padding-1);
+  box-shadow: none;
+  margin-bottom: 10px;
+}
+
+.common-center .post-row .postname .tool li a {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  box-shadow: none;
+  padding: 0.2em 0.5em;
+  line-height: unset;
+}
+
+.common-center .author-row .author-content {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  margin-top: 45px;
+}
+
+/* --- 正文流与图表容器 BFC --- */
+.common-text > div,
+.common-text > table,
+.common-text .figure {
+  display: flex;
+  width: auto;
+  flex-direction: column;
+  overflow: auto;
+}
+
+.common-text p {
+  width: 100%;
+}
+
+.common-text .table-scroll {
+  width: auto;
+}
+
+.content-new .badge {
+  margin-right: var(--mcmodder-width-padding-3);
+}
+
+.comment-dl-tips {
+  width: unset;
+}
+
+/* --- 顶栏与侧栏玻璃底 --- */
+.sidebar {
+  background: #3d464daa;
+  backdrop-filter: blur(5px);
+}
+
+body .header-container {
+  background-image: linear-gradient(#434c53aa, #3c454caa);
+  backdrop-filter: blur(5px);
+}
+
+/* --- 面包屑与左栏 --- */
+body .common-nav {
+  border-radius: var(--mcmodder-matrix-radius-md);
+  border: 0;
+  padding: var(--mcmodder-width-padding-1);
+  box-shadow: none;
+  margin-bottom: 10px;
+}
+
+body .common-center .center > div.left,
+body .common-center .left {
+  border-radius: var(--mcmodder-matrix-radius-lg);
+  border: 0;
+  padding: var(--mcmodder-width-padding-1);
+  box-shadow: none;
+  margin-bottom: 10px;
+}
+
+body .common-center .left .title {
+  padding-left: 0;
+  border-bottom-color: var(--mcmodder-matrix-line-muted);
+}
+
+/* --- 通用列表标题条与分节线 --- */
+.common-rowlist-block .title,
+.common-imglist-block .title {
+  background: transparent;
+  border-bottom: 1px solid var(--mcmodder-quiet-line);
+  color: var(--mcmodder-color-text);
+  font-weight: 600;
+}
+
+.common-rowlist-block .title .more a,
+.common-imglist-block .title .more a {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  padding: 1px 6px;
+  transition: background-color 0.15s ease;
+}
+
+.common-rowlist-block .title .more a:hover,
+.common-imglist-block .title .more a:hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+  color: var(--mcmodder-color-text);
+  text-decoration: none;
+}
+
+.common-text .common-text-title-1 {
+  border-bottom-color: var(--mcmodder-matrix-line-muted);
+}
+
+.center .main .nav {
+  right: -25px;
+}
+
+/* --- 全站短评区 --- */
+*:not(.center-block) > .common-comment-block.lazy {
+  border-radius: var(--mcmodder-matrix-radius-lg);
+  padding: var(--mcmodder-width-padding-1);
+  border: 0;
+  box-shadow: none;
+  margin-bottom: 10px;
+}
+
+.common-comment-block .comment-title {
+  text-decoration: none;
+  line-height: 1.35;
+  margin: 0;
+}
+
+.comment-row {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  padding: 0.1em var(--mcmodder-width-padding-2);
+  box-shadow: none;
+}
+
+.common-comment-block .comment-row {
+  padding: 10px 20px 20px 10px;
+  border-radius: var(--mcmodder-matrix-radius-lg);
+  border: 0;
+  border-bottom: 1px solid var(--mcmodder-matrix-line-muted);
+  box-shadow: none;
+}
+
+/* --- UEditor 富文本编辑器外壳（保留不透明底 + 静音细框） --- */
+html #edui1.edui-editor,
+html .edui-default .edui-editor {
+  background-color: color-mix(
+    in srgb,
+    var(--mcmodder-color-background) 97%,
+    var(--mcmodder-color-text)
+  );
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: var(--mcmodder-matrix-radius-lg);
+  box-shadow: none;
+}
+
+html.dark #edui1.edui-editor,
+html.dark .edui-default .edui-editor {
+  background-color: color-mix(
+    in srgb,
+    var(--mcmodder-color-background) 91%,
+    var(--mcmodder-color-text)
+  );
+}
+
+html.dark #edui1_toolbarboxouter.edui-editor-toolbarboxouter,
+html #edui1_toolbarboxouter.edui-editor-toolbarboxouter,
+html .edui-default .edui-editor-toolbarboxouter {
+  background-color: color-mix(
+    in srgb,
+    var(--mcmodder-color-background) 88%,
+    var(--mcmodder-color-text)
+  );
+  background-image: none;
+  border-bottom: 1px solid var(--mcmodder-matrix-line-muted);
+  border-radius: var(--mcmodder-matrix-radius-lg) var(--mcmodder-matrix-radius-lg) 0 0;
+  box-shadow: none;
+}
+
+body .edui-default .edui-toolbar .edui-combox .edui-combox-body {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  border-color: var(--mcmodder-quiet-line);
+  background: var(--mcmodder-quiet-surface-sunken) !important;
+}
+
+body .edui-default .edui-toolbar .edui-combox-body .edui-arrow {
+  border-left-color: var(--mcmodder-quiet-line);
+}
+
+body .edui-default .edui-toolbar .edui-button .edui-button-wrap,
+body .edui-default .edui-toolbar .edui-splitbutton .edui-splitbutton-body,
+body .edui-default .edui-toolbar .edui-menubutton .edui-menubutton-body {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+}
+
+body .edui-default .edui-toolbar .edui-button .edui-state-hover .edui-button-wrap,
+body .edui-default .edui-toolbar .edui-splitbutton .edui-state-hover .edui-splitbutton-body,
+body .edui-default .edui-toolbar .edui-menubutton .edui-state-hover .edui-menubutton-body {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+  border-color: color-mix(in srgb, var(--mcmodder-color-text) 30%, transparent);
+}

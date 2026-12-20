@@ -1,0 +1,100 @@
+/* matrix/pages/tools-dict.css
+ * 工具页（/tools/tctool/）与词典页（dict.mcmod.cn）专属适配器。
+ */
+
+/* --- dict.mcmod.cn 词典页 --- */
+html.mcmodder-dict-page body > .container > * {
+  background-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+html.mcmodder-dict-page .page-header {
+  margin-top: 24px;
+  margin-bottom: 20px;
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--mcmodder-quiet-line);
+}
+
+html.mcmodder-dict-page .row.footer {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--mcmodder-quiet-line);
+  color: var(--mcmodder-quiet-text-secondary);
+}
+
+html.mcmodder-dict-page #result table {
+  border: 1px solid var(--mcmodder-quiet-line);
+}
+
+html.mcmodder-dict-page #result code {
+  background-color: transparent;
+  color: var(--mcmodder-quiet-state);
+  font-weight: 600;
+  font-size: inherit;
+  border-radius: 0;
+  padding: 0;
+}
+
+/* --- jQuery UI spinner (/tools/tctool/) --- */
+html.mcmodder-tools-page .ui-spinner.ui-widget-content {
+  background: transparent !important;
+  border: none !important;
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  box-shadow: none !important;
+  overflow: hidden;
+}
+
+html.mcmodder-tools-page .ui-spinner #tctool-result-spinner,
+html.mcmodder-tools-page .ui-spinner input.ui-spinner-input.form-control {
+  margin: 0;
+  padding-right: 28px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
+}
+
+html.mcmodder-tools-page .ui-spinner .ui-spinner-button {
+  width: 22px;
+  right: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+  border-left: 1px solid var(--mcmodder-quiet-line);
+  background: transparent;
+  color: var(--mcmodder-quiet-text-secondary);
+}
+
+html.mcmodder-tools-page .ui-spinner .ui-spinner-up {
+  top: 1px;
+  height: calc(50% - 1px);
+  border-radius: 0;
+  border-bottom: 1px solid var(--mcmodder-quiet-line);
+}
+
+html.mcmodder-tools-page .ui-spinner .ui-spinner-down {
+  bottom: 1px;
+  height: calc(50% - 1px);
+  border-radius: 0;
+}
+
+html.mcmodder-tools-page .ui-spinner .ui-spinner-button:hover {
+  background: color-mix(in srgb, var(--mcmodder-color-text) 10%, transparent);
+  color: var(--mcmodder-color-text);
+}
+
+html.mcmodder-tools-page .ui-spinner .ui-spinner-button .ui-icon {
+  background-image: none;
+  text-indent: 0;
+  width: auto;
+  height: auto;
+  position: static;
+  margin: 0;
+  font-size: 9px;
+  line-height: 1;
+  color: inherit;
+  overflow: visible;
+}
