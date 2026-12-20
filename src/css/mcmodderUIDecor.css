@@ -14,8 +14,6 @@
 .common-comment-block .comment-title,
 .modal-title,
 .tools-title {
-  text-decoration: underline 4px var(--mcmodder-color-primary);
-  text-underline-position: under;
   position: relative;
   line-height: 2;
   font-size: 24px;
@@ -23,10 +21,7 @@
 }
 .center-content.admin-list .title,
 .modlist-filter-block .title,
-.common-center .right .tab-content ul.tab-ul p.title,
-.col-form-label {
-  text-decoration: underline 3px var(--mcmodder-color-primary);
-  text-underline-position: under;
+.common-center .right .tab-content ul.tab-ul p.title {
   position: relative;
   line-height: 2;
   font-size: 18px;
@@ -281,7 +276,8 @@ body .center-content.edit-chart-frame {
 body #center-setting-frame .center-main.setting.menuarea {
   padding-left: 20px;
 }
-body .center-frame hr {
+body .center-frame hr,
+body .modal-content hr {
   border-color: var(--mcmodder-matrix-line-muted);
 }
 /* Matrix：个人中心等级页进度条去圆角、等级徽章改灰阶直角标签 */
@@ -320,6 +316,9 @@ body .swal2-popup {
 }
 body .modal-header {
   border-bottom-color: var(--mcmodder-matrix-line-muted);
+}
+body .modal-footer {
+  border-top-color: var(--mcmodder-matrix-line-muted);
 }
 body .modal-title {
   text-decoration: none;
@@ -1400,6 +1399,7 @@ body .common-nav {
     border-color 0.15s ease;
 }
 .btn.btn-primary:not(.btn-link),
+body .modal-content :is(button, input)[type="submit"].btn,
 #login-action-btn,
 #comment-submit.btn {
   border-radius: var(--mcmodder-matrix-radius-sm);
@@ -1434,6 +1434,7 @@ body .common-nav {
   color: var(--mcmodder-color-text);
 }
 .btn.btn-primary:not(:disabled):not(.disabled):hover,
+body .modal-content :is(button, input)[type="submit"].btn:not(:disabled):not(.disabled):hover,
 #login-action-btn:not(:disabled):not(.disabled):hover,
 #comment-submit.btn:not(:disabled):not(.disabled):hover {
   background: color-mix(in srgb, var(--mcmodder-color-text) 16%, transparent);
