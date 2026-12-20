@@ -277,10 +277,12 @@ body .center-content.edit-chart-frame {
   margin-bottom: 0;
   padding-bottom: 0;
 }
-/* Matrix：设置中心内部 .center-block 不再叠第二层底面（避免夜间盒中盒），改用左侧静音竖线分栏 */
+/* Matrix：设置中心内部 .center-block 不再叠第二层底面（避免夜间盒中盒），靠留白分栏与静音水平线收口 */
 body #center-setting-frame .center-main.setting.menuarea {
-  border-left: 1px solid var(--mcmodder-matrix-line-muted);
   padding-left: 20px;
+}
+body #center-setting-frame hr {
+  border-color: var(--mcmodder-matrix-line-muted);
 }
 body #center-setting-frame .center-main > .center-block {
   background: transparent;
