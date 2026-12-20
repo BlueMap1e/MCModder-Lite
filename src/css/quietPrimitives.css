@@ -31,10 +31,17 @@
   color: var(--mcmodder-color-text) !important;
 }
 
-/* 危险动作用语义色，只把「红胶囊」换成「红描边」 */
+/* 危险动作：常态中性克制，悬停再转红预警（与 JsonHelper 一致） */
 :is(.mcmodder-quiet, #center-setting-frame) .btn.btn-danger:not(.btn-link) {
-  border-color: var(--mcmodder-color-danger);
-  color: var(--mcmodder-color-danger);
+  border-color: var(--mcmodder-quiet-line);
+  color: var(--mcmodder-color-text);
+}
+
+:is(.mcmodder-quiet, #center-setting-frame)
+  .btn.btn-danger:not(.btn-link):not(:disabled):not(.disabled):hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-danger) 12%, transparent) !important;
+  border-color: var(--mcmodder-color-danger) !important;
+  color: var(--mcmodder-color-danger) !important;
 }
 
 /* 焦点：鼠标聚焦不画环，键盘聚焦画中性内描边环 */
@@ -47,11 +54,6 @@
 :is(.mcmodder-quiet, #center-setting-frame) .btn:not(.btn-link):focus-visible {
   color: var(--mcmodder-color-text) !important;
   box-shadow: inset 0 0 0 2px var(--mcmodder-quiet-focus) !important;
-}
-
-:is(.mcmodder-quiet, #center-setting-frame) .btn.btn-danger:not(.btn-link):focus,
-:is(.mcmodder-quiet, #center-setting-frame) .btn.btn-danger:not(.btn-link):focus-visible {
-  color: var(--mcmodder-color-danger) !important;
 }
 
 /* 下拉触发器在语义上是字段，不是按钮：填充面 + 6px 圆角；悬停只提亮边框，不换底色 */
