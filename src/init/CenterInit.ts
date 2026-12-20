@@ -1,7 +1,7 @@
 import { BackgroundPool } from "../background/BackgroundPool";
 import { Values } from "../Values";
 import { Utils } from "../Utils";
-import { chartAccent, chartCssVar, chartNight } from "../chart/night";
+import { type ChartInstance, chartAccent, chartCssVar, chartNight } from "../chart/night";
 import { CenterCardInit } from "./center/CenterCardInit";
 import { CenterSettingInit } from "./center/CenterSettingInit";
 import { Init } from "./Init";
@@ -45,12 +45,59 @@ export class CenterInit extends Init {
    */
   private setupNightChartFix() {
     const useGithubSkin = Boolean(this.configs.getSettings("centerGithubChart"));
-    const emptyColor = useGithubSkin ? "#2c2c2c" : "#3330";
+    const applyGithubTheme = (chart: ChartInstance, mode: "day" | "night") => {
+      const isNight = mode === "night";
+      const cardBg = chartCssVar("--mcmodder-quiet-surface", isNight ? "#212121" : "#ffffff");
+      const emptyColor = isNight ? "#2c2c2c" : "#ebedf0";
+      const pieces = isNight
+        ? [
+            { max: 0, color: emptyColor },
+            { min: 1, max: 4, color: "#164328" },
+            { min: 5, max: 12, color: "#1f6f3b" },
+            { min: 13, max: 24, color: "#2ea043" },
+            { min: 25, color: "#56d364" },
+          ]
+        : [
+            { max: 0, color: emptyColor },
+            { min: 1, max: 4, color: "#9be9a8" },
+            { min: 5, max: 12, color: "#40c463" },
+            { min: 13, max: 24, color: "#30a14e" },
+            { min: 25, color: "#216e39" },
+          ];
+      chart.setOption({
+        tooltip: isNight
+          ? { backgroundColor: "#222", textStyle: { color: "#aaa" } }
+          : { backgroundColor: "rgba(255,255,255,0.95)", textStyle: { color: "#24292f" } },
+        visualMap: {
+          type: "piecewise",
+          show: false,
+          pieces,
+        },
+        calendar: {
+          cellSize: ["auto", 16],
+          splitLine: { show: false },
+          itemStyle: { color: emptyColor, borderColor: cardBg, borderWidth: 3, borderRadius: 3 },
+          dayLabel: { color: isNight ? "#8b949e" : "#57606a" },
+          monthLabel: { color: isNight ? "#8b949e" : "#57606a" },
+          yearLabel: {
+            color: isNight
+              ? chartAccent()
+              : chartCssVar("--mcmodder-color-primary-dark2", "#0969da"),
+          },
+        },
+        series: [
+          {
+            itemStyle: { borderColor: cardBg, borderWidth: 3, borderRadius: 3 },
+          },
+        ],
+      });
+    };
     chartNight().register({
       containerId: "center-editchart-obj",
       adapter: {
         isNightStyled: (chart) => {
           const cal = chart.getOption()?.calendar?.[0];
+          const emptyColor = useGithubSkin ? "#2c2c2c" : "#3330";
           return (
             cal?.itemStyle?.color === emptyColor && (!useGithubSkin || cal?.cellSize?.[1] === 16)
           );
@@ -68,35 +115,17 @@ export class CenterInit extends Init {
             });
             return;
           }
-          const cardBg = chartCssVar("--mcmodder-quiet-surface", "#212121");
-          chart.setOption({
-            tooltip: { backgroundColor: "#222", textStyle: { color: "#aaa" } },
-            visualMap: {
-              type: "piecewise",
-              show: false,
-              pieces: [
-                { max: 0, color: "#2c2c2c" },
-                { min: 1, max: 4, color: "#164328" },
-                { min: 5, max: 12, color: "#1f6f3b" },
-                { min: 13, max: 24, color: "#2ea043" },
-                { min: 25, color: "#56d364" },
-              ],
-            },
-            calendar: {
-              cellSize: ["auto", 16],
-              splitLine: { show: false },
-              itemStyle: { color: "#2c2c2c", borderColor: cardBg, borderWidth: 3, borderRadius: 3 },
-              dayLabel: { color: "#8b949e" },
-              monthLabel: { color: "#8b949e" },
-              yearLabel: { color: chartAccent() },
-            },
-            series: [
-              {
-                itemStyle: { borderColor: cardBg, borderWidth: 3, borderRadius: 3 },
-              },
-            ],
-          });
+          applyGithubTheme(chart, "night");
         },
+        ...(useGithubSkin
+          ? {
+              isDayStyled: (chart) => {
+                const cal = chart.getOption()?.calendar?.[0];
+                return cal?.itemStyle?.color === "#ebedf0" && cal?.cellSize?.[1] === 16;
+              },
+              applyDay: (chart) => applyGithubTheme(chart, "day"),
+            }
+          : {}),
         captureDay: (chart) => {
           const current = chart.getOption();
           // 站点 setOption 尚未到达时无可捕获，返回空串——日间还原即 no-op

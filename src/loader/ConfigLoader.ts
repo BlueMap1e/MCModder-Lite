@@ -176,7 +176,7 @@ export const settings = [
             id: "centerGithubChart",
             title: "个人中心贡献图 GitHub 风格",
             description:
-              "夜间模式下将个人中心活跃度热力图重绘为 GitHub 风格的 4 档绿色方块与圆角留白，替代原生的绿红黑渐变与网格线。",
+              "将个人中心活跃度热力图重绘为 GitHub 风格的 4 档绿色方块与圆角留白，替代原生的绿红黑渐变与网格线。",
             type: "checkbox",
           },
           {

@@ -47,6 +47,10 @@ export interface NightChartAdapter {
   isNightStyled(chart: ChartInstance): boolean;
   /** 夜间 option 改写体（页级专属；调用点保证 chart 在场且尚未幂等） */
   applyNight(chart: ChartInstance): void;
+  /** 日间幂等标记（仅提供 applyDay 的图表使用） */
+  isDayStyled?(chart: ChartInstance): boolean;
+  /** 日间 option 改写体（可选；未提供时日间按 captureDay 原样还原） */
+  applyDay?(chart: ChartInstance): void;
   /** 捕获日间原值片段（必须是 JSON 安全的纯数据）；空串 = 暂无可捕获 */
   captureDay(chart: ChartInstance): string;
   /** 日间还原；captured 为空串时本方法不会被调用 */
@@ -139,7 +143,11 @@ export class ChartNightManager {
 
   /** 主动触发一次有界补打（用于年份切换等不重建 DOM/实例的异步重绘场景） */
   recheck() {
-    if (document.documentElement.classList.contains("dark")) {
+    const night = document.documentElement.classList.contains("dark");
+    if (
+      night ||
+      [...this.registrations.values()].some((reg) => reg.adapter.applyDay !== undefined)
+    ) {
       this.queue.arm();
     }
   }
@@ -161,6 +169,10 @@ export class ChartNightManager {
         }
         reg.adapter.applyNight(chart);
         if (reg.recheck !== false) this.queue.arm();
+      } else if (reg.adapter.applyDay) {
+        if (reg.adapter.isDayStyled?.(chart)) continue;
+        reg.adapter.applyDay(chart);
+        if (reg.recheck !== false) this.queue.arm();
       } else {
         const captured = this.captured.get(containerId);
         if (captured) {
@@ -172,20 +184,25 @@ export class ChartNightManager {
   }
 
   private recheckPass() {
-    // 途中翻回日间：补打失效，等 class 观察者的 refresh 做还原
-    if (!document.documentElement.classList.contains("dark")) return;
+    const night = document.documentElement.classList.contains("dark");
     for (const [containerId, reg] of this.registrations) {
       if (reg.recheck === false) continue;
+      if (!night && !reg.adapter.applyDay) continue;
       const el = document.getElementById(containerId);
       if (!el || typeof echarts === "undefined") continue;
       const chart = echarts.getInstanceByDom(el);
       if (!chart) continue;
-      if (reg.adapter.isNightStyled(chart)) continue;
-      if (!this.captured.has(containerId)) {
-        const fragment = reg.adapter.captureDay(chart);
-        if (fragment) this.captured.set(containerId, fragment);
+      if (night) {
+        if (reg.adapter.isNightStyled(chart)) continue;
+        if (!this.captured.has(containerId)) {
+          const fragment = reg.adapter.captureDay(chart);
+          if (fragment) this.captured.set(containerId, fragment);
+        }
+        reg.adapter.applyNight(chart);
+      } else if (reg.adapter.applyDay) {
+        if (reg.adapter.isDayStyled?.(chart)) continue;
+        reg.adapter.applyDay(chart);
       }
-      reg.adapter.applyNight(chart);
     }
   }
 
