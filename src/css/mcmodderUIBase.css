@@ -299,6 +299,24 @@ body .header-layer {
 .center-content.lv-info .lv-bar .progress-bar {
   background: linear-gradient(90deg, var(--mcmodder-color-primary), var(--mcmodder-color-accent));
 }
+/* 站点收藏夹切换/加载时 JS 现算像素高度偶发读到 inline <a> 的 21px 行高导致封面压扁；
+   用 CSS 16:10 aspect-ratio 接管 .rectangle 封面高度（不碰作者方形列表），bug 修复，deliberately unswitched。 */
+.center-main.favorite .favorite-slot-ul.rectangle li .cover {
+  display: block;
+  aspect-ratio: 16 / 10;
+  height: auto !important;
+  overflow: hidden;
+}
+.center-main.favorite .favorite-slot-ul.rectangle li .cover > a {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.center-main.favorite .favorite-slot-ul.rectangle li .cover img {
+  width: 100%;
+  height: 100% !important;
+  object-fit: cover;
+}
 body .edui-default .edui-bubble .edui-popup-content {
   border-radius: 1rem;
   padding: 1em 2em;
