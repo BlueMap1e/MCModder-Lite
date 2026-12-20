@@ -298,6 +298,19 @@ body .center-content.lv-info .common-user-lv {
   text-shadow: none;
   box-shadow: none;
 }
+/* Matrix：个人中心收藏页去圆角（文件夹列表、封面、分类标签及 hover、条目封面与分页） */
+body .center-main.favorite .favorite-fold-list a,
+body .center-main.favorite .favorite-fold-info .fold-cover,
+body .center-main.favorite .favorite-slot-menu ol a,
+body .center-main.favorite .favorite-slot-menu ol a li,
+body .center-main.favorite .favorite-slot-ul li,
+body .center-main.favorite .favorite-slot-ul li .cover,
+body .center-main.favorite .favorite-slot-ul li .cover img,
+body .center-main.favorite .favorite-slot-ul.rectangle li .cover,
+body .center-main.favorite .favorite-slot-ul.rectangle li .cover img,
+body .center-main.favorite .common-pages .page-link {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+}
 body #center-setting-frame .center-main > .center-block {
   background: transparent;
   padding-top: 0;
