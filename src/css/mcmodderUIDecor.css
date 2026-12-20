@@ -284,6 +284,20 @@ body #center-setting-frame .center-main.setting.menuarea {
 body .center-frame hr {
   border-color: var(--mcmodder-matrix-line-muted);
 }
+/* Matrix：个人中心等级页进度条去圆角、等级徽章改灰阶直角标签 */
+body .center-content.lv-info .lv-bar,
+body .center-content.lv-info .lv-bar .progress-bar {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  box-shadow: none;
+}
+body .center-content.lv-info .common-user-lv {
+  background: var(--mcmodder-matrix-surface-head);
+  border: 1px solid var(--mcmodder-matrix-line-muted);
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  color: var(--mcmodder-color-text-dark1);
+  text-shadow: none;
+  box-shadow: none;
+}
 body #center-setting-frame .center-main > .center-block {
   background: transparent;
   padding-top: 0;
@@ -1159,10 +1173,11 @@ body .common-center .maintext .quote_text {
   text-decoration: none;
 }
 
-/* Matrix · 无框表格（Borderless Table）：正文表与资料卡内表去外框/竖线/斑马纹，改用表面抬升与静音水平线 */
+/* Matrix · 无框表格（Borderless Table）：正文表、资料卡内表与等级经验记录表去外框/竖线/斑马纹，改用表面抬升与静音水平线 */
 html .common-text table.table-bordered,
 html.dark .common-text table.table-bordered,
-.item-data .item-info-table table {
+.item-data .item-info-table table,
+.center-content.exp-log table.table-bordered {
   border: none !important;
   border-collapse: collapse;
 }
@@ -1170,34 +1185,44 @@ html.dark .common-text table.table-bordered,
 .common-text table.table-bordered > tbody > tr > th,
 .common-text table.table-bordered > tbody > tr > td,
 .item-data .item-info-table table th,
-.item-data .item-info-table table td {
+.item-data .item-info-table table td,
+.center-content.exp-log table.table-bordered > thead > tr > th,
+.center-content.exp-log table.table-bordered > tbody > tr > th,
+.center-content.exp-log table.table-bordered > tbody > tr > td {
   border-left: none !important;
   border-right: none !important;
   border-top: none !important;
   border-bottom: 1px solid var(--mcmodder-matrix-line-muted) !important;
 }
 .common-text table.table-bordered > thead > tr > th,
-.item-data .item-info-table table thead th {
+.item-data .item-info-table table thead th,
+.center-content.exp-log table.table-bordered > thead > tr > th {
   background-color: var(--mcmodder-matrix-surface-head) !important;
 }
 .common-text table.table-bordered > tbody > tr > td,
 .common-text table.table-bordered > tbody > tr > th,
 .item-data .item-info-table table tbody td,
-.item-data .item-info-table table tbody th {
+.item-data .item-info-table table tbody th,
+.center-content.exp-log table.table-bordered > tbody > tr > td,
+.center-content.exp-log table.table-bordered > tbody > tr > th {
   background-color: var(--mcmodder-matrix-surface-row) !important;
   transition: background-color 0.12s ease;
 }
 .common-text table.table-bordered > tbody > tr:hover > td,
 .common-text table.table-bordered > tbody > tr:hover > th,
 .item-data .item-info-table table tbody tr:hover > td,
-.item-data .item-info-table table tbody tr:hover > th {
+.item-data .item-info-table table tbody tr:hover > th,
+.center-content.exp-log table.table-bordered > tbody > tr:hover > td,
+.center-content.exp-log table.table-bordered > tbody > tr:hover > th {
   background-color: var(--mcmodder-matrix-surface-hover) !important;
 }
 .common-text table.table-bordered > tbody > tr:last-child > td,
 .common-text table.table-bordered > tbody > tr:last-child > th,
 .item-data .item-info-table table tbody tr:last-child > td,
 .item-data .item-info-table table tbody tr:last-child > th,
-.item-data .item-info-table table th[colspan="2"][align="center"] {
+.item-data .item-info-table table th[colspan="2"][align="center"],
+.center-content.exp-log table.table-bordered > tbody > tr:last-child > td,
+.center-content.exp-log table.table-bordered > tbody > tr:last-child > th {
   border-bottom: none !important;
 }
 .common-text .common-text-title-1 {
