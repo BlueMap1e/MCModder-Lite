@@ -299,20 +299,33 @@ body .header-layer {
 .center-content.lv-info .lv-bar .progress-bar {
   background: linear-gradient(90deg, var(--mcmodder-color-primary), var(--mcmodder-color-accent));
 }
-/* 站点收藏夹切换/加载时 JS 现算像素高度偶发读到 inline <a> 的 21px 行高导致封面压扁；
-   用 CSS 16:10 aspect-ratio 接管 .rectangle 封面高度（不碰作者方形列表），bug 修复，deliberately unswitched。 */
-.center-main.favorite .favorite-slot-ul.rectangle li .cover {
+/* 站点收藏夹切换/加载时 JS 现算像素高度偶发读到 inline <a> 的 21px 行高导致封面压扁，
+   且原生用第 5 列去右边距使第 5 列宽出 10px，导致 aspect-ratio 下第 5 列高出 ~6px 顶出；
+   改用等宽 Grid + 16:10 aspect-ratio 统一列宽与比例（不碰作者方形列表），bug 修复，deliberately unswitched。 */
+body .center-main.favorite .favorite-slot-ul.rectangle {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 14px 10px;
+}
+body .center-main.favorite .favorite-slot-ul.rectangle li {
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+body .center-main.favorite .favorite-slot-ul.rectangle li .cover {
   display: block;
+  width: 100% !important;
   aspect-ratio: 16 / 10;
   height: auto !important;
   overflow: hidden;
 }
-.center-main.favorite .favorite-slot-ul.rectangle li .cover > a {
+body .center-main.favorite .favorite-slot-ul.rectangle li .cover > a {
   display: block;
   width: 100%;
   height: 100%;
 }
-.center-main.favorite .favorite-slot-ul.rectangle li .cover img {
+body .center-main.favorite .favorite-slot-ul.rectangle li .cover img {
   width: 100%;
   height: 100% !important;
   object-fit: cover;
