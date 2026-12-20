@@ -1431,6 +1431,11 @@ body .modal-content :is(button, input)[type="submit"].btn,
   font-weight: 600;
   box-shadow: none;
 }
+.btn.btn-success:not(.btn-link),
+.btn.btn-warning:not(.btn-link),
+.btn.btn-danger:not(.btn-link) {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+}
 .btn.btn-success:not(.btn-link) {
   border-color: var(--mcmodder-color-success);
   background: transparent;
