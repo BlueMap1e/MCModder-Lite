@@ -3,6 +3,12 @@
  * 采用显式容器作用域门控（.mcmodder-quiet 及已迁移页面容器），不污染未迁移的站点页面。 */
 
 /* 动作按钮：1px 静音线 + 直角几何 + 中性内环焦点 */
+:is(.mcmodder-quiet, #center-setting-frame)
+  .btn:not(.btn-link):not(.hidden):not([hidden]):not(.d-none) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 :is(.mcmodder-quiet, #center-setting-frame) .btn:not(.btn-link) {
   height: 30px;
   padding: 0 12px;
