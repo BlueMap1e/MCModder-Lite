@@ -223,14 +223,6 @@ html .item-list-filter {
   padding: 0 0.5em;
 }
 
-.center-main.attitude li {
-  width: 100%;
-  overflow: clip;
-  text-overflow: ellipsis;
-  display: inline-flex;
-  align-items: center;
-}
-
 .top-main .info .login a.qq {
   margin-left: 1em;
   display: inline-block;

@@ -648,7 +648,6 @@ body:has(.center .main > .news_block) .banner .m_menu .m_center form._search inp
 .center-card-border,
 .common-center .post-row .postname .tool li a,
 .edit-tools a,
-.center-main.attitude li,
 .ta_date,
 .ta_calendar,
 .logreg-suggest,
@@ -682,6 +681,10 @@ body:has(.center .main > .news_block) .banner .m_menu .m_center form._search inp
 .center-main.favorite .favorite-fold-list a.active span,
 .center-main.favorite .favorite-fold-list a:hover span {
   color: inherit;
+}
+/* Matrix：个人中心短评页表态统计图标去主题色噪点，保留中性可读图形 */
+body .center-main.attitude li i {
+  color: var(--mcmodder-color-text-dark2);
 }
 .modlist-filter-block ul:not(.common-class-category) li.main span,
 .center-item-popover-b {
