@@ -679,7 +679,8 @@ body:has(.center .main > .news_block) .banner .m_menu .m_center form._search inp
 .content-new .badge {
   margin-right: var(--mcmodder-width-padding-3);
 }
-.center-main.favorite .favorite-fold-list a.active span {
+.center-main.favorite .favorite-fold-list a.active span,
+.center-main.favorite .favorite-fold-list a:hover span {
   color: inherit;
 }
 .modlist-filter-block ul:not(.common-class-category) li.main span,
