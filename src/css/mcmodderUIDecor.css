@@ -792,6 +792,7 @@ body .header-container {
   grid-column: 1 / -1;
   width: 100%;
 }
+html.dark body .center-task-block,
 .center-task-block {
   width: 100%;
   height: 100%;
@@ -802,6 +803,7 @@ body .header-container {
   box-shadow: none;
   transition: background-color 0.15s ease;
 }
+html.dark body .center-task-block:hover,
 .center-task-block:hover {
   background-color: var(--mcmodder-matrix-surface-hover);
 }
