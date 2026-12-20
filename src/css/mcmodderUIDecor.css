@@ -307,12 +307,20 @@ body .center-main.favorite .favorite-slot-ul.rectangle li .cover img,
 body .center-main.favorite .common-pages .page-link {
   border-radius: var(--mcmodder-matrix-radius-sm);
 }
-/* Matrix：全站 Bootstrap Modal（.modal-content）与 Swal2 弹窗外壳收口为直角 + 静音细框 + 去蓝紫旧阴影 */
+/* Matrix：全站 Bootstrap Modal（.modal-content）、Popover 与 Swal2 弹窗外壳收口为直角 + 静音细框 + 去蓝紫旧阴影 */
 body .modal-content,
+body .popover,
 body .swal2-popup {
   border-radius: var(--mcmodder-matrix-radius-lg);
   border: 1px solid var(--mcmodder-quiet-line);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+body .popover-header {
+  border-radius: 0;
+  border-bottom-color: var(--mcmodder-matrix-line-muted);
+}
+body .popover hr {
+  border-color: var(--mcmodder-matrix-line-muted);
 }
 body .modal-header {
   border-bottom-color: var(--mcmodder-matrix-line-muted);
@@ -1241,11 +1249,12 @@ body .common-center .maintext .quote_text {
   text-decoration: none;
 }
 
-/* Matrix · 无框表格（Borderless Table）：正文表、资料卡内表与等级经验记录表去外框/竖线/斑马纹，改用表面抬升与静音水平线 */
+/* Matrix · 无框表格（Borderless Table）：正文表、资料卡内表、等级经验表与背包物品记录表去外框/竖线/斑马纹，改用表面抬升与静音水平线 */
 html .common-text table.table-bordered,
 html.dark .common-text table.table-bordered,
 .item-data .item-info-table table,
-.center-content.exp-log table.table-bordered {
+.center-content.exp-log table.table-bordered,
+.center-content.item-log table.table-bordered {
   border: none !important;
   border-collapse: collapse;
 }
@@ -1256,7 +1265,10 @@ html.dark .common-text table.table-bordered,
 .item-data .item-info-table table td,
 .center-content.exp-log table.table-bordered > thead > tr > th,
 .center-content.exp-log table.table-bordered > tbody > tr > th,
-.center-content.exp-log table.table-bordered > tbody > tr > td {
+.center-content.exp-log table.table-bordered > tbody > tr > td,
+.center-content.item-log table.table-bordered > thead > tr > th,
+.center-content.item-log table.table-bordered > tbody > tr > th,
+.center-content.item-log table.table-bordered > tbody > tr > td {
   border-left: none !important;
   border-right: none !important;
   border-top: none !important;
@@ -1264,7 +1276,8 @@ html.dark .common-text table.table-bordered,
 }
 .common-text table.table-bordered > thead > tr > th,
 .item-data .item-info-table table thead th,
-.center-content.exp-log table.table-bordered > thead > tr > th {
+.center-content.exp-log table.table-bordered > thead > tr > th,
+.center-content.item-log table.table-bordered > thead > tr > th {
   background-color: var(--mcmodder-matrix-surface-head) !important;
 }
 .common-text table.table-bordered > tbody > tr > td,
@@ -1272,7 +1285,9 @@ html.dark .common-text table.table-bordered,
 .item-data .item-info-table table tbody td,
 .item-data .item-info-table table tbody th,
 .center-content.exp-log table.table-bordered > tbody > tr > td,
-.center-content.exp-log table.table-bordered > tbody > tr > th {
+.center-content.exp-log table.table-bordered > tbody > tr > th,
+.center-content.item-log table.table-bordered > tbody > tr > td,
+.center-content.item-log table.table-bordered > tbody > tr > th {
   background-color: var(--mcmodder-matrix-surface-row) !important;
   transition: background-color 0.12s ease;
 }
@@ -1281,7 +1296,9 @@ html.dark .common-text table.table-bordered,
 .item-data .item-info-table table tbody tr:hover > td,
 .item-data .item-info-table table tbody tr:hover > th,
 .center-content.exp-log table.table-bordered > tbody > tr:hover > td,
-.center-content.exp-log table.table-bordered > tbody > tr:hover > th {
+.center-content.exp-log table.table-bordered > tbody > tr:hover > th,
+.center-content.item-log table.table-bordered > tbody > tr:hover > td,
+.center-content.item-log table.table-bordered > tbody > tr:hover > th {
   background-color: var(--mcmodder-matrix-surface-hover) !important;
 }
 .common-text table.table-bordered > tbody > tr:last-child > td,
@@ -1290,7 +1307,9 @@ html.dark .common-text table.table-bordered,
 .item-data .item-info-table table tbody tr:last-child > th,
 .item-data .item-info-table table th[colspan="2"][align="center"],
 .center-content.exp-log table.table-bordered > tbody > tr:last-child > td,
-.center-content.exp-log table.table-bordered > tbody > tr:last-child > th {
+.center-content.exp-log table.table-bordered > tbody > tr:last-child > th,
+.center-content.item-log table.table-bordered > tbody > tr:last-child > td,
+.center-content.item-log table.table-bordered > tbody > tr:last-child > th {
   border-bottom: none !important;
 }
 .common-text .common-text-title-1 {
