@@ -311,6 +311,56 @@ body .center-main.favorite .favorite-slot-ul.rectangle li .cover img,
 body .center-main.favorite .common-pages .page-link {
   border-radius: var(--mcmodder-matrix-radius-sm);
 }
+/* Matrix：全站 Bootstrap Modal（.modal-content）与 Swal2 弹窗外壳收口为直角 + 静音细框 + 去蓝紫旧阴影 */
+body .modal-content,
+body .swal2-popup {
+  border-radius: var(--mcmodder-matrix-radius-lg);
+  border: 1px solid var(--mcmodder-quiet-line);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+body .modal-header {
+  border-bottom-color: var(--mcmodder-matrix-line-muted);
+}
+body .modal-title {
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+body .modal-content .modal-header .close {
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  box-shadow: none;
+  text-shadow: none;
+  padding: 4px 8px;
+  margin: -4px -8px -4px auto;
+}
+body .modal-content .modal-header .close:hover {
+  background-color: var(--mcmodder-matrix-surface-hover);
+}
+body #favorite-solt-sort-frame .modal-body li {
+  margin: 2px 0;
+}
+body #favorite-solt-sort-frame .modal-body li a {
+  display: block;
+  height: auto;
+  line-height: 1.5;
+  padding: 6px 10px;
+  border-left: 2px solid var(--mcmodder-matrix-line-muted);
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease;
+}
+body #favorite-solt-sort-frame .modal-body li a:hover {
+  background-color: var(--mcmodder-matrix-surface-hover);
+  border-left-color: var(--mcmodder-quiet-state);
+  text-decoration: none;
+}
+body .swal2-popup .swal2-actions .swal2-styled {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+}
 body #center-setting-frame .center-main > .center-block {
   background: transparent;
   padding-top: 0;
