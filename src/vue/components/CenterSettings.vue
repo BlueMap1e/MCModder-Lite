@@ -922,12 +922,14 @@ onBeforeUnmount(() => {
 }
 
 /* 原生 bootstrap-select 按钮内嵌 .filter-option，被 30px 定高 + 0 上下内边距压扁后
-   文字会顶到上缘；改用 flex 垂直居中，并让文字保持单行省略。 */
+   文字会顶到上缘；改用 flex 垂直居中，并让文字保持单行省略。
+   margin-left 凑整为 8px：原生 0.6em（7.8px）会被 Popper.js 向下取整为 7px，导致下拉菜单左偏 0.8px。 */
 #center-setting-frame .btn.dropdown-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  margin-left: 8px;
 }
 
 #center-setting-frame .btn.dropdown-toggle .filter-option {
