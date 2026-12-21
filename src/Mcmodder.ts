@@ -17,6 +17,7 @@ import { Init } from "./init/Init";
 import { InitLoader } from "./loader/InitLoader";
 import { GeneralEditInit } from "./init/GeneralEditInit";
 import { EditorInit } from "./init/EditorInit";
+import { installCopyStripThemeColor } from "./init/CopyStripThemeColor";
 import { Swiper } from "./widget/Swiper";
 import { sanitizeHTML } from "./vue/composables/useSanitizedHTML";
 import { ConfigRepository } from "./config/ConfigRepository.ts";
@@ -855,6 +856,14 @@ export class Mcmodder {
     this.applyNightSiteOverrides();
     // 页面皮肤清除（opt-in）：夜间禁用管理员注入的页面级样式块
     this.applyPageSkinPurge();
+
+    // 复制文本不携带主题色（默认开，支持设置面板实时开关）
+    const copyStripThemeColor = this.configRepository.getSettingsRef("copyStripThemeColor", true);
+    watch(
+      () => copyStripThemeColor.value !== false,
+      (enabled) => installCopyStripThemeColor(enabled),
+      { immediate: true },
+    );
 
     // 关闭主页&整合包区广告
     // 只扫带内联样式的 span：原实现遍历全文档所有 span，每次加载白付一次 O(全页) 扫描

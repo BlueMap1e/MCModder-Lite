@@ -456,6 +456,14 @@ export const settings = [
             type: "checkbox",
             value: true,
           },
+          {
+            id: "copyStripThemeColor",
+            title: "复制文本不携带主题色",
+            description:
+              "复制网页正文时保留排版与链接，不携带深色模式或页面主题的背景色（修复 Chromium 浏览器深色下复制、浅色下粘贴出现黑底的问题）。",
+            type: "checkbox",
+            value: true,
+          },
         ],
       },
       {

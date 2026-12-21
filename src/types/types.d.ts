@@ -175,6 +175,7 @@ interface Settings {
   bbsImageDim: number;
   bbsNightMode: boolean;
   bbsImageAspectFix: boolean;
+  copyStripThemeColor: boolean;
   disableAutoStyleFix: boolean;
   classDataTypesetting: boolean;
   fastCopyName: boolean;

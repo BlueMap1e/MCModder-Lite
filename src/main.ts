@@ -9,6 +9,7 @@ import { Utils } from "./Utils";
 import bbsCss from "./css/bbs.css?raw";
 import { installCodeBrushEarly } from "./init/CodeBrushInit";
 import { installBbsImageAspectFix } from "./init/BbsImageAspectFix";
+import { installCopyStripThemeColor } from "./init/CopyStripThemeColor";
 
 (() => {
   // 代码高亮扩展（YAML/TOML/TS）：必须在求值期注入——/preview/ 等页面的自身
@@ -257,6 +258,7 @@ import { installBbsImageAspectFix } from "./init/BbsImageAspectFix";
       // 帖内图片比例修复：与夜间模式无关（日间同样受益），独立开关；
       // bbs 域设置走裸读，历史存储缺键时按默认开（!== false）
       installBbsImageAspectFix(bbsSettings.bbsImageAspectFix !== false);
+      installCopyStripThemeColor(bbsSettings.copyStripThemeColor !== false);
       if (bbsSettings.hideFooter === true) {
         const hideFooterStyle = document.createElement("style");
         hideFooterStyle.textContent =
