@@ -12,7 +12,7 @@
 > 本项目自 `2.4.6-lite.1` 起进入**冻结维护状态**：不再新增特性、不再主动跟进上游更新或进行架构/样式重构，仅保留现有功能供日常稳定使用（后续仅在出现阻断日常使用的严重问题时视情况做最小化修复）。
 >
 > - 如需持续更新的完整功能版本，推荐使用上游 [Charcoal-Black/Mcmodder](https://github.com/Charcoal-Black/Mcmodder)。
-> - 后续轻量化开发已转向从零重构的 [MCModder-Reborn](https://github.com/BlueMap1e/MCModder-Reborn)。
+> - 后续轻量化开发已转向从零重构的 [MCMod-Mono](https://github.com/BlueMap1e/MCMod-Mono)。
 
 基于 [Charcoal-Black/Mcmodder](https://github.com/Charcoal-Black/Mcmodder)（AGPL-3.0）硬分叉而来——保留核心浏览、编审与生产力工具，移除重型及娱乐向模块，并独立修改了外观与工作流。
 
