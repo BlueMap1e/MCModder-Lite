@@ -6,6 +6,14 @@
 
 面向 [MC 百科](https://www.mcmod.cn) 日常浏览与编审的用户脚本。
 
+> [!IMPORTANT]
+> **项目状态：已冻结（2026-12-21 · `2.4.6-lite.1`）**
+>
+> 本项目自 `2.4.6-lite.1` 起进入**冻结维护状态**：不再新增特性、不再主动跟进上游更新或进行架构/样式重构，仅保留现有功能供日常稳定使用（后续仅在出现阻断日常使用的严重问题时视情况做最小化修复）。
+>
+> - 如需持续更新的完整功能版本，推荐使用上游 [Charcoal-Black/Mcmodder](https://github.com/Charcoal-Black/Mcmodder)。
+> - 后续轻量化开发已转向从零重构的 [MCModder-Reborn](https://github.com/BlueMap1e/MCModder-Reborn)。
+
 基于 [Charcoal-Black/Mcmodder](https://github.com/Charcoal-Black/Mcmodder)（AGPL-3.0）硬分叉而来——保留核心浏览、编审与生产力工具，移除重型及娱乐向模块，并独立修改了外观与工作流。
 
 > [!NOTE]
@@ -59,5 +67,5 @@ npm run check       # 完整门禁（lint / 格式 / 循环依赖 / 构建 / smo
 
 ## 反馈与许可
 
-- 问题反馈与建议请提交 [Issue](https://github.com/BlueMap1e/MCModder-Lite/issues)，附上脚本版本、浏览器环境与复现步骤。
+- 项目已进入冻结维护状态，Issue 仅处理严重阻断性缺陷；提交时请附上脚本版本、浏览器环境与复现步骤。
 - 本项目基于 [AGPL-3.0](./LICENSE) 开源，上游版权归 [Charcoal-Black](https://github.com/Charcoal-Black) 及原项目贡献者所有。

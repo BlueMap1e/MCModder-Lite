@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## [2.4.6-lite.1] - 2026-12-21
+
+### 调整
+
+- 项目自本版本起进入冻结维护状态（仅保留现有功能稳定使用，不再新增特性或主动跟进上游重构）。
+- Matrix 皮肤层完成按页模块化拆分与遗留样式清扫，进一步隔离各页面样式作用域并统一 `MainTextEditor`、`VerifyTimeline`、`JsonHelper` 的主题令牌。
+
+### 修复
+
+- 统一 `.btn-success` / `.btn-warning` / `.btn-danger` 状态按钮（含编辑页提交按钮）为 Matrix 直角样式，并清理 `.item-list-filter` 输入框圆角冲突。
+
 ## [2.4.5-lite.4] - 2026-12-20
 
 ### 新增内容
