@@ -562,10 +562,13 @@ export class Mcmodder {
       .filter((doc): doc is Document => !!doc?.documentElement);
     if (nightMode) {
       icon.removeClass("on");
-      if ($("#item-cover-preview-img").first().attr("src") === Values.assets.mcmod.imagesNone) {
-        $("#item-cover-preview-img").attr("src", Values.assets.nightMode.imagesNone);
-      }
-      $("html").addClass("dark");
+      $("#item-cover-preview-img, .cover img").each((_, el) => {
+        const img = $(el);
+        if (img.prop("src") === Values.assets.mcmod.imagesNone) {
+          img.prop("src", Values.assets.nightMode.imagesNone);
+        }
+      });
+      $("html").addClass("dark").attr("data-theme", "dark");
       this.ueditorFrame.forEach((e) => {
         e.$document?.find("html").addClass("dark");
       });
@@ -576,10 +579,13 @@ export class Mcmodder {
       });
     } else {
       icon.addClass("on");
-      if ($("#item-cover-preview-img").first().attr("src") === Values.assets.nightMode.imagesNone) {
-        $("#item-cover-preview-img").attr("src", Values.assets.mcmod.imagesNone);
-      }
-      $("html").removeClass("dark");
+      $("#item-cover-preview-img, .cover img").each((_, el) => {
+        const img = $(el);
+        if (img.prop("src") === Values.assets.nightMode.imagesNone) {
+          img.prop("src", Values.assets.mcmod.imagesNone);
+        }
+      });
+      $("html").removeClass("dark").removeAttr("data-theme");
       this.ueditorFrame.forEach((e) => {
         e.$document?.find("html").removeClass("dark");
       });
