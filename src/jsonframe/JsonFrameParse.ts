@@ -52,9 +52,13 @@ export function parseItemEditorDocument($doc: JQuery): Partial<Item> {
   const bodyScript = $doc.find("body > script").last().html() ?? "";
   const inputs = $doc.find(".input-group");
   const nav = $doc.find(".common-nav li");
+  const itemTypeRaw = bodyScript
+    .split("a[data-multi-name='item-data'][data-multi-id='category'][data-multi-value='")[1]
+    ?.split("'")[0];
   const res: Partial<Item> = {
     id: Utils.abstractIDFromURL(nav.eq(8).find("a").attr("href") ?? "", "item"),
     classID: Number(headScript[2]?.slice(16, -1)), // var nClassID = '1'
+    itemType: itemTypeRaw ? Number(itemTypeRaw) : undefined,
     creativeTabName: headScript[3]?.slice(23, -1), // var strItemTypeName = 'foo'
     smallIcon: Utils.appendBase64ImgPrefix(headScript[5]?.slice(7, -1)),
     largeIcon: Utils.appendBase64ImgPrefix(headScript[7]?.slice(7, -1)),
