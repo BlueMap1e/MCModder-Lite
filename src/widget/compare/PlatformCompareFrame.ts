@@ -7,9 +7,14 @@ export class PlatformCompareFrame {
   private static parse(node: JQuery): [PlatformMap, NodeMap] {
     const platforms: PlatformMap = {};
     const nodes: NodeMap = new Map();
-    let category: Set<string>;
+    // 一些很老的模组资料支持 MC 版本根本没有加载器的区分，
+    // 需要给根本没有指定加载器的情形兜底
+    let category = new Set<string>();
     let loaderName = "";
-    let nodeRecord: Record<string, HTMLElement>;
+    let nodeRecord: Record<string, HTMLElement> = {};
+    if (node.text() === "-") {
+      return [platforms, nodes];
+    }
     node.contents().each((_, p) => {
       if (p.nodeType === Node.ELEMENT_NODE) {
         loaderName = p.textContent.slice(0, -1);
@@ -19,6 +24,11 @@ export class PlatformCompareFrame {
         nodes.set(category, nodeRecord);
       } else if (p.nodeType === Node.TEXT_NODE) {
         const text = (p as unknown as Text).data;
+        if (!platforms[loaderName]) {
+          if (!text.trim()) return;
+          platforms[loaderName] = category;
+          nodes.set(category, nodeRecord);
+        }
         const versionList = text.split(" / ");
         const newElement = $("<p>");
         versionList.forEach((version, index) => {
