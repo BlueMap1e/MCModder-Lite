@@ -634,7 +634,8 @@ body .edui-default .edui-editor-toolbarboxinner {
 }
 .checkbox:hover label::before,
 .radio:hover label::before,
-.form-control:hover {
+.form-control:hover,
+.bootstrap-tagsinput:hover {
   outline: 0.125em solid var(--mcmodder-color-accent-transparent1) !important;
   border-color: var(--mcmodder-color-accent);
 }
@@ -643,6 +644,7 @@ body .edui-default .edui-editor-toolbarboxinner {
   color: var(--mcmodder-color-accent-dark2);
 }
 .form-control:focus,
+.bootstrap-tagsinput:focus-within,
 .mcmodder-slider-tap.focus {
   border-color: var(--mcmodder-color-accent);
   box-shadow: 0 0 0 0.2em var(--mcmodder-color-accent-transparent2);

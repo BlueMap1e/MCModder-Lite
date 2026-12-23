@@ -205,7 +205,8 @@ body .modal-content :is(button, input)[type="submit"].btn:not(:disabled):not(.di
 }
 
 /* --- 表单控件 / 徽章 / 提示框 / 标签输入 --- */
-.form-control {
+.form-control,
+.bootstrap-tagsinput {
   border-radius: var(--mcmodder-matrix-radius-sm);
   box-shadow: none;
   outline-width: 0;
@@ -222,7 +223,6 @@ body .modal-content :is(button, input)[type="submit"].btn:not(:disabled):not(.di
 }
 
 .alert,
-.bootstrap-tagsinput,
 .bootstrap-tagsinput .tag {
   border-radius: var(--mcmodder-matrix-radius-sm);
   box-shadow: none;
