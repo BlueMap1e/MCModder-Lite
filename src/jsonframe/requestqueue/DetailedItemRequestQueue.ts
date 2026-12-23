@@ -1,6 +1,6 @@
 import type { GmResponseEvent } from "$";
 import { Utils } from "../../Utils";
-import { RequestQueue } from "./RequestQueue";
+import { isItemEditFinalUrl, RequestQueue } from "./RequestQueue";
 import type { Logger, RequestQueueContext } from "./types";
 
 /**
@@ -39,7 +39,7 @@ export class DetailedItemListRequestQueue extends RequestQueue {
     index: number,
     requestQueue: RequestList,
   ) {
-    if (!resp.responseXML) return;
+    if (!resp.responseXML || !isItemEditFinalUrl(resp.finalUrl, this.ctx.hostname)) return;
     const data = this.ctx.parseItemResponse(resp, true);
     this.logger.log(`${data?.id} 信息读取完成`);
 
@@ -111,7 +111,9 @@ export class DetailedItemListRequestQueue extends RequestQueue {
           config: {
             url: `${this.ctx.hostname}/item/edit/${itemList[i].id}/`,
             method: "GET",
-            redirect: "manual",
+            // 跟随待审项占用的重定向（/item/edit/{id}/ → /item/edit/{id}-{redoId}/），
+            // 失效/无权限跳转到非编辑页时由 onCallback 的 isItemEditFinalUrl 拦截
+            redirect: "follow",
           },
         };
       }

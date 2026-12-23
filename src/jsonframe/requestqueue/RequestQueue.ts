@@ -7,6 +7,20 @@ import type { ThrottleSignalKind } from "./throttle";
 import type { Logger, RequestQueueContext } from "./types";
 
 /**
+ * 校验跟随重定向后的编辑页终址是否仍落在 `/item/edit/{id}/` 或 `/item/edit/{id}-{redoId}/`：
+ * 百科在资料存在待审项时会自动将 `/item/edit/{id}/` 重定向到 `/item/edit/{id}-{redoId}/`，
+ * 而失效资料或未登录状态则会跳到错误页/登录页。`finalUrl` 缺席时（部分最小测试桩）放行。
+ */
+export function isItemEditFinalUrl(finalUrl: string | undefined, hostname: string): boolean {
+  if (!finalUrl) return true;
+  try {
+    return /\/item\/edit\/\d+(?:-\d*)?\/?$/.test(new URL(finalUrl, hostname).pathname);
+  } catch {
+    return false;
+  }
+}
+
+/**
  * 批量请求队列的抽象基类：把「一堆要发的请求」包装成**可暂停、可限速、可中断恢复**的执行器。
  * （上游 src/requestqueue/RequestQueue.ts 忠实移植；宿主面收窄见 ./types.ts 头注。）
  *

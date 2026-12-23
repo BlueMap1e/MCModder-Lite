@@ -22,7 +22,7 @@ import {
   InferItemListRequestQueue,
   buildIdRanges,
 } from "../../src/jsonframe/requestqueue/InferRequestQueue.ts";
-import { RequestQueue } from "../../src/jsonframe/requestqueue/RequestQueue.ts";
+import { isItemEditFinalUrl, RequestQueue } from "../../src/jsonframe/requestqueue/RequestQueue.ts";
 import {
   classifyThrottleSignal,
   STALL_THRESHOLD_MS,
@@ -91,6 +91,7 @@ interface Spec {
   noXml?: boolean;
   reject?: Error;
   hold?: boolean;
+  finalUrl?: string;
 }
 
 /** 脚本化发包通道：按 URL 出牌，记录每次派发的时刻与 URL */
@@ -140,7 +141,7 @@ class FakeWeb {
       responseText: spec?.status === 200 ? "<html></html>" : "",
       responseXML: spec?.noXml ? null : ({} as Document),
       responseHeaders: "",
-      finalUrl: url,
+      finalUrl: spec?.finalUrl ?? url,
       context: undefined,
     };
   }
@@ -690,6 +691,42 @@ const miss: RequestResult = { index: 0, success: true, value: null };
   ok(
     merged[1].registerName === "minecraft:stone" && merged[1].name === undefined,
     "跳过项不被覆盖（assign 空洞为无操作）",
+  );
+}
+
+// ── §6c 编辑页待审占用重定向（89e783a 移植）──────────────────────────────────
+{
+  console.log("§6c 编辑页待审占用重定向");
+  ok(isItemEditFinalUrl(`${HOST}/item/edit/123/`, HOST), "标准编辑页终址放行");
+  ok(isItemEditFinalUrl(`${HOST}/item/edit/123-456/`, HOST), "待审占用重定向终址放行");
+  ok(!isItemEditFinalUrl(`${HOST}/404.html`, HOST), "失效跳转页拦截");
+  ok(!isItemEditFinalUrl(`${HOST}/login/`, HOST), "未登录跳转拦截");
+
+  const clock = new Clock();
+  const web = new FakeWeb(clock);
+  const { ctx } = makeCtx(clock, web);
+  // #1 有待审项（重定向到 1-456），#2 被跳转到错误页
+  web.on(`${HOST}/item/edit/1/`, [{ finalUrl: `${HOST}/item/edit/1-456/` }]);
+  web.on(`${HOST}/item/edit/2/`, [{ finalUrl: `${HOST}/404.html` }]);
+  const q = new DetailedItemListRequestQueue(ctx, "redoDetail", 2, 10);
+  const list: ItemList = [1, 2].map((id) => ({ id, classID: 320 }) as Item);
+  const merged = await driveUntil(q.run(list), clock);
+  ok(merged[0].name === "物品1", "详查：待审占用重定向（/item/edit/1-456/）正常解析并回填");
+  ok(merged[1].name === undefined, "详查：非编辑页重定向不覆盖原项");
+
+  const infer = new InferItemListRequestQueue(ctx, "redoInfer", 5);
+  web.on(`${HOST}/item/edit/9/`, [{ finalUrl: `${HOST}/item/edit/9-88/` }]);
+  web.on(`${HOST}/item/edit/8/`, [{ finalUrl: `${HOST}/404.html` }]);
+  web.on(`${HOST}/item/edit/13/`, [{ finalUrl: `${HOST}/404.html` }]);
+  const known: ItemList = [10, 11, 12].map((id) => ({ id, classID: 320 }) as Item);
+  const r = await driveUntil(
+    infer.run(known, { classID: 320, typeID: 1, infer: true, getall: true, geticon: false }),
+    clock,
+  );
+  ok(
+    JSON.stringify(r.map((e) => e.id)) === JSON.stringify([10, 11, 12, 9]),
+    "推断（getall）：待审占用重定向命中，非编辑页终址触发掉头",
+    JSON.stringify(r.map((e) => e.id)),
   );
 }
 

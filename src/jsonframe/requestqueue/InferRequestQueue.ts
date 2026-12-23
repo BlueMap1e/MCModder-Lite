@@ -1,6 +1,7 @@
 import type { GmResponseEvent } from "$";
 import { Utils } from "../../Utils";
 import { DynamicRequestQueue } from "./DynamicRequestQueue";
+import { isItemEditFinalUrl } from "./RequestQueue";
 import type { Logger, RequestQueueContext } from "./types";
 
 /**
@@ -38,7 +39,12 @@ export class InferItemListRequestQueue extends DynamicRequestQueue {
    * （返回 `null` 会被基类视为无效结果丢弃，同时触发「掉头/弃段」——见 {@link getNextRequest}）。
    */
   protected override onCallback(resp: GmResponseEvent<"text", unknown>) {
-    if (resp.status === 301 || resp.status === 404 || !resp.responseXML) {
+    if (
+      resp.status === 301 ||
+      resp.status === 404 ||
+      !resp.responseXML ||
+      (this.execution!.config.getall && !isItemEditFinalUrl(resp.finalUrl, this.ctx.hostname))
+    ) {
       this.logger.log(`目标物品已失效`);
       return null;
     }
@@ -228,8 +234,9 @@ export class InferItemListRequestQueue extends DynamicRequestQueue {
           ? `${this.ctx.hostname}/item/edit/${execution.currentID}/`
           : `${this.ctx.hostname}/item/${execution.currentID}.html`,
         method: "GET",
-        // 手动处理重定向：失效资料会被 301 到 404 页，据此判定「已失效」
-        redirect: "manual",
+        // 资料页手动拦截 301 判失效；编辑页在存在待审项时会重定向到 /item/edit/{id}-{redoId}/，
+        // 需跟随重定向并在 onCallback 用 isItemEditFinalUrl 过滤失效页/登录页
+        redirect: execution.config.getall ? "follow" : "manual",
       },
     };
   }
