@@ -2096,6 +2096,54 @@ html.dark #e_body.edt .bbar a {
   color: var(--mcmodder-color-text-dark1);
 }
 
+/* 编辑器「插入分隔线」下拉菜单（#e_inserthorizontalrule_menu.hrbox）：
+   15 项为内联 style="background-image:..." 的 <input type="button">，不吃 <img> 调暗。
+   其中 10 项（line1~9.png 与普通 [hr] 对应的 0.gif）为不透明白/浅底贴图（仅压亮
+   仍为亮条且 0.gif 淡线不可读），反相后保留色相并把 border 预补偿为浅色以防反相成亮框；
+   其余 5 项（1~5.gif）为 Alpha 透明底装饰图，不反相，只柔和降亮/降饱和。 */
+html.dark #e_inserthorizontalrule_menu input[style*="hrline/line"],
+html.dark #e_inserthorizontalrule_menu input[style*="hrline/0.gif"] {
+  filter: invert(0.86) hue-rotate(180deg) brightness(0.95);
+  border-color: #ececec;
+}
+
+html.dark #e_inserthorizontalrule_menu input[style*="hrline/line"]:hover,
+html.dark #e_inserthorizontalrule_menu input[style*="hrline/0.gif"]:hover {
+  filter: invert(0.86) hue-rotate(180deg) brightness(1.05);
+  border-color: #808080;
+}
+
+html.dark
+  #e_inserthorizontalrule_menu
+  input:not([style*="hrline/line"]):not([style*="hrline/0.gif"]) {
+  filter: brightness(0.75) saturate(0.85);
+}
+
+html.dark
+  #e_inserthorizontalrule_menu
+  input:not([style*="hrline/line"]):not([style*="hrline/0.gif"]):hover {
+  filter: brightness(0.95) saturate(0.95);
+  border-color: var(--mcmodder-color-accent);
+}
+
+/* 编辑器「帖子背景」下拉菜单（#e_postbg_menu.postbgbox）：
+   14 项里除 0.gif（1×1 全透明清除钮）与 bg7.png（全透明暗纹）外，其余 12 项均为
+   不透明白/浅色缩略图；按方案 B 反相并预补偿 border，使白区融入暗菜单。 */
+html.dark #e_postbg_menu input:not([style*="postbg/0.gif"]):not([style*="postbg/bg7.png"]) {
+  filter: invert(0.86) hue-rotate(180deg) brightness(0.82);
+  border-color: #e5e5e5;
+}
+
+html.dark #e_postbg_menu input:not([style*="postbg/0.gif"]):not([style*="postbg/bg7.png"]):hover {
+  filter: invert(0.86) hue-rotate(180deg) brightness(0.95);
+  border-color: #808080;
+}
+
+html.dark #e_postbg_menu input[style*="postbg/0.gif"]:hover,
+html.dark #e_postbg_menu input[style*="postbg/bg7.png"]:hover {
+  border-color: var(--mcmodder-color-accent);
+}
+
 /* ===== 全模板审计（36 模板，2026-11-05）扫出的两处残余 ===== */
 
 /* 导读页标题栏：站点 h1.xs2 写死 #666，抬升面上对比 2.7（与侧栏 h2 同族） */
