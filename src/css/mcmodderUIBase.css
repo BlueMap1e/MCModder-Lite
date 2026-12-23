@@ -917,3 +917,115 @@ body .top-main .pulldown .top_content {
     width 0.6s ease,
     margin 0.6s ease;
 }
+
+/* 自 base-decor.css 归位的全站透明/边框复位与基础排版（皮肤开/关均需托底）：
+   2026-12-20 e71ccd9 退役 base-decor.css 时漏迁，导致 .under 顶部白色 under.gif、
+   .pages_system 分页按钮白底、/modlist/ 标题白底等夜间模式回归 */
+.under {
+  background-image: none;
+}
+.pages_system .Pbtn,
+.pages_system .Pbtn_on,
+body .arrow {
+  background-color: transparent !important;
+}
+#header-search-input,
+.post_block .title .more a:hover,
+.member-list li.member-row,
+.common-center .post-row .postname .tool {
+  background-color: transparent;
+}
+.recent-buttons li a {
+  border-bottom-color: transparent;
+}
+.center-main.favorite .favorite-slot-ul li,
+.common-user-card .card-userinfo .exp-rate {
+  border-color: transparent;
+  background-color: transparent;
+}
+.common-center .left .class-rating-block #class-rating {
+  background: unset;
+}
+#relation-frame .relation-list .relation-group li.ui-sortable-helper,
+#modlist-frame .modlist-list .modlist-group li.ui-sortable-helper,
+#license-frame .license-list .license-group li.ui-sortable-helper {
+  border-color: transparent;
+}
+.class-menu-page,
+.modlist-block .title p,
+.others-list li,
+#license-frame .license-list,
+#license-frame .license-list .license-group li,
+.common-index-block ul.list-block .info,
+.page-app::before,
+.server-list-index .page-app,
+#server-tool .action {
+  background: transparent;
+  border: unset;
+}
+/* 以下六项在 base-shared.css 中已有 --mcmodder-color-background-transparent 背景，此处仅补边框清除 */
+.link-list li.link-row,
+#relation-frame .relation-list,
+#modlist-frame .modlist-list,
+#relation-frame .relation-list .relation-group li,
+#modlist-frame .modlist-list .modlist-group li,
+.class-excount .infos {
+  border: unset;
+}
+body .top-main .pulldown .separate-li {
+  border-top: 0;
+  height: 1px;
+  margin: 5px 14px;
+  background-color: #e3e4e8;
+}
+#item-used-item,
+#item-search-item {
+  margin-top: 0.5em;
+}
+.tooltip .item-info-table {
+  display: inline-block;
+  width: unset;
+  vertical-align: top;
+  margin: 2em 1em 0 0;
+}
+.center-total .changed {
+  font-size: 75%;
+  margin-left: 0.375em;
+}
+.common-icon-text.edit-history {
+  width: 100%;
+}
+#connect-frame .table > thead > tr > th,
+#connect-frame .table > tbody > tr > th,
+#connect-frame .table > tfoot > tr > th,
+#connect-frame .table > thead > tr > td,
+#connect-frame .table > tbody > tr > td,
+#connect-frame .table > tfoot > tr > td {
+  padding: 0.2em var(--mcmodder-width-padding-3);
+}
+.edit-page-title {
+  margin-top: var(--mcmodder-width-padding-2);
+}
+.common-item-mold-list .mold {
+  margin: 5px 10px;
+}
+.common-item-mold-list,
+.item-list-filter {
+  padding: 4px 8px;
+}
+.modlist-block .title {
+  padding: 0 0.5em;
+}
+.badge.badge-success {
+  background-color: #5f55;
+}
+.badge.badge-danger {
+  background-color: #f555;
+}
+.badge.badge-warning {
+  background-color: #fc55;
+}
+.badge.badge-info,
+.badge.badge-primary {
+  background-color: #55f5;
+}
