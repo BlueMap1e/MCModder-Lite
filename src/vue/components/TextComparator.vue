@@ -115,15 +115,15 @@ function getRawContent(l: JQuery) {
     // 空内容的占位符
     return "";
   }
-  return l
-    .contents()
-    .filter(
-      (_, c) =>
-        !/^[\s\n]*$/.test(c.textContent) &&
-        c.tagName !== "SCRIPT" &&
-        !c.classList.contains("common-text-menu") &&
-        !c.classList.contains("common-tag-ban"),
+  const content = l.clone();
+  content
+    .find(
+      "script, .common-text-menu, .common-tag-ban, .mcmodder-link-check, .mcmodder-localize-check",
     )
+    .remove();
+  return content
+    .contents()
+    .filter((_, c) => !/^[\s\n]*$/.test(c.textContent))
     .toArray()
     .map((e) => e.textContent)
     .join("\n");
