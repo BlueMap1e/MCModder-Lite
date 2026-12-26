@@ -13,37 +13,45 @@ export class ItemPageInit extends Init {
   }
 
   run() {
-    const itemTexts = $(".item-text");
-    const isSingle = itemTexts.length === 1;
-    const isGeneral = !isSingle && !itemTexts.first().children(".item-give").length;
-    $("span.name > h5").each((i, _c) => {
-      // 快速复制主/次要名称
-      const c = $(_c);
-      let s = Utils.escapeHTML(c.text());
+    // 资料名称拆段（供点击复制主/次要名称与英文副标题弱化使用；两者均关闭时不改原生 h5 DOM）
+    const fastCopyName = !!this.configs.getSettings("fastCopyName");
+    if (fastCopyName || this.configs.getSettings("mcmodderUISkin")) {
+      const itemTexts = $(".item-text");
+      const isSingle = itemTexts.length === 1;
+      const isGeneral = !isSingle && !itemTexts.first().children(".item-give").length;
       const skipLinkList = $(".item-skip-list ul a");
-      if ((!i && isGeneral) || isSingle) {
-        const l = $("meta[name=keywords]").attr("content").split(",");
-        const ename = Utils.escapeHTML(l[1]);
-        const t = `</a>${this.renderEname(ename)}`;
-        if (ename) s = ("<a>" + s).replace(` (${ename})`, t);
-        else s = `<a>${s}</a>`;
-      } else if (skipLinkList.length) {
-        const l = Utils.escapeHTML(skipLinkList.eq(isGeneral ? i - 1 : i).text());
-        if (l === s) s = `<a>${s}</a>`;
-        else {
-          const ename = s.replace(l + " (", "").replace(/\)$/, "");
-          s = `<a>${l}</a>${this.renderEname(ename)}`;
+      $("span.name > h5").each((i, _c) => {
+        const c = $(_c);
+        const s = Utils.escapeHTML(c.text());
+        let html: string;
+        if ((!i && isGeneral) || isSingle) {
+          const keywords = ($("meta[name=keywords]").attr("content") ?? "").split(",");
+          const ename = Utils.escapeHTML(keywords[1] ?? "");
+          const suffix = ` (${ename})`;
+          html =
+            ename && s.includes(suffix)
+              ? `<a>${s.replace(suffix, "")}</a>${this.renderEname(ename)}`
+              : `<a>${s}</a>`;
+        } else if (skipLinkList.length) {
+          const l = Utils.escapeHTML(skipLinkList.eq(isGeneral ? i - 1 : i).text());
+          const prefix = `${l} (`;
+          if (!l || l === s || !s.startsWith(prefix)) {
+            html = `<a>${s}</a>`;
+          } else {
+            const ename = s.slice(prefix.length).replace(/\)$/, "");
+            html = `<a>${l}</a>${ename ? this.renderEname(ename) : ""}`;
+          }
+        } else {
+          // 极端情况，例如：综合资料只有 1 个子资料，此时主/次要名称拆分方式不一定准确
+          const { name, englishName } = Utils.parseItemFullName(s);
+          html = `<a>${name}</a>${englishName ? this.renderEname(englishName) : ""}`;
         }
-      } else {
-        // 极端情况，例如：综合资料只有 1 个子资料，此时主/次要名称拆分方式不一定准确
-        const { name, englishName } = Utils.parseItemFullName(s);
-        s = `<a>${name}</a>${this.renderEname(englishName)}`;
-      }
-      c.html(s);
-      if (this.configs.getSettings("fastCopyName")) {
-        Utils.addClickCopyEvent(c.find("a"), "物品名称");
-      }
-    });
+        c.html(html);
+        if (fastCopyName) {
+          Utils.addClickCopyEvent(c.find("a"), "物品名称");
+        }
+      });
+    }
 
     // 矿物词典
     $(".item-dict").each((_, c) => {
