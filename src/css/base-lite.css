@@ -1018,8 +1018,21 @@ a.mcmodder-link-warn {
   margin-top: 0;
 }
 
+.mcmodder-option-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 8px 0;
+}
+
 .mcmodder-option-bar .checkbox {
   display: inline-block;
+  margin: 0;
+}
+
+.mcmodder-option-bar .checkbox label {
+  margin-bottom: 0;
 }
 
 .mcmodder-slider-container {
@@ -1058,11 +1071,15 @@ a.mcmodder-link-warn {
 }
 
 .mcmodder-tool-bar {
-  margin-bottom: var(--mcmodder-width-padding-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--mcmodder-width-padding-3);
+  margin-bottom: 8px;
 }
 
-.mcmodder-tool-bar .btn {
-  margin-right: var(--mcmodder-width-padding-3);
+.mcmodder-tool-bar:not(:has(> :not([style*="display: none"]))) {
+  display: none;
 }
 
 .mcmodder-mdeditor-container,
