@@ -264,6 +264,43 @@ html.dark .almanacs_main img {
   filter: brightness(var(--mcmodder-img-dim, 1));
 }
 
+/* /images/list_tips.png 右侧文字为 19% 不透明纯黑字，夜间融进深底；拆出左侧僵尸头像与右侧清晰文字 */
+html.dark .az_block .list_frame.on {
+  position: relative;
+  isolation: isolate;
+  background-image: none;
+}
+
+html.dark .az_block .list_frame.on::before {
+  content: "";
+  position: absolute;
+  left: 249px;
+  top: 57px;
+  width: 84px;
+  height: 85px;
+  z-index: -1;
+  pointer-events: none;
+  background: url(/images/list_tips.png) -249px -57px no-repeat;
+  filter: brightness(var(--mcmodder-img-dim, 1));
+}
+
+html.dark .az_block .list_frame.on::after {
+  content: "请选择检索范围~";
+  position: absolute;
+  left: 370px;
+  top: 57px;
+  height: 85px;
+  z-index: -1;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  font-size: 35px;
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--mcmodder-color-text-dark3);
+}
+
 html.dark body .mbx {
   background-image: none;
   background-color: var(--mcmodder-color-background-dark1);
