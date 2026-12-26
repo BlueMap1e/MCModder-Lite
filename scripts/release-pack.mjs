@@ -5,7 +5,7 @@
  * 用法：npm run pack
  *
  * 产物（dist/ 整体在 .gitignore 内，不会入库）：
- *   dist/release/mcmodder-lite.user-<版本号>.js            压缩产物（TM / 帖内 zip）
+ *   dist/release/mcmodder-lite.user-<版本号>.js            压缩产物（手动分发 / zip 用）
  *   dist/release/mcmodder-lite-<版本号>.zip                内含上述 js（Deflate 压缩）
  *
  * 版本号取自 package.json（唯一事实源）；若与 vite.config.ts 的 userscript
@@ -55,7 +55,7 @@ if (firstHeading !== version) {
 console.log("类型检查（vue-tsc，只跑一次）…");
 execSync("npm run build:types", { cwd: root, stdio: "inherit" });
 
-console.log("构建压缩产物（TM / 帖内 zip）…");
+console.log("构建压缩产物…");
 execSync("npm run build:only", { cwd: root, stdio: "inherit" });
 const jsMin = readFileSync(`${root}dist/mcmodder-lite.user.js`);
 
@@ -97,8 +97,7 @@ function zipOne(name, data) {
   const now = new Date();
   const dosTime =
     (now.getHours() << 11) | (now.getMinutes() << 5) | (Math.floor(now.getSeconds() / 2) & 0x1f);
-  const dosDate =
-    ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
 
   const local = Buffer.alloc(30);
   local.writeUInt32LE(0x04034b50, 0); // 本地文件头签名
@@ -142,5 +141,5 @@ writeFileSync(`${outDir}${zipName}`, zip);
 
 const kb = (n) => (n / 1024).toFixed(1);
 console.log(`打包完成（版本 ${version}）：`);
-console.log(`  dist/release/${jsName}  ${kb(jsMin.length)} KB（压缩产物，帖内 zip 用）`);
+console.log(`  dist/release/${jsName}  ${kb(jsMin.length)} KB（压缩产物，zip 内含文件）`);
 console.log(`  dist/release/${zipName}  ${kb(zip.length)} KB（zip / Deflate，内含上述 js）`);
