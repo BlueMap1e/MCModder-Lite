@@ -264,8 +264,8 @@ body > .content,
 }
 body .header-layer {
   padding: 1em 1.5em !important;
-  backdrop-filter: blur(10px);
-  background-color: var(--mcmodder-color-background);
+  backdrop-filter: blur(12px);
+  background-color: var(--mcmodder-color-background-transparent);
   border-color: var(--mcmodder-color-background-dark2);
 }
 .header-layer .text-muted {

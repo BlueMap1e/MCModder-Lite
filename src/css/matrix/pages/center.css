@@ -120,6 +120,7 @@ body .common-menu-page {
 body .header-layer {
   border: 1px solid var(--mcmodder-quiet-line);
   border-radius: var(--mcmodder-matrix-radius-md);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
 }
 
 .header-layer .title {

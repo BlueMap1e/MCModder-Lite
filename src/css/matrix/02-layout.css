@@ -128,7 +128,18 @@ body > .container > * {
   backdrop-filter: blur(5px);
 }
 
+/* backdrop-filter 放在 ::before，避免父容器形成 Backdrop Root 吞掉 .header-layer 的毛玻璃 */
 body .header-container {
+  background: transparent;
+  backdrop-filter: none;
+}
+
+body .header-container::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background-image: linear-gradient(#434c53aa, #3c454caa);
   backdrop-filter: blur(5px);
 }
