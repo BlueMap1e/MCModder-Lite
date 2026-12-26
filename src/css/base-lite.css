@@ -1014,6 +1014,10 @@ a.mcmodder-link-warn {
   position: relative;
 }
 
+.edit-tools .mcmodder-editor-stats {
+  margin-top: 0;
+}
+
 .mcmodder-option-bar .checkbox {
   display: inline-block;
 }

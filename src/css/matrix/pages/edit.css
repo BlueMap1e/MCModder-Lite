@@ -43,6 +43,7 @@ body .edui-default .edui-toolbar .edui-menubutton .edui-state-opened .edui-menub
 
 .edit-tools > span:not(:has(> a)),
 .edit-tools > span > a {
+  display: inline-block;
   border-radius: var(--mcmodder-matrix-radius-sm);
   border: 1px solid var(--mcmodder-quiet-line);
   background: transparent;
