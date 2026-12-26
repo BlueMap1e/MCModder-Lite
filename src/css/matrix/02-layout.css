@@ -233,7 +233,7 @@ html.dark #edui1.edui-editor,
 html.dark .edui-default .edui-editor {
   background-color: color-mix(
     in srgb,
-    var(--mcmodder-color-background) 91%,
+    var(--mcmodder-color-background) 96%,
     var(--mcmodder-color-text)
   );
 }
@@ -250,6 +250,15 @@ html .edui-default .edui-editor-toolbarboxouter {
   border-bottom: 1px solid var(--mcmodder-matrix-line-muted);
   border-radius: var(--mcmodder-matrix-radius-lg) var(--mcmodder-matrix-radius-lg) 0 0;
   box-shadow: none;
+}
+
+html.dark #edui1_toolbarboxouter.edui-editor-toolbarboxouter,
+html.dark .edui-default .edui-editor-toolbarboxouter {
+  background-color: color-mix(
+    in srgb,
+    var(--mcmodder-color-background) 91%,
+    var(--mcmodder-color-text)
+  );
 }
 
 body .edui-default .edui-toolbar .edui-combox .edui-combox-body {
