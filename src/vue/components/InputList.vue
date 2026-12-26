@@ -1,5 +1,5 @@
 <template>
-  <Popover ref="popoverRef" v-bind="popoverProps">
+  <Popover ref="popoverRef" v-bind="popoverProps" match-anchor-width>
     <div
       ref="listRef"
       class="mcmodder-input-list"
@@ -288,11 +288,9 @@ watch(
 
 const sizeCss = computed(() => {
   const rect = popoverRef.value?.rectRef ?? new DOMRect();
-  const minWidth = rect.width;
   const maxWidth = innerWidth - rect.left - 16;
 
   return {
-    "min-width": minWidth + "px",
     "max-width": maxWidth + "px",
   };
 });

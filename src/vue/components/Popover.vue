@@ -30,11 +30,14 @@ const props = withDefaults(
      * 覆盖的场景下很有用 @default 500
      * */
     zIndex?: number;
+    /** 是否将弹出框外框最小宽度对齐锚点宽度（避免把外壳 border/margin 额外叠到锚点宽度上） */
+    matchAnchorWidth?: boolean;
   }>(),
   {
     anchorElement: undefined,
     maxHeight: null,
     zIndex: 500,
+    matchAnchorWidth: false,
   },
 );
 
@@ -118,11 +121,14 @@ const cssPos = computed(() => {
 
   const maxWidth = Math.max(0, innerWidth - margin * 2) + "px";
 
+  const minWidthStyle = props.matchAnchorWidth ? { "min-width": anchorWidth + "px" } : {};
+
   if (expandUpward.value) {
     const bottom = innerHeight - absPosY;
     return {
       left: left + "px",
       bottom: bottom + "px",
+      ...minWidthStyle,
       "max-width": maxWidth,
     };
   } else {
@@ -130,6 +136,7 @@ const cssPos = computed(() => {
     return {
       left: left + "px",
       top: top + "px",
+      ...minWidthStyle,
       "max-width": maxWidth,
     };
   }
