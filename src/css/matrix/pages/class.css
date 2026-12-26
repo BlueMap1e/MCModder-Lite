@@ -153,7 +153,20 @@ body .class-text {
   font-size: 16px;
 }
 
-.tag li,
+.tag li {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  border: none;
+  background-color: var(--mcmodder-matrix-surface-row);
+  box-shadow: none;
+  padding: 0.2em 0.5em;
+  line-height: unset;
+  transition: background-color 0.15s ease;
+}
+
+.tag li:hover {
+  background-color: var(--mcmodder-matrix-surface-hover);
+}
+
 .mcver li a {
   border-radius: var(--mcmodder-matrix-radius-sm);
   border: 1px solid var(--mcmodder-quiet-line);

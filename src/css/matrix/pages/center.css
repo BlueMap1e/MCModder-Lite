@@ -76,10 +76,18 @@ body .common-menu-page {
 
 .center-content.admin-list a {
   border-radius: var(--mcmodder-matrix-radius-sm);
-  border: 1px solid var(--mcmodder-quiet-line);
+  border: none;
+  background: transparent;
   box-shadow: none;
-  padding: 0.2em 0.5em;
+  padding: 2px 6px;
+  margin: -2px -6px;
   line-height: unset;
+  transition: background-color 0.15s ease;
+}
+
+.center-content.admin-list a:hover {
+  background-color: var(--mcmodder-matrix-surface-hover);
+  text-decoration: none;
 }
 
 .center-menu li i {
@@ -353,17 +361,18 @@ html.dark body .center-task-block:hover,
   background-color: var(--mcmodder-matrix-surface-hover);
 }
 
+.center-task-border {
+  border: unset;
+  margin: unset;
+}
+
 .center-card-border {
+  border: unset;
+  margin: unset;
   border-radius: var(--mcmodder-matrix-radius-sm);
   box-shadow: none;
   padding: 0.2em 0.5em;
   line-height: unset;
-}
-
-.center-task-border,
-.center-card-border {
-  border: unset;
-  margin: unset;
 }
 
 /* --- 名片页 --- */

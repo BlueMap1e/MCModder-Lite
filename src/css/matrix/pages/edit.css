@@ -87,9 +87,13 @@ body .edui-default .edui-toolbar .edui-menubutton .edui-state-opened .edui-menub
 }
 
 #edit-form .bootstrap-tagsinput .tag,
-#edit-form .tools-list > span,
-#edit-form .tools-list .tools-remove {
+#edit-form .tools-list > span {
   border-radius: var(--mcmodder-matrix-radius-sm);
   border: 1px solid var(--mcmodder-quiet-line);
+  box-shadow: none;
+}
+
+#edit-form .tools-list .tools-remove {
+  border: none;
   box-shadow: none;
 }
