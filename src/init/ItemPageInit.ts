@@ -89,17 +89,13 @@ export class ItemPageInit extends Init {
         .trigger("click");
     }
 
-    // 资料表右侧信息块搬到左侧并补标题：页面级排版修正，作用面仅资料页，
-    // 刻意不设开关（deliberately unswitched）。
+    // 资料表右侧信息块搬到头部右浮，配合 matrix/pages/item.css 实现正文回流全宽；
+    // 受 mcmodderUISkin 门控，关闭皮肤时不改原生 DOM 位置（不再注入多余表头）。
     const isCompactable = $("div.item-skip-list").length && $("div.item-content").length < 2;
-    if (!isCompactable)
+    if (!isCompactable && this.configs.getSettings("mcmodderUISkin"))
       $(".item-data").each((_, _c) => {
         const c = $(_c);
         c.insertBefore(c.parent().children().first());
-        const n = c.parents(".item-text").find(".name h5 > a").text();
-        $(`<th colspan="2" align="center">${Utils.escapeHTML(n)}</th>`).insertBefore(
-          c.find("tbody").children().first(),
-        );
         c.parent()
           .find("i")
           .filter((_, e) => e.textContent === "暂无简介，欢迎协助完善。")
