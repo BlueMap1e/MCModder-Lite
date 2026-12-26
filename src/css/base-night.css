@@ -209,6 +209,14 @@ html.dark .item-list-table .title a:hover {
   color: var(--mcmodder-color-link);
 }
 
+html.dark .item-list-table .item-list-type-right .quickedit {
+  color: var(--mcmodder-color-text-dark1);
+}
+
+html.dark .item-list-table .item-list-type-right .quickedit:hover {
+  color: var(--mcmodder-color-text);
+}
+
 .dark .selectTdClass {
   background-color: var(--mcmodder-color-primary-light) !important;
 }
