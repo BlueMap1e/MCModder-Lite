@@ -600,6 +600,11 @@ body .edui-default .edui-toolbar .edui-menubutton .edui-state-opened .edui-menub
   background-color: var(--mcmodder-color-primary-transparent1);
   border-color: var(--mcmodder-color-primary-dark1);
 }
+/* 站点对 .edui-label 设 cursor: default，与 .edui-listitem 继承的站点 arrow.png 指针在行间 1px 内边距处反复切换，统一为手型指针 */
+body .edui-default .edui-list .edui-listitem,
+body .edui-default .edui-list .edui-listitem .edui-label {
+  cursor: var(--mcmodder-cursor-hand);
+}
 body .edui-default .edui-editor-toolbarboxinner {
   padding: 2px 0.4em;
 }

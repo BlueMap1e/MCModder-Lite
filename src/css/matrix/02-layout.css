@@ -253,13 +253,84 @@ html .edui-default .edui-editor-toolbarboxouter {
 }
 
 body .edui-default .edui-toolbar .edui-combox .edui-combox-body {
+  display: inline-flex;
+  align-items: stretch;
+  height: 26px;
   border-radius: var(--mcmodder-matrix-radius-sm);
   border-color: var(--mcmodder-quiet-line);
-  background: var(--mcmodder-quiet-surface-sunken) !important;
+  background: transparent !important;
+}
+
+body .edui-default .edui-toolbar .edui-combox-body .edui-button-body {
+  display: inline-flex !important;
+  align-items: center;
+  width: auto;
+  height: 100%;
+  margin: 0;
+  padding: 0 8px;
+  line-height: 1;
 }
 
 body .edui-default .edui-toolbar .edui-combox-body .edui-arrow {
-  border-left-color: var(--mcmodder-quiet-line);
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+  border-left: 1px solid var(--mcmodder-quiet-line);
+}
+
+body .edui-default .edui-toolbar .edui-combox .edui-state-hover .edui-combox-body {
+  background: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent) !important;
+  border-color: color-mix(in srgb, var(--mcmodder-color-text) 30%, transparent);
+}
+
+body .edui-default .edui-toolbar .edui-combox .edui-state-hover .edui-combox-body .edui-arrow {
+  border-left-color: color-mix(in srgb, var(--mcmodder-color-text) 30%, transparent);
+}
+
+body .edui-default .edui-toolbar .edui-combox .edui-state-opened .edui-combox-body {
+  background: color-mix(in srgb, var(--mcmodder-quiet-state) 16%, transparent) !important;
+  border-color: var(--mcmodder-quiet-state);
+}
+
+body .edui-default .edui-toolbar .edui-combox .edui-state-opened .edui-combox-body .edui-arrow {
+  border-left-color: var(--mcmodder-quiet-state);
+}
+
+body .edui-default .edui-popup,
+body .edui-default .edui-popup-content {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  border-color: var(--mcmodder-quiet-line);
+  box-shadow: none;
+}
+
+body .edui-default .edui-list .edui-popup-content,
+body .edui-default .edui-list .edui-list-body,
+body .edui-default .edui-list .edui-listitem,
+body .edui-default .edui-list .edui-listitem-body,
+body .edui-default .edui-list .edui-listitem-label {
+  float: none;
+  width: 100%;
+}
+
+body .edui-default .edui-list .edui-listitem {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+}
+
+body .edui-default .edui-list .edui-listitem-label {
+  padding: 0 8px;
+  height: 24px;
+  line-height: 24px;
+}
+
+body .edui-default .edui-menu-body .edui-state-hover,
+body .edui-default .edui-list .edui-state-hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
+  border-color: color-mix(in srgb, var(--mcmodder-color-text) 30%, transparent);
 }
 
 body .edui-default .edui-toolbar .edui-button .edui-button-wrap,
