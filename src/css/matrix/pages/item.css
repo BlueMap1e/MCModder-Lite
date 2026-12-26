@@ -120,7 +120,7 @@
   text-decoration: none;
 }
 
-/* 目录 / 引用 / 分节标题 BFC 自动避让右侧浮动 .item-data */
+/* 目录 / 引用 / 分节标题 / 提示框 BFC 自动避让右侧浮动 .item-data */
 .common-text .common-text-menu:not(.style-vertical),
 .common-text .common-text-title-1,
 .common-text .common-text-title-2,
@@ -129,10 +129,15 @@
   width: auto;
 }
 
-.common-center .maintext .quote_text {
+.common-center .maintext .quote_text,
+.common-center .maintext .bd-callout {
   width: auto;
   display: flow-root;
   min-width: 0;
+}
+
+.common-center .maintext .item-jump {
+  margin-bottom: 10px;
 }
 
 body .common-text .common-text-menu,
