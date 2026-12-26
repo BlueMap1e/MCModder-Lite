@@ -181,6 +181,13 @@ body .class-text {
   border-radius: var(--mcmodder-matrix-radius-sm);
 }
 
+.common-center .right .class-relation-list fieldset,
+.common-center .right .class-license-list fieldset {
+  border-radius: var(--mcmodder-matrix-radius-md);
+  border: 0;
+  border-top: 1px solid var(--mcmodder-matrix-line-muted);
+}
+
 .common-center .right .class-relation-list ul {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
