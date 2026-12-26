@@ -113,6 +113,19 @@
                       :parent="parent"
                       :matched-ranges="matchedRanges.get(key.id)"
                     >
+                      <template
+                        v-if="key.id === 'enableJsonHelper' && isJsonHelperEnabled"
+                        #afterInput
+                      >
+                        <a
+                          class="btn btn-sm btn-default mcmodder-setting-entry-link"
+                          :href="`${Values.hostname}/json/`"
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          打开 /json 管理页 ↗
+                        </a>
+                      </template>
                     </ConfigInteractor>
                   </div>
                 </template>
@@ -224,6 +237,8 @@ const configVisibility = computed(() => {
   });
   return result;
 });
+
+const isJsonHelperEnabled = computed(() => Boolean(configs.value.getSettings("enableJsonHelper")));
 
 /** 设置项检索框的输入内容 */
 const searchText = ref("");
@@ -1177,6 +1192,12 @@ body:has(.center-sub-menu a[data-menu-select="9"].active) footer {
    在壁纸底上要盯（2026-12-13 真机反馈「对比不明显、略微吃力」） */
 .center-setting-block .setting-item {
   font-size: 14px;
+}
+
+.mcmodder-setting-entry-link,
+.mcmodder-setting-entry-link:hover {
+  flex-shrink: 0;
+  text-decoration: none;
 }
 
 .center-setting-block p.text-muted {
