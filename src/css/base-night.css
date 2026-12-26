@@ -550,8 +550,11 @@ html.dark .ta_btn_primary:hover {
   filter: brightness(1.1);
 }
 
+/* 占位图白底(#fff)浅灰字(#ddd)：全反相会坠成纯黑(#000)，改为 0.92 保留约 #141414 暗底，比 #1e1e1e 抬升面低一档不融边；
+   滤镜会连带反相元素边框（#414141 → #b4b4b4 白边），预置 #d5d5d5 经 invert(0.92) 后落回柔和的 #383838 */
 html.dark img[src$="none.jpg"] {
-  filter: invert(1);
+  filter: invert(0.92);
+  border-color: #d5d5d5 !important;
 }
 
 html.dark .banner .m_menu .m_center {
