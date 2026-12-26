@@ -263,13 +263,6 @@ export class ClassPageInit extends Init {
         }
       });
 
-    // 日志总是显示更多按钮
-    $(".title")
-      .filter((_, e) => e.textContent === "更新日志")
-      .append(
-        `<span class="more"><a href="/class/version/${classID}.html" target="_blank">更多</a><a></a></span>`,
-      );
-
     // 模组页双栏排版（classDataTypesetting，默认关 = 站点原生布局）
     if (this.configs.getSettings("classDataTypesetting")) {
       Utils.addStyle(

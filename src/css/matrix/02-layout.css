@@ -183,6 +183,11 @@ body .common-center .left .title {
   transition: background-color 0.15s ease;
 }
 
+.common-rowlist-block .title .more a:empty,
+.common-imglist-block .title .more a:empty {
+  display: none;
+}
+
 .common-rowlist-block .title .more a:hover,
 .common-imglist-block .title .more a:hover {
   background-color: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
