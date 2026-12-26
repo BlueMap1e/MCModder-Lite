@@ -1238,13 +1238,12 @@ html.dark .mcmodder-table-pointerover-tr > .mcmodder-table-pointerover-td {
 
 .mcmodder-popover-anim {
   display: flow-root; /* 包住 .mcmodder-popover-inner 的 margin，避免外边距合并 */
-  /* quiet：浮层用「面 + 发丝线」，不再是比卡片更黑的底（夜间 background 是页面底，
-     浮在卡片上像挖了个洞）；圆角从字号令牌脱钩，固定 8px。 */
+  /* 浮层用「面 + 静音线 + Matrix 直角」，与设置中心原生下拉保持同一套语言 */
   background-color: var(--mcmodder-color-background-transparent);
-  border: 1px solid var(--mcmodder-color-background-dark2);
+  border: 1px solid var(--mcmodder-quiet-line);
   backdrop-filter: blur(10px);
   box-shadow: 0px 4px 12px var(--mcmodder-color-box-shadow);
-  border-radius: 8px;
+  border-radius: var(--mcmodder-matrix-radius-md);
   opacity: 1;
   transform: translateY(0) scale(1);
   transform-origin: top center;
@@ -1283,7 +1282,7 @@ html.dark .mcmodder-table-pointerover-tr > .mcmodder-table-pointerover-td {
   font-size: 14px;
   padding: 0.2em var(--mcmodder-width-padding-2);
   text-wrap: nowrap;
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   min-height: 24px;
   color: var(--mcmodder-color-text);
 }
@@ -1339,7 +1338,7 @@ html.dark .mcmodder-table-pointerover-tr > .mcmodder-table-pointerover-td {
   transform: translateY(-50%);
   width: 3px;
   height: 15px;
-  border-radius: 999px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   background-color: var(--mcmodder-color-primary-dark2);
 }
 
@@ -1430,6 +1429,11 @@ html.dark .mcmodder-table-pointerover-tr > .mcmodder-table-pointerover-td {
   margin: 0;
 }
 
+.btn.mcmodder-dropdown-button::selection {
+  background: transparent;
+  color: inherit;
+}
+
 .mcmodder-horizontal-divider {
   position: absolute;
   height: 100%;
@@ -1481,7 +1485,7 @@ html.dark .mcmodder-table-pointerover-tr > .mcmodder-table-pointerover-td {
   align-items: center;
   gap: 3px;
   padding: 1px 7px;
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   border: 1px solid var(--mcmodder-quiet-line);
   color: var(--mcmodder-quiet-text-secondary);
   font-size: 12px;

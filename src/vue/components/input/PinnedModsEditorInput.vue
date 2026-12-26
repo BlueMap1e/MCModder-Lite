@@ -199,7 +199,7 @@ function move(i: number, dir: -1 | 1) {
   height: 24px;
   padding: 0;
   border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   background: transparent;
   color: var(--mcmodder-color-text-dark1);
   font-size: 12px;
@@ -235,7 +235,7 @@ function move(i: number, dir: -1 | 1) {
   min-width: 0;
   height: 30px;
   border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   background: var(--mcmodder-quiet-surface);
   color: var(--mcmodder-color-text);
   font-size: 12px;
@@ -249,7 +249,7 @@ function move(i: number, dir: -1 | 1) {
   flex: 0 0 auto;
   height: 30px;
   border: 1px solid var(--mcmodder-quiet-line);
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   background: transparent;
   color: var(--mcmodder-color-text);
   font-size: 12px;

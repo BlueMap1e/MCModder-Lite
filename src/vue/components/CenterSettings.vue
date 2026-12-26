@@ -927,8 +927,8 @@ onBeforeUnmount(() => {
   min-width: 180px;
   max-width: 380px;
   height: 30px;
-  border-color: var(--mcmodder-color-background-dark2);
-  border-radius: 6px;
+  border-color: var(--mcmodder-quiet-line);
+  border-radius: var(--mcmodder-matrix-radius-sm);
   font-size: 13px;
 }
 

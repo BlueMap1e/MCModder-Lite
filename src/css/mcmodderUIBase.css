@@ -1036,3 +1036,99 @@ body .top-main .pulldown .separate-li {
 .badge.badge-primary {
   background-color: #55f5;
 }
+
+/* 自有界面原语层（由原 quietPrimitives 吸收并对齐 Matrix）：
+ * 仅在 .mcmodder-quiet 及 #center-setting-frame 作用域内生效，跨皮肤开关常驻。 */
+:is(.mcmodder-quiet, #center-setting-frame)
+  .btn:not(.btn-link):not(.hidden):not([hidden]):not(.d-none) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+:is(.mcmodder-quiet, #center-setting-frame) .btn:not(.btn-link) {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  background-color: transparent;
+  background-image: none;
+  color: var(--mcmodder-color-text);
+  font-size: 12px;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+/* 全局 .btn:hover 的特异性是 5（三层 :not 链），普通选择器压不住；悬停是状态，显式接管 */
+:is(.mcmodder-quiet, #center-setting-frame) .btn:not(.btn-link):hover {
+  background-color: var(--mcmodder-quiet-surface-sunken) !important;
+  background-image: none !important;
+  color: var(--mcmodder-color-text) !important;
+}
+
+/* 危险动作：常态中性克制，悬停再转红预警（与 JsonHelper 一致） */
+:is(.mcmodder-quiet, #center-setting-frame) .btn.btn-danger:not(.btn-link) {
+  border-color: var(--mcmodder-quiet-line);
+  color: var(--mcmodder-color-text);
+}
+
+:is(.mcmodder-quiet, #center-setting-frame)
+  .btn.btn-danger:not(.btn-link):not(:disabled):not(.disabled):hover {
+  background-color: color-mix(in srgb, var(--mcmodder-color-danger) 12%, transparent) !important;
+  border-color: var(--mcmodder-color-danger) !important;
+  color: var(--mcmodder-color-danger) !important;
+}
+
+/* 焦点：鼠标聚焦不画环，键盘聚焦画中性内描边环 */
+:is(.mcmodder-quiet, #center-setting-frame) .btn:not(.btn-link):focus {
+  outline: none;
+  color: var(--mcmodder-color-text) !important;
+  box-shadow: none !important;
+}
+
+:is(.mcmodder-quiet, #center-setting-frame) .btn:not(.btn-link):focus-visible {
+  color: var(--mcmodder-color-text) !important;
+  box-shadow: inset 0 0 0 2px var(--mcmodder-quiet-focus) !important;
+}
+
+/* 下拉触发器在语义上是字段，不是按钮：填充面 + 直角几何；悬停只提亮边框，不换底色 */
+:is(.mcmodder-quiet, #center-setting-frame)
+  :is(.btn.mcmodder-dropdown-button, .btn.dropdown-toggle) {
+  background-color: var(--mcmodder-quiet-surface);
+  font-size: 13px;
+}
+
+:is(.mcmodder-quiet, #center-setting-frame)
+  :is(.btn.mcmodder-dropdown-button, .btn.dropdown-toggle):hover {
+  background-color: var(--mcmodder-quiet-surface) !important;
+  border-color: var(--mcmodder-color-background-dark3) !important;
+}
+
+/* 字段统一：直角几何 + 30px 高（textarea 不受影响——只钉 input） */
+:is(.mcmodder-quiet, #center-setting-frame) .form-control {
+  border-radius: var(--mcmodder-matrix-radius-sm);
+}
+
+:is(.mcmodder-quiet, #center-setting-frame) input.form-control {
+  height: 30px;
+}
+
+/* 字段与滑杆的聚焦：统一 Matrix 中性内描边环 */
+:is(.mcmodder-quiet, #center-setting-frame) .form-control:focus {
+  outline: none;
+  border-color: var(--mcmodder-quiet-line);
+  box-shadow: inset 0 0 0 2px var(--mcmodder-quiet-focus);
+}
+
+:is(.mcmodder-quiet, #center-setting-frame) .mcmodder-slider-tap.focus {
+  box-shadow: 0 0 0 3px var(--mcmodder-color-background-dark3);
+}
+
+/* 空态容器：实线静音边 + 透明底 + 直角几何 + 次级文字色 */
+.mcmodder-quiet-empty {
+  padding: 8px 12px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: var(--mcmodder-matrix-radius-md);
+  color: var(--mcmodder-quiet-text-secondary);
+}

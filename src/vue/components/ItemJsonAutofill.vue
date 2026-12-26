@@ -157,7 +157,7 @@ defineExpose({
 
 .mcmodder-json-autofill .form-control {
   font-size: inherit;
-  border-radius: 6px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
   border: 1px solid var(--mcmodder-quiet-line);
   background-color: var(--mcmodder-quiet-surface-sunken);
   box-shadow: none;
