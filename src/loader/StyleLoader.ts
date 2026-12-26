@@ -3,6 +3,7 @@ import { GM_addValueChangeListener } from "$";
 import type { Mcmodder } from "../Mcmodder";
 import { Utils } from "../Utils";
 import { BackgroundPool } from "../background/BackgroundPool";
+import addAreaSprite from "../assets/icons/addarea.png?inline";
 
 /**
  * 样式加载器：把若干张「调色盘」展开为 `--mcmodder-color-*` CSS 变量，
@@ -614,6 +615,7 @@ export class StyleLoader {
         ${otherPaletteBaseCss.value}
         ${backgroundCss.value.day}
         ${quietSemanticTokensCss}
+        --mcmodder-asset-addarea: url("${addAreaSprite}");
       }
       :root.dark {
         ${nightPaletteBackgroundCss}

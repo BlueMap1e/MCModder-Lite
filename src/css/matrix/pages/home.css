@@ -50,8 +50,8 @@ body:has(.center .main > .news_block) .class_block .right .title .text li.on {
   color: var(--mcmodder-color-accent-dark2);
 }
 
-.news_block .right .addArea a {
-  background-image: url(https://i.mcmod.cn/editor/upload/20250331/1743434611_179043_ghtQ.png);
+body:has(.center .main > .news_block) .news_block .right .addArea a {
+  background-image: var(--mcmodder-asset-addarea);
 }
 
 body:has(.center .main > .news_block) .news_block .door img,
