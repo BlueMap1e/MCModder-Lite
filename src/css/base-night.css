@@ -242,20 +242,20 @@ html.dark .common-slogan .shadow {
   color: var(--mcmodder-color-background-dark2);
 }
 
-html.dark .news_block img,
-html.dark .class_block img,
-html.dark .list_block img,
-html.dark .chart_block img,
-html.dark .card_block img,
-html.dark .post_block img,
-html.dark .star_block img,
-html.dark .az_block img,
+html.dark .news_block img:not([src$="none.jpg"]),
+html.dark .class_block img:not([src$="none.jpg"]),
+html.dark .list_block img:not([src$="none.jpg"]),
+html.dark .chart_block img:not([src$="none.jpg"]),
+html.dark .card_block img:not([src$="none.jpg"]),
+html.dark .post_block img:not([src$="none.jpg"]),
+html.dark .star_block img:not([src$="none.jpg"]),
+html.dark .az_block img:not([src$="none.jpg"]),
 html.dark img.favicon,
 html.dark .favicon img,
-html.dark .common-index-block .body-content img,
-html.dark .common-text img,
-html.dark .class-text img,
-html.dark .common-center .left img,
+html.dark .common-index-block .body-content img:not([src$="none.jpg"]),
+html.dark .common-text img:not([src$="none.jpg"]),
+html.dark .class-text img:not([src$="none.jpg"]),
+html.dark .common-center .left img:not([src$="none.jpg"]),
 html.dark .common-center .item-table i {
   filter: brightness(var(--mcmodder-img-dim, 1));
 }

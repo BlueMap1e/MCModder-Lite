@@ -159,9 +159,7 @@ export class Values {
   ];
 
   static readonly assets = {
-    sprite: "https://i.mcmod.cn/editor/upload/20241019/1729313235_179043_fNWH.png",
     mcmod: {
-      imagesNone: `${this.hostname}/pages/class/images/none.jpg`,
       loading: `${this.hostname}/static/public/images/loading-colourful.gif`,
       iconStyleSample: "https://i.mcmod.cn/editor/upload/20210506/1620236406_2_BaUm.png",
       emptyItemIcon32x: "https://i.mcmod.cn/item/icon/32x32/0.png",
@@ -169,9 +167,6 @@ export class Values {
       level: {
         levelup: "/static/public/sound/task/levelup.ogg",
       },
-    },
-    nightMode: {
-      imagesNone: "https://i.mcmod.cn/editor/upload/20241213/1734019784_179043_sDxX.jpg",
     },
     font: {
       link: {
