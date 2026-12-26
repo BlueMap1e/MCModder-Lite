@@ -1715,3 +1715,10 @@ html:not(.mcmodder-tab-compact) .mcmodder-tab-gui-tip {
   text-decoration: none;
   /* border-color: var(--mcmodder-color-accent-dark1); */
 }
+
+/* 个人中心原生设置项「效果预览」弹层内的截图自适应弹层宽度 */
+.mcmodder-setting-preview-popover .popover-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}

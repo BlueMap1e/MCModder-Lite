@@ -161,7 +161,6 @@ export class Values {
   static readonly assets = {
     mcmod: {
       loading: `${this.hostname}/static/public/images/loading-colourful.gif`,
-      iconStyleSample: "https://i.mcmod.cn/editor/upload/20210506/1620236406_2_BaUm.png",
       emptyItemIcon32x: "https://i.mcmod.cn/item/icon/32x32/0.png",
       emptyItemIcon128x: "https://i.mcmod.cn/item/icon/128x128/0.png",
       level: {

@@ -1,4 +1,3 @@
-import { Values } from "../../Values";
 import { CenterBaseInit } from "./CenterBaseInit";
 import { createApp } from "vue";
 import CenterSettings from "../../vue/components/CenterSettings.vue";
@@ -36,11 +35,18 @@ export class CenterSettingInit extends CenterBaseInit {
         },
       );
 
-    // 相关链接预览图尺寸调整
-    $("#setting-link-style-preview").attr(
-      "data-content",
-      `<img alt="link style" src="${Values.assets.mcmod.iconStyleSample}" width="220" ></a>`,
-    );
+    // 原生设置项「效果预览」弹层：统一打标，供夜间反相与图片宽度适配（取代硬编码外链覆盖）
+    $(document)
+      .off("inserted.bs.popover.mcmodder")
+      .on(
+        "inserted.bs.popover.mcmodder",
+        '#center-setting-frame .center-block:not([data-menu-frame="9"]) [data-toggle="popover"]',
+        (e) => {
+          const tipId = $(e.currentTarget).attr("aria-describedby");
+          if (tipId)
+            document.getElementById(tipId)?.classList.add("mcmodder-setting-preview-popover");
+        },
+      );
     // 脚本设置
     const menuArea = $("div.center-main.setting.menuarea").get(0);
     // 菜单项与面板都做成幂等：站点重渲染时只补缺失的那一项，避免重复出现

@@ -181,9 +181,12 @@ html.dark .class-text .figcaption {
 
 html.dark #edui_fixedlayer .edui-default .edui-dialog-buttons .edui-button .edui-button-body,
 html.dark #edui_fixedlayer .edui-default .edui-dialog-closebutton .edui-button-body,
-html.dark img[alt="link style"],
 html.dark .news_block .right .addArea {
   filter: invert(100%);
+}
+
+html.dark .mcmodder-setting-preview-popover .popover-body img {
+  filter: invert(0.88) hue-rotate(180deg);
 }
 
 html.dark #edui_fixedlayer .edui-default .edui-dialog-buttons .edui-button .edui-button-body,
