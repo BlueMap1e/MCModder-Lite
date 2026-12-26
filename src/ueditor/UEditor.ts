@@ -164,6 +164,24 @@ export class UEditor {
       const body = this.body;
       const originalFocus = body.focus.bind(body);
       body.focus = (opts?: FocusOptions) => originalFocus({ preventScroll: true, ...(opts ?? {}) });
+
+      // 同属 UEditor 的 Gecko 祖传补丁副作用（setFullScreen）：退出全屏时先同步
+      // scrollTo(_bakScrollTop)，随后才在 body 末尾插临时 <input> 并 setTimeout
+      // focus()——Firefox 会把页面拽到页脚；a && window.scroll(0, 0) 又只在进入
+      // 全屏时回滚，加之上方 body.focus 已加 preventScroll，退出后便停在页脚。
+      // 在 beforefullscreenchange 记下进全屏前的 scrollY，退出后待临时 input 移除
+      // 立即恢复。不用回调参数（避开跨沙箱参数包装差异），以 DOM 状态判定方向。
+      let savedScrollY: number | null = null;
+      this.editor.addListener("beforefullscreenchange", () => {
+        if (!this.isEditorFullScreen()) savedScrollY = window.scrollY;
+      });
+      this.editor.addListener("fullscreenchanged", () => {
+        if (!this.isEditorFullScreen() && savedScrollY !== null) {
+          const targetY = savedScrollY;
+          savedScrollY = null;
+          queueMicrotask(() => window.scrollTo(0, targetY));
+        }
+      });
     }
 
     // 现代化按钮
