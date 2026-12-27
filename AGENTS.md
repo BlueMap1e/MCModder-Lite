@@ -123,7 +123,7 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
 - `Utils.addStyle` parses via jQuery `.html()` — pass bare CSS only, never `<style>` tags.
 - Network requests must use `Mcmodder.web.createRequest` (`WebFetchUtils`); host data uses GM storage (`$` alias), not `localStorage`.
 - Host globals (`$`/jQuery 1.7+, `editor`, `swal`, etc.) are only touched inside `Init.run()` / callbacks, never at module scope.
-- `pangu` must stay out of the bundle; dynamic `import()` relies on `inlineDynamicImports`; cycle gate requires at least one `import type` edge per cycle.
+- `pangu` must not be bundled as a regular main-window JS module (only `?raw` injection into UEditor iframe is allowed); dynamic `import()` relies on `inlineDynamicImports`; cycle gate requires at least one `import type` edge per cycle.
 - Site-JS-rendered DOM (`verify.html`, `center`, UEditor) requires readiness polling (`300ms × 20`) or unconditional SPA observers; guard `editor` on restricted/404 pages.
 
 ## Working defaults (deviate when the requirement demands; state the deviation)
