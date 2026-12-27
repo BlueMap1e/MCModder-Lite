@@ -115,7 +115,7 @@ export class ChartRecheckQueue {
   }
 }
 
-export class ChartNightManager {
+class ChartNightManager {
   private readonly registrations = new Map<string, NightChartRegistration>();
   /** 各容器首次夜间改写前捕获的日间原值片段（JSON 串），日间还原用 */
   private readonly captured = new Map<string, string>();

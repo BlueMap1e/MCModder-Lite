@@ -1,6 +1,5 @@
 import { settings } from "../loader/ConfigLoader";
 import type { Mcmodder } from "../Mcmodder";
-import { StorageBuffer } from "../StorageBuffer";
 import type { ConfigRepository } from "./ConfigRepository";
 
 export class ConfigUtils {
@@ -21,11 +20,9 @@ export class ConfigUtils {
 
   private readonly configs: ConfigRepository;
   private data: ConfigurableSettingsOptions;
-  buffer: StorageBuffer;
 
   constructor(parent: Mcmodder) {
     this.configs = parent.configRepository;
-    this.buffer = new StorageBuffer(parent);
     this.data = this.buildData();
   }
 

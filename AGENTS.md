@@ -229,8 +229,7 @@ GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
   (IndexedDB is origin-isolated).
 - **Vue components** -> not an SPA: mount ad hoc into host DOM with
   `createApp(Component, { parent: mcmodder })`.
-- **Plain-DOM widgets** -> `src/widget/*`; **editable tables** -> `src/table/*` (command/undo);
-  **field indexes** -> `src/fieldindex/`.
+- **Plain-DOM widgets** -> `src/widget/*`; **editable tables** -> `src/table/*` (command/undo).
 - **Popovers** -> `src/widget/popover/` (`PopoverController.ts` is the machinery,
   `InputListPopoverController.ts` the remaining subclass); Vue hosts share
   `usePopoverHost.ts`. Positioning uses document coords, so the offset parent must be `body`

@@ -8,7 +8,7 @@ import defaultVerifyReasons from "./assets/json/input/VerifyReason.json";
  * 快照，仅作位置感参考。
  *
  * - 菜单命令（~5）：menuCommands
- * - 站点与环境（~97）：hostname / commentJump / assets / 请求上限 / errorMessage
+ * - 站点与环境（~97）：hostname / assets / 请求上限 / errorMessage
  * - UEditor 与界面资源（~226）：iconMap / ueButton1|2 / ueditor* / supportedImageSuffix
  * - 加载器与版本（~355）：loaderID / loaderSupportVersions
  * - 模组资料域映射（~554）：authorPositionMap / licenseTypeMap / classCategories /
@@ -125,12 +125,6 @@ export class Values {
     )
       ? "https://www1.mcmod.cn"
       : "https://www.mcmod.cn";
-
-  /** 短评跨页跳转：消息中心把楼层/回复序号写进目标链接的 query，目标页据此缩小查找范围 */
-  static readonly commentJump = {
-    floorParam: "mcmodder-comment-floor",
-    replyParam: "mcmodder-comment-reply",
-  } as const;
 
   // ─── JSON 导入辅助 ───
   /** JSON 导入辅助允许从抓取数据写入的物品字段白名单 */

@@ -84,7 +84,7 @@ export class Mcmodder {
 
     this.screenAttachedFrame = [];
 
-    this.storageBuffer = new StorageBuffer(this);
+    this.storageBuffer = new StorageBuffer();
     StorageBufferLoader.run(this.storageBuffer);
 
     this.configRepository = new ConfigRepository(this);

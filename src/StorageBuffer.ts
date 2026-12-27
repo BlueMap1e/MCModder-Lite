@@ -1,6 +1,5 @@
 import { GM_addValueChangeListener, GM_getValue } from "$";
 import { shallowRef, type ShallowRef } from "vue";
-import type { Mcmodder } from "./Mcmodder";
 
 type DefaultProvider<T extends keyof AppStorage> = () => AppStorage[T];
 
@@ -16,7 +15,6 @@ type DefaultProvider<T extends keyof AppStorage> = () => AppStorage[T];
  * - 本标签页自身的写入由 `ConfigRepository.set`/`setAll` 直接更新 ref，不经过该监听器。
  */
 export class StorageBuffer {
-  readonly parent: Mcmodder;
   /** 可缓存键 → `shallowRef` 的映射（已登记的键必有 ref，但其值可能为 undefined） */
   readonly storageRef: /* {
     [T in keyof AppStorage as AppStorage[T] extends Record<string, any> ? T : never]: { [K in keyof AppStorage[T]]: ShallowRef<AppStorage[T][K]> }
@@ -27,11 +25,6 @@ export class StorageBuffer {
   } = {};
   private readonly isDisabled: Partial<Record<keyof AppStorage, boolean>> = {};
   // private readonly synchorizedStorages = new Set<string>();
-
-  /** @param parent 全局上下文 `Mcmodder` 实例 */
-  constructor(parent: Mcmodder) {
-    this.parent = parent;
-  }
 
   /**
    * 判断某键是否已登记（`isDisabled` 中有记录即视为可缓存）。

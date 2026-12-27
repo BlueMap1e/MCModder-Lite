@@ -44,7 +44,7 @@ function isEditableOrCodeContext(target: EventTarget | null): boolean {
 }
 
 /** 从克隆片段中剥离残留的内联背景色（保留字体、粗体、链接等语义结构） */
-export function stripInlineBackgrounds(root: Element): void {
+function stripInlineBackgrounds(root: Element): void {
   const targets: Element[] = [root, ...root.querySelectorAll("[style]")];
   for (const node of targets) {
     if (!(node instanceof HTMLElement)) {

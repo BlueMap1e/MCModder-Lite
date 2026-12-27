@@ -470,7 +470,7 @@ async function getItemListFromPage(
  * STEP 3 geticon 档：32x + 128x 图标批量下载（原生 fetch 直连静态资源，不经全局限速
  * 门——上游同款语义），转 Base64 填回列表。偏离 ②：已有双图标的项跳过时推进游标。
  */
-export async function appendImageDataToItemList(
+async function appendImageDataToItemList(
   itemList: ItemList,
   logger: Logger,
   maxConcurrent = 6,
