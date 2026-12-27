@@ -227,10 +227,21 @@ export default defineConfig({
       userscript: userscriptMeta,
       build: {
         cssSideEffects: (css) => {
-          const style = document.createElement("style");
-          style.setAttribute("data-mcmodder-vue-css", "");
-          style.textContent = css;
-          (document.head || document.documentElement).appendChild(style);
+          // bbs 域不构造 Mcmodder/Vue/CodeMirror，跳过主站未 scoped CSS；
+          // 主站延后到 DOMContentLoaded，确保落于 earlySplash 遮罩与宿主 <link> 之后。
+          // 将其移至 #mcmodder-style-global 之后留待 C3 收口泄漏 SFC 时同步调整。
+          if (window.location.hostname === "bbs.mcmod.cn") return;
+          const inject = () => {
+            const style = document.createElement("style");
+            style.setAttribute("data-mcmodder-vue-css", "");
+            style.textContent = css;
+            (document.head || document.documentElement).appendChild(style);
+          };
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", inject, { once: true });
+          } else {
+            inject();
+          }
         },
       },
     }),
