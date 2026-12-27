@@ -1596,9 +1596,6 @@ html.mcmodder-json-page footer {
 .mcmodder-general {
   color: var(--mcmodder-color-accent, #4a90d9);
 }
-.mcmodder-jf-table-container a.mcmodder-table-goto {
-  cursor: pointer;
-}
 /* 标准列（五列）宽度分配：图标固定像素，余量让给英文次名与注册名，矿词自适应 */
 #mcmodder-jf-table.jf-standard thead th:nth-child(1) {
   width: 56px;

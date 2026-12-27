@@ -526,11 +526,6 @@ body .top-main .pulldown .arrow {
   border-color: var(--mcmodder-color-background-dark2);
 }
 
-.verify-list-search-area label span {
-  color: var(--mcmodder-color-text-dark2);
-  margin-left: 0px;
-}
-
 .text-dark,
 .item-table-block .NullItem,
 .item-table-block .NullItem a:hover {
@@ -727,8 +722,7 @@ body .top-main .navs .app-url .li .text,
 }
 
 html .edui-default .edui-editor-toolbarboxouter,
-.banner .m_menu .m_center,
-.banner .m_menu .banner .m_menu {
+.banner .m_menu .m_center {
   background-image: linear-gradient(
     to bottom,
     var(--mcmodder-color-background),

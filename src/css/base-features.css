@@ -521,10 +521,6 @@ html.mcmodder-tab-compact footer {
   display: none;
 }
 
-html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li {
-  width: auto;
-}
-
 html.mcmodder-tab-compact #item-table-gui-frame > li.tab-li:nth-of-type(1) {
   grid-area: 1 / 2;
 }

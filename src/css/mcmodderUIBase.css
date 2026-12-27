@@ -131,13 +131,6 @@ body .edui-default .edui-bubble .edui-popup-content {
 .btn-outline-dark {
   border-color: var(--mcmodder-color-primary-dark1-transparent1);
 }
-.popover-header {
-  background: linear-gradient(
-    90deg,
-    var(--mcmodder-color-primary-transparent1),
-    var(--mcmodder-color-accent-transparent1)
-  );
-}
 body > .content,
 .fold-list-object-ul .count,
 .item-table-gui-slot .view,
@@ -477,8 +470,7 @@ body .edui-default .edui-bubble .edui-popup-content {
 @media (max-width: 1280px) {
   .common-center .right .class-info .class-info-left.mcmodder-class-source-info,
   .mcmodder-info-right,
-  .mcmodder-largeicon-control,
-  .mcmodder-gui-control {
+  .mcmodder-largeicon-control {
     display: block;
   }
   .mcmodder-info-right {

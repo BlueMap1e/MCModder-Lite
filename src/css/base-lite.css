@@ -98,10 +98,6 @@ html:not(.dark) .mcmodder-format-color {
   opacity: 0.5;
 }
 
-.mcmodder-format-placeholder {
-  background-color: var(--mcmodder-color-primary-transparent2);
-}
-
 .mcmodder-verify-page .verify-list-list .table-bordered {
   border: none;
 }
@@ -410,10 +406,7 @@ html.mcmodder-config-disable-gradient .mcmodder-chroma {
 }
 
 .verify-rowlist,
-#mcmodder-verify-search,
 #mcmodder-mod-search,
-#mcmodder-fetch-version-cf,
-#mcmodder-fetch-version-mr,
 #mcmodder-template-title,
 #mcmodder-template-description,
 #mcmodder-template-newtitle,
@@ -841,7 +834,6 @@ div#mcmodder-text-result {
 }
 
 .mcmodder-golden-alert {
-  background-color: var(--mcmodder-color-alert-warning-2);
   width: 100%;
   display: inline-block;
   text-align: center;

@@ -1041,16 +1041,6 @@ onBeforeUnmount(() => {
   gap: 28px;
 }
 
-.center-block-settings-authbinder {
-  display: flex;
-  align-items: center;
-  gap: var(--mcmodder-width-padding-3);
-}
-
-.center-block-settings-configloader {
-  padding-bottom: 5px; /* 让阴影可以完全显示（ */
-}
-
 .center-block-settings-content {
   flex: 1;
   min-width: 0;
