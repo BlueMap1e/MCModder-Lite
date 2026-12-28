@@ -740,7 +740,7 @@ onBeforeUnmount(() => {
   display: none;
 }
 
-.center-block-category {
+.center-block-category-container:not(.collapsed) > .center-block-category {
   display: flex;
   flex-direction: column;
   padding-bottom: 12px;
@@ -760,7 +760,7 @@ onBeforeUnmount(() => {
 }
 
 /* Matrix：折叠态零横线，仅保留行距与悬停反馈；展开态才在底部加静音线收尾（末项免双线） */
-.center-block-section {
+.center-block-section-container:not(.collapsed) > .center-block-section {
   padding: 2px 0;
   border: 0;
   border-radius: var(--mcmodder-matrix-radius-lg);
@@ -868,7 +868,7 @@ onBeforeUnmount(() => {
   overflow-clip-margin: 5px;
 }
 
-.center-block-section-container {
+.center-block-section-container:not(.collapsed) {
   margin-top: 8px;
 }
 
@@ -876,8 +876,11 @@ onBeforeUnmount(() => {
    否则长说明会让连续几行糊成一段（2026-12-13 真机「缺少分界感」）。
    展开态底部留白放在 .center-block-section-body 上，避免被隐藏的子项
    （.mcmodder-interpolate-container.collapsed 只归零 margin-top）叠出多份空隙。 */
-.center-block-setting-container {
+.center-block-setting-container:not(.collapsed) {
   margin-top: 24px;
+}
+
+.center-block-setting-container {
   width: 100%;
   overflow-x: auto;
 }
@@ -937,7 +940,12 @@ onBeforeUnmount(() => {
 }
 
 .center-setting-search-empty {
+  margin: 0;
   font-size: 14px;
+}
+
+.center-setting-search-empty:not(.collapsed) {
+  margin-bottom: 10px;
 }
 
 /* 刷新提示是「要读的信息」，不是元数据：dark3 在面板底上约 3.5:1，低于正文可读线。
@@ -982,8 +990,8 @@ onBeforeUnmount(() => {
   padding-left: 20px;
 }
 
-/* 组间距：大类之间留出呼吸，但第一组不加上边距 */
-.mcmodder-menutree-category > li + li {
+/* 组间距：大类之间留出呼吸，但首个可见组不加上边距 */
+.mcmodder-menutree-category > li:not(.collapsed) ~ li:not(.collapsed) {
   margin-top: 14px;
 }
 
@@ -992,7 +1000,7 @@ onBeforeUnmount(() => {
   display: block;
   width: 100%;
   margin: 0;
-  padding: 3px 8px 3px 10px;
+  padding: 0 8px 0 10px;
   border: 0;
   border-radius: var(--mcmodder-matrix-radius-sm);
   background: transparent;
@@ -1006,6 +1014,12 @@ onBeforeUnmount(() => {
   transition:
     color 0.15s ease,
     background-color 0.15s ease;
+}
+
+.mcmodder-menutree-section > li:not(.collapsed) > .mcmodder-menutree-link,
+.mcmodder-menutree-link-category {
+  padding-top: 3px;
+  padding-bottom: 3px;
 }
 
 .mcmodder-menutree-link:hover {
