@@ -677,7 +677,9 @@ function setSelectionValue(content: string, isContinuously = false) {
       newPos = newPos === null ? val.length : newPos + delimiter.value.length;
     }
   } else {
-    if (pos !== null) {
+    // 枚举下拉框（alwaysShowAllSuggestions）绑定的隐藏 input 可能带着非 null 的 selectionStart；
+    // 它代表整项替换而非文本前缀补全，不能再把“光标后旧文本”拼回去
+    if (pos !== null && !alwaysShowAllSuggestions.value) {
       const suffix = content.slice(pos);
       val = content + suffix;
     } else {
