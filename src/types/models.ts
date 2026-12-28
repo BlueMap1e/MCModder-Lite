@@ -127,6 +127,8 @@ export interface UnpurifiedItem extends Omit<Item, "maxStackSize" | "maxDurabili
   maxStacksSize?: number;
   /** 对应原 creativeTabName（Darknight 的移植不输出该字段） */
   CreativeTabName?: string;
+  /** 对应原 englishName（IRR、MAEx 的实体导出行使用该大小写） */
+  Englishname?: string;
   /** IconR v2 会把堆叠数与耐久序列化成字符串 */
   maxStackSize?: number | string;
   /** 同上，IconR v2 为字符串 */
@@ -135,6 +137,10 @@ export interface UnpurifiedItem extends Omit<Item, "maxStackSize" | "maxDurabili
   TagList?: string[] | string;
   /** MAEx 的合并文件（`<ns>_all.json`）用该字段区分物品/实体/效果/流体 */
   kind?: string;
+  /** 实体/效果/流体的主图标（裸 Base64 或 Data URL），需转换为 {@link Item.largeIcon} */
+  Icon?: string;
+  /** MAEx 实体/效果/流体的 32×32 小图标；实体图标没有小图标，归一化时忽略 */
+  IconSmall?: string;
 }
 
 export interface ItemIcon {

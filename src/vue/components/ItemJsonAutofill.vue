@@ -73,13 +73,18 @@ watch(missingFields, (fields) => {
 
 const isEditPage = /^\/item\/edit\//.test(location.pathname);
 
-/** 把当前 `raw` 解析并写入表单字段（映射与上游 6e77845 同构） */
-function fillNow() {
+/** 每个输入序号对应一次解析：丢弃图标缩放较慢导致的过期结果 */
+let fillToken = 0;
+
+/** 把当前 `raw` 解析并写入表单字段（映射与上游 6e77845 / 29b6201 / 4bb0a04 同构） */
+async function fillNow() {
+  const token = ++fillToken;
   confirmPending.value = false;
   let data: UnpurifiedItem;
   try {
     data = JSON.parse(raw.value);
   } catch (e) {
+    if (token !== fillToken) return;
     errorMessage.value =
       e instanceof SyntaxError
         ? "解析失败，请检查输入的 JSON 语法是否正确..."
@@ -88,7 +93,8 @@ function fillNow() {
     return;
   }
   try {
-    const item = normalizeExportedItem(data);
+    const item = await normalizeExportedItem(data);
+    if (token !== fillToken) return;
     const allFields = new Set(Object.keys(itemExportableFields));
     Object.keys(item).forEach((field) => allFields.delete(field));
     missingFields.value = [...allFields];
@@ -100,15 +106,21 @@ function fillNow() {
     }
     $("[data-multi-id=name]").val(item.name);
     $("[data-multi-id=ename]").val(item.englishName ?? "");
-    $("#icon-32x")
-      .val(item.smallIcon ?? "")
-      .change();
-    $("#icon-128x")
-      .val(item.largeIcon ?? "")
-      .change();
-    parseOredictList(item.OredictList).forEach((tag) => {
-      $("[data-multi-id=oredict]").prev().children().val(tag).focusout();
-    });
+    // 实体导出行归一化会显式写入 smallIcon: ""，保留 "in" 检查以同步清空原有小图标
+    if ("smallIcon" in item)
+      $("#icon-32x")
+        .val(item.smallIcon ?? "")
+        .change();
+    if ("largeIcon" in item)
+      $("#icon-128x")
+        .val(item.largeIcon ?? "")
+        .change();
+    if (item.OredictList !== undefined) {
+      const oredictInput = $("[data-multi-id=oredict]");
+      const oredicts = parseOredictList(item.OredictList);
+      oredictInput.tagsinput("removeAll");
+      oredicts.forEach((tag) => oredictInput.tagsinput("add", tag));
+    }
     if (item.maxDurability) $("#item-damage").val(item.maxDurability);
     $("#item-maxstack").val(item.maxStackSize ?? "");
     let regName = item.registerName ?? "";
@@ -118,23 +130,26 @@ function fillNow() {
     $("#item-regname").val(regName);
     if (item.metadata) $("#item-metadata").val(item.metadata);
   } catch (e) {
+    if (token !== fillToken) return;
     errorMessage.value = `填充失败：${String(e)}`;
     console.error("[Mcmodder] JSON 快速填充写入表单失败：", e);
     return;
   }
+  if (token !== fillToken) return;
   errorMessage.value = null;
 }
 
 watch(raw, (text) => {
   if (!text.trim()) {
-    // 清空输入 = 收起状态区，重置全部状态
+    // 清空输入 = 收起状态区，重置全部状态，并使进行中的异步解析失效
+    fillToken++;
     errorMessage.value = null;
     missingFields.value = [];
     confirmPending.value = false;
     return;
   }
   if (confirmPending.value) return; // ?i= 挂起态：唯一入口是「填充」按钮
-  fillNow();
+  void fillNow();
 });
 
 /** `?i=` 消费端入口：ItemEditorInit 读到交互数据后调用（规格 §15.2） */

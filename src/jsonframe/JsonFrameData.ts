@@ -96,6 +96,16 @@ export function parseOredictList(serialized?: string): string[] {
     .filter(Boolean);
 }
 
+/** 图标缩放回调：默认在浏览器端调用 canvas 最近邻缩放，无 DOM 的纯逻辑测试环境原样透传 */
+export type IconResizeFn = (dataUrl: string, size: number) => Promise<string>;
+
+async function defaultResizeIcon(dataUrl: string, size: number): Promise<string> {
+  if (typeof document === "undefined" || typeof Image === "undefined") {
+    return dataUrl;
+  }
+  return Utils.resizeImageNearestIfNeeded(dataUrl, size);
+}
+
 /**
  * 把各导出器生成的一行数据归一化为脚本内部的 `Item` 字段（上游 4e31a74 引入、
  * 6e77845 上移 Utils；此处随数据面落位，供解析与后续编辑页消费端共用）。
@@ -104,9 +114,14 @@ export function parseOredictList(serialized?: string): string[] {
  * - IconR v2（Fabric）：堆叠数与耐久是字符串，标签是数组形式的 `TagList`，
  *   且 `type` 恒为 `Item`（方块也如此，此处无法区分）；
  * - Darknight 的移植：不输出创造模式物品栏名称，`creativeTabName` 留空即可；
- * - MAEx：`<ns>_all.json` 混有实体/效果/流体记录，由 `kind` 区分。
+ * - MAEx：`<ns>_all.json` 混有实体/效果/流体记录，由 `kind` 区分；
+ * - 实体导出行（IRR / MAEx）：`Englishname` → `englishName`，`Icon` → 128×128 `largeIcon`，
+ *   `smallIcon` 强制清空（忽略 `IconSmall`）。
  */
-export function normalizeExportedItem(data: UnpurifiedItem): Item {
+export async function normalizeExportedItem(
+  data: UnpurifiedItem,
+  resizeIcon: IconResizeFn = defaultResizeIcon,
+): Promise<Item> {
   if (data.maxStacksSize !== undefined) {
     data.maxStackSize = data.maxStacksSize;
     delete data.maxStacksSize;
@@ -114,6 +129,11 @@ export function normalizeExportedItem(data: UnpurifiedItem): Item {
   if (data.CreativeTabName !== undefined) {
     data.creativeTabName = data.CreativeTabName;
     delete data.CreativeTabName;
+  }
+  // IRR 与 MAEx 的实体导出把英文名写作 `Englishname`
+  if (data.Englishname !== undefined) {
+    data.englishName = data.Englishname;
+    delete data.Englishname;
   }
   const toNumber = (value?: string | number) => {
     if (value === undefined || value === "") return undefined;
@@ -148,6 +168,27 @@ export function normalizeExportedItem(data: UnpurifiedItem): Item {
   // 统一去除逗号后的空格（IRR 与 IconR 的 Forge 移植会带空格）；正典形态随上游 = 逗号无空格
   if (data.OredictList !== undefined)
     data.OredictList = `[${parseOredictList(data.OredictList).join(",")}]`;
+
+  // 实体（生物）图标：IRR 输出 200×200 的 `Icon`，MAEx 等还额外输出被忽略的 `IconSmall`
+  const hasIconField =
+    Object.prototype.hasOwnProperty.call(data, "Icon") ||
+    Object.prototype.hasOwnProperty.call(data, "IconSmall");
+  const icon = typeof data.Icon === "string" ? data.Icon.trim() : "";
+  delete data.Icon;
+  delete data.IconSmall;
+  if (hasIconField || data.kind === "entity") {
+    // 生物没有小图标，即使导出行里带了 IconSmall 也不保留
+    data.smallIcon = "";
+  }
+  if (icon) {
+    const dataUrl = Utils.appendBase64ImgPrefix(icon)!;
+    try {
+      data.largeIcon = await resizeIcon(dataUrl, 128);
+    } catch (err) {
+      console.warn("[Mcmodder] 图标缩放失败，保留原图标: ", err);
+      data.largeIcon = dataUrl;
+    }
+  }
   return data as Item;
 }
 
@@ -159,7 +200,11 @@ export function normalizeExportedItem(data: UnpurifiedItem): Item {
  * - 图标字段经 `appendBase64ImgPrefix` 补 Base64 data-URL 前缀；
  * - 只把**第一条**解析错误交给 `onError`（上游原话「要不然卡死了」），其余计入 `fail`。
  */
-export function parseItemText(text: string, onError?: (err: unknown) => void): ParseResult<Item> {
+export async function parseItemText(
+  text: string,
+  onError?: (err: unknown) => void,
+  resizeIcon?: IconResizeFn,
+): Promise<ParseResult<Item>> {
   let success = 0,
     fail = 0,
     skip = 0;
@@ -174,7 +219,7 @@ export function parseItemText(text: string, onError?: (err: unknown) => void): P
         skip++;
         continue;
       }
-      const item = normalizeExportedItem(data);
+      const item = await normalizeExportedItem(data, resizeIcon);
       item.smallIcon = Utils.appendBase64ImgPrefix(item.smallIcon);
       item.largeIcon = Utils.appendBase64ImgPrefix(item.largeIcon);
       success++;
@@ -269,7 +314,7 @@ export async function importFromText<T extends object>(
   saveAs: string,
   opts: {
     purifyKeys: string[];
-    parse?: (text: string) => ParseResult<T>;
+    parse?: (text: string) => ParseResult<T> | Promise<ParseResult<T>>;
     notify?: (message: string) => void;
     onProgress?: (progress: number) => void;
   },
@@ -281,7 +326,7 @@ export async function importFromText<T extends object>(
     fail,
     skip = 0,
     result,
-  } = opts.parse ? opts.parse(text) : parseText<T>(text, undefined);
+  } = await (opts.parse ? opts.parse(text) : parseText<T>(text, undefined));
   if (success) {
     const purified = result!.map((e) => purifyData(e, opts.purifyKeys));
     await repo.write(name, purified, opts.onProgress);

@@ -17,6 +17,9 @@ declare global {
     tooltip(option?: any): JQuery;
     webuiPopover(option?: any): JQuery;
     cropper(...option: any[]): JQuery;
+    tagsinput(option: "add" | "remove", someTag: string): JQuery;
+    tagsinput(option: "removeAll" | "refresh"): JQuery;
+    tagsinput(option: "items"): string[];
   }
 
   /* Swal */
