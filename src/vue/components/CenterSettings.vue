@@ -712,7 +712,7 @@ onBeforeUnmount(() => {
 });
 </script>
 
-<style lang="css">
+<style scoped lang="css">
 /* 状态 / 确认 / 提示行：低频信息，跟着工具栏走但不 sticky（不占常驻高度）。
    导入确认与状态文字都在这里，出现时只在工具栏下方一行内换行。 */
 .center-setting-port-row {
@@ -863,7 +863,7 @@ onBeforeUnmount(() => {
   padding-bottom: 12px;
 }
 
-.center-block-section .center-setting-block {
+.center-block-section :deep(.center-setting-block) {
   margin-bottom: 0;
   overflow-clip-margin: 5px;
 }
@@ -934,93 +934,6 @@ onBeforeUnmount(() => {
 
 .center-setting-head-row .btn {
   flex: 0 0 auto;
-}
-
-/* 原生 bootstrap-select 按钮内嵌 .filter-option，被 30px 定高 + 0 上下内边距压扁后
-   文字会顶到上缘；改用 flex 垂直居中，并让文字保持单行省略。
-   margin-left 凑整为 8px：原生 0.6em（7.8px）会被 Popper.js 向下取整为 7px，导致下拉菜单左偏 0.8px。 */
-#center-setting-frame .btn.dropdown-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-left: 8px;
-}
-
-#center-setting-frame .btn.dropdown-toggle .filter-option {
-  position: static;
-  display: flex;
-  align-items: center;
-  flex: 1 1 auto;
-  min-width: 0;
-  height: auto;
-  padding: 0;
-  text-align: left;
-}
-
-#center-setting-frame .btn.dropdown-toggle .filter-option-inner,
-#center-setting-frame .btn.dropdown-toggle .filter-option-inner-inner {
-  width: 100%;
-  line-height: 1.4;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* 设置中心原生下拉菜单统一成 quiet popover 语言（只作用域在 #center-setting-frame，
-   不动全站其他页面的 .dropdown-menu）。bootstrap-select 会在外层 div 和内层 ul
-   同时挂 .dropdown-menu，内层带 .inner 必须归零，否则会出现双边框。 */
-#center-setting-frame .dropdown-menu:not(.inner) {
-  padding: 2px;
-  background: var(--mcmodder-color-background-transparent) !important;
-  border: 1px solid var(--mcmodder-quiet-line);
-  backdrop-filter: blur(10px);
-  box-shadow: 0px 4px 12px var(--mcmodder-color-box-shadow);
-  border-radius: var(--mcmodder-matrix-radius-md);
-  color: var(--mcmodder-color-text);
-}
-
-#center-setting-frame .dropdown-menu.inner {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent !important;
-  backdrop-filter: none;
-  box-shadow: none;
-}
-
-#center-setting-frame .dropdown-menu .dropdown-item {
-  position: relative;
-  padding: 4px 10px 4px 12px;
-  border-radius: var(--mcmodder-matrix-radius-sm);
-  font-size: 14px;
-  color: var(--mcmodder-color-text);
-  background: transparent;
-  transition: background-color 0.15s ease;
-}
-
-#center-setting-frame .dropdown-menu .dropdown-item.active {
-  background: transparent;
-  color: var(--mcmodder-color-text);
-}
-
-#center-setting-frame .dropdown-menu .dropdown-item.active::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 3px;
-  height: 15px;
-  border-radius: var(--mcmodder-matrix-radius-sm);
-  background-color: var(--mcmodder-color-primary-dark2);
-}
-
-#center-setting-frame .dropdown-menu .dropdown-item:hover,
-#center-setting-frame .dropdown-menu .dropdown-item:focus {
-  background-color: var(--mcmodder-color-background-dark1);
-  background-image: none;
-  color: var(--mcmodder-color-text);
 }
 
 .center-setting-search-empty {
@@ -1144,21 +1057,140 @@ onBeforeUnmount(() => {
 }
 
 /* 检索命中高亮：跟随主题配色，避免浏览器默认的黄色 mark 在夜间模式下刺眼 */
-.center-block-section mark {
+.center-block-section :deep(mark) {
   padding: 0;
   color: var(--mcmodder-color-accent-dark2);
   background: inherit;
   font-weight: bold;
 }
 
-/* 页脚（站点全站导航 + 备案信息）在设置页是纯噪声：它给这页再垫 493px 滚动，
-   自身高度又落在设置列下方，最后一段把右侧 ToC 顶走。与 /json（html.mcmodder-json-page）
-   和表格 Tab 紧凑（html.mcmodder-tab-compact）同一处置；那两处是页面性质，这里是
-   center 的一个 tab，用被点亮的菜单项门控——切回「个性设置」等站点面板时页脚立刻回来，
-   没有全局改动。
-   2026-12-13 用户裁定：页脚使用频率极低、不影响任何设置流程，不设开关（无 opt-in）。 */
+/* quiet：设置行正文 14px、说明 13px / text-dark1——12.5px + 站点 text-muted
+   在壁纸底上要盯（2026-12-13 真机反馈「对比不明显、略微吃力」） */
+.center-block-settings :deep(.center-setting-block .setting-item) {
+  font-size: 14px;
+}
+
+.mcmodder-setting-entry-link,
+.mcmodder-setting-entry-link:hover {
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+.center-block-settings :deep(.center-setting-block p.text-muted) {
+  /* base-shared 的 .text-muted 用 !important 钉成 button 色（#99aabb），
+     壁纸底上偏虚；面板内提一档到 text-dark1。 */
+  margin-top: 4px;
+  color: var(--mcmodder-color-text-dark1) !important;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.mcmodder-storage {
+  padding-bottom: 10px;
+}
+
+.mcmodder-storage :deep(.size) {
+  position: absolute;
+  right: 28px;
+  color: var(--mcmodder-color-text-dark2);
+  font-weight: normal;
+  font-size: 12px;
+}
+</style>
+
+<style lang="css">
+/* 宿主 / 原生标签规则（作用范围限定在 #center-setting-frame 及当前激活的设置标签页）：
+   1. 页脚（站点全站导航 + 备案信息）在设置页是纯噪声：用被点亮的菜单项门控；
+   2. 原生标签 0–8 仍由 CenterSettingInit.ts 保留的 bootstrap-select 与 .mcmodder-title-new 驱动。 */
 body:has(.center-sub-menu a[data-menu-select="9"].active) footer {
   display: none;
+}
+
+/* 原生 bootstrap-select 按钮内嵌 .filter-option，被 30px 定高 + 0 上下内边距压扁后
+   文字会顶到上缘；改用 flex 垂直居中，并让文字保持单行省略。
+   margin-left 凑整为 8px：原生 0.6em（7.8px）会被 Popper.js 向下取整为 7px，导致下拉菜单左偏 0.8px。 */
+#center-setting-frame .btn.dropdown-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-left: 8px;
+}
+
+#center-setting-frame .btn.dropdown-toggle .filter-option {
+  position: static;
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  text-align: left;
+}
+
+#center-setting-frame .btn.dropdown-toggle .filter-option-inner,
+#center-setting-frame .btn.dropdown-toggle .filter-option-inner-inner {
+  width: 100%;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 设置中心原生下拉菜单统一成 quiet popover 语言（只作用域在 #center-setting-frame，
+   不动全站其他页面的 .dropdown-menu）。bootstrap-select 会在外层 div 和内层 ul
+   同时挂 .dropdown-menu，内层带 .inner 必须归零，否则会出现双边框。 */
+#center-setting-frame .dropdown-menu:not(.inner) {
+  padding: 2px;
+  background: var(--mcmodder-color-background-transparent) !important;
+  border: 1px solid var(--mcmodder-quiet-line);
+  backdrop-filter: blur(10px);
+  box-shadow: 0px 4px 12px var(--mcmodder-color-box-shadow);
+  border-radius: var(--mcmodder-matrix-radius-md);
+  color: var(--mcmodder-color-text);
+}
+
+#center-setting-frame .dropdown-menu.inner {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+#center-setting-frame .dropdown-menu .dropdown-item {
+  position: relative;
+  padding: 4px 10px 4px 12px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  font-size: 14px;
+  color: var(--mcmodder-color-text);
+  background: transparent;
+  transition: background-color 0.15s ease;
+}
+
+#center-setting-frame .dropdown-menu .dropdown-item.active {
+  background: transparent;
+  color: var(--mcmodder-color-text);
+}
+
+#center-setting-frame .dropdown-menu .dropdown-item.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 15px;
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  background-color: var(--mcmodder-color-primary-dark2);
+}
+
+#center-setting-frame .dropdown-menu .dropdown-item:hover,
+#center-setting-frame .dropdown-menu .dropdown-item:focus {
+  background-color: var(--mcmodder-color-background-dark1);
+  background-image: none;
+  color: var(--mcmodder-color-text);
 }
 
 /* quiet：面板标题回归排版层级，去掉渐变条（渐变母题留给品牌位置，不在标题上）。
@@ -1178,44 +1210,10 @@ body:has(.center-sub-menu a[data-menu-select="9"].active) footer {
   font-size: 12px;
 }
 
-/* quiet：设置行正文 14px、说明 13px / text-dark1——12.5px + 站点 text-muted
-   在壁纸底上要盯（2026-12-13 真机反馈「对比不明显、略微吃力」） */
-.center-setting-block .setting-item {
-  font-size: 14px;
-}
-
-.mcmodder-setting-entry-link,
-.mcmodder-setting-entry-link:hover {
-  flex-shrink: 0;
-  text-decoration: none;
-}
-
-.center-setting-block p.text-muted {
-  /* base-shared 的 .text-muted 用 !important 钉成 button 色（#99aabb），
-     壁纸底上偏虚；面板内提一档到 text-dark1。 */
-  margin-top: 4px;
-  color: var(--mcmodder-color-text-dark1) !important;
-  font-size: 13px;
-  line-height: 1.6;
-}
 /* 页标题的下划线由 mcmodderUIBase 的 .center-block-head .title 提供（4px 主题色）。
-   这条规则是页面级的，所以归页面组件，不进常驻的 base-lite——base-lite 只放跨页原语。
    只作用于「当前激活、且装着本面板」的 tab 面板：面板在 SPA 切路由时不销毁（只 height:0），
-   单靠 :has(#center-setting-frame) 会误伤主页等其他路由的标题。
-   组件 CSS 实际是全局注入的，所以这条的选择器照常生效。 */
+   单靠 :has(#center-setting-frame) 会误伤主页等其他路由的标题。 */
 .center-page.tab-pane.active:has(#center-setting-frame) .center-block-head .title {
   text-decoration: none;
-}
-
-.mcmodder-storage {
-  padding-bottom: 10px;
-}
-
-.mcmodder-storage .size {
-  position: absolute;
-  right: 28px;
-  color: var(--mcmodder-color-text-dark2);
-  font-weight: normal;
-  font-size: 12px;
 }
 </style>

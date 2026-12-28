@@ -1043,13 +1043,7 @@ function switchPlatform(p: PlatformId) {
 }
 </script>
 
-<style lang="css">
-/* 站点 .common-center 的 overflow: hidden 会截断内部 position: sticky；
-   仅在含版本助手的容器上改用 overflow: clip（视觉裁切等价且不创建滚动容器），释放表头吸顶 */
-.common-center:has(.version-helper) {
-  overflow: clip;
-}
-
+<style scoped lang="css">
 .version-helper {
   text-align: left;
   font-size: 14px;
@@ -1309,12 +1303,13 @@ function switchPlatform(p: PlatformId) {
   }
 }
 
-.mcmodder-vh-table-wrap table {
+.mcmodder-vh-table-wrap :deep(table) {
   min-width: 860px;
 }
 
-/* 解除 base-lite 中 .mcmodder-table 的 overflow: hidden，避免 Chromium 将 sticky 表头困在表格内 */
-#mcmodder-version-menu table.mcmodder-table {
+/* 解除 base-lite 中 .mcmodder-table 的 overflow: hidden，避免 Chromium 将 sticky 表头困在表格内。
+   表格 DOM 与单元格由 GenericTable 子组件及 v-html 生成，需通过 :deep() 穿透作用域 */
+.version-helper :deep(#mcmodder-version-menu table.mcmodder-table) {
   overflow: visible;
   table-layout: fixed;
   font-size: 13px;
@@ -1322,7 +1317,7 @@ function switchPlatform(p: PlatformId) {
 }
 
 /* 表头：12px 次级字、不透明底色（防止滚动行透出）、内阴影底线（collapse 下真边框会滚走） */
-#mcmodder-version-menu thead th {
+.version-helper :deep(#mcmodder-version-menu thead th) {
   position: sticky;
   top: 50px;
   z-index: 3;
@@ -1336,112 +1331,112 @@ function switchPlatform(p: PlatformId) {
 }
 
 /* 列宽与对齐：状态居中 → 名称/日志左对齐（弹性）→ 日期/版本居中 → 操作/ID 右对齐 */
-#mcmodder-version-menu :is(th, td)[data-key="releaseType"] {
+.version-helper :deep(#mcmodder-version-menu :is(th, td)[data-key="releaseType"]) {
   width: 84px;
   text-align: center;
 }
 
-#mcmodder-version-menu :is(th, td)[data-key="displayName"] {
+.version-helper :deep(#mcmodder-version-menu :is(th, td)[data-key="displayName"]) {
   text-align: left;
 }
 
-#mcmodder-version-menu :is(th, td)[data-key="gameVersions"] {
+.version-helper :deep(#mcmodder-version-menu :is(th, td)[data-key="gameVersions"]) {
   width: 92px;
   text-align: center;
   white-space: nowrap;
 }
 
-#mcmodder-version-menu :is(th, td)[data-key="releaseTime"] {
+.version-helper :deep(#mcmodder-version-menu :is(th, td)[data-key="releaseTime"]) {
   width: 96px;
   text-align: center;
   white-space: nowrap;
 }
 
-#mcmodder-version-menu :is(th, td)[data-key="mcmodVer"] {
+.version-helper :deep(#mcmodder-version-menu :is(th, td)[data-key="mcmodVer"]) {
   text-align: left;
 }
 
-#mcmodder-version-menu :is(th, td)[data-key="mcmodDate"] {
+.version-helper :deep(#mcmodder-version-menu :is(th, td)[data-key="mcmodDate"]) {
   width: 96px;
   text-align: center;
   white-space: nowrap;
 }
 
-#mcmodder-version-menu :is(th, td)[data-key="options"] {
+.version-helper :deep(#mcmodder-version-menu :is(th, td)[data-key="options"]) {
   width: 84px;
   text-align: right;
   white-space: nowrap;
 }
 
-#mcmodder-version-menu :is(th, td)[data-key="fileID"] {
+.version-helper :deep(#mcmodder-version-menu :is(th, td)[data-key="fileID"]) {
   width: 92px;
   text-align: right;
   white-space: nowrap;
 }
 
-#mcmodder-version-menu tbody td {
+.version-helper :deep(#mcmodder-version-menu tbody td) {
   padding: 6px 8px;
   line-height: 1.55;
   border-bottom: 1px solid var(--mcmodder-quiet-line);
   vertical-align: middle;
 }
 
-#mcmodder-version-menu tbody td[data-key="fileID"] {
+.version-helper :deep(#mcmodder-version-menu tbody td[data-key="fileID"]) {
   font-size: 12px;
 }
 
-#mcmodder-version-menu tbody td[data-key="displayName"] > div,
-#mcmodder-version-menu tbody td[data-key="mcmodVer"] > div {
+.version-helper :deep(#mcmodder-version-menu tbody td[data-key="displayName"] > div),
+.version-helper :deep(#mcmodder-version-menu tbody td[data-key="mcmodVer"] > div) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-#mcmodder-version-menu tbody tr:hover > td {
+.version-helper :deep(#mcmodder-version-menu tbody tr:hover > td) {
   background-color: var(--mcmodder-quiet-surface-sunken);
 }
 
 /* 行级状态标记：2px 左侧内边条（需核对优先于待补全） */
-#mcmodder-version-menu tbody tr.mcmodder-vh-row-review > td:first-child {
+.version-helper :deep(#mcmodder-version-menu tbody tr.mcmodder-vh-row-review > td:first-child) {
   box-shadow: inset 2px 0 0 var(--mcmodder-color-danger);
 }
 
-#mcmodder-version-menu tbody tr.mcmodder-vh-row-unmatched > td:first-child {
+.version-helper :deep(#mcmodder-version-menu tbody tr.mcmodder-vh-row-unmatched > td:first-child) {
   box-shadow: inset 2px 0 0 var(--mcmodder-quiet-state);
 }
 
-.mcmodder-vh-muted {
+.version-helper :deep(.mcmodder-vh-muted) {
   color: var(--mcmodder-quiet-text-secondary);
 }
 
-.mcmodder-vh-loader-hint,
-.mcmodder-vh-ver-more {
+.version-helper :deep(.mcmodder-vh-loader-hint),
+.version-helper :deep(.mcmodder-vh-ver-more) {
   color: var(--mcmodder-quiet-text-secondary);
   font-size: 12px;
 }
 
-.mcmodder-vh-log-link {
+.version-helper :deep(.mcmodder-vh-log-link) {
   color: var(--mcmodder-color-text);
   text-decoration: none;
 }
 
-.mcmodder-vh-log-link:hover {
+.version-helper :deep(.mcmodder-vh-log-link:hover) {
   color: var(--mcmodder-quiet-state);
   text-decoration: underline;
 }
 
-.mcmodder-vh-action-edit {
+.version-helper :deep(.mcmodder-vh-action-edit) {
   color: var(--mcmodder-quiet-text-secondary);
   text-decoration: none;
   font-size: 12px;
 }
 
-.mcmodder-vh-action-edit:hover {
+.version-helper :deep(.mcmodder-vh-action-edit:hover) {
   color: var(--mcmodder-color-text);
   text-decoration: underline;
 }
 
-.version-helper #mcmodder-version-menu .mcmodder-vh-action-add {
+.version-helper :deep(#mcmodder-version-menu .mcmodder-vh-action-add) {
   display: inline-flex;
   align-items: center;
   height: 24px;
@@ -1451,12 +1446,12 @@ function switchPlatform(p: PlatformId) {
   text-decoration: none;
 }
 
-.mcmodder-vh-fileid-link {
+.version-helper :deep(.mcmodder-vh-fileid-link) {
   color: var(--mcmodder-quiet-text-secondary);
   text-decoration: none;
 }
 
-.mcmodder-vh-fileid-link:hover {
+.version-helper :deep(.mcmodder-vh-fileid-link:hover) {
   color: var(--mcmodder-quiet-state);
   text-decoration: underline;
 }
@@ -1465,5 +1460,14 @@ function switchPlatform(p: PlatformId) {
   display: flex;
   justify-content: center;
   margin-top: 8px;
+}
+</style>
+
+<style lang="css">
+/* 宿主规则（作用于父容器 .common-center，不可加 scoped）：
+   站点 .common-center 的 overflow: hidden 会截断内部 position: sticky；
+   仅在含版本助手的容器上改用 overflow: clip（视觉裁切等价且不创建滚动容器），释放表头吸顶 */
+.common-center:has(.version-helper) {
+  overflow: clip;
 }
 </style>

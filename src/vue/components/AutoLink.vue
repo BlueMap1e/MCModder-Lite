@@ -993,8 +993,9 @@ defineExpose({
 });
 </script>
 
-<style>
-.edit-autolink-frame i {
+<style scoped>
+/* 列表项图标位于 AutoLink*Option 子组件内，需穿透作用域 */
+.edit-autolink-frame :deep(i) {
   margin-right: 3px;
 }
 
