@@ -633,7 +633,7 @@ body .edui-default .edui-editor-toolbarboxinner {
 .radio:hover label::before,
 .form-control:hover,
 .bootstrap-tagsinput:hover {
-  outline: 0.125em solid var(--mcmodder-color-accent-transparent1) !important;
+  outline: 0.125em solid var(--mcmodder-color-accent-transparent1);
   border-color: var(--mcmodder-color-accent);
 }
 .checkbox:hover label,
@@ -657,14 +657,9 @@ body .edui-default .edui-editor-toolbarboxinner {
   border-color: var(--mcmodder-color-primary-transparent1);
   border-radius: calc(var(--mcmodder-width-radius) * 0.8);
 }
-footer,
-.un_links,
-.under,
-.row.footer,
-.page-header,
 .swal2-popup,
 .popover {
-  backdrop-filter: blur(20px) brightness(140%);
+  backdrop-filter: blur(12px);
 }
 .footer {
   border-top-color: var(--mcmodder-color-background-dark1);
