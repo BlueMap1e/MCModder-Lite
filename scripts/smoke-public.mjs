@@ -109,12 +109,21 @@ async function runScenario(name, url, { settings = {}, after } = {}) {
     page.on("console", (m) => {
       if (m.type() === "error") errors.push("console: " + m.text().slice(0, 200));
     });
-    await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
-    await page.waitForFunction(() => typeof window.jQuery !== "undefined", null, { timeout: 30000 });
+    let response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
+    for (const waitMs of [2500, 4500]) {
+      if (response?.status() !== 429) break;
+      await page.waitForTimeout(waitMs);
+      response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
+    }
     if (await isBlocked(page)) {
       check(`${name}：被站点人机验证拦截`, false, "SKIPPED（安全验证页）", true);
       return {};
     }
+    if (response && response.status() >= 400) {
+      check(`${name}：页面返回异常状态`, false, `HTTP ${response.status()}`);
+      return {};
+    }
+    await page.waitForFunction(() => typeof window.jQuery !== "undefined", null, { timeout: 30000 });
     const { bundle, requires } = readBundle();
     for (const dep of requires) await page.addScriptTag({ url: dep });
     await page.waitForTimeout(200);
