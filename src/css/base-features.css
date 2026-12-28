@@ -80,6 +80,11 @@ html.mcmodder-ueditor-dialog.dark body #remote #preview {
   background-color: var(--mcmodder-color-background-dark1);
 }
 
+html.mcmodder-ueditor-dialog.dark body #remote #lockicon {
+  filter: invert(1);
+  mix-blend-mode: screen;
+}
+
 html.mcmodder-ueditor-dialog.dark body #upload .placeholder {
   border-color: var(--mcmodder-color-background-dark2);
 }
