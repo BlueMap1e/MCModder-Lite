@@ -254,8 +254,6 @@ html.dark .edui-default .edui-editor {
   );
 }
 
-html.dark #edui1_toolbarboxouter.edui-editor-toolbarboxouter,
-html #edui1_toolbarboxouter.edui-editor-toolbarboxouter,
 html .edui-default .edui-editor-toolbarboxouter {
   background-color: color-mix(
     in srgb,
@@ -268,7 +266,6 @@ html .edui-default .edui-editor-toolbarboxouter {
   box-shadow: none;
 }
 
-html.dark #edui1_toolbarboxouter.edui-editor-toolbarboxouter,
 html.dark .edui-default .edui-editor-toolbarboxouter {
   background-color: color-mix(
     in srgb,

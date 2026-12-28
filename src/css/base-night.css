@@ -450,16 +450,6 @@ html.dark .center-card-block.badges .center-card-border .icon .img {
   border-color: var(--mcmodder-color-background-dark3);
 }
 
-html.dark #edui1_toolbarboxouter.edui-editor-toolbarboxouter {
-  background-color: transparent;
-  background-image: linear-gradient(
-    to bottom,
-    var(--mcmodder-color-background),
-    var(--mcmodder-color-primary-background)
-  );
-  border-bottom-color: var(--mcmodder-color-primary-light);
-}
-
 html.dark .swal2-popup .qlayout-card {
   background-color: var(--mcmodder-color-background);
   border-color: var(--mcmodder-color-background-dark2);

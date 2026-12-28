@@ -721,7 +721,12 @@ body .top-main .navs .app-url .li .text,
   background-color: var(--mcmodder-color-text-dark2);
 }
 
-html .edui-default .edui-editor-toolbarboxouter,
+html .edui-default .edui-editor-toolbarboxouter {
+  background-color: var(--mcmodder-color-background-dark1);
+  background-image: none;
+  border-bottom-color: var(--mcmodder-color-background-dark2);
+}
+
 .banner .m_menu .m_center {
   background-image: linear-gradient(
     to bottom,
