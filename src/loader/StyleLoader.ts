@@ -707,7 +707,16 @@ export class StyleLoader {
         parent.css = nextCss;
         const styleNode = document.getElementById(STYLE_ID);
         if (styleNode) styleNode.textContent = nextCss;
-        else Utils.addStyle(nextCss, STYLE_ID);
+        else {
+          Utils.addStyle(nextCss, STYLE_ID);
+          // 确保 Vue 组件 / CodeMirror CSS（style[data-mcmodder-vue-css]）始终紧随
+          // #mcmodder-style-global 之后，使组件规则在同特异性下不被底座 CSS 反压
+          const inserted = document.getElementById(STYLE_ID);
+          const vueStyles = document.querySelectorAll("style[data-mcmodder-vue-css]");
+          if (inserted && vueStyles.length > 0) {
+            inserted.after(...Array.from(vueStyles));
+          }
+        }
       },
       { immediate: true },
     );
