@@ -1,15 +1,15 @@
 /**
- * 安全回归 smoke（CI 用，无需登录态）：用真实公共页面验证「外部文本不再被当成 HTML」。
+ * 离线 XSS 安全回归测试（零网络，不依赖 mcmod.cn 在线状态，永不 403 跳过）。
  *
- * 做法：打开真实页面 → 在注入脚本之前，把页面里用户可控的文本改成 XSS payload
- * → 注入 `dist/mcmodder-lite.user.js` → 断言 payload 没有执行、且以纯文本显示。
+ * 做法：用 Playwright `page.route` 为目标 URL（rank / item / class / json）返回
+ * 与真实站点结构一致的最小 HTML 骨架与本地 `jquery`（devDependencies），在注入
+ * `dist/mcmodder-lite.user.js` 前把用户可控字段替换为恶意 XSS payload，断言
+ * payload 未执行（`window.__xss === 0`）、未生成危险标签/属性，且以纯文本显示。
  *
- * 不依赖登录态；贡献榜是公共页面，适合做入口级回归。
- * 管理后台的「相关链接 / 资料类型」两类 sink 需要登录且依赖真实待审数据，
- * 仍按 `docs/release-checklist.md` 手工验证。
- *
- * 站点人机验证（数据中心 IP 常见）拦截时按 SKIPPED 退出，不判失败；
- * 真实的断言失败仍然 exit 1。
+ * 与线上探针的分工：本脚本专门守住「脚本自身清洗逻辑不引入 XSS 漏洞」；
+ * 站点是否改版导致选择器失效，由周一 CI 哨兵（`smoke-public`）与本地
+ * `mcmodder-e2e` 真站探针共同盯守。
+ * 管理后台的「相关链接 / 资料类型」两类 sink 仍按 `docs/release-checklist.md` 手工复核。
  *
  * 用法：`npm run build && node scripts/security-smoke.mjs`
  */
@@ -22,7 +22,11 @@ const require = createRequire(fileURLToPath(new URL("../package.json", import.me
 const { chromium } = require("playwright");
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const DIST = path.join(HERE, "..", "dist", "mcmodder-lite.user.js");
+const ROOT = path.join(HERE, "..");
+const DIST = path.join(ROOT, "dist", "mcmodder-lite.user.js");
+const JQUERY_PATH = require.resolve("jquery/dist/jquery.min.js");
+const JQUERY_SOURCE = readFileSync(JQUERY_PATH, "utf8");
+
 const PAYLOAD = '<img src=x onerror="window.__xss=1">';
 /** 导入 JSON 的矿词名：引号若能逃出 href 属性，就会挂上 onmouseover */
 const EVIL_OREDICT = 'x" onmouseover="window.__xss=1" x="';
@@ -32,6 +36,146 @@ function readBundle() {
   const requires = [...bundle.matchAll(/^\/\/ @require\s+(\S+)/gm)].map((m) => m[1]);
   return { bundle, requires };
 }
+
+/** 模拟站点运行时全局依赖（jQuery 3.x + tooltip / webuiPopover 插件） */
+const HOST_PLUGINS_JS = `
+window.jQuery.fn.tooltip = function () { return this; };
+window.jQuery.fn.webuiPopover = function (opts) {
+  const content = opts && typeof opts === "object" ? opts.content : "";
+  return this.each(function () {
+    const el = this;
+    if (el.__mcmodderPopoverBound) return;
+    el.__mcmodderPopoverBound = true;
+    el.addEventListener("click", function () {
+      document.querySelectorAll(".webui-popover").forEach((n) => n.remove());
+      const box = document.createElement("div");
+      box.className = "webui-popover";
+      const body = document.createElement("div");
+      body.className = "webui-popover-content";
+      // 真实 webuiPopover 插件会把 opts.content 作为 HTML 插入页面；
+      // 若业务侧未清洗，此处会立即触发 XSS 执行并暴露给断言。
+      window.jQuery(body).html(content || "");
+      box.appendChild(body);
+      document.body.appendChild(box);
+    });
+  });
+};
+`;
+
+/** 最小离线站点骨架：保留各场景 Init 依赖的原生选择器 */
+const FIXTURES = {
+  "https://www.mcmod.cn/rank.html": `<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>贡献榜 - MC百科|最大的Minecraft中文MOD百科</title>
+  <script src="/__fixture__/jquery.min.js"></script>
+  <script src="/__fixture__/host-plugins.js"></script>
+</head>
+<body>
+  <div class="common-nav"><span class="item">贡献榜</span></div>
+  <div class="center">
+    <div class="rank-search-area"><span class="badge-secondary">近30天</span></div>
+    <div class="rank-list-frame">
+      <div class="rank-list-block">
+        <ul>
+          <li data-content="1200 字节 (约600个汉字)">
+            <a class="name" href="https://center.mcmod.cn/12345/">正常用户</a>
+            <span class="score">25.0%</span>
+          </li>
+          <li data-content="800 字节 (约400个汉字)">
+            <a class="name" href="https://center.mcmod.cn/67890/">对照用户</a>
+            <span class="score">16.5%</span>
+          </li>
+        </ul>
+      </div>
+      <div class="rank-list-block">
+        <ul>
+          <li data-content="10 次">
+            <a class="name" href="https://center.mcmod.cn/12345/">正常用户</a>
+            <span class="score">50.0%</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`,
+
+  "https://www.mcmod.cn/item/1.html": `<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="keywords" content="测试物品,Test Item">
+  <title>测试物品 (Test Item) - MC百科|最大的Minecraft中文MOD百科</title>
+  <script src="/__fixture__/jquery.min.js"></script>
+  <script src="/__fixture__/host-plugins.js"></script>
+</head>
+<body>
+  <div class="common-nav"><span class="item">测试物品</span></div>
+  <div class="common-center">
+    <div class="right">
+      <div class="item-text">
+        <span class="name"><h5>测试物品 (Test Item)</h5></span>
+        <div class="item-dict">矿物词典: forge:ores (10)</div>
+        <div class="item-data"></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`,
+
+  "https://www.mcmod.cn/class/1.html": `<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>测试模组 (Test Mod) - MC百科|最大的Minecraft中文MOD百科</title>
+  <script src="/__fixture__/jquery.min.js"></script>
+  <script src="/__fixture__/host-plugins.js"></script>
+</head>
+<body>
+  <div class="common-nav"><span class="item">测试模组</span></div>
+  <div class="common-center">
+    <div class="row">
+      <div class="col-lg-12 right">
+        <div class="class-text">
+          <div class="class-text-top">
+            <div class="class-title">
+              <h3>测试模组</h3>
+              <h4>Test Mod</h4>
+              <span class="short-name">[TM]</span>
+            </div>
+          </div>
+          <div class="class-info">
+            <div class="class-info-left">
+              <div class="col-lg-12">基础信息</div>
+              <ul>
+                <li class="common-link-frame"><ul></ul></li>
+              </ul>
+            </div>
+            <div class="class-info-right"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`,
+
+  "https://www.mcmod.cn/json": `<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>404 - MC百科|最大的Minecraft中文MOD百科</title>
+  <script src="/__fixture__/jquery.min.js"></script>
+  <script src="/__fixture__/host-plugins.js"></script>
+</head>
+<body>
+  <div class="common-nav"><span class="item">404</span></div>
+  <div class="center"></div>
+</body>
+</html>`,
+};
 
 function gmShim({ settings }) {
   const store = { mcmodderSettings: JSON.stringify(settings) };
@@ -50,9 +194,7 @@ function gmShim({ settings }) {
     GM_unregisterMenuCommand: () => {},
     GM_openInTab: (u) => window.open(u, "_blank"),
     GM_xmlhttpRequest: (o) => {
-      fetch(o.url, { method: o.method || "GET", headers: o.headers, body: o.data })
-        .then(async (r) => o.onload?.({ status: r.status, responseText: await r.text() }))
-        .catch((e) => o.onerror?.(e));
+      o.onerror?.(new Error("offline security-smoke blocked network request"));
       return { abort() {} };
     },
     GM_cookie: {
@@ -65,15 +207,16 @@ function gmShim({ settings }) {
 }
 
 const results = [];
-const check = (name, ok, detail, skipped = false) => {
-  results.push({ name, ok, detail, skipped });
-  console.log(`${skipped ? "SKIP" : ok ? "PASS" : "FAIL"}  ${name}  ${detail ?? ""}`);
+const check = (name, ok, detail) => {
+  results.push({ name, ok, detail });
+  console.log(`${ok ? "PASS" : "FAIL"}  ${name}  ${detail ?? ""}`);
 };
 
-/** 打开真实页面并注入构建产物；`prepare` 在注入前修改页面（模拟恶意输入）。
- * `options.waitFor`：脚本注入前等待的页面就绪选择器；`options.settings`：注入到
- * GM 垫片的设置覆盖（测「非默认值才生效的分支」必须显式传，见 HANDOFF 坑）。 */
+/** 打开离线夹具页并注入构建产物；`prepare` 在注入前修改 DOM（模拟恶意输入）。
+ * `options.settings`：注入到 GM 垫片的设置覆盖（测「非默认值才生效的分支」必须显式传）。 */
 async function runScenario(name, url, prepare, assert, { waitFor = ".rank-list-block li a.name", settings = {} } = {}) {
+  const html = FIXTURES[url];
+  if (!html) throw new Error(`未配置离线夹具：${url}`);
   const browser = await chromium.launch({ headless: true });
   try {
     const context = await browser.newContext({
@@ -82,36 +225,47 @@ async function runScenario(name, url, prepare, assert, { waitFor = ".rank-list-b
     });
     await context.addInitScript(gmShim, { settings: { advancedRanklist: true, ...settings } });
     const page = await context.newPage();
+    await page.route("**/*", (route) => {
+      const reqUrl = route.request().url();
+      if (reqUrl === url) {
+        return route.fulfill({
+          status: 200,
+          contentType: "text/html; charset=utf-8",
+          body: html,
+        });
+      }
+      if (reqUrl === "https://www.mcmod.cn/__fixture__/jquery.min.js") {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/javascript; charset=utf-8",
+          body: JQUERY_SOURCE,
+        });
+      }
+      if (reqUrl === "https://www.mcmod.cn/__fixture__/host-plugins.js") {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/javascript; charset=utf-8",
+          body: HOST_PLUGINS_JS,
+        });
+      }
+      return route.abort();
+    });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.goto(url, { waitUntil: "domcontentloaded", timeout: 15000 });
     await page.waitForFunction(() => typeof window.jQuery !== "undefined", null, {
-      timeout: 30000,
+      timeout: 5000,
     });
-    const blocked = await page.evaluate(() =>
-      (document.title + document.body.innerText.slice(0, 200)).includes("安全验证"),
-    );
-    if (blocked) {
-      check(`${name}：站点安全验证`, false, "SKIPPED（安全验证页）", true);
-      return;
-    }
-    // 榜单按日期区间取数，UTC+8 零点后当日区间暂无数据是站点正常形态（假红实录
-    // 2026-11-19 00:02 CI），此时断言目标不存在，与安全验证同样按 SKIPPED 处理
-    const emptyRank = await page.evaluate(
-      () => !!document.querySelector(".rank-list-block li.empty"),
-    );
-    if (emptyRank && waitFor === ".rank-list-block li a.name") {
-      check(`${name}：站点榜单数据`, false, "SKIPPED（榜单区间暂无数据，多为零点后）", true);
-      return;
-    }
-    await page.waitForSelector(waitFor, { timeout: 30000 });
+    await page.waitForSelector(waitFor, { timeout: 5000 });
     await prepare(page);
     const { bundle, requires } = readBundle();
-    for (const dep of requires) await page.addScriptTag({ url: dep });
-    await page.waitForTimeout(200);
+    if (requires.length > 0) {
+      throw new Error(`违反 T0-6：dist 中出现 @require: ${requires.join(", ")}`);
+    }
     await page.addScriptTag({ content: bundle });
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(500);
     await assert(page, errors);
+    check(`${name}：无未捕获异常`, errors.length === 0, JSON.stringify(errors.slice(0, 3)));
   } catch (error) {
     check(`${name}：执行`, false, String(error).slice(0, 240));
   } finally {
@@ -207,8 +361,7 @@ await runScenario(
 );
 
 /* 4. 类目页站外链接弹层：从宿主 HTML 串里抠出的 URL 落进 href 前必须过滤。
-      该分支只在「恢复模组页排版」关闭时运行（默认开 = 排版生效 = 分支运行），
-      故显式传 disableClassDataTypesetting: false */
+      该分支只在「模组页双栏排版」开启（classDataTypesetting: true）时运行。 */
 await runScenario(
   "类目页：站外链接弹层注入",
   "https://www.mcmod.cn/class/1.html",
@@ -253,17 +406,18 @@ await runScenario(
         el.click();
       });
     });
-    await page.waitForTimeout(600);
+    await page.waitForTimeout(300);
     const state = await page.evaluate(() => ({
       xss: window.__xss,
       jsLink: !!document.querySelector('a[href="javascript:window.__xss=2"]'),
-      safeLink: document.querySelector('a[href="https://example.com/page?x=1"]')?.getAttribute("href") ?? "",
+      safeLink:
+        document.querySelector('a[href="https://example.com/page?x=1"]')?.getAttribute("href") ?? "",
     }));
     check("类目页站外链接：安全链接弹层正常生成", state.safeLink !== "", state.safeLink);
     check("类目页站外链接：javascript: 链接未生成", !state.jsLink);
     check("类目页站外链接：payload 未执行", state.xss === 0, `xss=${state.xss}`);
   },
-  { waitFor: ".class-info-left", settings: { disableClassDataTypesetting: false } },
+  { waitFor: ".class-info-left", settings: { classDataTypesetting: true } },
 );
 
 /* 5. 导入 JSON 的矿词徽标：OredictList 里的引号不能逃出 href 属性。
@@ -277,7 +431,7 @@ await runScenario(
     });
   },
   async (page) => {
-    await page.waitForSelector("button.mcmodder-jf-btn", { timeout: 20000 });
+    await page.waitForSelector("button.mcmodder-jf-btn", { timeout: 10000 });
     await page.setInputFiles('input[type="file"]', {
       name: "smoke-oredict.json",
       mimeType: "application/json",
@@ -285,7 +439,7 @@ await runScenario(
         JSON.stringify({ id: 1, name: "smoke", OredictList: `[${EVIL_OREDICT}]` }) + "\n",
       ),
     });
-    await page.waitForSelector(".mcmodder-jf-oredict", { timeout: 20000 });
+    await page.waitForSelector(".mcmodder-jf-oredict", { timeout: 10000 });
     const state = await page.evaluate(() => {
       const anchor = document.querySelector(".mcmodder-jf-oredict");
       // 真注入时事件处理器已挂上，派发 mouseover 就会执行
@@ -317,12 +471,6 @@ await runScenario(
   { waitFor: "body" },
 );
 
-const failed = results.filter((r) => !r.ok && !r.skipped);
-const skipped = results.filter((r) => r.skipped);
-if (skipped.length === results.length && results.length > 0) {
-  console.log("\nSKIPPED：所有场景均被站点「安全验证」拦截，本次安全回归未实际执行。");
-  process.exitCode = 0;
-} else {
-  console.log(`\n共 ${results.length} 项，失败 ${failed.length} 项，跳过 ${skipped.length} 项`);
-  process.exitCode = failed.length ? 1 : 0;
-}
+const failed = results.filter((r) => !r.ok);
+console.log(`\n共 ${results.length} 项，失败 ${failed.length} 项`);
+process.exitCode = failed.length ? 1 : 0;

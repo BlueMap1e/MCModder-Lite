@@ -11,8 +11,8 @@ import { spawnSync } from "node:child_process";
 const steps = [
   { title: "第 1/4 步：检查代码规范", command: "npm run --silent verify" },
   { title: "第 2/4 步：把源码打包成脚本", command: "npm run --silent build" },
-  { title: "第 3/4 步：自动打开百科页面测试", command: "node scripts/smoke-public.mjs" },
-  { title: "第 4/4 步：自动模拟坏输入测试", command: "node scripts/security-smoke.mjs" },
+  { title: "第 3/4 步：自动打开百科页面测试（若遇 403 则快速跳过）", command: "node scripts/smoke-public.mjs" },
+  { title: "第 4/4 步：离线 XSS 安全回归测试", command: "node scripts/security-smoke.mjs" },
 ];
 
 console.log("开始检查。整个过程约 2 分钟，不需要你操作浏览器。\n");

@@ -90,10 +90,9 @@ jobs:
       - name: Run public-page smoke
         run: node scripts/smoke-public.mjs
   smoke-security:
-    # XSS 回归：把 payload 作为页面文本注入后再跑脚本，断言不生成标签、不执行。
-    # 与公共页 smoke 同样按 SKIPPED 处理站点人机验证（见 scripts/security-smoke.mjs），
-    # 真实断言失败才会让 job 变红。
-    # 2026-11-28：只在 schedule / workflow_dispatch 运行（哨兵/手动），不再是发版前置
+    # 离线 XSS 回归：用本地离线 HTML 骨架与 devDep jquery 注入 payload，断言不生成标签、
+    # 不执行（零网络，不依赖 mcmod.cn 在线状态，永不因人机验证 SKIPPED）。
+    # 管理后台的「相关链接 / 资料类型」仍按 docs/release-checklist.md 手工复核。
     runs-on: ubuntu-24.04
     needs: build
     if: github.event_name != 'push'

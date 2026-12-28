@@ -97,8 +97,8 @@ npm run verify   # lint + lint:config + format:check + cycle gate (the static lo
 npm run check    # full gate: verify + build + public smoke + security smoke (read-only, ~2 min)
 npm run test:logic  # logic tests for pure-decision modules (plain node via tsx, no site)
 npm run check:docs  # doc fact check: version triple, doc paths/hashes, HANDOFF+KB probe list vs e2e (read-only; warnings don't fail)
-npm run smoke:public    # public-page smoke only (Chromium + GM shim, no login)
-npm run smoke:security  # XSS regression only (payload injected as page text before the script)
+npm run smoke:public    # public-page smoke only (Chromium + GM shim, no login; fast-skips on 403 challenge)
+npm run smoke:security  # offline XSS regression (local HTML fixtures + devDep jquery, zero network)
 GF_UNMINIFIED=1 npm run build   # unminified debug bundle (debug only)
 ```
 
