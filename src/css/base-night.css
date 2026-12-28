@@ -236,6 +236,11 @@ html.dark .un_info li strong {
   color: var(--mcmodder-color-text);
 }
 
+/* 站点友情链接分排分隔线写了行内 border-top:1px solid #EEE，夜间需 !important 压过行内白线 */
+html.dark .un_links li[style*="border-top"] {
+  border-top-color: var(--mcmodder-color-background-dark2) !important;
+}
+
 html.dark .ooops .text {
   color: var(--mcmodder-color-accent-dark2);
 }
