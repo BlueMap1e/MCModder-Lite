@@ -285,100 +285,99 @@ export class StyleLoader {
     );
 
     const codemirrorPalette: Palette = {
-      "cm-keyword": "#708",
-      "cm-atom": "#219",
-      "cm-number": "#164",
-      "cm-def": "#00f",
-      "cm-variable": "#000",
-      "cm-variable-2": "#05a",
-      "cm-variable-3": "#085",
-      "cm-property": "#000",
-      "cm-operator": "#000",
-      "cm-comment": "#a50",
-      "cm-string": "#a11",
-      "cm-string-2": "#f50",
-      "cm-meta": "#555",
-      "cm-error": "#f00",
-      "cm-qualifier": "#555",
-      "cm-builtin": "#30a",
-      "cm-bracket": "#cc7",
-      "cm-tag": "#170",
-      "cm-attribute": "#00c",
-      "cm-header": "#a0a",
-      "cm-quote": "#090",
-      "cm-hr": "#999",
-      "cm-link": "#00c",
-      "sh-comment": "#008200",
-      "sh-string": "#0000ff",
-      "sh-keyword": "#006699",
-      "sh-preprocessor": "#808080",
-      "sh-variable": "#aa7700",
-      "sh-value": "#009900",
-      "sh-functions": "#ff1493",
-      "sh-constants": "#0066cc",
-      "sh-color1": "#808080",
-      "sh-color2": "#ff1493",
-      "sh-color3": "#ff0000",
-      "sh-highlighted-bg": "#e0e0e0",
-      "sh-gutter-theme": "#6ce26c",
-      "java-highlighted-bg": "#c3defe",
-      "java-gutter-theme": "#d4d0c8",
-      "java-xml-keyword": "#3f7f7f",
-      "java-xml-color1": "#7f007f",
-      "java-xml-string": "#2a00ff",
-      "java-comments": "#3f5fbf",
-      "java-string": "#2a00ff",
-      "java-keyword": "#7f0055",
-      "java-preprocessor": "#646464",
-      "java-variable": "#aa7700",
-      "java-value": "#009900",
-      "java-functions": "#ff1493",
-      "java-constants": "#0066cc",
-      "java-plain": "#000000",
-      "cb-line-color": "#555555",
-      "cb-line-border": "#dddddd",
-      "cb-plain": "#2b7068",
-      "cb-functions": "#007bb3",
-      "cb-selector": "#800040",
-      "cb-nbt": "#666010",
-      "cb-tools-bg": "#eeeeee",
-      "cb-tools-color": "#333333",
+      "cm-keyword-universal": "#708",
+      "cm-atom-universal": "#219",
+      "cm-number-universal": "#164",
+      "cm-def-universal": "#00f",
+      "cm-variable-universal": "#000",
+      "cm-variable-2-universal": "#05a",
+      "cm-variable-3-universal": "#085",
+      "cm-property-universal": "#000",
+      "cm-operator-universal": "#000",
+      "cm-comment-universal": "#a50",
+      "cm-string-universal": "#a11",
+      "cm-string-2-universal": "#f50",
+      "cm-meta-universal": "#555",
+      "cm-error-universal": "#f00",
+      "cm-qualifier-universal": "#555",
+      "cm-builtin-universal": "#30a",
+      "cm-bracket-universal": "#cc7",
+      "cm-tag-universal": "#170",
+      "cm-attribute-universal": "#00c",
+      "cm-header-universal": "#a0a",
+      "cm-quote-universal": "#090",
+      "cm-hr-universal": "#999",
+      "cm-link-universal": "#00c",
+      "sh-comment-universal": "#008200",
+      "sh-string-universal": "#0000ff",
+      "sh-keyword-universal": "#006699",
+      "sh-preprocessor-universal": "#808080",
+      "sh-variable-universal": "#aa7700",
+      "sh-value-universal": "#009900",
+      "sh-functions-universal": "#ff1493",
+      "sh-constants-universal": "#0066cc",
+      "sh-color1-universal": "#808080",
+      "sh-color2-universal": "#ff1493",
+      "sh-color3-universal": "#ff0000",
+      "sh-highlighted-bg-universal": "#e0e0e0",
+      "sh-gutter-theme-universal": "#6ce26c",
+      "java-highlighted-bg-universal": "#c3defe",
+      "java-gutter-theme-universal": "#d4d0c8",
+      "java-xml-keyword-universal": "#3f7f7f",
+      "java-xml-color1-universal": "#7f007f",
+      "java-xml-string-universal": "#2a00ff",
+      "java-comments-universal": "#3f5fbf",
+      "java-string-universal": "#2a00ff",
+      "java-keyword-universal": "#7f0055",
+      "java-preprocessor-universal": "#646464",
+      "java-variable-universal": "#aa7700",
+      "java-value-universal": "#009900",
+      "java-functions-universal": "#ff1493",
+      "java-constants-universal": "#0066cc",
+      "java-plain-universal": "#000000",
+      "cb-line-color-universal": "#555555",
+      "cb-line-border-universal": "#dddddd",
+      "cb-plain-universal": "#2b7068",
+      "cb-functions-universal": "#007bb3",
+      "cb-selector-universal": "#800040",
+      "cb-nbt-universal": "#666010",
+      "cb-tools-bg-universal": "#eeeeee",
+      "cb-tools-color-universal": "#333333",
     };
-    const codemirrorPaletteCss = this.applyPaletteModifier(codemirrorPalette, [
-      {
-        universal: { converter: (color) => color },
-      },
-    ]);
-    const codemirrorPaletteNightCss = this.applyPaletteModifier(codemirrorPalette, [
-      {
-        universal: {
-          converter: (color) => {
-            if (color === "#646464") return "#e5c07b";
-            if (color === "#7f0055") return "#569cd6";
-            if (color === "#2a00ff") return "#ce9178";
-            if (color === "#3f5fbf") return "#608b4e";
-            if (color === "#aa7700" || color === "#ff1493" || color === "#000000") return "#abb2bf";
-            if (color === "#009900") return "#b5cea8";
-            if (color === "#0066cc") return "#c678dd";
-            if (color === "#555555") return "#888888";
-            if (color === "#dddddd") return "#343434";
-            if (color === "#2b7068") return "#54b7aa";
-            if (color === "#007bb3") return "#40c4ff";
-            if (color === "#800040") return "#ff80c0";
-            if (color === "#666010") return "#efe89a";
-            if (color === "#eeeeee") return "#050505";
-            if (color === "#333333") return "#ffffff";
-            if (color === "#008200") return "#608b4e";
-            if (color === "#0000ff") return "#ce9178";
-            if (color === "#006699") return "#569cd6";
-            if (color === "#808080") return "#abb2bf";
-            if (color === "#ff0000") return "#f44747";
-            const brightness = Utils.colorToHSL(color).l;
-            return Utils.setColorBrightness(color, 100 - brightness);
-          },
-        },
-      },
-    ]);
+    const convertCodemirrorNightColor = (color: string) => {
+      if (color === "#646464") return "#e5c07b";
+      if (color === "#7f0055") return "#569cd6";
+      if (color === "#2a00ff") return "#ce9178";
+      if (color === "#3f5fbf") return "#608b4e";
+      if (color === "#aa7700" || color === "#ff1493" || color === "#000000") return "#abb2bf";
+      if (color === "#009900") return "#b5cea8";
+      if (color === "#0066cc") return "#c678dd";
+      if (color === "#555555") return "#888888";
+      if (color === "#dddddd") return "#343434";
+      if (color === "#2b7068") return "#54b7aa";
+      if (color === "#007bb3") return "#40c4ff";
+      if (color === "#800040") return "#ff80c0";
+      if (color === "#666010") return "#efe89a";
+      if (color === "#eeeeee") return "#050505";
+      if (color === "#333333") return "#ffffff";
+      if (color === "#008200") return "#608b4e";
+      if (color === "#0000ff") return "#ce9178";
+      if (color === "#006699") return "#569cd6";
+      if (color === "#808080") return "#abb2bf";
+      if (color === "#ff0000") return "#f44747";
+      const brightness = Utils.colorToHSL(color).l;
+      return Utils.setColorBrightness(color, 100 - brightness);
+    };
+    const codemirrorPaletteCss = this.applyPaletteModifier(codemirrorPalette, []);
+    const codemirrorPaletteNightCss = this.applyPaletteModifier(
+      Object.fromEntries(
+        Object.entries(codemirrorPalette).map(([name, color]) => [
+          name,
+          convertCodemirrorNightColor(color),
+        ]),
+      ),
+      [],
+    );
 
     const highlightPalette: Palette = {
       "highlight-gold": "#fd0",
@@ -414,8 +413,6 @@ export class StyleLoader {
       "text-primary": "#31708f",
       badges: "#fff8",
       button: "#6c757d",
-      "itemrelation-jump": "#15f",
-      "itemrelation-general": "#f51",
       link: "#06c",
       "link-visited": "#551a8b",
       "link-foot": "#008000",
@@ -439,8 +436,6 @@ export class StyleLoader {
       "version-alpha-2": "#faa8",
       "version-beta-1": "#55f",
       "version-beta-2": "#aaf8",
-      "version-release-1": "#5a5",
-      "version-release-2": "#afa8",
       "platform-forge": "#5b6197",
       "platform-fabric": "#8a7b71",
       "platform-neoforge": "#dc895c",
@@ -490,8 +485,6 @@ export class StyleLoader {
       "text-primary": "#4be",
       badges: "#1118",
       button: "#9ab",
-      "itemrelation-jump": "#28f",
-      "itemrelation-general": "#f82",
       link: "#6bf",
       "link-visited": "#96c",
       "link-foot": "#3a3",
@@ -515,8 +508,6 @@ export class StyleLoader {
       "version-alpha-2": "#8558",
       "version-beta-1": "#99f",
       "version-beta-2": "#5588",
-      "version-release-1": "#8c8",
-      "version-release-2": "#5858",
       uknowtoomuch: "#444",
       "uknowtoomuch-hover": "#ddd",
       "classstatus-1": "#183",
