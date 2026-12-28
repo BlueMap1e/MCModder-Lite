@@ -277,13 +277,13 @@ html.dark .edui-default .edui-editor-toolbarboxouter {
   );
 }
 
-body .edui-default .edui-toolbar .edui-combox .edui-combox-body {
+html body .edui-default .edui-toolbar .edui-combox .edui-combox-body {
   display: inline-flex;
   align-items: stretch;
   height: 26px;
   border-radius: var(--mcmodder-matrix-radius-sm);
   border-color: var(--mcmodder-quiet-line);
-  background: transparent !important;
+  background: transparent;
 }
 
 body .edui-default .edui-toolbar .edui-combox-body .edui-button-body {
@@ -308,8 +308,8 @@ body .edui-default .edui-toolbar .edui-combox-body .edui-arrow {
   border-left: 1px solid var(--mcmodder-quiet-line);
 }
 
-body .edui-default .edui-toolbar .edui-combox .edui-state-hover .edui-combox-body {
-  background: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent) !important;
+html body .edui-default .edui-toolbar .edui-combox .edui-state-hover .edui-combox-body {
+  background: color-mix(in srgb, var(--mcmodder-color-text) 8%, transparent);
   border-color: color-mix(in srgb, var(--mcmodder-color-text) 30%, transparent);
 }
 
@@ -317,8 +317,8 @@ body .edui-default .edui-toolbar .edui-combox .edui-state-hover .edui-combox-bod
   border-left-color: color-mix(in srgb, var(--mcmodder-color-text) 30%, transparent);
 }
 
-body .edui-default .edui-toolbar .edui-combox .edui-state-opened .edui-combox-body {
-  background: color-mix(in srgb, var(--mcmodder-quiet-state) 16%, transparent) !important;
+html body .edui-default .edui-toolbar .edui-combox .edui-state-opened .edui-combox-body {
+  background: color-mix(in srgb, var(--mcmodder-quiet-state) 16%, transparent);
   border-color: var(--mcmodder-quiet-state);
 }
 

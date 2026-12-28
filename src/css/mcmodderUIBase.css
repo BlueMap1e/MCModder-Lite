@@ -795,14 +795,21 @@ html.mcmodder-oredict-advanced .oredict-item-list {
 .comment-row .comment-tools .comment-attitude-list .comment-attitude-list-hover ul,
 .dropdown-menu,
 .center-task-block .icon,
-.edui-default .edui-toolbar .edui-combox .edui-combox-body,
-.edui-default .edui-popup,
-.edui-default .edui-popup-content,
-.edui-default .edui-dialog-shadow,
+html .edui-default .edui-toolbar .edui-combox .edui-combox-body,
+html
+  .edui-default
+  .edui-toolbar
+  .edui-combox
+  :is(.edui-state-hover, .edui-state-opened)
+  .edui-combox-body,
+html .edui-default .edui-popup,
+html .edui-default .edui-popup-content,
+html .edui-default .edui-dialog-shadow,
 .modal-content,
+.header-right .header-search form,
 .header-search form,
 .popover-header {
-  background: var(--mcmodder-color-background) !important;
+  background: var(--mcmodder-color-background);
   border-color: var(--mcmodder-color-background-dark3);
   color: var(--mcmodder-color-text);
 }

@@ -402,7 +402,7 @@ body .top-main .pulldown .top_content {
 
 body .top-main .pulldown .arrow {
   visibility: hidden;
-  background: transparent !important;
+  background: transparent;
 }
 
 html.dark body .top-main .navs .current .hover,
