@@ -231,35 +231,36 @@ body .modal-content :is(button, input)[type="submit"].btn:not(:disabled):not(.di
 /* --- 无框表格 (Borderless Table) --- */
 html .common-text table.table-bordered,
 html.dark .common-text table.table-bordered,
-.item-data .item-info-table table,
+html:is(.dark, :not(.dark)) .item-data .item-info-table table,
 .center-content.exp-log table.table-bordered,
 .center-content.item-log table.table-bordered {
-  border: none !important;
+  border: none;
   border-collapse: collapse;
 }
 
-.common-text table.table-bordered > thead > tr > th,
-.common-text table.table-bordered > tbody > tr > th,
-.common-text table.table-bordered > tbody > tr > td,
-.item-data .item-info-table table th,
-.item-data .item-info-table table td,
-.center-content.exp-log table.table-bordered > thead > tr > th,
-.center-content.exp-log table.table-bordered > tbody > tr > th,
-.center-content.exp-log table.table-bordered > tbody > tr > td,
-.center-content.item-log table.table-bordered > thead > tr > th,
-.center-content.item-log table.table-bordered > tbody > tr > th,
-.center-content.item-log table.table-bordered > tbody > tr > td {
-  border-left: none !important;
-  border-right: none !important;
-  border-top: none !important;
-  border-bottom: 1px solid var(--mcmodder-matrix-line-muted) !important;
+/* 特异性压过 base-night.css / tableThemeColor.css 的 html.dark .table:not(.item-list-table) thead th (0,3,3) */
+html:is(.dark, :not(.dark)) .common-text table.table-bordered > thead > tr > th,
+html:is(.dark, :not(.dark)) .common-text table.table-bordered > tbody > tr > th,
+html:is(.dark, :not(.dark)) .common-text table.table-bordered > tbody > tr > td,
+html:is(.dark, :not(.dark)) .item-data .item-info-table table th,
+html:is(.dark, :not(.dark)) .item-data .item-info-table table td,
+html:is(.dark, :not(.dark)) .center-content.exp-log table.table-bordered > thead > tr > th,
+html:is(.dark, :not(.dark)) .center-content.exp-log table.table-bordered > tbody > tr > th,
+html:is(.dark, :not(.dark)) .center-content.exp-log table.table-bordered > tbody > tr > td,
+html:is(.dark, :not(.dark)) .center-content.item-log table.table-bordered > thead > tr > th,
+html:is(.dark, :not(.dark)) .center-content.item-log table.table-bordered > tbody > tr > th,
+html:is(.dark, :not(.dark)) .center-content.item-log table.table-bordered > tbody > tr > td {
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  border-bottom: 1px solid var(--mcmodder-matrix-line-muted);
 }
 
 .common-text table.table-bordered > thead > tr > th,
 .item-data .item-info-table table thead th,
 .center-content.exp-log table.table-bordered > thead > tr > th,
 .center-content.item-log table.table-bordered > thead > tr > th {
-  background-color: var(--mcmodder-matrix-surface-head) !important;
+  background-color: var(--mcmodder-matrix-surface-head);
 }
 
 .common-text table.table-bordered > tbody > tr > td,
@@ -270,7 +271,7 @@ html.dark .common-text table.table-bordered,
 .center-content.exp-log table.table-bordered > tbody > tr > th,
 .center-content.item-log table.table-bordered > tbody > tr > td,
 .center-content.item-log table.table-bordered > tbody > tr > th {
-  background-color: var(--mcmodder-matrix-surface-row) !important;
+  background-color: var(--mcmodder-matrix-surface-row);
   transition: background-color 0.12s ease;
 }
 
@@ -282,18 +283,38 @@ html.dark .common-text table.table-bordered,
 .center-content.exp-log table.table-bordered > tbody > tr:hover > th,
 .center-content.item-log table.table-bordered > tbody > tr:hover > td,
 .center-content.item-log table.table-bordered > tbody > tr:hover > th {
-  background-color: var(--mcmodder-matrix-surface-hover) !important;
+  background-color: var(--mcmodder-matrix-surface-hover);
 }
 
-.common-text table.table-bordered > tbody > tr:last-child > td,
-.common-text table.table-bordered > tbody > tr:last-child > th,
-.item-data .item-info-table table tbody tr:last-child > td,
-.item-data .item-info-table table tbody tr:last-child > th,
-.center-content.exp-log table.table-bordered > tbody > tr:last-child > td,
-.center-content.exp-log table.table-bordered > tbody > tr:last-child > th,
-.center-content.item-log table.table-bordered > tbody > tr:last-child > td,
-.center-content.item-log table.table-bordered > tbody > tr:last-child > th {
-  border-bottom: none !important;
+html:is(.dark, :not(.dark)) .common-text table.table-bordered > tbody > tr:last-child > td,
+html:is(.dark, :not(.dark)) .common-text table.table-bordered > tbody > tr:last-child > th,
+html:is(.dark, :not(.dark)) .item-data .item-info-table table tbody tr:last-child > td,
+html:is(.dark, :not(.dark)) .item-data .item-info-table table tbody tr:last-child > th,
+html:is(.dark, :not(.dark))
+  .center-content.exp-log
+  table.table-bordered
+  > tbody
+  > tr:last-child
+  > td,
+html:is(.dark, :not(.dark))
+  .center-content.exp-log
+  table.table-bordered
+  > tbody
+  > tr:last-child
+  > th,
+html:is(.dark, :not(.dark))
+  .center-content.item-log
+  table.table-bordered
+  > tbody
+  > tr:last-child
+  > td,
+html:is(.dark, :not(.dark))
+  .center-content.item-log
+  table.table-bordered
+  > tbody
+  > tr:last-child
+  > th {
+  border-bottom: none;
 }
 
 /* --- 弹窗与气泡 (Modal / Popover / Swal2 / Tooltip) --- */

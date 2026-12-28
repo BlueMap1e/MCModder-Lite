@@ -671,14 +671,15 @@ export class StyleLoader {
       const result = [styles.themeColor, styles.base];
       // 地基层常驻（Lite 自有 UI / 自有控件原语 / 夜间主题 / 承重几何 / A-fix）
       result.push(styles.mcmodderUIBase);
+      // 表格主题色置于皮肤层之前，使 Matrix 无框表格（mcmodderUIDecor）自然胜出、无需 !important
+      if (configs.getSettings("tableThemeColor")) {
+        result.push(styles.tableThemeColor);
+      }
       // 「界面皮肤」开关（默认开）：装饰层由本开关门控；地基层（功能件/夜间主题/
       // 承重几何）常驻——关闭后只停装饰，站点排版回落到 A-only 安静形态
       // （2026-12-10 拆层定案；A/D 两文件见 mcmodderUIBase/UIDecor.css）
       if (configs.getSettings("mcmodderUISkin")) {
         result.push(styles.mcmodderUIDecor);
-      }
-      if (configs.getSettings("tableThemeColor")) {
-        result.push(styles.tableThemeColor);
       }
       if (configs.getSettings("tableLeftAlign")) {
         result.push(styles.tableLeftAlign);
