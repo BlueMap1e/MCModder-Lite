@@ -18,10 +18,10 @@ import cjkFriendly from "markdown-it-cjk-friendly";
 // 必须把 pangu 注入 iframe 域执行才能作用到正文（旧运行时加载路径同样如此），
 // 因此要的是源码文本而非模块本身，见 performSpacingPage。
 import panguBrowserSource from "pangu/dist/browser/pangu.min.js?raw";
-// js-beautify 的默认导出是一个「默认按 JS 美化」的可调用对象，HTML 美化在 .html_beautify 上。
-// 之前 build 走 CDN 全局（全局名恰好就是 HTML 美化函数）、dev 走 npm（拿到的是 JS 美化），
-// 同一行代码两端行为不同且不报错，故统一走 npm 并显式取 .html_beautify。
-import jsBeautify from "js-beautify";
+// 仅引入 js-beautify 的 HTML 美化核心子模块（js/src/html/index.js），避免把顶层入口连带的
+// JS 美化器（91 KB）和 CSS 美化器（23 KB）一并打进产物；js/lib/beautify-html.js 末尾仍会
+// require ./beautify 与 ./beautify-css，因此直接走不硬依赖两者的 src/html/index.js。
+import htmlBeautify from "js-beautify/js/src/html/index.js";
 import { createApp } from "vue";
 import CheckboxInput from "../vue/components/input/CheckboxInput.vue";
 import AutoLink from "../vue/components/AutoLink.vue";
@@ -1469,7 +1469,7 @@ export class AdvancedUEditor extends UEditor {
     const formatted =
       indentStyle === 0
         ? text
-        : jsBeautify.html_beautify(text, {
+        : htmlBeautify(text, {
             indent_size: indentStyle,
             indent_char: indentStyle === 1 ? "\t" : " ",
           });
