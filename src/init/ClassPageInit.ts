@@ -461,7 +461,7 @@ export class ClassPageInit extends Init {
     // no-op，按钮永远不出现（2026-12-08 用户真机 + 探针 20094/606 实证，默认态全灭）。
     // 隐含依赖收窄为显式同门门控。
     if (this.configs.getSettings("classDataTypesetting") && this.parent.currentUID && classID) {
-      $(`<a class="btn mcmodder-class-info-fold btn-outline-secondary mcmodder-content-block">
+      $(`<a class="btn mcmodder-class-info-fold btn-outline-secondary">
         <i class="fas fa-chevron-down"></i>
         <span>展开高级信息</span>
       </a>`)

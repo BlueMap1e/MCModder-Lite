@@ -1546,7 +1546,7 @@ body.view th {
   white-space: normal;
 }
 
-html.dark .tools-list .mcmodder-content-block p.title {
+html.dark .tools-list li a p.title {
   color: var(--mcmodder-color-text-dark1);
 }
 

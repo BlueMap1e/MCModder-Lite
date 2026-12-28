@@ -102,7 +102,7 @@
 }
 
 /* --- 按钮家族 (.btn) --- */
-.btn:not(.btn-link):not(.mcmodder-content-block),
+.btn:not(.btn-link),
 .btn.btn-dark:not(.btn-link),
 .btn.btn-light:not(.btn-link),
 .btn.btn-secondary:not(.btn-link),
@@ -153,7 +153,7 @@ body .modal-content :is(button, input)[type="submit"].btn,
   color: var(--mcmodder-color-danger);
 }
 
-.btn:not(.btn-link):not(.mcmodder-content-block):not(:disabled):not(.disabled):hover,
+.btn:not(.btn-link):not(:disabled):not(.disabled):hover,
 .btn.btn-dark:not(:disabled):not(.disabled):hover,
 .btn.btn-light:not(:disabled):not(.disabled):hover,
 .btn.btn-secondary:not(:disabled):not(.disabled):hover,
