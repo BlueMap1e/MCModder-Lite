@@ -271,35 +271,44 @@ export class AdvancedUEditor extends UEditor {
     this.$document.keydown((e) => this.fastSubmitOverride(e));
 
     // 接管站点原生的自动链接键（默认 Alt+X）：站点把 keydown 处理器挂在编辑器 body
-    // 上（冒泡阶段），先于我们的 $document 处理器执行——直接换键位会双重触发面板。
-    // 这里在 iframe 文档的捕获阶段先行拦截：匹配本脚本键位时阻断站点监听并改开本
-    // 面板；改绑其它键后，原生 Alt+X 原样还原。刻意不设「输入框放行」守卫——镜像
-    // 站点自身处理器的行为面（Alt+X 非文本编辑键，无吞键风险）。
-    this.document.addEventListener(
-      "keydown",
-      (e) => {
-        if (this.parent.configRepository.isKeyMatchConfig("keybindFastLink", e)) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          this.showAutoLinkList();
-        }
-      },
-      true,
-    );
+    // 与父文档上（冒泡阶段），且只判 altKey && keyCode==88 而未排除 ctrl/shift/meta。
+    // 这里在 iframe 文档与父文档的捕获阶段先行拦截：
+    // - 命中本脚本键位时阻断站点监听并改开本面板；
+    // - 未命中但带额外修饰键（如 Ctrl+Alt+X）时，标记同 tick 内屏蔽站点宽松触发的
+    //   showAutoLinkList() 调用，避免未匹配键位仍被站点冒泡漏网拉起。
+    let suppressSiteAutoLink = false;
+    let suppressSiteAutoLinkTimer: ReturnType<typeof setTimeout> | undefined;
+    const markSuppressIfSiteLooseAutolink = (e: KeyboardEvent) => {
+      const isX = e.keyCode === 88 || e.which === 88;
+      if (!isX) return;
+      const triggersSiteLoose = (this.parent.isMac && e.ctrlKey) || e.altKey;
+      const hasExtraModifier = this.parent.isMac
+        ? (e.ctrlKey && e.altKey) || e.shiftKey || e.metaKey
+        : e.ctrlKey || e.shiftKey || e.metaKey;
+      if (triggersSiteLoose && hasExtraModifier) {
+        suppressSiteAutoLink = true;
+        if (suppressSiteAutoLinkTimer !== undefined) clearTimeout(suppressSiteAutoLinkTimer);
+        suppressSiteAutoLinkTimer = setTimeout(() => {
+          suppressSiteAutoLink = false;
+          suppressSiteAutoLinkTimer = undefined;
+        }, 0);
+      }
+    };
+    const handleFastLinkCapture = (e: KeyboardEvent) => {
+      if (this.parent.configRepository.isKeyMatchConfig("keybindFastLink", e)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        this.showAutoLinkList();
+      } else {
+        markSuppressIfSiteLooseAutolink(e);
+      }
+    };
+
+    this.document.addEventListener("keydown", handleFastLinkCapture, true);
     // 编辑页上站点还在父文档挂了一份同键位监听（焦点不在编辑器内时也会弹原生
-    // 面板）：同样捕获接管，使 Alt+X 在整页行为一致。仅在站点提供了原生入口时绑定。
+    // 面板）：同样捕获接管，使快捷键在整页行为一致。仅在站点提供了原生入口时绑定。
     if (typeof showAutoLinkList === "function") {
-      document.addEventListener(
-        "keydown",
-        (e) => {
-          if (this.parent.configRepository.isKeyMatchConfig("keybindFastLink", e)) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            this.showAutoLinkList();
-          }
-        },
-        true,
-      );
+      document.addEventListener("keydown", handleFastLinkCapture, true);
       // 全量接管（可关，见 takeoverNativeAutolink 设置）：showAutoLinkList 是站点
       // 自动链接的总入口（原生键位 Alt+X / Alt+A 与「相关链接搜索按钮」都路由到
       // 它）。原生面板与本面板同名同皮（本面板本就复刻自原生、连类名都复用），并存
@@ -308,6 +317,10 @@ export class AdvancedUEditor extends UEditor {
       // 未接管编辑器的页面（useAdvanced=false 等）不做替换，原生面板原样保留。
       if (this.parent.configRepository.getSettings("takeoverNativeAutolink") !== false) {
         showAutoLinkList = () => {
+          if (suppressSiteAutoLink) {
+            suppressSiteAutoLink = false;
+            return;
+          }
           this.showAutoLinkList();
         };
       }

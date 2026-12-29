@@ -27,12 +27,13 @@ export function keyToRawList(e: Key) {
   if (e.metaKey) k.push(isMac() ? "Command" : "Meta");
   if (!e.key || !["Control", "Shift", "Alt", "Meta"].includes(e.key)) {
     if (e.keyCode) {
-      if ((e.keyCode >= 65 && e.keyCode <= 90) || (e.keyCode >= 98 && e.keyCode <= 123))
-        c = String.fromCharCode(e.keyCode).toUpperCase();
+      if (e.keyCode >= 65 && e.keyCode <= 90) c = String.fromCharCode(e.keyCode).toUpperCase();
       else if (e.keyCode >= 48 && e.keyCode <= 57) c = String.fromCharCode(e.keyCode);
-      else c = e.key;
-    } else c = e.key;
-    k.push(c);
+      else c = e.key === " " ? "Space" : e.key;
+    } else {
+      c = e.key === " " ? "Space" : e.key;
+    }
+    if (c) k.push(c);
   }
   return k;
 }
@@ -74,20 +75,19 @@ export function keyToHTML(e: Key) {
   return HTMLList.join("");
 }
 
-/** 判断按键 `b` 是否与 `a` 匹配（修饰键必须全满足，keyCode 忽略大小写差异） */
+/** 判断按键 `b` 是否与 `a` 匹配（四修饰键严格相等；优先比对 keyCode，缺席时回落 key.toLowerCase()） */
 export function isKeyMatch(a: Key, b: Key) {
   // b需要匹配a
-  if (!Object.keys(a).length) return false;
-  if (a.ctrlKey && !b.ctrlKey) return false;
-  if (a.shiftKey && !b.shiftKey) return false;
-  if (a.altKey && !b.altKey) return false;
-  if (a.metaKey && !b.metaKey) return false;
+  if (!a || (!a.key && !a.keyCode)) return false;
+  if (Boolean(a.ctrlKey) !== Boolean(b.ctrlKey)) return false;
+  if (Boolean(a.shiftKey) !== Boolean(b.shiftKey)) return false;
+  if (Boolean(a.altKey) !== Boolean(b.altKey)) return false;
+  if (Boolean(a.metaKey) !== Boolean(b.metaKey)) return false;
   if (a.keyCode && b.keyCode) {
-    let keyCodeA = a.keyCode;
-    let keyCodeB = b.keyCode;
-    if (keyCodeA >= 98 && keyCodeA <= 123) keyCodeA -= 32;
-    if (keyCodeB >= 98 && keyCodeB <= 123) keyCodeB -= 32;
-    if (keyCodeA !== keyCodeB) return false;
+    return a.keyCode === b.keyCode;
   }
-  return true;
+  if (a.key && b.key) {
+    return a.key.toLowerCase() === b.key.toLowerCase();
+  }
+  return false;
 }
