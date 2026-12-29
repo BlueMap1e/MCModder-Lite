@@ -465,8 +465,7 @@ async function onFileChange(info: { isok: boolean; final?: number }) {
   activeFileIndex.value = info.final;
 }
 
-async function onImportClick() {
-  if (!(await confirmDiscardUnsaved("导入新文件"))) return;
+function onImportClick() {
   fileInput.value?.click();
 }
 
