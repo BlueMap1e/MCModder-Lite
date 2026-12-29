@@ -275,6 +275,7 @@
             :column-options="columnOptions"
             :edit-configs="editConfigs"
             :disable-virtual="true"
+            @save="onSave"
           />
         </div>
         <button
@@ -784,12 +785,11 @@ async function onSave() {
     return;
   }
   try {
-    // 改动格数在 saveAll 前读（saveAll 会清空 edited 映射）；行删除/插入类结构改动
-    // 不计入格数，行数以「全表」标注避免被误读为改动数（2026-12-06 核验）
+    // 改动格数与完整行数据在 saveAll 前读取（写盘失败时保留 edited 与 unsaved 状态不丢）
     const changed = table.value!.getEditedCellCount();
-    table.value!.saveAll();
-    const rows = table.value!.getAllData();
+    const rows = table.value!.getAllEditorData();
     await repo.write(name, rows);
+    table.value!.saveAll();
     setStatus(`已保存 ${name}：改动 ${changed} 格 / 全表 ${rows.length} 行。`);
   } catch (error) {
     console.error("[JSON导入辅助] 保存失败：", error);

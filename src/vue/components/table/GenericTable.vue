@@ -301,10 +301,10 @@ function bindEvents() {
         redo();
       }
 
-      // 保存 Ctrl+S
+      // 保存 Ctrl+S：交由宿主持久化成功后调 saveAll()，不在此处静默清零 unsaved
       else if (Utils.isKeyMatch(McmodderEditableTable.saveKey, e)) {
         e.preventDefault();
-        saveAll();
+        emit("save");
       }
 
       // 全选 Ctrl+A
@@ -759,6 +759,10 @@ function getEditorRowData(index: number) {
   return content;
 }
 
+/** 取全部行「生效中的完整数据」（合并未保存 edited，供宿主写盘前读取） */
+function getAllEditorData(): TableDataList<T> {
+  return currentData.value.map((_, index) => getEditorRowData(index));
+}
 /** 收集所有 `selected` 行的行索引（升序），用于复制/删除选中行 */
 function getSelection() {
   let selection: TableRowSelection = [];
@@ -1251,10 +1255,11 @@ function initContextMenu() {
     });
 }
 
-/** 组件事件：`edit` 单元格改动、`refresh` 刷新（均无参数，仅供父组件感知时机） */
+/** 组件事件：`edit` 单元格改动、`refresh` 刷新、`save` 宿主持久化请求 */
 const emit = defineEmits<{
   edit: [];
   refresh: [];
+  save: [];
 }>();
 
 /** 暴露给父组件/`TemplateRef` 的操作面（数据读写、编辑、选中、命令栈、右键菜单等） */
@@ -1267,6 +1272,7 @@ defineExpose({
   getRowData,
   getValue,
   getAllRowData,
+  getAllEditorData,
   appendData,
   appendDataList,
   setValue,
