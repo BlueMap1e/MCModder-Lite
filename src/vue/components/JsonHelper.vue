@@ -4,6 +4,7 @@
       <legend>物品 JSON 管理</legend>
       <div class="mcmodder-jf-bar">
         <DropdownMenuInput
+          ref="fileDropdown"
           title="打开文件"
           :value="activeFileIndex"
           :range="fileRange"
@@ -348,6 +349,7 @@ import type { AppRepository } from "../../jsonframe/repository/AppRepository.ts"
 const props = defineProps<{ parent: Mcmodder }>();
 
 const table = useTemplateRef("table");
+const fileDropdown = useTemplateRef("fileDropdown");
 const fileInput = useTemplateRef("fileInput");
 const selectionList = ref<string[]>([]);
 const activeFileIndex = ref(0);
@@ -391,6 +393,7 @@ onMounted(async () => {
   document.addEventListener("keydown", onWasdKeydown);
   document.addEventListener("keydown", onGlobalSlash);
   window.addEventListener("resize", updateTableHeight);
+  window.addEventListener("beforeunload", onBeforeUnload);
   await nextTick();
   updateTableHeight();
   const jfRoot = document.querySelector(".mcmodder-jf");
@@ -406,31 +409,64 @@ onBeforeUnmount(() => {
   document.removeEventListener("keydown", onWasdKeydown);
   document.removeEventListener("keydown", onGlobalSlash);
   window.removeEventListener("resize", updateTableHeight);
+  window.removeEventListener("beforeunload", onBeforeUnload);
   jfResizeObserver?.disconnect();
   if (scrollRaf) cancelAnimationFrame(scrollRaf);
   window.clearTimeout(jfPopoverTimer);
   cancelJfPopoverCloseFuse();
 });
 
+function onBeforeUnload(e: BeforeUnloadEvent) {
+  if (crawlRunning.value || table.value?.unsaved) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+}
+
+async function confirmDiscardUnsaved(actionLabel: string): Promise<boolean> {
+  if (!table.value?.unsaved) return true;
+  const res = await swal.fire({
+    type: "warning",
+    title: "有未保存的改动",
+    text: `当前文件有尚未保存的改动，${actionLabel}将丢失这些改动，确定继续吗？`,
+    showCancelButton: true,
+    confirmButtonText: "继续（丢弃改动）",
+    cancelButtonText: "取消",
+  });
+  return !!res.value;
+}
+
+let fileLoadToken = 0;
+
 watch(activeFileName, async (name) => {
+  const token = ++fileLoadToken;
   if (!name) {
     table.value!.empty();
     return;
   }
   try {
-    table.value!.setAllData((await repo.read(name)) ?? []);
+    const rows = (await repo.read(name)) ?? [];
+    if (token !== fileLoadToken) return;
+    table.value!.setAllData(rows);
   } catch (error) {
+    if (token !== fileLoadToken) return;
     // 存储层异常（如 IndexedDB 环境问题）在这里浮出水面，绝不静默
     console.error("[JSON导入辅助] 文件读取失败：", error);
     setStatus(`读取 ${name} 失败：${String(error)}。详情见控制台。`, true);
   }
 });
 
-function onFileChange(info: { isok: boolean; final?: number }) {
-  if (info.isok) activeFileIndex.value = info.final!;
+async function onFileChange(info: { isok: boolean; final?: number }) {
+  if (!info.isok || info.final === undefined || info.final === activeFileIndex.value) return;
+  if (!(await confirmDiscardUnsaved("切换文件"))) {
+    fileDropdown.value?.setCurrentValue(activeFileIndex.value);
+    return;
+  }
+  activeFileIndex.value = info.final;
 }
 
-function onImportClick() {
+async function onImportClick() {
+  if (!(await confirmDiscardUnsaved("导入新文件"))) return;
   fileInput.value?.click();
 }
 
@@ -450,7 +486,11 @@ async function onImportFile(e: Event) {
     });
     await refreshSelection();
     if (r.savedAs) {
-      activeFileIndex.value = selectionList.value.indexOf(r.savedAs) + 1;
+      if (await confirmDiscardUnsaved("切换到新导入的文件")) {
+        activeFileIndex.value = selectionList.value.indexOf(r.savedAs) + 1;
+      } else {
+        setStatus(`已导入并保存为 ${r.savedAs}（当前编辑文件未切换）。`);
+      }
       if (r.fail > 0) {
         setStatus(
           `已读取并保存为 ${r.savedAs}：${r.success} 行解析成功，${r.fail} 行解析失败${
@@ -474,6 +514,7 @@ async function onImportFile(e: Event) {
 }
 
 async function onNewFile() {
+  if (!(await confirmDiscardUnsaved("新建文件"))) return;
   const name = getUniqueRegulatedFileName("Unnamed.json", selectionList.value);
   await repo.createFile(name);
   await refreshSelection();
@@ -755,10 +796,16 @@ async function startCrawl(form: {
     if (outcome) {
       await refreshSelection();
       const index = selectionList.value.indexOf(outcome.fileName);
-      if (index >= 0) activeFileIndex.value = index + 1;
-      setStatus(
-        `已导入 ${outcome.fileName}（${outcome.itemList.length} 行；模组页标注 ${outcome.maxNumber} 条，差值核对见日志）。`,
-      );
+      if (index >= 0 && !table.value?.unsaved) {
+        activeFileIndex.value = index + 1;
+        setStatus(
+          `已导入 ${outcome.fileName}（${outcome.itemList.length} 行；模组页标注 ${outcome.maxNumber} 条，差值核对见日志）。`,
+        );
+      } else {
+        setStatus(
+          `已导入 ${outcome.fileName}（${outcome.itemList.length} 行；当前表格有未保存改动，未自动切换）。`,
+        );
+      }
     } else if (crawlAbortRequested.value) {
       setStatus("爬取任务已终止：未保存文件（如有断点备份，同模组同档位执行可接跑）。");
     }
@@ -802,22 +849,55 @@ function onRename() {
   if (!name || table.value!.unsaved) return;
   void swal.fire({
     title: "重命名当前文件",
-    html: `将 <b>${Utils.escapeHTML(name)}</b> 重命名为 <input class="form-control" id="mcmodder-jf-rename-input">`,
+    html: `将 <b>${Utils.escapeHTML(name)}</b> 重命名为 <input class="form-control" id="mcmodder-jf-rename-input"><div id="mcmodder-jf-rename-err" style="color:var(--mcmodder-color-danger,#d9534f);font-size:12px;margin-top:6px;"></div>`,
     showCancelButton: true,
     preConfirm: async () => {
+      const errBox = $("#mcmodder-jf-rename-err");
+      errBox.text("");
       const raw = ($("#mcmodder-jf-rename-input").val() as string)?.trim() ?? "";
-      if (!raw) return;
+      if (!raw) {
+        errBox.text("文件名不能为空");
+        return false;
+      }
       const rest = selectionList.value.filter((f) => f !== name);
       const newName = getUniqueRegulatedFileName(raw, rest);
       if (newName === name) return;
-      const data = await repo.read(name);
-      await repo.deleteFile(name);
-      await repo.write(newName, data);
-      activeFileName.value = newName;
+      const data = (await repo.read(name)) ?? [];
+      try {
+        await repo.createFile(newName);
+        await repo.write(newName, data);
+      } catch (error) {
+        await repo.deleteFile(newName).catch(() => {});
+        console.error("[JSON导入辅助] 重命名写入失败：", error);
+        errBox.text(`写入新文件失败：${String(error)}（原文件已保留）`);
+        setStatus(`重命名 ${name} 失败：写入新文件报错，原文件未受影响。`, true);
+        return false;
+      }
+      try {
+        await repo.deleteFile(name);
+      } catch (error) {
+        console.error("[JSON导入辅助] 重命名删除旧文件失败：", error);
+        await refreshSelection();
+        const nextIndex = selectionList.value.indexOf(newName);
+        if (nextIndex >= 0) activeFileIndex.value = nextIndex + 1;
+        setStatus(`已保存副本 ${newName}，但删除旧文件 ${name} 失败，请手动清理。`, true);
+        return;
+      }
       await refreshSelection();
+      const nextIndex = selectionList.value.indexOf(newName);
+      if (nextIndex >= 0) {
+        activeFileIndex.value = nextIndex + 1;
+      } else {
+        activeFileName.value = newName;
+      }
       setStatus(`已重命名 ${name} → ${newName}。`);
     },
   });
+  const renameInput = $("#mcmodder-jf-rename-input");
+  if (renameInput.length) {
+    renameInput.val(name);
+    (renameInput.get(0) as HTMLInputElement | undefined)?.select();
+  }
 }
 
 function onExport() {
