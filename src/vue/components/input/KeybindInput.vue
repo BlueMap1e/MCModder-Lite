@@ -105,6 +105,7 @@ function onFocus() {
 
 function onKeydown(e: KeyboardEvent) {
   if (!recording.value) return;
+  if (e.isComposing || e.key === "Process" || e.keyCode === 229) return;
   // 放行纯 Tab / Shift+Tab，避免键盘焦点死锁
   if (e.key === "Tab" && !e.ctrlKey && !e.altKey && !e.metaKey) {
     return;
@@ -199,6 +200,12 @@ defineExpose<InputControlRef<Key>>({
   width: 240px;
   display: inline-block;
   text-align: center;
+}
+
+/* [readonly] 仅用于禁止自由打字，不代表禁用：恢复普通输入面底色，避免日间呈禁用灰 */
+.mcmodder-keybind-input[readonly] {
+  background-color: var(--mcmodder-quiet-surface);
+  cursor: pointer;
 }
 
 .mcmodder-keybind-clear {
