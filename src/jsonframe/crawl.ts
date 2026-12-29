@@ -351,10 +351,8 @@ async function getItemListFromPage(
     // 处理普通资料
     if (!itemID || isNaN(Number(itemID))) continue;
     if ((repeatedData = itemList.filter((e) => e.id === itemID)[0])) {
-      if (!branchName) continue;
-      if (!repeatedData.branch?.split(",").includes(branchName)) {
-        repeatedData.branch += "," + branchName;
-      }
+      mergeRepeatedItemBranch(repeatedData, branchName);
+      continue;
     }
     c = c.find("a").last();
     const categoryArray = c
@@ -466,6 +464,16 @@ async function getItemListFromPage(
   // 父资料旗标由调用方按全程累积名单统一标记（偏离 ⑧）——此处不再就地重刷
 }
 
+/** 合并同一物品跨分支出现时的分支名（过滤空串并用英文逗号拼接，避免前导逗号或重复） */
+export function mergeRepeatedItemBranch(existing: Item, branchName: string): void {
+  if (!branchName) return;
+  const branches = existing.branch ? existing.branch.split(",").filter(Boolean) : [];
+  if (!branches.includes(branchName)) {
+    branches.push(branchName);
+    existing.branch = branches.join(",");
+  }
+}
+
 /**
  * STEP 3 geticon 档：32x + 128x 图标批量下载（原生 fetch 直连静态资源，不经全局限速
  * 门——上游同款语义），转 Base64 填回列表。偏离 ②：已有双图标的项跳过时推进游标。
@@ -485,13 +493,15 @@ async function appendImageDataToItemList(
   return itemList;
 }
 
-async function getImageBlobByItemList(
+/** 按指定宽度并发下载条目列表的图标 Blob；导出供逻辑单测直接覆盖并发游标 */
+export async function getImageBlobByItemList(
   itemList: ItemList,
   width: 32 | 128,
   logger: Logger,
   maxConcurrent = 6,
   shouldAbort?: () => boolean,
 ): Promise<Blob[]> {
+  const concurrency = Math.max(1, Math.floor(maxConcurrent) || 1);
   const results: Blob[] = new Array(itemList.length);
   const running = new Set<Promise<void>>();
   let i = 0;
@@ -504,8 +514,8 @@ async function getImageBlobByItemList(
       i++;
       continue;
     }
-    if (running.size < maxConcurrent) {
-      const index = i;
+    if (running.size < concurrency) {
+      const index = i++;
       const promise = fetch(Utils.getImageURLByItemID(itemList[index].id, width), {
         redirect: "manual",
       })
@@ -529,7 +539,6 @@ async function getImageBlobByItemList(
         })
         .finally(() => {
           running.delete(promise);
-          i++;
         });
       running.add(promise);
     } else {
@@ -652,7 +661,12 @@ export async function runModImport(
       opts.onQueuePhase?.(false);
     }
   } else if (config.geticon) {
-    itemList = await appendImageDataToItemList(itemList, logger, 6, shouldAbort);
+    itemList = await appendImageDataToItemList(
+      itemList,
+      logger,
+      readCrawlPacing(deps.configs).maxConcurrent,
+      shouldAbort,
+    );
   }
   if (shouldAbort?.()) {
     abortNotice();
