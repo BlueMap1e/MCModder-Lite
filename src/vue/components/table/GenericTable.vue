@@ -125,6 +125,7 @@
 import {
   computed,
   nextTick,
+  onBeforeUnmount,
   onMounted,
   ref,
   type ShallowRef,
@@ -190,6 +191,8 @@ const editConfigsInitializer: ShallowRef<EditOptionsInitializer<T> | undefined> 
 const normalizedEditConfigs = shallowRef<EditConfigs<T>>();
 /** 是否存在尚未 `saveAll` 的整行级改动（增/删/粘贴行等） */
 const unsaved = ref(false);
+/** 全局事件监听器统一卸载控制器 */
+let eventsAbortController: AbortController | undefined;
 /** 当前选中的行数（由 `selectRow` 维护，供右键菜单判断「删除/复制所有选中行」） */
 const selectedRowCount = ref(0);
 /** 当前悬停的行索引（悬停高亮 + 右键菜单定位） */
@@ -236,6 +239,11 @@ const normalizedColumnOptions = computed<ColumnOptions<T>>(() => {
  * 绑定结束后立即 `refreshAll()` 触发首屏渲染。
  */
 function bindEvents() {
+  eventsAbortController?.abort();
+  const controller = new AbortController();
+  eventsAbortController = controller;
+  const { signal } = controller;
+
   window.addEventListener(
     "scroll",
     Utils.animationThrottle(() => {
@@ -243,6 +251,7 @@ function bindEvents() {
     }),
     {
       passive: true,
+      signal,
     },
   );
   window.addEventListener(
@@ -252,51 +261,69 @@ function bindEvents() {
     }),
     {
       passive: true,
+      signal,
     },
   );
   refreshAll();
 
-  $(document.body).keydown((e) => {
-    // 焦点在输入控件 / 可编辑区时，把 Ctrl+A、Ctrl+C、Ctrl+Z 等交还给浏览器。
-    // 否则表格的全局快捷键会吞掉页面上所有普通输入框的原生行为。
-    if (Utils.isEditableTarget(e)) {
-      return;
-    }
+  document.body.addEventListener(
+    "keydown",
+    (e) => {
+      // 仅可编辑且当前可见的表格才响应全局快捷键（只读表、设置页折叠表等不得吞键）
+      if (!editable.value || !root.value || !root.value.getClientRects().length) {
+        return;
+      }
+      if (document.querySelector(".swal2-container")) {
+        return;
+      }
+      // 焦点在输入控件 / 可编辑区时，把 Ctrl+A、Ctrl+C、Ctrl+Z 等交还给浏览器。
+      // 否则表格的全局快捷键会吞掉页面上所有普通输入框的原生行为。
+      if (Utils.isEditableTarget(e)) {
+        return;
+      }
 
-    // 撤销 Ctrl+Z
-    if (Utils.isKeyMatch(McmodderEditableTable.undoKey, e) && !e.shiftKey) {
-      e.preventDefault();
-      undo();
-    }
+      // 撤销 Ctrl+Z
+      if (Utils.isKeyMatch(McmodderEditableTable.undoKey, e) && !e.shiftKey) {
+        e.preventDefault();
+        undo();
+      }
 
-    // 重做 Ctrl+Y (Ctrl+Shift+Z)
-    else if (
-      Utils.isKeyMatch(McmodderEditableTable.redoKey, e) ||
-      Utils.isKeyMatch(McmodderEditableTable.redoKey2, e)
-    ) {
-      e.preventDefault();
-      redo();
-    }
+      // 重做 Ctrl+Y (Ctrl+Shift+Z)
+      else if (
+        Utils.isKeyMatch(McmodderEditableTable.redoKey, e) ||
+        Utils.isKeyMatch(McmodderEditableTable.redoKey2, e)
+      ) {
+        e.preventDefault();
+        redo();
+      }
 
-    // 保存 Ctrl+S
-    else if (Utils.isKeyMatch(McmodderEditableTable.saveKey, e)) {
-      e.preventDefault();
-      saveAll();
-    }
+      // 保存 Ctrl+S
+      else if (Utils.isKeyMatch(McmodderEditableTable.saveKey, e)) {
+        e.preventDefault();
+        saveAll();
+      }
 
-    // 全选 Ctrl+A
-    else if (Utils.isKeyMatch(McmodderEditableTable.selectAllKey, e)) {
-      e.preventDefault();
-      selectAll(!e.shiftKey);
-    }
+      // 全选 Ctrl+A
+      else if (Utils.isKeyMatch(McmodderEditableTable.selectAllKey, e)) {
+        e.preventDefault();
+        selectAll(!e.shiftKey);
+      }
 
-    // 复制 Ctrl+C
-    else if (Utils.isKeyMatch(McmodderEditableTable.copyKey, e)) {
-      e.preventDefault();
-      copyRow(getSelection());
-    }
-  });
+      // 复制 Ctrl+C：页面存在非空文本选区时放行浏览器原生复制
+      else if (Utils.isKeyMatch(McmodderEditableTable.copyKey, e)) {
+        if (window.getSelection()?.toString()) return;
+        e.preventDefault();
+        copyRow(getSelection());
+      }
+    },
+    { signal },
+  );
 }
+
+onBeforeUnmount(() => {
+  eventsAbortController?.abort();
+  eventsAbortController = undefined;
+});
 
 /**
  * 表格容器上的点击委托：命中带 `mcmodder-table-goto` 类的「跳转链接」时，
