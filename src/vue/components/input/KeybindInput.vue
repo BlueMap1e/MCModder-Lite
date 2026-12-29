@@ -1,14 +1,27 @@
 <template>
-  <input
-    ref="inputRef"
-    class="form-control mcmodder-keybind-input"
-    :aria-label="title"
-    :value="content"
-    @focus="onFocus"
-    @keydown="onKeydown"
-    @keyup="onKeyup"
-    @blur="onBlur"
-  />
+  <span class="mcmodder-keybind-wrap">
+    <input
+      ref="inputRef"
+      readonly
+      class="form-control mcmodder-keybind-input"
+      :aria-label="title"
+      :placeholder="recording ? '请按下快捷键（Esc 取消）' : '未指定'"
+      :value="content"
+      @focus="onFocus"
+      @keydown="onKeydown"
+      @keyup="onKeyup"
+      @blur="onBlur"
+    />
+    <button
+      type="button"
+      class="mcmodder-keybind-clear"
+      :disabled="!hasValue"
+      :aria-label="`清除${title}快捷键`"
+      @click="onClear"
+    >
+      清除
+    </button>
+  </span>
 </template>
 
 <script setup lang="ts">
@@ -16,6 +29,8 @@ import { computed, ref, shallowRef, useTemplateRef } from "vue";
 import { useInputBase } from "../../composables/useInputBase";
 import { Utils } from "../../../Utils";
 import type { InputProps } from "../../../types/props";
+
+const MODIFIER_KEYS = ["Control", "Shift", "Alt", "Meta"] as const;
 
 const props = defineProps<InputProps<Key>>();
 
@@ -45,59 +60,115 @@ function setDOMValue(value: Key) {
   valueRef.value = value;
 }
 
-const keyFinished = ref(true);
-const keyQueue = ref(0);
+const recording = ref(false);
+const previewKey = shallowRef<Key | null>(null);
+let backupValue: Key = props.value;
+let pendingCommit: Key | null = null;
+
+const hasValue = computed(() => Boolean(valueRef.value?.key || valueRef.value?.keyCode));
+
+function snapshotKeyFromEvent(e: KeyboardEvent): Key {
+  const key: Key = {};
+  if (e.ctrlKey) key.ctrlKey = true;
+  if (e.shiftKey) key.shiftKey = true;
+  if (e.altKey) key.altKey = true;
+  if (e.metaKey) key.metaKey = true;
+  key.key = e.key;
+  if (e.keyCode) key.keyCode = e.keyCode;
+  return key;
+}
+
+function snapshotModifiersFromEvent(e: KeyboardEvent): Key | null {
+  if (!e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey) return null;
+  const key: Key = {};
+  if (e.ctrlKey) key.ctrlKey = true;
+  if (e.shiftKey) key.shiftKey = true;
+  if (e.altKey) key.altKey = true;
+  if (e.metaKey) key.metaKey = true;
+  return key;
+}
+
+function commitKey(next: Key) {
+  recording.value = false;
+  previewKey.value = null;
+  pendingCommit = null;
+  valueRef.value = next;
+  setCurrentValue(next);
+}
 
 function onFocus() {
-  valueRef.value = {};
-  keyQueue.value = 0;
-  keyFinished.value = false;
+  backupValue = valueRef.value;
+  previewKey.value = null;
+  pendingCommit = null;
+  recording.value = true;
 }
 
 function onKeydown(e: KeyboardEvent) {
-  e.preventDefault();
-  e.stopPropagation();
-  if (e.key === valueRef.value?.key) return;
-  if (e.key === "Escape") {
-    inputRef.value!.blur();
+  if (!recording.value) return;
+  // 放行纯 Tab / Shift+Tab，避免键盘焦点死锁
+  if (e.key === "Tab" && !e.ctrlKey && !e.altKey && !e.metaKey) {
     return;
   }
-  valueRef.value = e;
-  keyQueue.value++;
-  if (e.metaKey && !["Control", "Alt", "Meta", "Shift"].includes(e.key)) {
-    onKeyup(e);
+  e.preventDefault();
+  e.stopPropagation();
+
+  if (e.key === "Escape") {
+    recording.value = false;
+    previewKey.value = null;
+    pendingCommit = null;
+    valueRef.value = backupValue;
+    inputRef.value?.blur();
+    return;
+  }
+
+  if (MODIFIER_KEYS.includes(e.key as (typeof MODIFIER_KEYS)[number])) {
+    if (!pendingCommit) {
+      previewKey.value = snapshotKeyFromEvent(e);
+    }
+    return;
+  }
+
+  const next = snapshotKeyFromEvent(e);
+  previewKey.value = next;
+  pendingCommit = next;
+  if (e.metaKey) {
+    commitKey(next);
+    inputRef.value?.blur();
   }
 }
 
 function onKeyup(e: KeyboardEvent) {
+  if (!recording.value) return;
   e.preventDefault();
-  if (--keyQueue.value) return;
-  const d: Key = {},
-    r = valueRef.value;
-  if (!r) return;
-  if (r.ctrlKey) d.ctrlKey = true;
-  if (r.shiftKey) d.shiftKey = true;
-  if (r.altKey) d.altKey = true;
-  if (r.metaKey) d.metaKey = true;
-  d.key = r.key;
-  if (r.keyCode && r.keyCode >= 97 && r.keyCode <= 122) r.keyCode -= 32;
-  d.keyCode = r.keyCode;
-  setCurrentValue(d);
-  keyFinished.value = true;
-  inputRef.value!.blur();
+  if (pendingCommit) {
+    const next = pendingCommit;
+    commitKey(next);
+    inputRef.value?.blur();
+    return;
+  }
+  previewKey.value = snapshotModifiersFromEvent(e);
 }
 
-function onBlur(e: Event) {
-  e.preventDefault();
-  if (!keyFinished.value) {
-    setCurrentValue({});
-    keyFinished.value = true;
+function onBlur() {
+  if (recording.value) {
+    recording.value = false;
+    previewKey.value = null;
+    pendingCommit = null;
+    valueRef.value = backupValue;
   }
 }
 
+function onClear() {
+  recording.value = false;
+  previewKey.value = null;
+  pendingCommit = null;
+  if (!hasValue.value) return;
+  commitKey({});
+}
+
 const content = computed(() => {
-  if (!keyFinished.value && keyQueue.value === 0) {
-    return "";
+  if (recording.value) {
+    return previewKey.value ? Utils.keyToString(previewKey.value) : "";
   }
   return Utils.keyToString(valueRef.value);
 });
@@ -117,10 +188,42 @@ defineExpose<InputControlRef<Key>>({
 });
 </script>
 
-<style>
+<style scoped>
+.mcmodder-keybind-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .mcmodder-keybind-input {
   width: 240px;
   display: inline-block;
   text-align: center;
+}
+
+.mcmodder-keybind-clear {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--mcmodder-quiet-line);
+  border-radius: var(--mcmodder-matrix-radius-sm);
+  background: transparent;
+  color: var(--mcmodder-color-text);
+  font-size: 12px;
+  line-height: 28px;
+  cursor: pointer;
+}
+
+.mcmodder-keybind-clear:hover:not(:disabled) {
+  background-color: var(--mcmodder-quiet-surface-sunken);
+}
+
+.mcmodder-keybind-clear:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.mcmodder-keybind-clear:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--mcmodder-quiet-focus);
 }
 </style>
