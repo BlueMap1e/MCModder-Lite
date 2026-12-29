@@ -35,17 +35,26 @@ export function createModal(
   option: SweetAlertOption,
   interceptEvents: Record<string, (ev: Event) => unknown> = {},
 ) {
-  void swal.fire(option).then(() => {
+  void swal.fire(option).finally(() => {
     Object.entries(events).forEach(([eventName, callback]) => {
-      window.removeEventListener(eventName, callback);
+      window.removeEventListener(eventName, callback, true);
     });
   });
   const modal = $(".swal2-modal").get(0);
   const events: Record<string, (this: Window, ev: Event) => unknown> = {};
   Object.entries(interceptEvents).forEach(([eventName, callback]) => {
     events[eventName] = (ev: Event) => {
+      // Escape 留给 SweetAlert2 关闭弹窗，不在捕获阶段阻断冒泡
+      if (ev instanceof KeyboardEvent && ev.key === "Escape") {
+        return;
+      }
       const target = ev.target;
-      if (target instanceof Node && !(target instanceof Document) && modal.contains(target)) {
+      if (
+        modal &&
+        target instanceof Node &&
+        !(target instanceof Document) &&
+        modal.contains(target)
+      ) {
         ev.stopPropagation();
         callback(ev);
       }

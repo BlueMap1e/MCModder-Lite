@@ -1515,8 +1515,9 @@ export class AdvancedUEditor extends UEditor {
     };
   }
 
-  /** 在 swal 弹窗里挂载并初始化自动链接面板 */
+  /** 在 swal 弹窗里挂载并初始化自动链接面板（已有弹窗打开时早退防叠开） */
   showAutoLinkList() {
+    if (document.querySelector(".swal2-container")) return;
     Utils.createModal(
       {
         title: PublicLangData.editor.autolink.title,
