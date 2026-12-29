@@ -21,9 +21,13 @@ export class EditCommand<T extends TableAcceptable, K extends keyof T> extends C
     this.newValue = newValue;
   }
 
-  /** 记录原值（供撤销），再写入新值 */
+  /** 记录当前生效原值（优先取未保存编辑值，再回退 content；供撤销），再写入新值 */
   override execute() {
-    this.originalValue = this.self.getRowData(this.index).content[this.key];
+    const row = this.self.getRowData(this.index);
+    this.originalValue =
+      row.edited && Object.prototype.hasOwnProperty.call(row.edited, this.key)
+        ? row.edited[this.key]
+        : row.content[this.key];
     this.self.editData(this.index, this.key, this.newValue);
   }
 

@@ -42,10 +42,10 @@ class MockTableContext {
   }
   editData(index: number, key: keyof Row, newValue: unknown) {
     const data = this.currentData[index];
-    const original = data.content[key] || "";
+    const original = data.content[key] ?? "";
     if (original != newValue) {
       (data.edited ??= {})[key] = newValue as Row[keyof Row];
-    } else if (data.edited && data.edited[key]) {
+    } else if (data.edited && key in data.edited) {
       delete data.edited[key];
     }
   }
@@ -97,7 +97,9 @@ class MockTableContext {
     return dataMap;
   }
   dataMapToSelection(dataMap: Record<number, Row>): number[] {
-    return Object.keys(dataMap).map(Number).sort();
+    return Object.keys(dataMap)
+      .map(Number)
+      .sort((a, b) => a - b);
   }
 }
 
@@ -129,6 +131,29 @@ function contents(ctx: MockTableContext) {
   check("Edit.undo 还原：edited 标记清除（值等于 content）", !ctx.currentData[0].edited?.name);
   cmd.redo();
   check("Edit.redo 重新应用新值", ctx.currentData[0].edited?.name === "乙");
+}
+
+// ─── D-05：同格连改撤销保留中间态（A → B → C，含 B = "" 假值） ───
+{
+  const ctx = new MockTableContext([{ name: "甲", rarity: "R" }]);
+  const c1 = new EditCommand<Row, "name">(ctx as never, 0, "name", "乙");
+  const c2 = new EditCommand<Row, "name">(ctx as never, 0, "name", "丙");
+  c1.execute();
+  c2.execute();
+  check("连改两手后当前值 = 丙", ctx.currentData[0].edited?.name === "丙");
+  c2.undo();
+  check("连改首撤回到中间态 乙（不跳回 甲）", ctx.currentData[0].edited?.name === "乙");
+  c1.undo();
+  check("连改再撤回到初值 甲（edited 清除）", !("name" in (ctx.currentData[0].edited ?? {})));
+
+  const cClear = new EditCommand<Row, "name">(ctx as never, 0, "name", "");
+  const cAfterClear = new EditCommand<Row, "name">(ctx as never, 0, "name", "丁");
+  cClear.execute();
+  cAfterClear.execute();
+  cAfterClear.undo();
+  check("假值中间态（甲→空串→丁）首撤回到空串", ctx.currentData[0].edited?.name === "");
+  cClear.undo();
+  check("假值中间态再撤回到初值 甲", !("name" in (ctx.currentData[0].edited ?? {})));
 }
 
 // ─── InsertRowCommand：插默认行 / 撤销移除 ───
@@ -192,6 +217,29 @@ function contents(ctx: MockTableContext) {
     contents(ctx)
       .map((r) => r.name)
       .join() === "甲,乙,丙,丁" && ctx.currentData[2].content.rarity === "SSR",
+  );
+}
+
+// ─── D-05：>=10 行批量删除撤销（验证数值排序而非字典序 "10" < "2"） ───
+{
+  const rows: Row[] = Array.from({ length: 12 }, (_, idx) => ({
+    name: `行${idx}`,
+    rarity: "R",
+  }));
+  const ctx = new MockTableContext(rows);
+  const cmd = new DeleteMultipleRowCommand<Row>(ctx as never, [2, 10]);
+  cmd.execute();
+  check(
+    "DeleteMulti(>=10行).execute 删去第 2 与第 10 行",
+    ctx.currentData.length === 10 &&
+      ctx.currentData[2].content.name === "行3" &&
+      ctx.currentData[9].content.name === "行11",
+  );
+  cmd.undo();
+  check(
+    "DeleteMulti(>=10行).undo 按数字升序无损插回第 2 与第 10 行",
+    ctx.currentData.length === 12 &&
+      ctx.currentData.map((r) => r.content.name).join(",") === rows.map((r) => r.name).join(","),
   );
 }
 

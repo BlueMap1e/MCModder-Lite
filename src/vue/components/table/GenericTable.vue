@@ -191,6 +191,10 @@ const editConfigsInitializer: ShallowRef<EditOptionsInitializer<T> | undefined> 
 const normalizedEditConfigs = shallowRef<EditConfigs<T>>();
 /** 是否存在尚未 `saveAll` 的整行级改动（增/删/粘贴行等） */
 const unsaved = ref(false);
+/** 是否有行级结构改动（区分纯单元格改动，供改回原值时精准重算 unsaved） */
+let structuralDirty = false;
+/** 正在按 Esc 取消单元格编辑（跳过 blur 触发的 onSuccessfulChange） */
+let cancellingEdit = false;
 /** 全局事件监听器统一卸载控制器 */
 let eventsAbortController: AbortController | undefined;
 /** 当前选中的行数（由 `selectRow` 维护，供右键菜单判断「删除/复制所有选中行」） */
@@ -641,6 +645,7 @@ function empty() {
   historyStage = 0;
   currentData.value = [];
   selectedRowCount.value = 0;
+  structuralDirty = false;
   unsaved.value = false;
   refreshAll();
 }
@@ -792,6 +797,7 @@ function deleteRow(index: number): TableDataMap<T> {
   let deletedData = Utils.simpleDeepCopy(currentData.value[index].content);
   currentData.value.splice(index, 1);
   refreshAll();
+  structuralDirty = true;
   unsaved.value = true;
   return { [index]: deletedData };
 }
@@ -807,6 +813,7 @@ function deleteMultipleRow(selection: TableRowSelection) {
   });
   currentData.value = tempData.filter((row) => row !== null);
   refreshAll();
+  structuralDirty = true;
   unsaved.value = true;
   return deletedData;
 }
@@ -843,15 +850,23 @@ function editData(index: number, key: keyof T, newValue: unknown) {
     // 改回原值：按键存在性清标记，不用真值——改成 "" / 0 / false 后改回，标记也得删得掉
     if (data.edited && key in data.edited) {
       delete data.edited[key];
+      if (!Object.keys(data.edited).length) {
+        delete data.edited;
+      }
       triggerRef(currentData);
+      if (!structuralDirty && getEditedCellCount() === 0) {
+        unsaved.value = false;
+      }
     }
   }
   emit("edit");
 }
 
-/** 把「行索引 → 行数据」映射转为升序的行索引数组（供批量删除/插入定位） */
+/** 把「行索引 → 行数据」映射转为数字升序的行索引数组（供批量删除/插入定位） */
 function dataMapToSelection(dataMap: TableDataMap<T>) {
-  return Object.keys(dataMap).map(Number).sort();
+  return Object.keys(dataMap)
+    .map(Number)
+    .sort((a, b) => a - b);
 }
 
 /** 按「行索引 → 行数据」映射插入单行（取映射里第一项的索引与数据） */
@@ -878,6 +893,7 @@ function insertRow(index: number, newData?: T) {
     content: Utils.simpleDeepCopy(newData),
   });
   refreshAll();
+  structuralDirty = true;
   unsaved.value = true;
 }
 
@@ -895,6 +911,7 @@ function insertMultipleRowWithArray(index: number, dataList: TableDataList<T>) {
     )
     .concat(r);
   refreshAll();
+  structuralDirty = true;
   unsaved.value = true;
 }
 
@@ -916,6 +933,7 @@ function insertMultipleRowWithDataMap(dataMap: TableDataMap<T>) {
   }
   currentData.value = newData;
   refreshAll();
+  structuralDirty = true;
   unsaved.value = true;
 }
 
@@ -932,6 +950,7 @@ function saveAll() {
   });
   // this.rearrangeRows();
   refreshAll();
+  structuralDirty = false;
   unsaved.value = false;
 }
 
@@ -951,20 +970,12 @@ function getEditedCellCount() {
  */
 function selectRow(index: number, state: boolean) {
   const data = currentData.value[index];
-  data.selected = !!state;
-  if (state) {
-    data.selected = true;
-    selectedRowCount.value++;
-  } else {
-    data.selected = false;
-    selectedRowCount.value--;
-  }
+  if (!data) return;
+  const next = !!state;
+  if (!!data.selected === next) return;
+  data.selected = next;
+  selectedRowCount.value += next ? 1 : -1;
   triggerRef(currentData);
-  // if (isIndexRendering(index)) {
-  //   const row = getRowElement(index);
-  //   if (state) row.addClass("selected");
-  //   else row.removeClass("selected");
-  // }
 }
 
 /** 整段选中/取消选中 `[l, r]` 闭区间的行 */
@@ -1060,7 +1071,13 @@ function onDblclick(index: number, key: keyof T) {
   const typedKey = key as keyof EditConfigs<T>;
   const editConfig = normalizedEditConfigs.value![typedKey] as TableInputOption;
   const nonNullValue = value ?? editConfig.value;
+  cancellingEdit = false;
   computeInputNode(typedKey, nonNullValue, editConfig, (info) => {
+    if (cancellingEdit) {
+      cancellingEdit = false;
+      onInputFocusout();
+      return;
+    }
     execute(new EditCommand(ctx, index, key, info.final as T[typeof key]));
     onInputFocusout();
   });
@@ -1109,15 +1126,23 @@ function computeInputNode(
   }
 }
 
-/** 编辑态输入框按键：Enter 提交（失焦触发 onSuccessfulChange）、Escape 还原后失焦取消、Shift 阻止冒泡 */
+/** 编辑态输入框按键：Enter 提交（失焦触发 onSuccessfulChange）、Escape 取消还原并跳过提交、Shift 阻止冒泡 */
 function onInputKeydown(e: KeyboardEvent) {
+  if (e.isComposing) return;
   const self = e.composedPath()[0] as HTMLInputElement;
   if (e.key === "Enter") {
     e.preventDefault();
     self.blur();
   } else if (e.key === "Escape") {
     e.preventDefault();
-    self.value = getEditedValue() as string;
+    cancellingEdit = true;
+    const fallback =
+      getEditedValue() ??
+      (editingKey.value
+        ? normalizedEditConfigs.value?.[editingKey.value as keyof EditConfigs<T>]?.value
+        : undefined) ??
+      "";
+    self.value = String(fallback);
     self.blur();
   } else if (e.key === "Shift") {
     e.stopPropagation();
@@ -1126,6 +1151,7 @@ function onInputKeydown(e: KeyboardEvent) {
 
 /** 输入框失焦：退出编辑态（清空编辑中的行列） */
 function onInputFocusout() {
+  cancellingEdit = false;
   editingIndex.value = null;
   editingKey.value = null;
 }
