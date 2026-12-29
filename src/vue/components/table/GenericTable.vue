@@ -191,8 +191,10 @@ const editConfigsInitializer: ShallowRef<EditOptionsInitializer<T> | undefined> 
 const normalizedEditConfigs = shallowRef<EditConfigs<T>>();
 /** 是否存在尚未 `saveAll` 的整行级改动（增/删/粘贴行等） */
 const unsaved = ref(false);
-/** 是否有行级结构改动（区分纯单元格改动，供改回原值时精准重算 unsaved） */
+/** 是否有行级结构改动（区分纯单元格改动，供改回原值或撤回结构改动时精准重算 unsaved） */
 let structuralDirty = false;
+/** 最近一次保存/清空点在 history 里的位置；若在其前方撤销结构改动后分叉则置 null */
+let savedHistoryStage: number | null = 0;
 /** 正在按 Esc 取消单元格编辑（跳过 blur 触发的 onSuccessfulChange） */
 let cancellingEdit = false;
 /** 全局事件监听器统一卸载控制器 */
@@ -643,6 +645,7 @@ function refreshAll() {
 function empty() {
   history.length = 0;
   historyStage = 0;
+  savedHistoryStage = 0;
   currentData.value = [];
   selectedRowCount.value = 0;
   structuralDirty = false;
@@ -715,6 +718,25 @@ watch(
   },
 );
 
+function hasStructuralCommandBetween(from: number, to: number) {
+  const start = Math.min(from, to);
+  const end = Math.max(from, to);
+  for (let i = start; i < end; i++) {
+    if (!(history[i] instanceof EditCommand)) return true;
+  }
+  return false;
+}
+
+function syncDirtyAfterHistoryMove() {
+  if (savedHistoryStage === null) {
+    structuralDirty = true;
+    unsaved.value = true;
+    return;
+  }
+  structuralDirty = hasStructuralCommandBetween(savedHistoryStage, historyStage);
+  unsaved.value = structuralDirty || getEditedCellCount() > 0;
+}
+
 /**
  * 执行一条编辑命令并压入历史栈：先截断「撤销后又执行新操作」产生的多余历史
  * （`history.length = historyStage`），再 push 并把 `historyStage` 指向栈顶。
@@ -724,15 +746,25 @@ function execute(command: Command<T>) {
   if (!editable.value) {
     return;
   }
+  if (savedHistoryStage !== null && historyStage < savedHistoryStage) {
+    savedHistoryStage = hasStructuralCommandBetween(historyStage, savedHistoryStage)
+      ? null
+      : historyStage;
+  }
   command.execute();
   history.length = historyStage;
   historyStage = history.push(command);
+  if (savedHistoryStage === null || !(command instanceof EditCommand)) {
+    structuralDirty = true;
+    unsaved.value = true;
+  }
 }
 
 /** 撤销上一条命令：`historyStage` 后退一位并调用该命令的 `undo` */
 function undo() {
   if (historyStage > 0) {
     history[--historyStage].undo();
+    syncDirtyAfterHistoryMove();
   }
 }
 
@@ -740,6 +772,7 @@ function undo() {
 function redo() {
   if (historyStage < history.length) {
     history[historyStage++].redo();
+    syncDirtyAfterHistoryMove();
   }
 }
 
@@ -954,6 +987,7 @@ function saveAll() {
   });
   // this.rearrangeRows();
   refreshAll();
+  savedHistoryStage = historyStage;
   structuralDirty = false;
   unsaved.value = false;
 }
