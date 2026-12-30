@@ -765,6 +765,10 @@ html.mcmodder-oredict-advanced .oredict-item-list {
 .common-text .figure {
   border-color: transparent;
 }
+/* Matrix 将 .common-text .figure 设为纵向 flex 容器，保持交叉轴居中防图片拉伸 */
+.common-text .figure {
+  align-items: center;
+}
 .radio label::before {
   background-color: var(--mcmodder-color-background);
   border-color: var(--mcmodder-color-background-dark2);

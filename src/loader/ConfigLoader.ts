@@ -574,18 +574,6 @@ export const settings = [
         ],
       },
       {
-        id: "table",
-        label: "表格",
-        settings: [
-          {
-            id: "tableLeftAlign",
-            title: "表格图片左对齐",
-            description: "统一左对齐资料正文中出现的表格和图片。（此配置项可能导致排版混乱）",
-            type: "checkbox",
-          },
-        ],
-      },
-      {
         id: "logs",
         label: "更新日志",
         settings: [

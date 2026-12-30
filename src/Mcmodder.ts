@@ -882,23 +882,6 @@ export class Mcmodder {
     }
     this.itemTypeList = this.itemTypeList.concat(Values.itemDefaultTypeList);
 
-    if (this.configRepository.getSettings("tableLeftAlign")) {
-      // StyleLoader CSS
-      // 先读齐再统一写：写 width 会使后续元素的 getBoundingClientRect 失效
-      //（布局抖动），逐元素读写交错会让每张图按「前一张已改宽后」的布局取值
-      const pending: Array<[JQuery, number]> = [];
-      $(".common-text .figure .lazy").each((_, _e) => {
-        const e = _e as HTMLImageElement;
-        const c = $(e).next();
-        if (c.attr("class") !== "figcaption") return;
-        if (e.complete) {
-          pending.push([c, e.getBoundingClientRect().width]);
-        } else {
-          e.onload = () => c.css("width", e.getBoundingClientRect().width + "px");
-        }
-      });
-      for (const [c, width] of pending) c.css("width", width + "px");
-    } else Utils.addStyle(".common-text .figure {align-items: center;}");
     $(
       ".mold, .progress-list, .class-item-type li, .post-block, .tag li, .mcver li a, .tools-list li a, .edit-tools span, .comment-row, .comment-channel-list li a, .class-relation-list .relation li, .edit-tools > span, .center-content.admin-list a, .center-card-block.badges, .center-card-border, .modlist-block, .common-center .maintext .item-give, .common-center .post-row .postname .tool li a",
     ).addClass("mcmodder-content-block");

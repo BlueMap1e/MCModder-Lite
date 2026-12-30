@@ -135,7 +135,7 @@ export class StyleLoader {
    * 3. 定义「其他杂色」的亮/夜两套调色盘（背景透明、文字阴影、链接、态度、
    *    加载平台、版本标记、分类状态等固定色板），直接以 `[]` 修饰表产出基础变量；
    * 4. 将上述变量并入 `:root`（亮色）与 `:root.dark`（夜间）两个选择器，
-   *    并根据用户配置开关拼接 `base`/`mcmodderUI`/`tableLeftAlign`/
+   *    并根据用户配置开关拼接 `base`/`mcmodderUI`/
    *    `splitScreenOnVerify`/`codemirrorCss`/`reducedMotion` 等静态 CSS；
    * 5. 合并结果存入 `parent.css` 并通过 `Utils.addStyle` 注入 `<head>`；
    * 6. 写入 `--mcmodder-ratio-radius` 圆角比例变量，调用 `parent.updateNightMode()`
@@ -170,7 +170,6 @@ export class StyleLoader {
       importCSS("matrix/pages/item"),
       importCSS("matrix/pages/tools-dict"),
     ].join("\n");
-    const tableLeftAlignCss = importCSS("tableLeftAlign");
     const splitScreenOnVerifyCss = importCSS("splitScreenOnVerify");
     const pinnedModsCss = importCSS("pinnedMods");
     const codemirrorCss = importCSS("codemirror");
@@ -621,7 +620,6 @@ export class StyleLoader {
       base: baseCss + baseNightCss + baseLiteCss + baseFeaturesCss + baseSharedCss,
       mcmodderUIBase: mcmodderUIBaseCss,
       mcmodderUIDecor: mcmodderUIDecorCss,
-      tableLeftAlign: tableLeftAlignCss,
       splitScreenOnVerify: splitScreenOnVerifyCss,
       pinnedModsCss: pinnedModsCss,
       codemirrorCss: codemirrorCss,
@@ -657,9 +655,6 @@ export class StyleLoader {
       // （2026-12-10 拆层定案；A/D 两文件见 mcmodderUIBase/UIDecor.css）
       if (configs.getSettings("mcmodderUISkin")) {
         result.push(styles.mcmodderUIDecor);
-      }
-      if (configs.getSettings("tableLeftAlign")) {
-        result.push(styles.tableLeftAlign);
       }
       // 只在分屏真正可用时注入：移动端 JS 不会挂分屏（enableSplit=false），
       // 这条 CSS 却会隐藏站点原生审核窗，形成「样式生效、功能没挂」的半残状态
