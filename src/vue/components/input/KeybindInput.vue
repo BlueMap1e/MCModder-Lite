@@ -39,7 +39,7 @@ const valueRef = shallowRef(props.value);
 
 const { getInstance, getValue, setCurrentValue, setDisplayValue } = useInputBase({
   inputRef,
-  value: props.value,
+  value: () => props.value,
   validate,
   getDOMValue,
   setDOMValue,
@@ -57,7 +57,11 @@ function getDOMValue() {
 }
 
 function setDOMValue(value: Key) {
-  valueRef.value = value;
+  // 正在按键录制时不打断当前屏幕提示，只更新备用还原值，待取消或失焦时生效
+  backupValue = value;
+  if (!recording.value) {
+    valueRef.value = value;
+  }
 }
 
 const recording = ref(false);

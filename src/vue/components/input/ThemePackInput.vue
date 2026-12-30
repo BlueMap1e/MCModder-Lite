@@ -56,7 +56,7 @@ const inputRef = useTemplateRef("container");
 
 const { onChange, getValue, setCurrentValue, setDisplayValue } = useInputBase({
   inputRef,
-  value: props.value,
+  value: () => props.value,
   getDOMValue,
   setDOMValue,
   onSuccessfulChange: props.onSuccessfulChange,

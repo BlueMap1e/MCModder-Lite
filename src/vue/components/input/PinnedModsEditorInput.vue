@@ -52,7 +52,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, ref, watch } from "vue";
 import { isPinned, parsePinnedIds, togglePinnedId } from "../../../init/pinnedMods";
 import type { ConfigRepository } from "../../../config/ConfigRepository";
 import type { Mcmodder } from "../../../Mcmodder";
@@ -75,6 +75,18 @@ const inflight = new Set<number>();
 onMounted(() => {
   for (const id of ids.value) void resolveName(id);
 });
+
+watch(
+  () => props.value,
+  (v) => {
+    const next = parsePinnedIds(v);
+    if (next.length === ids.value.length && next.every((id, idx) => id === ids.value[idx])) {
+      return;
+    }
+    ids.value = next;
+    for (const id of next) void resolveName(id);
+  },
+);
 
 function displayName(id: number) {
   const entry = names.value[id];

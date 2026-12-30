@@ -32,7 +32,7 @@
  * 再由 `content`（`range[值]`）反向渲染出按钮上的文案。
  * 若让两者合一，候选列表就会把「按钮」当作文本框来改写，`readonly` 的按钮将无法承载补全过程。
  */
-import { computed, onMounted, ref, useTemplateRef, watch } from "vue";
+import { computed, onMounted, ref, useTemplateRef } from "vue";
 import { InputListPopoverController } from "../../../widget/popover/InputListPopoverController.ts";
 import { useInputBase } from "../../composables/useInputBase.ts";
 import type { InputProps } from "../../../types/props";
@@ -65,24 +65,15 @@ const content = computed(() => {
   return typeof item === "string" ? item : item.text;
 });
 
-// 受控输入：父组件更新绑定值（导入/新建/删除后 JsonHelper 改 activeFileIndex）时
-// 同步显示——valueRef 只在挂载时吃一次初始值，不同步则父驱动变更对按钮文案不可见
-//（2026-11-29 真机报告：导入后按钮仍钉在占位文案）
-watch(
-  () => props.value,
-  (v) => {
-    valueRef.value = v;
-  },
-);
-
 /**
  * 值与校验流程绑在**输入元素**（`valueInputRef`）上：取值走 `getDOMValue`，
  * 写入的 `input` 事件触发 `onChange` 校验；未通过时由 `useInputBase` 弹提示并回填当前值。
  */
 const { valueRef, getValue, onChange } = useInputBase({
   inputRef: valueInputRef,
-  value: props.value,
+  value: () => props.value,
   getDOMValue,
+  setDOMValue,
   validate,
   onSuccessfulChange: props.onSuccessfulChange,
 });
@@ -90,6 +81,12 @@ const { valueRef, getValue, onChange } = useInputBase({
 /** 从输入元素读取当前值（候选列表写回的是 `valueInput` 的 `value`，故这里是数字） */
 function getDOMValue() {
   return Number(valueInputRef.value!.value);
+}
+
+function setDOMValue(val: number) {
+  if (valueInputRef.value) {
+    valueInputRef.value.value = val.toString();
+  }
 }
 
 /**
@@ -153,13 +150,11 @@ function setCurrentValue(val: number) {
 }
 
 /**
- * 刷新按钮上显示的值，并补发一次 `input` 事件。
- * 候选列表采纳某项时只改了隐藏 input 的 `value` 并派发 `input` / `change`，
- * 这里把同一事件也转交给候选列表，使匹配状态同步刷新（值未变时列表内容不变）。
+ * 刷新隐藏输入框的值，并向候选列表补发一次 `input` 事件，使选中高亮同步更新。
  */
 function setDisplayValue(val: number) {
-  inputRef.value!.value = val.toString();
-  eventSender("input");
+  setDOMValue(val);
+  eventSender?.("input");
 }
 
 defineExpose<InputControlRef<number>>({

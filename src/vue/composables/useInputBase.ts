@@ -1,4 +1,4 @@
-import { onMounted, shallowRef, type ShallowRef } from "vue";
+import { onMounted, shallowRef, watch, type ShallowRef } from "vue";
 import { Utils } from "../../Utils";
 
 /**
@@ -11,7 +11,7 @@ import { Utils } from "../../Utils";
  * 会读到缺省旧值，把修改吞掉。
  *
  * @param opts.inputRef 承载输入的元素；`getInstance` 返回它，`onMounted` 时用它做首次显示同步。
- * @param opts.value 初始值（写入 `valueRef`）。
+ * @param opts.value 初始值或实时 getter（传入 `() => props.value` 时，外部改值只同步内部状态与显示，不触发 `onSuccessfulChange`）。
  * @param opts.validate 校验函数：返回 `isok` 为假时用 `msg` 提示并回填旧值；缺省时仅判断「值是否变化」。
  * @param opts.getDOMValue 从 DOM 读取待校验值；缺省直接返回 `valueRef.value`。
  * @param opts.setDOMValue 把值写回 DOM；缺省则不做任何回填（此时校验失败只会提示）。
@@ -19,13 +19,14 @@ import { Utils } from "../../Utils";
  */
 export function useInputBase<T>(opts: {
   inputRef: Readonly<ShallowRef<HTMLElement | null>>;
-  value: T;
+  value: T | (() => T);
   validate?: (newValue: T) => InputValidInfo<T>;
   getDOMValue?: () => T;
   setDOMValue?: (value: T) => void;
   onSuccessfulChange?: InputSuccessfulChangeCallBack<T>;
 }) {
-  const valueRef = shallowRef<T>(opts.value);
+  const readValue = typeof opts.value === "function" ? (opts.value as () => T) : undefined;
+  const valueRef = shallowRef<T>(readValue ? readValue() : (opts.value as T));
 
   const validate =
     opts.validate ??
@@ -81,10 +82,21 @@ export function useInputBase<T>(opts: {
     opts.setDOMValue?.(newValue);
   }
 
-  // 挂载时把 props 的初始值同步到 DOM
+  // 挂载时把初始/最新值同步到 DOM
   onMounted(() => {
-    setDisplayValue(opts.value);
+    const current = readValue ? readValue() : valueRef.value;
+    valueRef.value = current;
+    setDisplayValue(current);
   });
+
+  // 外部改值时只同步内部状态与显示，严禁调 setCurrentValue() 防写回循环
+  if (readValue) {
+    watch(readValue, (newValue) => {
+      if (newValue === valueRef.value) return;
+      valueRef.value = newValue;
+      setDisplayValue(newValue);
+    });
+  }
 
   return {
     valueRef,

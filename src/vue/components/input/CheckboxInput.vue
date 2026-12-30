@@ -59,7 +59,7 @@ const safeTitle = useSanitizedHTML(() => props.title ?? "");
 
 const { valueRef, onChange, getValue, setCurrentValue, setDisplayValue } = useInputBase({
   inputRef: checkboxRef,
-  value: props.value,
+  value: () => props.value,
   validate,
   getDOMValue,
   setDOMValue,

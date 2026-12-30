@@ -59,6 +59,15 @@ const barRef = useTemplateRef("bar");
 const tapRef = useTemplateRef("tap");
 const valueRef = ref(props.value);
 
+watch(
+  () => props.value,
+  (value) => {
+    if (isFinite(value)) {
+      valueRef.value = value;
+    }
+  },
+);
+
 const precision = props.precision ?? getDefaultPrecision(props.range);
 let dragOffset = -1;
 let dragging = false;

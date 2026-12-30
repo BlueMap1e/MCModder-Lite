@@ -154,10 +154,11 @@ const opt = computed(() => {
     case "dropdownMenu": {
       const valueSet = { ...data.range } as InputValueSet;
       const defaultValue = data.value as number;
-      if (typeof valueSet[defaultValue] === "string") {
-        valueSet[defaultValue] += " (默认)";
-      } else {
-        valueSet[defaultValue].text += " (默认)";
+      const entry = valueSet[defaultValue];
+      if (typeof entry === "string") {
+        valueSet[defaultValue] = `${entry} (默认)`;
+      } else if (entry) {
+        valueSet[defaultValue] = { ...entry, text: `${entry.text} (默认)` };
       }
       return { valueSet };
     }

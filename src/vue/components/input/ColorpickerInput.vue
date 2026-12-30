@@ -51,7 +51,7 @@ const inputRef = useTemplateRef("inputRef");
 
 const { onChange, getValue, setCurrentValue, setDisplayValue } = useInputBase({
   inputRef,
-  value: props.value,
+  value: () => props.value,
   getDOMValue,
   setDOMValue,
   onSuccessfulChange: props.onSuccessfulChange,
@@ -80,6 +80,7 @@ function getDOMValue() {
 
 function setDOMValue(value: string) {
   inputRef.value!.value = value;
+  activeColor.value = value;
 }
 
 /** 点击预设色块：写回原生 input，走与手动取色完全相同的提交链路 */
