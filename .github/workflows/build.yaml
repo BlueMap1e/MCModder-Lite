@@ -1,15 +1,13 @@
 name: Build
 
-# 触发语义（2026-11-21 设计；2026-11-28 用户裁定精简）：
-# - push 只触发 build（verify + vue-tsc + vite：确定性、零假红、约 2 分钟），且仅在
-#   触碰代码/构建相关路径时运行（docs-only 提交完全不跑 CI）。行为回归不在这层拦：
-#   双 smoke 在 push 层历史上只产出假红（数据中心 IP 被限流/安全验证，2026-11-20
-#   三连红实证：三 attempt 失败点互不相同、与代码零因果）或「未测即绿」（SKIPPED
-#   语义），从未拦截过真回归。
-# - 双 smoke 保留于 schedule / workflow_dispatch：周一哨兵盯站点兼容性（正确频率
-#   = 站点改版频率，不是提交频率）+ 手动全量。SKIPPED 语义见各 job 注释。
-# - 发版（[release] main push）只等 build；行为验证 = 用户发版前本地
-#   `npm run check`（本地家宽环境比 CI 数据中心 IP 更接近真实使用）。
+# 触发语义（2026-11-21 设计；2026-11-28 精简；2026-12-30 接入 logic test 与离线安全回归）：
+# - push 触发 build（verify 含 lint/format/cycles/test:logic + vue-tsc + vite）与
+#   smoke-security（零网络离线 XSS 回归，确定性、永不因人机验证 SKIPPED），且仅在
+#   触碰代码/构建/测试相关路径时运行（docs-only 提交完全不跑 CI）。
+# - 实时网络依赖的 smoke-public 保留于 schedule / workflow_dispatch：周一哨兵盯站点
+#   兼容性（数据中心 IP 易遇安全验证限流，不阻塞 push 与发版）+ 手动全量。
+# - 发版（[release] main push）等待 build 与 smoke-security；真站行为验证由用户发版前
+#   本地 `npm run check` 承担（本地家宽环境比 CI 数据中心 IP 更接近真实使用）。
 # - workflow_dispatch 手动全量（Actions 页面可点），不发版。
 on:
   push:
@@ -21,8 +19,10 @@ on:
       - "package-lock.json"
       - "vite.config.ts"
       - "eslint.config.ts"
+      - "eslint-local-rules/**"
       - "tsconfig.json"
       - "tsconfig.node.json"
+      - "tsconfig.test.json"
       - "prettier.config.ts"
       - "lint-staged.config.ts"
       - ".github/workflows/**"
@@ -46,7 +46,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint and format check
+      - name: Verify (lint, format, cycles, logic tests)
         run: npm run verify
 
       - name: Build
@@ -92,10 +92,10 @@ jobs:
   smoke-security:
     # 离线 XSS 回归：用本地离线 HTML 骨架与 devDep jquery 注入 payload，断言不生成标签、
     # 不执行（零网络，不依赖 mcmod.cn 在线状态，永不因人机验证 SKIPPED）。
+    # 在 push / schedule / workflow_dispatch 均运行。
     # 管理后台的「相关链接 / 资料类型」仍按 docs/release-checklist.md 手工复核。
     runs-on: ubuntu-24.04
     needs: build
-    if: github.event_name != 'push'
     steps:
       - uses: actions/checkout@v5
 
@@ -121,10 +121,10 @@ jobs:
         run: node scripts/security-smoke.mjs
   release:
     runs-on: ubuntu-latest
-    needs: [build]
+    needs: [build, smoke-security]
     # 只在 main 的 push 上发版：schedule/workflow_dispatch 触发的监控哨 run 不发版
     #（head_commit 为 null，条件显式排除）；任意分支的 [release] 提交都不该创建 release / 打 tag。
-    # 2026-11-28 用户裁定：不再等双 smoke——行为验证由用户发版前本地 npm run check 承担。
+    # 等待 build 与零网络 smoke-security；实时站点的 smoke-public 不阻塞发版。
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release]')
     permissions:
       contents: write

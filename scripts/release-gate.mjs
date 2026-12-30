@@ -1,7 +1,7 @@
 /**
  * 发版前一键检查（给人看的版本）。
  *
- * 依次跑：代码规范 → 构建 → 公共页面测试 → 安全测试。
+ * 依次跑：代码规范与逻辑测试 → 构建 → 公共页面测试 → 安全测试。
  * 全程只读真实页面，不会改站点数据；任何一步失败就停，并在最后给结论。
  *
  * 用法：npm run check
@@ -9,7 +9,7 @@
 import { spawnSync } from "node:child_process";
 
 const steps = [
-  { title: "第 1/4 步：检查代码规范", command: "npm run --silent verify" },
+  { title: "第 1/4 步：检查代码规范与逻辑测试", command: "npm run --silent verify" },
   { title: "第 2/4 步：把源码打包成脚本", command: "npm run --silent build" },
   { title: "第 3/4 步：自动打开百科页面测试（若遇 403 则快速跳过）", command: "node scripts/smoke-public.mjs" },
   { title: "第 4/4 步：离线 XSS 安全回归测试", command: "node scripts/security-smoke.mjs" },

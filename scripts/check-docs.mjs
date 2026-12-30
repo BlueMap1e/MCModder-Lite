@@ -117,11 +117,14 @@ if (hasDocs) {
 
 // ---- 3. 仓库相对路径 -----------------------------------------------------
 const relPathRe = /`((?:src|scripts|docs|tests)\/[^`\n]+)`/g;
-for (const docName of ["AGENTS.md", ...(hasDocs ? LIVE_DOCS : [])]) {
-  const p = join(repoRoot, docName);
-  if (!existsSync(p)) continue;
+const relPathDocs = [
+  { docName: "AGENTS.md", fullPath: join(repoRoot, "AGENTS.md") },
+  ...(hasDocs ? LIVE_DOCS.map((docName) => ({ docName, fullPath: join(docsRoot, docName) })) : []),
+];
+for (const { docName, fullPath } of relPathDocs) {
+  if (!existsSync(fullPath)) continue;
   const seen = new Set();
-  for (const m of read(p).matchAll(relPathRe)) {
+  for (const m of read(fullPath).matchAll(relPathRe)) {
     const rel = m[1].replace(/[。，、；：]+$/, "");
     if (seen.has(rel)) continue;
     seen.add(rel);
@@ -190,8 +193,14 @@ if (hasDocs && existsSync(e2eRoot)) {
   const handoff = read(join(docsRoot, "HANDOFF.md")) + (existsSync(join(docsRoot, "KB.md")) ? read(join(docsRoot, "KB.md")) : "");
   const names = new Set();
   for (const m of handoff.matchAll(/`([A-Za-z0-9_.\-/]+\.(?:mjs|cjs))`/g)) {
-    // 仓库内路径（src/… / scripts/…）由第 3 项检查，不按 e2e 探针找
-    if (m[1].startsWith("src/") || m[1].startsWith("scripts/")) continue;
+    // 仓库内路径（src/… / scripts/… / .github/…）不属于 e2e 探针
+    if (
+      m[1].startsWith("src/") ||
+      m[1].startsWith("scripts/") ||
+      m[1].startsWith(".github/")
+    ) {
+      continue;
+    }
     const leaf = m[1].split("/").pop();
     if (leaf) names.add(leaf);
   }

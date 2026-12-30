@@ -17,8 +17,18 @@ if (isNewVersion !== "true") {
   process.exit(0);
 }
 
-// 版本一致性前置：CHANGELOG 的首个小节必须就是本次版本。
-// 否则说明清单没 bump / 小节写错，会打出重复 tag（vX_N）且 release notes 为空。
+// 版本三件套一致性前置：package.json === vite.config.ts === CHANGELOG 首个小节。
+// 否则说明清单没同步 bump，会打出重复 tag（vX_N）、产物 @version 落后或 release notes 为空。
+const viteSrc = fs.existsSync("vite.config.ts") ? fs.readFileSync("vite.config.ts", "utf8") : "";
+const viteVersion = viteSrc.match(/version:\s*"([^"]+)"/)?.[1];
+if (!viteVersion || viteVersion !== version) {
+  console.error(
+    `拒绝发版：vite.config.ts（userscript 元数据）版本是 ${viteVersion ?? "(缺失)"}，与 package.json 的 ${version} 不一致。` +
+      `\n请先同步 bump package.json、vite.config.ts 与 CHANGELOG.md 后再发版。`,
+  );
+  process.exit(1);
+}
+
 const firstHeading = changelog.match(/^##\s*\[([^\]]+)\]/m)?.[1];
 if (!firstHeading || firstHeading !== version) {
   console.error(

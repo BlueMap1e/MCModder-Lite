@@ -189,20 +189,31 @@ await runScenario("模组类目页", "https://www.mcmod.cn/class/1.html", {
       timeout: 15000,
     });
     check("模组类目页：夜间模式", true);
-    const s = await page.waitForFunction(
-      () => ({
-        classPage: document.querySelectorAll(".mcmodder-class-page").length,
-        radar: (() => {
+    await page
+      .waitForFunction(
+        () => {
+          const classPage = document.querySelectorAll(".mcmodder-class-page").length;
           const el = document.getElementById("class-rating");
-          if (!el || typeof window.echarts === "undefined") return "pending";
-          const chart = window.echarts.getInstanceByDom(el);
-          return chart ? chart.getOption().backgroundColor : "none";
-        })(),
-      }),
-      null,
-      { timeout: 20000, polling: 500 },
-    );
-    const state = s.jsonValue ? await s.jsonValue() : s;
+          const chart =
+            el && typeof window.echarts !== "undefined"
+              ? window.echarts.getInstanceByDom(el)
+              : null;
+          const radar = chart ? chart.getOption()?.backgroundColor : null;
+          return classPage === 1 && radar === "transparent";
+        },
+        null,
+        { timeout: 20000, polling: 500 },
+      )
+      .catch(() => {});
+    const state = await page.evaluate(() => ({
+      classPage: document.querySelectorAll(".mcmodder-class-page").length,
+      radar: (() => {
+        const el = document.getElementById("class-rating");
+        if (!el || typeof window.echarts === "undefined") return "pending";
+        const chart = window.echarts.getInstanceByDom(el);
+        return chart ? chart.getOption()?.backgroundColor : "none";
+      })(),
+    }));
     check("模组类目页：类目页增强挂载", state.classPage === 1, JSON.stringify(state));
     check("模组类目页：雷达图重主题", state.radar === "transparent", JSON.stringify(state));
   },
