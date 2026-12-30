@@ -73,29 +73,6 @@ export class ItemPageInit extends Init {
     $(".maintext .table")
       .filter((_, c) => $(c).css("width") === "100%")
       .css("width", "unset");
-    const autoFoldTable = this.configs.getSettings("autoFoldTableEnabled")
-      ? this.configs.getSettings("autoFoldTable")
-      : 0;
-    if (autoFoldTable) {
-      $(".table.table-bordered.text-nowrap tbody")
-        .filter((_, c) => $(c).children().length >= autoFoldTable)
-        .find("tr:first-child th:last-child")
-        .append(' [<a class="collapsetoggle">隐藏</a>]')
-        .find(".collapsetoggle")
-        .click((e) => {
-          const button = $(e.currentTarget);
-          const container = button.parent().parent().parent();
-          const target = container.find("tr:not(tr:first-child)");
-          if (button.text() === "显示") {
-            target.show();
-            button.text("隐藏");
-          } else {
-            target.hide();
-            button.text("显示");
-          }
-        })
-        .trigger("click");
-    }
 
     // 资料表右侧信息块搬到头部右浮，配合 matrix/pages/item.css 实现正文回流全宽；
     // 受 mcmodderUISkin 门控，关闭皮肤时不改原生 DOM 位置（不再注入多余表头）。
