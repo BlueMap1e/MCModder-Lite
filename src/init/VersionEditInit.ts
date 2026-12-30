@@ -1,7 +1,6 @@
 import { AdvancedUEditor } from "../ueditor/AdvancedUEditor";
 import { Utils } from "../Utils";
 import { sanitizeHTML } from "../vue/composables/useSanitizedHTML";
-import { GeneralEditInit } from "./GeneralEditInit";
 import { Init } from "./Init";
 
 export class VersionEditInit extends Init {
@@ -15,7 +14,7 @@ export class VersionEditInit extends Init {
   }
 
   run() {
-    new GeneralEditInit(this.parent).run();
+    this.parent.editorLoad();
 
     // 快速设置日期
     // 日期直填是版本编辑页表单上的一个小挂件，作用面仅 /version/add|edit，
@@ -109,10 +108,14 @@ export class VersionEditInit extends Init {
             data = JSON.parse(resp.responseText).changelog;
           } else if (source === 3) {
             // GitHub Releases：正文是 Markdown，与 MR 同走 MD 编辑器
-            const [owner, repo] = String(param.get("ghrepo")).split("/");
+            const [owner, repo, ...rest] = String(param.get("ghrepo")).trim().split("/");
+            const ghtag = param.get("ghtag") ?? "";
+            if (!owner || !repo || rest.length > 0) {
+              throw new Error("GitHub 仓库参数格式无效");
+            }
             resp = await this.parent.web.createRequest(
               {
-                url: `https://api.github.com/repos/${owner}/${repo}/releases/tags/${param.get("ghtag")}`,
+                url: `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/releases/tags/${encodeURIComponent(ghtag)}`,
                 method: "GET",
               },
               "从 GitHub 获取日志内容",
@@ -128,48 +131,64 @@ export class VersionEditInit extends Init {
             Utils.commonMsg(`日志自动填充失败${httpNote}`, false);
           } else {
             // 编辑器懒加载，轮询等就绪；旧的固定 1.1s 延迟在编辑器加载慢时会静默失败
-            let tries = 20; // 300ms × 20，共 6s 窗口
-            const fill = () => {
-              const ueditor = this.parent.ueditorFrame?.[0] as AdvancedUEditor | undefined;
-              const frameBody = ($("#ueditor_0").get(0) as HTMLIFrameElement | undefined)
-                ?.contentDocument?.body;
+            let ueditor: AdvancedUEditor | undefined;
+            let frameBody: HTMLElement | undefined;
+            for (let tries = 20; tries > 0; tries--) {
+              ueditor = this.parent.ueditorFrame?.[0] as AdvancedUEditor | undefined;
+              frameBody = ($("#ueditor_0").get(0) as HTMLIFrameElement | undefined)?.contentDocument
+                ?.body;
               const ready =
                 source === 1
                   ? !!(typeof editor !== "undefined" && editor.body && frameBody)
-                  : !!ueditor?.mdEditor;
-              if (!ready) {
-                if (--tries > 0) {
-                  setTimeout(fill, 300);
-                } else {
-                  Utils.commonMsg("编辑器加载超时，日志自动填充未完成，可刷新页面重试", false);
-                }
+                  : !!(ueditor?.mdEditor && ueditor.body && frameBody);
+              if (ready) break;
+              if (tries === 1) {
+                Utils.commonMsg("编辑器加载超时，日志自动填充未完成，可刷新页面重试", false);
                 return;
               }
-              if (source === 1) {
-                editor.setContent(data);
-              } else if (ueditor?.mdEditor) {
-                ueditor.mdEditor.setValue(data);
-                // 灌入后立即执行一次 MD→HTML：onLoad 只在组件 mount 时触发一次，
-                // 自动灌入发生在其后、等不到那次触发——旧流程要等用户「随便动一下」
-                // 才转换，UX 割裂（真机反馈）。经按钮触发，与手动路径完全一致，无轮询
-                $("#mcmodder-tool-md").trigger("click");
+              await Utils.sleep(300);
+            }
+            if (source === 1) {
+              editor.setContent(data);
+            } else if (ueditor?.mdEditor) {
+              ueditor.mdEditor.setValue(data);
+              // 灌入后立即执行一次 MD→HTML：onLoad 只在组件 mount 时触发一次，
+              // 自动灌入发生在其后、等不到那次触发——旧流程要等用户「随便动一下」
+              // 才转换，UX 割裂（真机反馈）。await 确保转换完成后再扫描标题与补目录标记
+              await ueditor.performMarkdownIt();
+            }
+            if (frameBody) {
+              let hasHeading = false;
+              for (let i = 1; i <= 6; i++) {
+                $(frameBody)
+                  .find("h" + i)
+                  .each((_, e) => {
+                    const p = frameBody.ownerDocument.createElement("p");
+                    p.textContent = `[h${i}=${e.textContent ?? ""}]`;
+                    e.replaceWith(p);
+                    hasHeading = true;
+                  });
               }
-              let f = false;
-              if (frameBody) {
-                for (let i = 1; i < 6; i++)
-                  $(frameBody)
-                    .find("h" + i)
-                    .each((_, e) => {
-                      // 标题文本可能是作者可控内容，重组成百科标记前先转义
-                      const headingText = Utils.escapeHTML(e.textContent ?? "");
-                      $(e).replaceWith(`<p>[h${i}=${headingText}]</p>`);
-                      f = true;
-                    });
-                if (f) $(frameBody).append("<p>[ban:title_menu]</p>");
-                $(frameBody).trigger("keyup");
+              // performMarkdownIt() 已在内部将 h1..h6 转为 <p>[hN=...]</p>，这里一并识别
+              if (!hasHeading) {
+                hasHeading = $(frameBody)
+                  .find("p")
+                  .toArray()
+                  .some((p) => /^\[h[1-6]=/.test((p.textContent ?? "").trim()));
               }
-            };
-            fill();
+              if (hasHeading) {
+                const hasBanTitleMenu = $(frameBody)
+                  .find("p")
+                  .toArray()
+                  .some((p) => (p.textContent ?? "").trim() === "[ban:title_menu]");
+                if (!hasBanTitleMenu) {
+                  const banNode = frameBody.ownerDocument.createElement("p");
+                  banNode.textContent = "[ban:title_menu]";
+                  frameBody.appendChild(banNode);
+                }
+              }
+              $(frameBody).trigger("keyup");
+            }
           }
         } catch (error) {
           console.error("[MCModder-Lite] 日志源请求/解析失败：", error);

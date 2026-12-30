@@ -102,7 +102,7 @@ export class AdvancedUEditor extends UEditor {
   protected changedTextNode?: JQuery;
   /** 统计栏的「轻触刷新」按钮（正文过大时自动统计被关闭，靠它手动触发） */
   protected refreshTextNode?: JQuery;
-  /** 是否为 Modrinth 日志编辑页（此类页面正文以 Markdown 存储，需强制开启 md 编辑器） */
+  /** 是否为 Modrinth / GitHub 日志自动填充页（此类页面正文以 Markdown 存储，需强制开启 md 编辑器） */
   protected isModrinthVer: boolean;
   /** 超过该字节数就停止实时统计，改由用户手动刷新 */
   protected autoUpdateEditorStatsThreshold: number;
@@ -178,7 +178,10 @@ export class AdvancedUEditor extends UEditor {
     super(editor, parent);
     this.originalTextLength = this.currentTextLength = this.changedTextLength = 0;
     this.autoUpdateEditorStatsThreshold = this.configs.getSettings("editorStats") ?? 1e4;
-    this.isModrinthVer = new URLSearchParams(window.location.search).has("mrid");
+    const searchParams = new URLSearchParams(window.location.search);
+    this.isModrinthVer =
+      Boolean(searchParams.get("mrid")) ||
+      Boolean(searchParams.get("ghrepo") && searchParams.get("ghtag"));
     // 基类 init 已跑完（极少见，说明 iframe 早已就绪）时在此直接补一次 advinit
     if (this.isFrameReady) {
       this.pending = false;
@@ -433,7 +436,7 @@ export class AdvancedUEditor extends UEditor {
     );
 
     if (this.configs.getSettings("markdownIt") || this.isModrinthVer) {
-      this.mdEditorOption[1].setCurrentValue(true); // Modrinth 日志以 Md 格式保存，自动添加日志时总是开启
+      this.mdEditorOption[1].setCurrentValue(true); // Modrinth / GitHub 日志以 Md 格式保存，自动添加日志时总是开启
     }
 
     if (this.configs.getSettings("htmlEditor")) {
@@ -627,7 +630,7 @@ export class AdvancedUEditor extends UEditor {
               const converted = this.turndownSurvice.turndown(content.html());
               this.mdEditor!.setValue(converted);
             }
-            // Modrinth 日志以 Markdown 存储：等正文灌进 MD 编辑器后再自动执行
+            // Modrinth / GitHub 日志以 Markdown 存储：等正文灌进 MD 编辑器后再自动执行
             // 「Markdown → HTML」。不能放回 readyMarkdownEditor() 的同步段——
             // 那里早于本回调（onLoad 延后一拍），会拿空内容调用 performMarkdownIt
             // 覆盖原生正文。
@@ -762,7 +765,7 @@ export class AdvancedUEditor extends UEditor {
    */
   async performMarkdownIt() {
     if (!this.mdEditorApp || !this.body || !this.$document) return;
-    // 一次性说明（持久化，终身一次；Modrinth 自动流豁免）：「Markdown → HTML」是
+    // 一次性说明（持久化，终身一次；Modrinth / GitHub 自动流豁免）：「Markdown → HTML」是
     // **单向覆盖**——正文随后的修改不会回流 MD 源，对包含表格 / 样式文字的已有
     // 正文转换有损。不做过期检测：html 比对无法归因修改来源，次次弹等于骚扰
     //（警告放按钮、一次性提示，不做入口拦截与逐次过期弹窗）。
