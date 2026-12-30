@@ -30,6 +30,7 @@
             class="form-control center-setting-search-input"
             placeholder="搜索配置项..."
             @input="onSearchInput"
+            @compositionend="onSearchCompositionEnd"
           />
           <span
             v-if="portStatus"
@@ -357,6 +358,10 @@ function onSearchInput(e: InputEvent) {
   searchText.value = searchInputRef.value?.value ?? "";
 }
 
+function onSearchCompositionEnd() {
+  searchText.value = searchInputRef.value?.value ?? "";
+}
+
 /** 是否正在进行检索（输入有实际内容时才是；纯空白视为未检索） */
 const isSearching = computed(() => !!searchText.value.trim());
 
@@ -512,7 +517,7 @@ const configResourceInteractorProps: ConfigResourceInteractorProps<
     id: "modExpansions_v2",
     name: "已记录的模组拓展信息",
     columnOptions: {
-      id: ["模组编号", TableUtils.DISPLAYRULE_LINK_CENTER],
+      id: ["模组编号", TableUtils.DISPLAYRULE_LINK_CLASS],
       children: ["记录内容", TableUtils.DISPLAYRULE_LINK_CLASS_ARRAY],
     },
     dataParser: (key, item) => ({

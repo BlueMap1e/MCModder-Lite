@@ -2,7 +2,7 @@
   <Collapsible :on-click="onClick">
     <template #header>
       <span class="name" v-text="name" />
-      <span class="size" v-text="Utils.getFormattedSize(GM_getValue(id)?.length)" />
+      <span class="size" v-text="Utils.getFormattedSize(rawSize ?? 0)" />
     </template>
     <template #content>
       <GenericTable
@@ -25,14 +25,13 @@
     TData extends TableAcceptable = Extract<TConfig, TableAcceptable>
   "
 >
-import { useTemplateRef } from "vue";
+import { ref, useTemplateRef } from "vue";
 import Collapsible from "../Collapsible.vue";
 import { GM_getValue } from "$";
 import { Utils } from "../../../Utils.ts";
 import GenericTable from "../table/GenericTable.vue";
 import type { ConfigResourceInteractorProps } from "../../../types/props.d.ts";
 
-let isLoaded = false;
 let isShown = false;
 
 const props = withDefaults(defineProps<ConfigResourceInteractorProps<K, TConfig, TData>>(), {
@@ -40,24 +39,40 @@ const props = withDefaults(defineProps<ConfigResourceInteractorProps<K, TConfig,
   dataParser: () => (_key: string, item: unknown) => item as TData,
 });
 const table = useTemplateRef("table");
+const rawSize = ref<number | undefined>((GM_getValue(props.id) as string | undefined)?.length);
 
 function load() {
-  const rawData = GM_getValue(props.id) as string;
-  if (rawData === undefined) {
+  const rawData = GM_getValue(props.id) as string | undefined;
+  rawSize.value = typeof rawData === "string" ? rawData.length : undefined;
+  if (!rawData) {
+    table.value!.setAllData([]);
+    table.value!.refreshAll();
     return;
   }
-  let config = props.configParser(rawData);
+  let config: TConfig;
+  try {
+    config = props.configParser(rawData);
+  } catch (err) {
+    console.warn(`ConfigResourceInteractor: 解析 ${String(props.id)} 失败`, err);
+    table.value!.setAllData([]);
+    table.value!.refreshAll();
+    Utils.commonMsg(`读取「${props.name}」数据失败，请检查存储内容格式。`, false);
+    return;
+  }
+  if (!config || typeof config !== "object") {
+    table.value!.setAllData([]);
+    table.value!.refreshAll();
+    return;
+  }
   table.value!.showLoading();
-  Object.entries(config).forEach(([key, value]) => {
-    table.value!.appendData(props.dataParser(key, value));
-  });
+  const rows = Object.entries(config).map(([key, value]) => props.dataParser(key, value));
+  table.value!.setAllData(rows);
   table.value!.refreshAll();
-  isLoaded = true;
 }
 
 function onClick() {
   if (!isShown) {
-    if (!isLoaded) load();
+    load();
     table.value!.show();
     isShown = true;
   } else {
