@@ -323,12 +323,6 @@ export const settings = [
             type: "checkbox",
           },
           {
-            id: "classAddHelper",
-            title: "展开模组添加分页",
-            description: "使模组添加页面中的所有内容全部同屏显示。",
-            type: "checkbox",
-          },
-          {
             id: "compactedChild",
             title: "紧凑化综合子资料",
             description: "减少每个综合子资料所占用的页面空间。",

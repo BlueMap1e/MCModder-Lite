@@ -61,11 +61,6 @@ export class ClassAddInit extends Init {
       });
     this.refreshCrashList();
 
-    if (this.configs.getSettings("classAddHelper")) {
-      $("#edit-page-2, #edit-page-3").attr("class", "tab-pane active");
-      $("div.swiper-container").remove();
-    }
-
     this.parent.editorLoad();
   }
 }

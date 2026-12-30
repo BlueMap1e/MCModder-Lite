@@ -124,7 +124,6 @@ export interface Settings {
   backgroundAlpha: number;
   textShadowAlpha: number;
   radiusRatio: number;
-  classAddHelper: boolean;
   noSubmitWarningDelay: boolean;
   autoSaveFix: boolean;
   fastSubmitFix: boolean;
