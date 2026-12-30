@@ -20,20 +20,28 @@ export class GeneralEditInit extends Init {
       .replace("Alt + Z", Utils.keyToHTML({ altKey: true, key: "Z" }))
       .replace("Ctrl + Enter", Utils.keyToHTML(this.configs.getSettings("keybindFastSubmit")!));
 
-    // Bug修复：快速存档时当前菜单自动关闭
-    if (this.configs.getSettings("autoSaveFix")) {
-      editAutoSaveLoop = function () {
-        // 百科原生发力
-        // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-        (1 == nAutoSave
-          ? $("#editor-frame").length > 0 && 0 == editor.getContent().trim().length
-            ? (nAutoSave = 60)
-            : (editSave(), nAutoSave--)
-          : nAutoSave > 0 && nAutoSave--,
-          $("#edit-autosave-sec").text(nAutoSave),
-          setTimeout(editAutoSaveLoop, 1e3));
-      };
-    }
+    // Bug修复：自动存档时当前菜单自动关闭
+    // 原生 editAutoSaveLoop 每 60s 触发 $(".edit-tools .save a").trigger("click")，
+    // 合成点击冒泡到 document 会触发 Bootstrap 下拉框的外部点击收起逻辑。
+    // 在节点本身拦截无 originalEvent 的合成点击：阻止冒泡、保留人工点击关闭菜单的行为，
+    // 并直接调用页面侧 editSave()（经 unsafeWindow 兼容 Firefox TM Xray 沙箱）。
+    $(".edit-tools .save a")
+      .off("click.mcmodderAutoSaveFix")
+      .on("click.mcmodderAutoSaveFix", (e) => {
+        if (e.originalEvent) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const hostWin = (typeof unsafeWindow !== "undefined" && unsafeWindow
+          ? unsafeWindow
+          : window) as unknown as { editSave?: () => void };
+        const saveFn =
+          typeof hostWin.editSave === "function"
+            ? hostWin.editSave
+            : typeof editSave === "function"
+              ? (editSave as () => void)
+              : undefined;
+        saveFn?.();
+      });
 
     if (
       !this.configs.isKeyMatchConfig("keybindFastSubmit", {
@@ -47,7 +55,7 @@ export class GeneralEditInit extends Init {
         if (this.configs.isKeyMatchConfig("keybindFastSubmit", e)) {
           e.preventDefault();
           $("#edit-submit-button").click();
-          if (this.configs.getSettings("fastSubmitFix")) e.stopPropagation(); // Bug修复：快速提交时编辑框意外换行
+          e.stopPropagation(); // 阻止自定义快速提交键在编辑框内继续触发意外换行
         }
         if (!e.shiftKey && Utils.isKeyMatch({ ctrlKey: true, keyCode: 83 }, e)) {
           e.preventDefault();

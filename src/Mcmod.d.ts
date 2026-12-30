@@ -78,8 +78,6 @@ declare global {
   var comment_container: any;
   var comment_type: any;
   var get_comment: any;
-  var editAutoSaveLoop: () => void;
-  var nAutoSave: any;
   var bindFastSubmit: any;
   var editSave: any;
   /** 站点原生的自动链接面板（functions.js）：编辑页内联脚本把 Alt+X / Alt+A 绑到它上 */

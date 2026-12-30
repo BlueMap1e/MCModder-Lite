@@ -125,8 +125,6 @@ export interface Settings {
   textShadowAlpha: number;
   radiusRatio: number;
   noSubmitWarningDelay: boolean;
-  autoSaveFix: boolean;
-  fastSubmitFix: boolean;
   rememberModRelation: boolean;
   editorStats: number;
   mdEditorInlineCodeConverter: 0 | 1 | 2;

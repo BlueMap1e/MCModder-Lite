@@ -400,19 +400,6 @@ export const settings = [
             type: "checkbox",
           },
           {
-            id: "autoSaveFix",
-            title: "自动保存修复",
-            description: "修复百科本体 Bug：自动存档时当前菜单自动关闭。",
-            type: "checkbox",
-          },
-          {
-            id: "fastSubmitFix",
-            title: "快速提交修复",
-            description: "修复百科本体 Bug：快速提交时编辑框意外换行。",
-            type: "checkbox",
-            value: true,
-          },
-          {
             id: "anonymousUknowtoomuch",
             title: "匿名吐槽",
             description:
