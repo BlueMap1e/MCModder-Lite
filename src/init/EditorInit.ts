@@ -2,6 +2,27 @@ import { UEditor } from "../ueditor/UEditor";
 import { Utils } from "../Utils";
 import { Init } from "./Init";
 
+/**
+ * 等待 SweetAlert2 弹窗彻底关闭后再执行回调。
+ * Swal2 7.21.0 关闭动画结束时会卸载 `.swal2-container` 并恢复焦点到触发按钮，
+ * 若在此之前调用 `scrollIntoView`，平滑滚动会被后续的焦点恢复拉回触发按钮位置。
+ */
+function afterSwalClosed(callback: () => void) {
+  let tries = 25; // 最多等 ~750ms（正常淡出约 150-200ms）
+  const poll = () => {
+    if (!document.querySelector(".swal2-container")) {
+      setTimeout(callback, 50);
+      return;
+    }
+    if (--tries > 0) {
+      setTimeout(poll, 30);
+    } else {
+      callback();
+    }
+  };
+  setTimeout(poll, 30);
+}
+
 abstract class EditorAlertLink {
   static replaceText = (c: HTMLElement, target: string) => {
     const work = (first: Text) => {
@@ -15,13 +36,17 @@ abstract class EditorAlertLink {
     };
     const search = (node: Node) => {
       if (node.nodeType === Node.TEXT_NODE) work(node as Text);
-      else if (node.nodeType === Node.ELEMENT_NODE) {
-        (node as HTMLElement).childNodes.forEach((child) => search(child));
+      else if (node.nodeType === Node.ELEMENT_NODE && (node as HTMLElement).tagName !== "A") {
+        Array.from(node.childNodes).forEach((child) => search(child));
       }
     };
     search(c);
   };
-  static appendButton = (c: HTMLElement) => (c.innerHTML += `<a>定位</a>`);
+  static appendButton = (c: HTMLElement) => {
+    const link = c.ownerDocument.createElement("a");
+    link.textContent = "定位";
+    c.appendChild(link);
+  };
   protected readonly editor: UEditor[];
   private text: string[] = [];
   readonly modifier: EditorAlertHTMLModifier;
@@ -56,7 +81,7 @@ abstract class EditorAlertContextLink extends EditorAlertLink {
     });
     swal.close();
     if (state)
-      setTimeout(() => {
+      afterSwalClosed(() => {
         const selection = this.editor[0]?.window?.getSelection();
         if (selection) {
           selection.removeAllRanges();
@@ -66,7 +91,7 @@ abstract class EditorAlertContextLink extends EditorAlertLink {
             block: "center",
           });
         }
-      }, 400);
+      });
     return state;
   }
 }
@@ -124,13 +149,32 @@ class EditorAlertRegLink extends EditorAlertContextLink {
   }
 }
 
+function highlightAlertForm(target: JQuery) {
+  const className = "mcmodder-form-alert-highlight";
+  const prevTimer = target.data("mcmodderAlertTimer") as ReturnType<typeof setTimeout> | undefined;
+  if (prevTimer) clearTimeout(prevTimer);
+  target.addClass(className);
+  target.get(0)?.scrollIntoView({
+    behavior: "smooth",
+    block: "center",
+  });
+  if (target.is("input:not([type=hidden]), textarea, select")) {
+    (target.get(0) as HTMLElement | undefined)?.focus({ preventScroll: true });
+  }
+  const timer = setTimeout(() => {
+    target.removeClass(className);
+    target.removeData("mcmodderAlertTimer");
+  }, 2e3);
+  target.data("mcmodderAlertTimer", timer);
+}
+
 class EditorAlertFormLink extends EditorAlertLink {
   private getForm: EditorAlertForm;
   run() {
-    swal.close();
     const target = this.getForm().first();
+    swal.close();
     if (target.length) {
-      Utils.highlight(target, "gold", 2e3, true);
+      afterSwalClosed(() => highlightAlertForm(target));
       return true;
     }
     return false;

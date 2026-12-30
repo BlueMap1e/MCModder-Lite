@@ -672,6 +672,18 @@ html.mcmodder-config-disable-gradient .mcmodder-chroma {
   border: 1px solid var(--mcmodder-color-highlight-greenyellow-transparent1);
 }
 
+/* 表单报错定位外框（替代整框涂黄底）：保留原底色，仅亮出危险色外框与轻光晕 */
+html #edit-form .mcmodder-form-alert-highlight:is(:focus, :not(:focus)),
+html .mcmodder-form-alert-highlight:is(:focus, :not(:focus)) {
+  border-color: var(--mcmodder-color-danger);
+  box-shadow:
+    0 0 0 1px var(--mcmodder-color-danger),
+    0 0 0 4px color-mix(in srgb, var(--mcmodder-color-danger) 22%, transparent);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
 div#mcmodder-text-result {
   font-family: var(--mcmodder-font-monospace);
   display: block;
