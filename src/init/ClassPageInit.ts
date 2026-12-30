@@ -190,31 +190,51 @@ export class ClassPageInit extends Init {
       const modExpansions = this.configs.getAsNumberList("modExpansions_v2", classID);
       const newDependences: number[] = [];
       const newExpansions: number[] = [];
+      const seenDependences = new Set<number>();
+      const seenExpansions = new Set<number>();
       $("li.col-lg-12.relation").each((_, e) => {
         const target = $(e);
+        const title = target.find("span[data-toggle=tooltip]:first-child").text();
+        const isDep = title.includes("前置Mod");
+        const isExp = !isDep && title.includes("依赖");
         target.find("a[data-toggle=tooltip]").each((_, a) => {
           const href = (a as HTMLAnchorElement).href;
           const id = Utils.abstractLastFromURL(href, "class");
-          const name = a.textContent;
+          const name = a.textContent?.replace(/\s+/g, " ").trim();
           if (id && name) this.configs.updateClassNameIDMap(name, id);
 
-          const title = target.find("span[data-toggle=tooltip]:first-child").text();
-          if (title.includes("前置Mod")) {
-            newDependences.push(Utils.abstractIDFromURL(href, "class"));
-          } else if (title.includes("依赖")) {
-            newExpansions.push(Utils.abstractIDFromURL(href, "class"));
+          const numId = Utils.abstractIDFromURL(href, "class");
+          if (!Number.isInteger(numId) || numId <= 0) return;
+          if (isDep && !seenDependences.has(numId)) {
+            seenDependences.add(numId);
+            newDependences.push(numId);
+          } else if (isExp && !seenExpansions.has(numId)) {
+            seenExpansions.add(numId);
+            newExpansions.push(numId);
           }
         });
       });
 
-      if (JSON.stringify(modDependences) != JSON.stringify(newDependences)) {
-        this.configs.set("modDependences_v2", classID, newDependences);
-        Utils.commonMsg("成功更新此模组前置列表~");
-      }
-      if (JSON.stringify(modExpansions) != JSON.stringify(newExpansions)) {
-        this.configs.set("modExpansions_v2", classID, newExpansions);
-        Utils.commonMsg("成功更新此模组拓展列表~");
-      }
+      const syncRelationList = (
+        key: "modDependences_v2" | "modExpansions_v2",
+        prev: number[] | undefined,
+        next: number[],
+      ) => {
+        // 首次访问且无关系时不写入空数组，避免把 [] 写满存储与设置资源表；
+        // 仅在新增有效关系或既有关系发生变化时静默更新，不再弹出干扰浏览的 Toast。
+        if (next.length === 0 && prev === undefined) return;
+        if (
+          prev !== undefined &&
+          prev.length === next.length &&
+          prev.every((v, i) => v === next[i])
+        ) {
+          return;
+        }
+        this.configs.set(key, classID, next);
+      };
+
+      syncRelationList("modDependences_v2", modDependences, newDependences);
+      syncRelationList("modExpansions_v2", modExpansions, newExpansions);
     }
 
     // 自动同步关注状态
