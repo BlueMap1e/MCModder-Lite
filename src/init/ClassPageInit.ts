@@ -36,11 +36,9 @@ export class ClassPageInit extends Init {
       subscribeModlist = subscribeModlist.filter((e) => e != modID);
       this.configs.setProfile("subscribeModlist", subscribeModlist);
       this.configs.set("latestEditTime", modID.toString(), 0);
-      Utils.commonMsg("成功同步关注状态~");
     } else if (hasSubscribed && !subscribeModlist.includes(modID)) {
       subscribeModlist.push(modID);
       this.configs.setProfile("subscribeModlist", subscribeModlist);
-      Utils.commonMsg("成功同步关注状态~");
     }
   }
 
@@ -279,7 +277,6 @@ export class ClassPageInit extends Init {
         ) {
           itemCustomTypeList.push(data);
           this.configs.setSettings("itemCustomTypeList", itemCustomTypeList);
-          Utils.commonMsg(`成功同步自定义资料类型数据~ (${t})`);
         }
       });
 

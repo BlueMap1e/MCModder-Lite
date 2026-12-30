@@ -117,7 +117,7 @@ export function addUploadFileButton(ueditor: UEditor) {
         )
         .sort((a, b) => b.mtime - a.mtime);
     } catch (error) {
-      Utils.commonMsg(`附件列表获取失败... (${String(error)})`);
+      Utils.commonMsg(`附件列表获取失败... (${String(error)})`, false);
       return null;
     }
   }
@@ -155,7 +155,7 @@ export function addUploadFileButton(ueditor: UEditor) {
         const bytes = await downloadBytes(item.url);
         if (bytes.length === file.size && signature(bytes) === want) return item.url;
       } catch (error) {
-        Utils.commonMsg(`附件内容比对失败... (${String(error)})`);
+        Utils.commonMsg(`附件内容比对失败... (${String(error)})`, false);
       }
     }
     return "";
