@@ -255,9 +255,8 @@ import { installCopyStripThemeColor } from "./init/CopyStripThemeColor";
     if (window.location.hostname === "bbs.mcmod.cn") {
       const bbsSettings = readBbsSettings();
       initBbsDarkMode(bbsSettings);
-      // 帖内图片比例修复：与夜间模式无关（日间同样受益），独立开关；
-      // bbs 域设置走裸读，历史存储缺键时按默认开（!== false）
-      installBbsImageAspectFix(bbsSettings.bbsImageAspectFix !== false);
+      // 帖内图片比例修复：纯渲染缺陷纠偏（日夜通用），默认静默启用
+      installBbsImageAspectFix();
       installCopyStripThemeColor(bbsSettings.copyStripThemeColor !== false);
       if (bbsSettings.hideFooter === true) {
         const hideFooterStyle = document.createElement("style");

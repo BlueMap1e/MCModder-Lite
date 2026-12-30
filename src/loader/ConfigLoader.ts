@@ -288,14 +288,6 @@ export const settings = [
             // 子选项：只在本域夜间模式开启时有意义（渐进披露）
             visible: (ctx) => ctx.configs.getSettings("bbsNightMode") !== false,
           },
-          {
-            id: "bbsImageAspectFix",
-            title: "帖内图片比例修复",
-            description:
-              "修复社群帖内附件图片被横向压缩（多为帖子首图被显示成 600×600 方图）：站点脚本在图片加载的布局窗口期量到占位盒尺寸并写死宽高，本功能按图片真实比例就地纠偏。",
-            type: "checkbox",
-            value: true,
-          },
         ],
       },
       {

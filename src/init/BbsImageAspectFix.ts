@@ -12,7 +12,7 @@
  *
  * 入口不走 InitLoader：bbs.mcmod.cn 在 main.ts 分流后只跑 initBbsDarkMode，
  * Mcmodder / InitLoader / ConfigRepository 均不在该域构造（CodeBrushInit 叶子
- * 模块先例），由 main.ts 的 bbs 分支传入开关安装。
+ * 模块先例），由 main.ts 的 bbs 分支静默安装。
  */
 
 /** 比例容差：正常 thumbImg 输出只有舍入误差（< 0.5%），2% 内视为站点有意行为 */
@@ -50,10 +50,7 @@ function sweep(root: Document | Element): void {
   root.querySelectorAll<HTMLImageElement>("img.zoom").forEach(repair);
 }
 
-export const installBbsImageAspectFix = (enabled: boolean): void => {
-  if (!enabled) {
-    return;
-  }
+export const installBbsImageAspectFix = (): void => {
   // load 捕获监听覆盖 lazyload 换 src 后的一切加载（含回帖 AJAX 新增楼层）。
   // 站点 thumbImg 挂在 img 自身（onload 属性），document 捕获先于它触发；
   // 纠偏放进 setTimeout(0)，等 load 事件分发（含 thumbImg 的同步写入）结束后

@@ -86,7 +86,6 @@ export interface Settings {
   /** 夜间图片调暗强度（社群，%）：同 nightImageDim（单层、无基数），社群域刷新生效 */
   bbsImageDim: number;
   bbsNightMode: boolean;
-  bbsImageAspectFix: boolean;
   copyStripThemeColor: boolean;
   disableAutoStyleFix: boolean;
   classDataTypesetting: boolean;
