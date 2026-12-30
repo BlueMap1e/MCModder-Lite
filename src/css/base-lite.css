@@ -776,12 +776,6 @@ div#mcmodder-text-result {
   user-select: none;
 }
 
-.mcmodder-golden-alert {
-  width: 100%;
-  display: inline-block;
-  text-align: center;
-}
-
 .mcmodder-localize-check {
   display: inherit;
 }
@@ -855,92 +849,6 @@ a.mcmodder-link-warn {
 
 .mcmodder-mod-sort fieldset:last-child {
   margin-bottom: 0;
-}
-
-.mcmodder-ranklist-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-}
-
-.mcmodder-ranklist-container .avatar {
-  display: inline-block;
-}
-
-.mcmodder-ranklist-container .avatar i {
-  float: left;
-  width: 40px;
-  height: 40px;
-  background-size: cover;
-}
-
-.mcmodder-ranklist-container .name {
-  font-size: 14px;
-  height: 20px;
-  overflow: hidden;
-  text-wrap: nowrap;
-}
-
-.mcmodder-ranklist-container .me {
-  text-align: left;
-  font-weight: bold;
-  display: inline-block;
-  font-size: 14px;
-  max-width: calc(100% - 6em);
-  overflow: clip;
-  text-overflow: ellipsis;
-}
-
-.mcmodder-ranklist-container .content {
-  display: inline-block;
-  width: calc(100% - 40px);
-}
-
-.mcmodder-ranklist-container .content .progress {
-  width: 100%;
-  height: 20px;
-  position: relative;
-}
-
-.rank-list-block.edit-num .mcmodder-ranklist-container .content .progress-bar {
-  background-color: var(--mcmodder-color-primary-light);
-}
-
-.rank-list-block.edit-byte .mcmodder-ranklist-container .content .progress-bar {
-  background-color: var(--mcmodder-color-accent-light);
-}
-
-.mcmodder-ranklist-container .rank-num {
-  margin-right: 4px;
-  display: inline;
-  font-size: 13px;
-}
-
-.mcmodder-ranklist-container .trophy {
-  margin-right: 4px;
-}
-
-.mcmodder-ranklist-container .trophy.gold {
-  color: goldenrod;
-}
-
-.mcmodder-ranklist-container .trophy.silver {
-  color: silver;
-}
-
-.mcmodder-ranklist-container .trophy.bronze {
-  color: brown;
-}
-
-.mcmodder-ranklist-container .quantity {
-  text-align: center;
-  display: inline;
-  position: absolute;
-  color: var(--mcmodder-color-text);
-}
-
-.mcmodder-ranklist-container .quantity .muted {
-  color: var(--mcmodder-color-text-dark3);
-  display: inline;
 }
 
 .mcmodder-editor-stats {
@@ -1639,9 +1547,8 @@ html:not(.mcmodder-tab-compact) .mcmodder-tab-gui-tip {
   cursor: var(--mcmodder-cursor-hand);
 }
 
-/* Phase 3 ② 成员拆分（原 base.css 1786）：站点面板透明底组（透明反击族）随迁 base-shared；两个 Lite 对象（文本对比结果框、排行金色提示）归 base-lite。.class-*:not(.mcmodder-disable-modern) 为站点元素的 Lite 标记排除形态，留站点侧。 */
-#mcmodder-text-result,
-.mcmodder-golden-alert {
+/* Phase 3 ② 成员拆分（原 base.css 1786）：站点面板透明底组（透明反击族）随迁 base-shared；Lite 文本对比结果框归 base-lite。.class-*:not(.mcmodder-disable-modern) 为站点元素的 Lite 标记排除形态，留站点侧。 */
+#mcmodder-text-result {
   background-color: var(--mcmodder-color-background-transparent);
 }
 

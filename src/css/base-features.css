@@ -3,21 +3,6 @@
  * 注入顺序 = StyleLoader styles.base 拼接序（base 主文件之后）。
  * ownership 判定 = e2e phase0/base-ownership.tsv（判决书 archive/AUDIT-2026-12-09-SPLIT-PHASE0.md）。 */
 
-html.mcmodder-ranklist-advanced .rank-list-block li {
-  width: auto;
-  display: block;
-  margin: 0;
-  padding: 6px;
-}
-
-html.mcmodder-ranklist-advanced .rank-list-block li.hover {
-  background-color: var(--mcmodder-color-danger-transparent1);
-}
-
-html.mcmodder-ranklist-advanced .rank-list-block .progress {
-  border-radius: 0rem;
-}
-
 html.mcmodder-oredict-advanced .oredict-item-list ul {
   display: grid;
   grid-column-gap: 0.375em;

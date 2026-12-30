@@ -1,7 +1,7 @@
 /**
  * 离线 XSS 安全回归测试（零网络，不依赖 mcmod.cn 在线状态，永不 403 跳过）。
  *
- * 做法：用 Playwright `page.route` 为目标 URL（rank / item / class / json）返回
+ * 做法：用 Playwright `page.route` 为目标 URL（item / class / json）返回
  * 与真实站点结构一致的最小 HTML 骨架与本地 `jquery`（devDependencies），在注入
  * `dist/mcmodder-lite.user.js` 前把用户可控字段替换为恶意 XSS payload，断言
  * payload 未执行（`window.__xss === 0`）、未生成危险标签/属性，且以纯文本显示。
@@ -64,44 +64,6 @@ window.jQuery.fn.webuiPopover = function (opts) {
 
 /** 最小离线站点骨架：保留各场景 Init 依赖的原生选择器 */
 const FIXTURES = {
-  "https://www.mcmod.cn/rank.html": `<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <title>贡献榜 - MC百科|最大的Minecraft中文MOD百科</title>
-  <script src="/__fixture__/jquery.min.js"></script>
-  <script src="/__fixture__/host-plugins.js"></script>
-</head>
-<body>
-  <div class="common-nav"><span class="item">贡献榜</span></div>
-  <div class="center">
-    <div class="rank-search-area"><span class="badge-secondary">近30天</span></div>
-    <div class="rank-list-frame">
-      <div class="rank-list-block">
-        <ul>
-          <li data-content="1200 字节 (约600个汉字)">
-            <a class="name" href="https://center.mcmod.cn/12345/">正常用户</a>
-            <span class="score">25.0%</span>
-          </li>
-          <li data-content="800 字节 (约400个汉字)">
-            <a class="name" href="https://center.mcmod.cn/67890/">对照用户</a>
-            <span class="score">16.5%</span>
-          </li>
-        </ul>
-      </div>
-      <div class="rank-list-block">
-        <ul>
-          <li data-content="10 次">
-            <a class="name" href="https://center.mcmod.cn/12345/">正常用户</a>
-            <span class="score">50.0%</span>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</body>
-</html>`,
-
   "https://www.mcmod.cn/item/1.html": `<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -245,7 +207,7 @@ async function runScenario(
   url,
   prepare,
   assert,
-  { waitFor = ".rank-list-block li a.name", settings = {}, extraStore = {} } = {},
+  { waitFor = "body", settings = {}, extraStore = {} } = {},
 ) {
   const html = FIXTURES[url];
   if (!html) throw new Error(`未配置离线夹具：${url}`);
@@ -256,7 +218,7 @@ async function runScenario(
       viewport: { width: 1280, height: 900 },
     });
     await context.addInitScript(gmShim, {
-      settings: { advancedRanklist: true, ...settings },
+      settings,
       extraStore,
     });
     const page = await context.newPage();
@@ -308,57 +270,7 @@ async function runScenario(
   }
 }
 
-/* 1. 昵称里的 HTML 只能以纯文本出现，不能生成标签 */
-await runScenario(
-  "贡献榜：昵称 HTML 注入",
-  "https://www.mcmod.cn/rank.html",
-  async (page) => {
-    await page.evaluate((payload) => {
-      window.__xss = 0;
-      const link = document.querySelector(".rank-list-block li a.name");
-      if (link) link.textContent = payload;
-    }, PAYLOAD);
-  },
-  async (page) => {
-    const state = await page.evaluate(() => ({
-      xss: window.__xss,
-      text: document.querySelector(".mcmodder-ranklist-container a.me")?.textContent ?? "",
-      hasPayloadElement: !!document.querySelector(".mcmodder-ranklist-container img[onerror]"),
-    }));
-    check("贡献榜：payload 未执行", state.xss === 0, JSON.stringify(state));
-    check(
-      "贡献榜：payload 以纯文本显示",
-      state.text.includes("<img"),
-      state.text.trim().slice(0, 40),
-    );
-    check("贡献榜：未生成 img[onerror]", state.hasPayloadElement === false);
-  },
-);
-
-/* 2. javascript: 链接不能出现在生成结果里 */
-await runScenario(
-  "贡献榜：javascript: 链接",
-  "https://www.mcmod.cn/rank.html",
-  async (page) => {
-    await page.evaluate(() => {
-      window.__xss = 0;
-      const first = document.querySelector(".rank-list-block li a");
-      if (first) first.setAttribute("href", "javascript:window.__xss=1");
-    });
-  },
-  async (page) => {
-    const href = await page.evaluate(
-      () => document.querySelector(".mcmodder-ranklist-container a.me")?.getAttribute("href") ?? "",
-    );
-    check(
-      "贡献榜：javascript: 被替换为安全值",
-      !href.toLowerCase().startsWith("javascript:"),
-      href,
-    );
-  },
-);
-
-/* 3. 资料页矿物词典：脚本把宿主文本取出重建为链接（取出 ⇒ 重灌），
+/* 1. 资料页矿物词典：脚本把宿主文本取出重建为链接（取出 ⇒ 重灌），
       payload 必须以纯文本重建，不得生成元素或执行 */
 await runScenario(
   "资料页：矿物词典注入",

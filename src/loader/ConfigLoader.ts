@@ -345,13 +345,6 @@ export const settings = [
             value: false,
           },
           {
-            id: "advancedRanklist",
-            title: "贡献榜重排版",
-            description: "把贡献榜重排成卡片布局，字数/次数显示与占比可视化。",
-            type: "checkbox",
-            value: false,
-          },
-          {
             id: "advancedOredictPage",
             title: "矿词/标签页重排版",
             description: "减小矿词/标签页中单个物品所占用的页面空间，并将各物品按所属模组分类。",

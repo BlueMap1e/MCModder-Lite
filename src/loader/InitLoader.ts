@@ -17,7 +17,6 @@ import { OredictPageInit } from "../init/OredictPageInit";
 import { PlayServerPageInit } from "../init/PlayServerPageInit";
 import { PostPageInit } from "../init/PostPageInit";
 import { QueuePageInit } from "../init/QueuePageInit";
-import { RankInit } from "../init/RankInit";
 import { SandboxInit } from "../init/SandboxInit";
 import { TabAssistInit } from "../init/TabAssistInit";
 import { TabCompactInit } from "../init/TabCompactInit";
@@ -46,7 +45,6 @@ export class InitLoader {
       new VersionListInit(parent),
       new ClassPageInit(parent),
       new DiffPageInit(parent),
-      new RankInit(parent),
       new SandboxInit(parent),
       new ModlistInit(parent),
       new CenterInit(parent),

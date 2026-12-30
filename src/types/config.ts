@@ -153,7 +153,6 @@ export interface Settings {
   compactedChild: boolean;
   itemIdFlip: boolean;
   verifyMetaLine: boolean;
-  advancedRanklist: boolean;
   advancedOredictPage: boolean;
   rememberVisitedMods: boolean;
   pinnedMods: boolean;
