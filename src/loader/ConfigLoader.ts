@@ -515,15 +515,6 @@ export const settings = [
             },
           },
           {
-            id: "coverGaussianBlurRadiusPercent",
-            title: "封面高斯模糊半径（%）",
-            description:
-              "模组编辑页「启用高斯模糊」按钮的默认模糊半径，按封面宽度的百分比计。编辑页滑杆调整后会自动记住。",
-            type: "slider",
-            value: 2,
-            range: [0, 20],
-          },
-          {
             id: "takeoverNativeAutolink",
             title: "接管原生自动链接面板",
             description:
