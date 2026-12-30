@@ -140,7 +140,6 @@ export interface Settings {
   hoverDescription: boolean;
   hoverImage: boolean;
   imageLocalizedCheck: boolean;
-  tableFix: boolean;
   tableLeftAlign: boolean;
   linkCheck: boolean;
   linkMark: boolean;

@@ -517,20 +517,6 @@ export class Mcmodder {
     }
   }
 
-  tableFix() {
-    $("table [align]")
-      .each((_, c) => {
-        $(c).css("text-align", $(c).attr("align"));
-      })
-      .removeAttr("align");
-    $("table [valign]")
-      .each((_, c) => {
-        $(c).css("vertical-align", $(c).attr("valign"));
-      })
-      .removeAttr("valign");
-    Utils.addStyle("th {text-align: center;}");
-  }
-
   updateNightMode() {
     // 以配置为唯一事实来源，把 isNightMode 同步回来。
     // 夜间模式偏好（跟随系统/手动）会在 main() 中直接写配置而不经过 cycleNightModePreference()，
@@ -895,11 +881,6 @@ export class Mcmodder {
       this.itemTypeList = Values.itemCustomTypeList;
     }
     this.itemTypeList = this.itemTypeList.concat(Values.itemDefaultTypeList);
-
-    // 表格修复
-    if (this.configRepository.getSettings("tableFix")) {
-      this.tableFix();
-    }
 
     if (this.configRepository.getSettings("tableLeftAlign")) {
       // StyleLoader CSS

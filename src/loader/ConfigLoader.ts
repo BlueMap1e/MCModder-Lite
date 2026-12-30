@@ -578,13 +578,6 @@ export const settings = [
         label: "表格",
         settings: [
           {
-            id: "tableFix",
-            title: "表格特性修复",
-            description:
-              "使用 CSS 的标准属性替换百科表格中默认使用的 HTML 内联属性，并修复模组页正文表格中表头文字未正确居中的问题。",
-            type: "checkbox",
-          },
-          {
             id: "tableLeftAlign",
             title: "表格图片左对齐",
             description: "统一左对齐资料正文中出现的表格和图片。（此配置项可能导致排版混乱）",
