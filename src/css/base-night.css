@@ -264,6 +264,7 @@ html.dark .common-index-block .body-content img:not([src$="none.jpg"]),
 html.dark .common-text img:not([src$="none.jpg"]),
 html.dark .class-text img:not([src$="none.jpg"]),
 html.dark .common-center .left img:not([src$="none.jpg"]),
+html.dark .rank-list-block img:not([src$="none.jpg"]),
 html.dark .common-center .item-table i {
   filter: brightness(var(--mcmodder-img-dim, 1));
 }
