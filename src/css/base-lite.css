@@ -198,94 +198,31 @@ body .common-template-frame li {
   margin: 0 var(--mcmodder-width-padding-3);
 }
 
-html:not(.mcmodder-config-disable-gradient) .mcmodder-common-light {
-  background: linear-gradient(45deg, var(--mcmodder-color-primary), var(--mcmodder-color-accent));
-  background-clip: text;
-  color: transparent;
-  font-weight: bold;
-  text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow-strong);
-}
-
-html:not(.mcmodder-config-disable-gradient) .mcmodder-common-dark {
-  background: linear-gradient(
-    45deg,
-    var(--mcmodder-color-primary-dark2),
-    var(--mcmodder-color-accent-dark2)
-  );
-  background-clip: text;
-  color: transparent;
-  font-weight: bold;
-  text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow-strong);
-}
-
-html:not(.mcmodder-config-disable-gradient) .mcmodder-slim-dark {
-  background: linear-gradient(
-    45deg,
-    var(--mcmodder-color-primary-dark2),
-    var(--mcmodder-color-accent-dark2)
-  );
-  background-clip: text;
-  color: transparent;
-  text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow-strong);
-}
-
-html:not(.mcmodder-config-disable-gradient) .mcmodder-common-danger {
-  background: linear-gradient(
-    45deg,
-    var(--mcmodder-color-danger-dark2),
-    var(--mcmodder-color-danger-dark1)
-  );
-  background-clip: text;
-  color: transparent;
-  font-weight: bold;
-  text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow-strong);
-}
-
-html:not(.mcmodder-config-disable-gradient) .mcmodder-slim-danger {
-  background: linear-gradient(
-    45deg,
-    var(--mcmodder-color-danger-dark2),
-    var(--mcmodder-color-danger-dark1)
-  );
-  background-clip: text;
-  color: transparent;
-  text-shadow: 1px 1px 1px var(--mcmodder-color-text-shadow-strong);
-}
-
-:not(.mcmodder-config-disable-gradient) .mcmodder-chroma {
-  color: transparent;
-  background: linear-gradient(90deg, #32c5ff, #b620e0, #f7b500, #20e050, #32c5ff);
-  background-size: 100px;
-  background-clip: text;
-  text-shadow: 2px 2px 1px var(--mcmodder-color-text-shadow-strong);
-  animation: mcmodder-shinytext 3s infinite linear;
-}
-
-html.mcmodder-config-disable-gradient .mcmodder-common-light {
-  color: var(--mcmodder-color-accent);
-  font-weight: bold;
-}
-
-html.mcmodder-config-disable-gradient .mcmodder-common-dark {
+.mcmodder-common-light {
   color: var(--mcmodder-color-accent-dark2);
   font-weight: bold;
 }
 
-html.mcmodder-config-disable-gradient .mcmodder-slim-dark {
+.mcmodder-common-dark {
   color: var(--mcmodder-color-primary-dark2);
-}
-
-html.mcmodder-config-disable-gradient .mcmodder-common-danger {
-  color: var(--mcmodder-color-danger);
   font-weight: bold;
 }
 
-html.mcmodder-config-disable-gradient .mcmodder-slim-danger {
-  color: var(--mcmodder-color-danger);
+.mcmodder-slim-dark {
+  color: var(--mcmodder-color-primary-dark2);
 }
 
-html.mcmodder-config-disable-gradient .mcmodder-chroma {
-  color: red;
+.mcmodder-common-danger {
+  color: var(--mcmodder-color-text-danger);
+  font-weight: bold;
+}
+
+.mcmodder-slim-danger {
+  color: var(--mcmodder-color-text-danger);
+}
+
+.mcmodder-chroma {
+  color: var(--mcmodder-color-primary-dark2);
 }
 
 .mcmodder-rednum {

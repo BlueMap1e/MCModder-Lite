@@ -12,22 +12,9 @@
 @media (prefers-reduced-motion: reduce) {
   /* ---- 循环装饰动画：直接停掉 ---- */
 
-  /* 渐变流光描边（自定义下拉框、搜索框）：动画只负责主色/强调色交替，停掉后固定为主色 */
-  .common-select,
-  .header-search form {
-    animation: none !important;
-    border-color: var(--mcmodder-color-primary) !important;
-  }
-
-  /* 提示气泡与编辑器气泡：淡入叠加流光描边，一并停掉 */
+  /* 提示气泡与编辑器气泡：淡入直接瞬时完成 */
   .tooltip-inner,
   body .edui-default .edui-bubble .edui-popup-content {
-    animation: none !important;
-    border-color: var(--mcmodder-color-primary) !important;
-  }
-
-  /* 彩虹流光字：渐变背景仍在，只是不再滚动 */
-  :not(.mcmodder-config-disable-gradient) .mcmodder-chroma {
     animation: none !important;
   }
 

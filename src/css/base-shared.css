@@ -10,7 +10,6 @@
     SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", "Microsoft YaHei",
     "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", monospace;
   --mcmodder-cursor-hand: url(//www.mcmod.cn/images/cursor/hand.png), auto;
-  --mcmodder-animation-shinyborder: mcmodder-shinyborder 2s ease-in-out infinite alternate;
   --mcmodder-width-radius: calc(1em * var(--mcmodder-ratio-radius));
   --mcmodder-width-padding-1: 1em;
   --mcmodder-width-padding-2: 0.8em;

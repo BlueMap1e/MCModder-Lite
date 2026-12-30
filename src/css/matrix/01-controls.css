@@ -12,7 +12,12 @@
 /* --- 搜索框 / 滑块 / 轮播指示条 --- */
 .header-search form {
   border-width: 1px;
-  animation: var(--mcmodder-animation-shinyborder);
+  border-color: var(--mcmodder-quiet-line);
+  transition: border-color 0.2s ease;
+}
+
+.header-search form:focus-within {
+  border-color: var(--mcmodder-quiet-state);
 }
 
 .mcmodder-swiper-tab {

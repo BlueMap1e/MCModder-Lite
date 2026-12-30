@@ -11,24 +11,6 @@
   initial-value: 4;
 }
 
-@keyframes mcmodder-shinytext {
-  0% {
-    background-position: 0;
-  }
-  100% {
-    background-position: 100px;
-  }
-}
-
-@keyframes mcmodder-shinyborder {
-  from {
-    border-color: var(--mcmodder-color-primary);
-  }
-  to {
-    border-color: var(--mcmodder-color-accent);
-  }
-}
-
 @keyframes mcmodder-loading-first {
   from {
     transform: scale(0.5);

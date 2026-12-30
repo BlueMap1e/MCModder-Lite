@@ -400,7 +400,6 @@ export class StyleLoader {
     /** 杂色表（亮色）：除「背景透明」外都是固定色板，故只有透明度两个变量在下方按设置叠加 */
     const otherPaletteBase: Palette = {
       "text-shadow": "#FFF0",
-      "text-shadow-strong": "#8884",
       "box-shadow": "#8884",
       "pre-ins": "#406619",
       "pre-del": "#b30000",
@@ -472,7 +471,6 @@ export class StyleLoader {
     );
     /** 杂色表（夜间）：除「背景透明」「文字阴影」外都是固定色板 */
     const otherPaletteNight: Palette = {
-      "text-shadow-strong": "#0004",
       "box-shadow": "#0008",
       "pre-ins": "#beff7b",
       "pre-del": "#ff7b7b",
@@ -635,14 +633,8 @@ export class StyleLoader {
 
     const htmlNode = $("html");
 
-    // 这两个开关只给 <html> 加/去标记类，不必重建样式表；改成响应式后与其它
+    // 这些开关只给 <html> 加/去标记类，不必重建样式表；改成响应式后与其它
     // 主题类设置一致，改完即时生效
-    const disableGradient = configs.getSettingsRef("disableGradient", false);
-    watch(
-      () => !!disableGradient.value,
-      (on) => htmlNode.toggleClass("mcmodder-config-disable-gradient", on),
-      { immediate: true },
-    );
     const dimCoverAtNight = configs.getSettingsRef("dimCoverAtNight", false);
     watch(
       () => !!dimCoverAtNight.value,

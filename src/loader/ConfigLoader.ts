@@ -158,13 +158,6 @@ export const settings = [
             },
           },
           {
-            id: "disableGradient",
-            title: "禁用文字渐变",
-            description:
-              "将脚本提供的渐变文字（编辑统计、金色提示等）与流光动画（自动链接图标、下拉框/搜索框描边）改为纯色静态显示。性能影响通常轻微，仅在低性能设备出现卡顿或对功耗敏感时才需要勾选。",
-            type: "checkbox",
-          },
-          {
             id: "mcmodderUISkin",
             title: "界面皮肤",
             description:
