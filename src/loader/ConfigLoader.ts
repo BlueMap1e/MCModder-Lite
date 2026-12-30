@@ -69,7 +69,7 @@ export const settings = [
             id: "backgroundPoolEnabled",
             title: "启用背景图池",
             description:
-              "关闭后暂停使用背景图，图池内容、排序与轮换状态全部保留；页面恢复站点原生背景。",
+              "开启后使用自定义背景图池替换页面背景；关闭时保留图池内容、排序与轮换状态。",
             type: "checkbox",
             value: false,
           },
@@ -147,7 +147,7 @@ export const settings = [
             id: "customFont",
             title: "自定义字体",
             description:
-              "选择默认字体。默认为「不指定」，沿用站点自身字体；「使用系统字体组」不产生任何网络请求；Noto Sans SC 与 Inter 需从 Google Fonts 加载，网络不通时会在 3 秒后放弃并回退到系统字体。",
+              "覆盖全站正文字体；Noto Sans SC 与 Inter 需联网加载，超时 3 秒自动回退系统字体。",
             type: "dropdownMenu",
             value: 0,
             range: {
@@ -161,7 +161,7 @@ export const settings = [
             id: "mcmodderUISkin",
             title: "界面皮肤",
             description:
-              "应用脚本的全站界面装饰：卡片化、圆角、阴影与间距等。关闭后仅停用这些装饰，功能控件、按钮渐变与夜间/主题配色、承重布局保留。",
+              "应用全站去框直角与层级视觉样式；关闭后恢复站点原生外观，保留功能增强与夜间配色。",
             type: "checkbox",
             value: true,
           },
@@ -209,8 +209,7 @@ export const settings = [
           {
             id: "nightModePreference",
             title: "夜间模式偏好",
-            description:
-              "页面右上角的夜间模式按钮同样可以在三种状态间切换。三种状态的行为差异见各选项的说明。",
+            description: "控制浅色与深色外观，也可通过页面右上角图标随时循环切换。",
             type: "dropdownMenu",
             value: 0,
             range: {
@@ -239,8 +238,7 @@ export const settings = [
           {
             id: "nightImageDim",
             title: "夜间图片调暗（主站）",
-            description:
-              "夜间模式下主站页面内容图片（资料正文、首页区块、榜单封面等）的调暗强度。0 = 保持原图亮度，数值越大越暗。图标与界面控件不受影响，修改即时生效。",
+            description: "降低夜间模式下主站正文与列表图片亮度；0 表示保持原图，修改即时生效。",
             type: "slider",
             value: 0,
             range: [0, 80],
@@ -248,24 +246,21 @@ export const settings = [
           {
             id: "nightHideSiteBackground",
             title: "夜间隐藏站点页面背景",
-            description:
-              "部分页面（如原版模组页与其资料列表）由站点配置了整页背景图。夜间模式下半透明面板会让它透进正文，使文字底色斑驳、对比度下降。开启后仅在夜间隐藏这类站点背景；你自己在脚本里设置的背景不受影响。",
+            description: "夜间隐藏站点自带的整页壁纸以提升文字对比度，不影响自定义背景图池。",
             type: "checkbox",
             value: false,
           },
           {
             id: "nightNormalizeSiteColors",
-            title: "夜间统一站点文字配色",
-            description:
-              "站点有些文字使用固定深色（如资料类型标签的彩色文字），在白底上可读、在夜间面板上对比度不足。开启后把这类文字统一为正文色，类型图标保留原色，辨识不受影响。",
+            title: "夜间中和资料类型文字色",
+            description: "夜间将资料类型标签的深色文字统一为正文色，保留图标原色。",
             type: "checkbox",
             value: false,
           },
           {
             id: "nightPurgePageSkin",
-            title: "夜间清除页面自定义样式",
-            description:
-              "站点管理员会给个别页面（如部分模组的资料列表）注入表格皮肤：表头纹理图/渐变、浅色单元格等。夜间这些样式常与深色主题冲突。开启后夜间禁用这类页面级注入样式，表格回归脚本统一的深色样式；日间与页面背景图不受影响。",
+            title: "夜间禁用单页表格皮肤",
+            description: "夜间停用站点为个别资料列表注入的浅色表格皮肤，使其跟随深色主题。",
             type: "checkbox",
             value: false,
           },
@@ -339,8 +334,7 @@ export const settings = [
           {
             id: "verifyMetaLine",
             title: "审核记录紧凑排版",
-            description:
-              "把每条审核记录重排为元数据行加附言行：状态转为图标加彩色词，审核人、最后审核与退回次数并为一行，附言独立成行（超长自动截断）。",
+            description: "将每条审核记录的状态、审核人与时间合并为单行摘要，附言独立成行。",
             type: "checkbox",
             value: false,
           },
@@ -355,7 +349,7 @@ export const settings = [
             id: "diffComparator",
             title: "差异页文本对比器",
             description:
-              "在版本差异页顶部展示修改前后正文的逐字/逐词/逐行对比，并高亮模组关系、支持MC版本、矿物词典等表格行的变化。统计条可收起；不需深度审阅差异时可关闭。",
+              "在版本差异页顶部展示正文逐字/逐行对比，并高亮模组关系、MC 版本与矿词变更。",
             type: "checkbox",
             value: true,
           },
@@ -408,8 +402,9 @@ export const settings = [
           },
           {
             id: "autoCloseSwal",
-            title: "渐入佳境",
-            description: "成功提交审核后不再强制跳转至待审列表页面。对免审编辑无效。",
+            title: "提交审核后留在当前页",
+            description:
+              "提交编辑后自动关闭成功弹窗并留在原页面，不跳转到待审列表（对免审编辑无效）。",
             type: "checkbox",
           },
           {
@@ -422,8 +417,7 @@ export const settings = [
           {
             id: "copyStripThemeColor",
             title: "复制文本不携带主题色",
-            description:
-              "复制网页正文时保留排版与链接，不携带深色模式或页面主题的背景色（修复 Chromium 浏览器深色下复制、浅色下粘贴出现黑底的问题）。",
+            description: "复制正文时保留格式与链接，剥离页面背景色，避免深色下复制粘贴出黑底。",
             type: "checkbox",
             value: true,
           },
@@ -451,8 +445,7 @@ export const settings = [
           {
             id: "tabQtyKeyNav",
             title: "合成表数量框键盘增强",
-            description:
-              "在数量 / 概率输入框中：↑/↓ 数量 ±1（空值取默认值），Shift+↑/↓ 翻倍 / 减半，Enter/Shift+Enter 跳到同列上 / 下一行。开启后左栏编辑帮助末尾会追加一行速记。",
+            description: "数量/概率框支持 ↑/↓ ±1、Shift+↑/↓ 翻倍减半、Enter 同列换行。",
             type: "checkbox",
           },
         ],
@@ -464,8 +457,7 @@ export const settings = [
           {
             id: "inputSuggestions",
             title: "改动说明输入候选列表",
-            description:
-              "在改动附言与改动说明输入框提供候选列表。候选项由编辑在输入时通过「+ 保存为快捷输入项」按钮手动收录；关闭后输入框回归原生形态。审核页的理由候选同样受此开关控制。",
+            description: "为改动附言、改动说明及审核理由提供手动收藏的快捷输入候选列表。",
             type: "checkbox",
             value: true,
           },
@@ -480,7 +472,7 @@ export const settings = [
           },
           {
             id: "mdEditorInlineCodeConverter",
-            title: "Markdown 编辑器行内代码标签转换方式",
+            title: "Markdown 行内代码转换",
             description: "Markdown 转富文本时，对反引号行内代码的处理方式。",
             type: "dropdownMenu",
             range: {
@@ -491,7 +483,7 @@ export const settings = [
           },
           {
             id: "mdEditorBlockquoteConverter",
-            title: "Markdown 编辑器块引用标签转换方式",
+            title: "Markdown 引用块转换",
             description: 'Markdown 转富文本时，对 ">" 开头块引用的处理方式。',
             type: "dropdownMenu",
             range: {
@@ -502,7 +494,7 @@ export const settings = [
           },
           {
             id: "htmlEditorIndentSize",
-            title: "源代码编辑器自动缩进风格",
+            title: "HTML 源码缩进",
             description: "选择源代码编辑器自动美化 HTML 文档所使用的缩进风格。",
             type: "dropdownMenu",
             value: 2,
@@ -518,7 +510,7 @@ export const settings = [
             id: "takeoverNativeAutolink",
             title: "接管原生自动链接面板",
             description:
-              "覆盖编辑页原生自动链接入口（Alt+X / Alt+A 与「相关链接搜索」按钮）；若站点改版导致面板异常可关闭回退（仅保留下方快捷键触发）。刷新后生效。",
+              "用脚本版自动链接面板替换站点原生入口（Alt+X / Alt+A 与工具栏按钮）。关闭后回退原生，仍可用快捷键呼出。",
             type: "checkbox",
             value: true,
             visible: (ctx) => !ctx.mobile,
@@ -527,7 +519,7 @@ export const settings = [
             id: "codeBrushLanguages",
             title: "YAML / TOML / TS 代码块支持",
             description:
-              "开启后，阅读页为 YAML / TOML / TS 代码块补装语法着色，「插入代码」菜单追加这三项，支持Markdown代码块转换。关闭后退回原生。刷新页面后生效。",
+              "为 YAML、TOML、TypeScript 补齐阅读页高亮、插入代码菜单项与 Markdown 围栏映射。",
             type: "checkbox",
             value: true,
           },
@@ -547,8 +539,7 @@ export const settings = [
           {
             id: "imageLocalizedCheck",
             title: "图像本地化检测",
-            description:
-              "高亮资料正文中未上传到百科服务器的图片资源（非 PNG/JPG/JPEG/GIF 格式或文件大小超出 1,024 KB 的除外），以便及时重新上传到百科，防止图片丢失。",
+            description: "在编辑与审查时高亮正文中未上传到百科服务器的外链图片。",
             type: "checkbox",
           },
           {
@@ -579,16 +570,16 @@ export const settings = [
         settings: [
           {
             id: "versionHelper",
-            title: "日志智能管理",
+            title: "更新日志快捷同步",
             description:
-              "允许从其他网站获取模组版本列表，并支持一键补充缺失的日志。支持 CurseForge / Modrinth / GitHub（Releases）。开启后在资料版本列表页出现查询入口，输入框可直接粘贴项目或文件链接。",
+              "在版本列表页接入 CurseForge、Modrinth 与 GitHub Releases，支持一键拉取并填充缺失日志。",
             type: "checkbox",
           },
           {
             id: "versionHelperPlatform",
             title: "首选日志来源",
             description:
-              "打开日志智能管理时默认对齐的平台，面板内仍可随时临时切换。GitHub 使用公开仓库的 Releases（匿名请求限额 60 次/小时）。",
+              "打开更新日志快捷同步时默认选中的平台（GitHub 匿名限额 60 次/小时），面板内仍可随时切换。",
             type: "dropdownMenu",
             value: 0,
             range: {
@@ -608,15 +599,14 @@ export const settings = [
           {
             id: "classDataTypesetting",
             title: "模组页双栏排版",
-            description:
-              "在模组页 / 整合包页启用 Lite 的现代化双栏排版：基本信息列与正文并排，便于编辑者对照审查模组基本信息。",
+            description: "将模组与整合包页的基本信息列移至右侧与正文并排展示，方便对照查看。",
             type: "checkbox",
             value: false,
           },
           {
             id: "fastCopyName",
             title: "快速复制名称",
-            description: "轻触模组或物品名称即可快速将其复制到剪贴板。",
+            description: "点击模组或物品名称即可复制到剪贴板。",
             type: "checkbox",
           },
           {
@@ -657,8 +647,7 @@ export const settings = [
           {
             id: "pinnedModsList",
             title: "置顶模组列表",
-            description:
-              "置顶集的内容与顺序可在此直接编辑：支持添加模组 ID、删除与上移/下移调序；主页「最近浏览」的卡片右上角也可就地置顶。按 ID 添加的模组会自动解析名称与封面。",
+            description: "直接按模组 ID 添加、删除或调整主页置顶模组的顺序。",
             type: "pinnedModsEditor",
             value: "",
             visible: (ctx) => ctx.configs.getSettings("pinnedMods"),
@@ -687,9 +676,9 @@ export const settings = [
         settings: [
           {
             id: "enableJsonHelper",
-            title: "JSON导入辅助",
+            title: "JSON 导入辅助",
             description:
-              "启用 JSON 导入辅助工具（/json 页，旧地址 /mcmodder/jsonhelper/ 仍可打开；亦可用脚本菜单「JSON导入辅助」进入）。数据仅存于浏览器本地。",
+              "启用 /json 离线物品与合成表管理工具（也可通过脚本菜单「JSON 导入辅助」进入），数据仅存本机。",
             type: "checkbox",
             value: true,
           },
@@ -697,7 +686,7 @@ export const settings = [
             id: "crawlMinInterval",
             title: "爬取发包间隔",
             description:
-              "「从模组导入」批量抓取的请求间隔（ms），过小易触发站点限流（429）；实际不会快于「高级与杂项 → 最短发包间隔」。",
+              "「从模组导入」批量抓取的请求间隔（ms），实际不会快于「高级与杂项 → 最短发包间隔」。",
             type: "number",
             value: 750,
             range: [500, null],
@@ -707,7 +696,7 @@ export const settings = [
             id: "crawlConcurrency",
             title: "爬取并发数",
             description:
-              "「从模组导入」并发请求上限（默认 6 即可）。发包速率由「爬取发包间隔」决定，仅在站点响应变慢时补位，调大不会加速。",
+              "「从模组导入」同时在途的请求上限；实际发包节奏仍由抓取间隔控制，调大不会提速。",
             type: "number",
             value: 6,
             range: [1, 10],
@@ -725,8 +714,7 @@ export const settings = [
           {
             id: "jfSearchPinyin",
             title: "搜索支持拼音",
-            description:
-              "JSON 管理表格的页内搜索额外按拼音匹配名称与注册名（全拼或首字母，如 liangzi / lz），中文名不必切输入法。开启后每次输入要遍历整表，超大文件会略慢。",
+            description: "JSON 管理页内搜索额外匹配名称与注册名的全拼和首字母，超大文件会略慢。",
             type: "checkbox",
             value: false,
             visible: (ctx) => ctx.configs.getSettings("enableJsonHelper"),
@@ -785,17 +773,16 @@ export const settings = [
         settings: [
           {
             id: "keybindFastLink",
-            title: "自动链接",
-            description:
-              "在此可修改打开本脚本“自动链接”功能的快捷键。旧默认 Alt+C 与原生「快速排版设置」（Alt+C / Alt+Q）冲突，启动时自动迁移。",
+            title: "自动链接快捷键",
+            description: "打开脚本版自动链接面板的快捷键。",
             type: "keybind",
             value: { altKey: true, key: "X", keyCode: 88 },
             visible: (ctx) => !ctx.mobile,
           },
           {
             id: "keybindFastSubmit",
-            title: "快速提交",
-            description: `在此可修改百科“快速提交”的快捷键。（受技术限制，百科本体的「快速提交」快捷键无法被禁用。为避免冲突，若此项配置包含 ${Utils.keyToString({ ctrlKey: true, keyCode: 13, key: "Enter" })}，则其不会生效。）`,
+            title: "快速提交快捷键",
+            description: `编辑器快速提交的额外快捷键（站点原生 ${Utils.keyToString({ ctrlKey: true, keyCode: 13, key: "Enter" })} 始终保留，设为同键时不会生效）。`,
             type: "keybind",
             value: { ctrlKey: true, key: "Enter", keyCode: 13 },
             visible: (ctx) => !ctx.mobile,
@@ -863,15 +850,15 @@ export const settings = [
           {
             id: "autoCheckin",
             title: "自动签到",
-            description: "每日首次访问百科，或是本机时间为 00:00:00 时，自动执行签到操作。",
+            description: "每日首次访问百科或跨零点时自动执行签到。",
             type: "checkbox",
             value: true,
           },
           {
             id: "uploadFileButton",
-            title: "上传文件按钮",
+            title: "编辑器上传文件按钮",
             description:
-              "在编辑器的工具栏新增“上传文件”选项，允许用户将本地文件（如 WEBP, AVIF 文件等）上传到百科。请勿滥用，除非你想见到重生亲手把这个特性毙掉。（此特性由 pppopipupu 发现）",
+              "在编辑器工具栏添加附件上传入口（支持 WEBP / AVIF 等格式）。此为站点隐藏接口，请按百科规范谨慎使用。",
             type: "checkbox",
           },
         ],

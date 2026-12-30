@@ -565,13 +565,7 @@ export async function runModImport(
   // STEP 0: 前置数据收集
   const overview = await fetchClassOverview(deps, config.classID, logger);
   if (!overview) {
-    const num1 = Math.abs(config.classID);
-    const num2 = Math.abs(config.typeID);
-    logger.warn(
-      num1 === 114514 || num1 === 1919810 || num2 === 114514 || num2 === 1919810
-        ? "这里除了屏幕前的 Homo 以外啥都木有..."
-        : "这里啥都木有...",
-    );
+    logger.warn("未获取到该模组概览，请检查模组 ID 或网络连接。");
     return null;
   }
 

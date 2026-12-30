@@ -56,7 +56,7 @@ export class Values {
       );
       const tip = document.createElement("div");
       tip.textContent =
-        "若遇封IP，请在向作者反馈时发送下列内容，并告知具体封禁时间（精确到秒）以及被封禁时已打开的百科页面数量。下列内容可能包含敏感信息，可考虑私信发送。";
+        "反馈问题或排查异常时，可将下方信息复制发送给维护者（可能包含本地配置与请求日志，建议私信发送）。";
       const area = document.createElement("textarea");
       area.id = "mcmodder-log-export";
       area.readOnly = true;
