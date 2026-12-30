@@ -14,9 +14,6 @@
         <MatchedText :text="itemEnglishName" :ranges="entry.searchTag.ranges?.englishName" />
       </span>
     </a>
-    <span v-if="index < 10" class="item-shortcut">
-      <KeyDisplay :key-data="{ altKey: true, key: index.toString() }" />
-    </span>
   </div>
 </template>
 
@@ -25,7 +22,6 @@ import type { AutoLinkOptionEmitPayload } from "../../../types/emits";
 import type { AutoLinkOptionProps } from "../../../types/props";
 import { Utils } from "../../../Utils";
 import { Values } from "../../../Values";
-import KeyDisplay from "../KeyDisplay";
 import MatchedText from "../MatchedText";
 import { useSanitizedHTML } from "../../composables/useSanitizedHTML";
 

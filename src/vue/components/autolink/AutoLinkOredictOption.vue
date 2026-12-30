@@ -4,16 +4,12 @@
       <i class="fas fa-tag mcmodder-chroma" />
       #{{ item.id }}
     </a>
-    <span v-if="index < 10" class="item-shortcut">
-      <KeyDisplay :key-data="{ altKey: true, key: index.toString() }" />
-    </span>
   </div>
 </template>
 
 <script setup lang="ts">
 import type { AutoLinkOptionEmitPayload } from "../../../types/emits";
 import type { AutoLinkOptionProps } from "../../../types/props";
-import KeyDisplay from "../KeyDisplay";
 
 const { entry } = defineProps<AutoLinkOptionProps<AutoLinkOredictEntry>>();
 

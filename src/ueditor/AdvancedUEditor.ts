@@ -1525,6 +1525,7 @@ export class AdvancedUEditor extends UEditor {
       {
         title: PublicLangData.editor.autolink.title,
         html: `<div class="mcmodder-autolink-outerframe" />`,
+        customClass: "mcmodder-autolink-modal",
         showConfirmButton: false,
         showCancelButton: true,
         cancelButtonText: PublicLangData.close,

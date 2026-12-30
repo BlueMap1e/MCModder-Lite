@@ -146,12 +146,6 @@ html:not(.dark) .mcmodder-format-color {
   color: var(--mcmodder-color-text-dark1);
 }
 
-.item-shortcut {
-  position: absolute;
-  opacity: 0.5;
-  right: 0.5em;
-}
-
 .item-shortcut-left {
   float: right;
   opacity: 0.5;
