@@ -141,7 +141,6 @@ export interface Settings {
   hoverImage: boolean;
   imageLocalizedCheck: boolean;
   tableFix: boolean;
-  tableThemeColor: boolean;
   tableLeftAlign: boolean;
   linkCheck: boolean;
   linkMark: boolean;

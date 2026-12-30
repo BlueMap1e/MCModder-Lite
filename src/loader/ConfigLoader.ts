@@ -585,12 +585,6 @@ export const settings = [
             type: "checkbox",
           },
           {
-            id: "tableThemeColor",
-            title: "表格应用样式",
-            description: "对表格框线应用主题颜色。",
-            type: "checkbox",
-          },
-          {
             id: "tableLeftAlign",
             title: "表格图片左对齐",
             description: "统一左对齐资料正文中出现的表格和图片。（此配置项可能导致排版混乱）",

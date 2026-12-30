@@ -242,7 +242,7 @@ html:is(.dark, :not(.dark)) .item-data .item-info-table table,
   border-collapse: collapse;
 }
 
-/* 特异性压过 base-night.css / tableThemeColor.css 的 html.dark .table:not(.item-list-table) thead th (0,3,3) */
+/* 特异性压过 base-night.css 的 html.dark .table:not(.item-list-table) thead th (0,3,3) */
 html:is(.dark, :not(.dark)) .common-text table.table-bordered > thead > tr > th,
 html:is(.dark, :not(.dark)) .common-text table.table-bordered > tbody > tr > th,
 html:is(.dark, :not(.dark)) .common-text table.table-bordered > tbody > tr > td,
