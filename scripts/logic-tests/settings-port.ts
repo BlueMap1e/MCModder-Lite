@@ -53,6 +53,11 @@ const schema: SettingsSchema = {
     "背景图池计数被排除（指向本机图片，带过去只会造成假状态）",
     !isTransferableKey("backgroundPoolDay") && !isTransferableKey("backgroundPoolNight"),
   );
+  check(
+    "宿主 DOM 抓取缓存 itemCustomTypeList 被排除",
+    !isTransferableKey("itemCustomTypeList") &&
+      NON_TRANSFERABLE_KEYS.includes("itemCustomTypeList"),
+  );
   check("普通设置键可迁移", isTransferableKey("enableJsonHelper"));
   check("危险键永远不可迁移", !isTransferableKey("__proto__"));
   check("排除表本身不含普通键", !NON_TRANSFERABLE_KEYS.includes("themeColor1"));
@@ -64,6 +69,7 @@ const schema: SettingsSchema = {
       enableJsonHelper: true,
       themeColor1: "#3b82f6",
       jsonDatabase_v2: [[], []],
+      itemCustomTypeList: [{ classID: 1, typeID: 1, text: "t", icon: "fa-star", color: "#000" }],
       lastRequestTime: 123456,
       recentlyVisitedMods: [1, 2, 3],
     }),
@@ -76,6 +82,7 @@ const schema: SettingsSchema = {
   check(
     "状态键没有被导出",
     !("jsonDatabase_v2" in file.settings) &&
+      !("itemCustomTypeList" in file.settings) &&
       !("lastRequestTime" in file.settings) &&
       !("recentlyVisitedMods" in file.settings),
   );
@@ -189,6 +196,82 @@ const makeFile = (settings: Record<string, unknown>) => ({
   );
   const empty = planSettingsImport(makeFile({ keybindFastLink: {} }), asSettings({}), schema);
   check("空快捷键绑定被拒（没有键位/按键码）", empty.applied === 0);
+
+  // T0-1：恶意 keybindFastLink.key（HTML/控制字符/超长）一律拒绝，且不能借 keyCode 绕过
+  const xssPayloads = [
+    { key: '<img src=x onerror="window.__xss=1">', altKey: true },
+    { key: '<img src=x onerror="window.__xss=1">', keyCode: 88, altKey: true },
+    { key: "<svg/onload=alert(1)>" },
+    { key: "a>b" },
+    { key: 'a"b' },
+    { key: "a'b" },
+    { key: "a&b" },
+    { key: "Enter\x00" },
+    { key: "a\nb" },
+    { key: "a\x7fb" },
+    { key: "A".repeat(33) },
+  ];
+  check(
+    "恶意或超长的 keybindFastLink.key 一律被拒绝",
+    xssPayloads.every((bad) => {
+      const p = planSettingsImport(makeFile({ keybindFastLink: bad }), asSettings({}), schema);
+      return p.applied === 0 && !("keybindFastLink" in p.patch) && p.rejected.length === 1;
+    }),
+  );
+
+  // 合法 KeyboardEvent.key 值照常通过
+  const validKeys = [
+    "Enter",
+    "Escape",
+    "ArrowUp",
+    " ",
+    "+",
+    "-",
+    "a",
+    "Z",
+    "F1",
+    "F12",
+    "A".repeat(32),
+  ];
+  check(
+    "合法 KeyboardEvent.key 值（Enter/Escape/ArrowUp/空格/符号/F1-F12/32 字符边界）均通过",
+    validKeys.every((k) => {
+      const p = planSettingsImport(
+        makeFile({ keybindFastLink: { key: k, altKey: true } }),
+        asSettings({}),
+        schema,
+      );
+      return (
+        p.applied === 1 &&
+        (p.patch.keybindFastLink as Record<string, unknown> | undefined)?.key === k
+      );
+    }),
+  );
+}
+
+{
+  // T0-1：即便当前存储已有 itemCustomTypeList，导入文件中夹带的条目也必须按 excluded 拒绝
+  const plan = planSettingsImport(
+    makeFile({
+      itemCustomTypeList: [
+        {
+          classID: 0,
+          typeID: 1,
+          text: "x",
+          icon: '<img src=x onerror="window.__xss=1">',
+          color: "#000",
+        },
+      ],
+    }),
+    asSettings({ itemCustomTypeList: [] }),
+    schema,
+  );
+  check(
+    "导入 itemCustomTypeList 被 excluded 拦截（即使当前设置已含该键）",
+    plan.applied === 0 &&
+      !("itemCustomTypeList" in plan.patch) &&
+      plan.rejected.some((r) => r.key === "itemCustomTypeList" && r.reason === "excluded"),
+  );
 }
 
 {

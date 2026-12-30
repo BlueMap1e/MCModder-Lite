@@ -55,7 +55,7 @@ export class EditHistoryPageInit extends Init {
             .appendTo($(".history-list-head").first())
             .bind("change", (e) => {
               const s = (e.currentTarget as HTMLInputElement).value;
-              $(".history-list-frame li").each((li) => {
+              $(".history-list-frame li").each((_, li) => {
                 if (!$(li).text().includes(s)) $(li).hide();
                 else $(li).removeAttr("style");
               });

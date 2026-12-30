@@ -175,10 +175,36 @@ const FIXTURES = {
   <div class="center"></div>
 </body>
 </html>`,
+
+  "https://www.mcmod.cn/item/edit/1.html": `<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>编辑资料 - MC百科|最大的Minecraft中文MOD百科</title>
+  <script src="/__fixture__/jquery.min.js"></script>
+  <script src="/__fixture__/host-plugins.js"></script>
+</head>
+<body>
+  <div class="common-nav"><span class="item">编辑资料</span></div>
+  <div class="left"><div class="text">快速链接 Alt + X / Alt + Z，提交 Ctrl + Enter</div></div>
+  <div id="edit-page-1">
+    <ul class="tab-ul"><hr><hr><hr><hr><hr><hr></ul>
+    <input id="icon-32x" value="">
+    <input id="icon-128x" value="">
+  </div>
+  <div id="editor-frame">
+    <div class="edit-tools"></div>
+    <div id="editor-ueeditor"><div id="edui1" class="edui-editor">
+      <div id="edui1_toolbarbox" class="edui-toolbar"></div>
+      <div id="edui1_iframeholder"><iframe id="ueditor_0"></iframe></div>
+    </div></div>
+  </div>
+</body>
+</html>`,
 };
 
-function gmShim({ settings }) {
-  const store = { mcmodderSettings: JSON.stringify(settings) };
+function gmShim({ settings, extraStore = {} }) {
+  const store = { mcmodderSettings: JSON.stringify(settings), ...extraStore };
   Object.assign(window, {
     GM_info: { script: { name: "MCModder-Lite", version: "security-smoke" } },
     GM_getValue: (k, d) => (k in store ? store[k] : d),
@@ -214,7 +240,13 @@ const check = (name, ok, detail) => {
 
 /** 打开离线夹具页并注入构建产物；`prepare` 在注入前修改 DOM（模拟恶意输入）。
  * `options.settings`：注入到 GM 垫片的设置覆盖（测「非默认值才生效的分支」必须显式传）。 */
-async function runScenario(name, url, prepare, assert, { waitFor = ".rank-list-block li a.name", settings = {} } = {}) {
+async function runScenario(
+  name,
+  url,
+  prepare,
+  assert,
+  { waitFor = ".rank-list-block li a.name", settings = {}, extraStore = {} } = {},
+) {
   const html = FIXTURES[url];
   if (!html) throw new Error(`未配置离线夹具：${url}`);
   const browser = await chromium.launch({ headless: true });
@@ -223,7 +255,10 @@ async function runScenario(name, url, prepare, assert, { waitFor = ".rank-list-b
       bypassCSP: true,
       viewport: { width: 1280, height: 900 },
     });
-    await context.addInitScript(gmShim, { settings: { advancedRanklist: true, ...settings } });
+    await context.addInitScript(gmShim, {
+      settings: { advancedRanklist: true, ...settings },
+      extraStore,
+    });
     const page = await context.newPage();
     await page.route("**/*", (route) => {
       const reqUrl = route.request().url();
@@ -469,6 +504,186 @@ await runScenario(
     );
   },
   { waitFor: "body" },
+);
+
+/** 为编辑页离线夹具注入最小宿主全局（`editor` / `swal` / `showAutoLinkList` 等） */
+const prepareEditPageHost = async (page) => {
+  await page.evaluate(() => {
+    window.__xss = 0;
+    window.editAutoSaveLoop = function () {};
+    window.bindFastSubmit = function () {};
+    window.common_msg = function () {};
+    window.showAutoLinkList = function () {};
+    window.PublicLangData = {
+      close: "关闭",
+      editor: { autolink: { title: "自动链接" } },
+      warning: { inform: {} },
+    };
+    window.swal = Object.assign(function () {}, {
+      fire(opts) {
+        document.querySelectorAll(".swal2-container").forEach((n) => n.remove());
+        const container = document.createElement("div");
+        container.className = "swal2-container";
+        const modal = document.createElement("div");
+        modal.className = "swal2-modal";
+        const content = document.createElement("div");
+        content.className = "swal2-content";
+        if (opts && typeof opts.html === "string") content.innerHTML = opts.html;
+        modal.appendChild(content);
+        container.appendChild(modal);
+        document.body.appendChild(container);
+        return new Promise(() => {});
+      },
+    });
+    const iframe = document.getElementById("ueditor_0");
+    window.editor = {
+      iframe,
+      window: iframe.contentWindow,
+      document: iframe.contentDocument,
+      ready(cb) {
+        cb();
+      },
+      addListener() {},
+      getContent() {
+        return "";
+      },
+      setContent() {},
+      selection: {
+        getRange() {
+          return {
+            cloneContents() {
+              return document.createDocumentFragment();
+            },
+          };
+        },
+      },
+      _setup() {},
+    };
+  });
+};
+
+/* 6. 编辑页快捷键提示（GeneralEditInit -> Utils.keyToHTML）：
+      即便 GM 存储中出现含 HTML payload 的 keybindFastLink.key，写入 innerHTML 前必须转义 */
+await runScenario(
+  "编辑页：keyToHTML 快捷键提示注入",
+  "https://www.mcmod.cn/item/edit/1.html",
+  prepareEditPageHost,
+  async (page) => {
+    const state = await page.evaluate(() => {
+      const box = document.querySelector(".left .text");
+      return {
+        xss: window.__xss,
+        kbdCount: box?.querySelectorAll("kbd").length ?? 0,
+        hasPayloadImg: !!box?.querySelector("img[onerror]"),
+        text: box?.textContent ?? "",
+      };
+    });
+    check("编辑页 keyToHTML：快捷键 <kbd> 渲染已执行", state.kbdCount >= 2, `kbd=${state.kbdCount}`);
+    check("编辑页 keyToHTML：payload 未执行", state.xss === 0, `xss=${state.xss}`);
+    check("编辑页 keyToHTML：未生成 img[onerror]", !state.hasPayloadImg);
+    check(
+      "编辑页 keyToHTML：payload 以纯文本显示",
+      state.text.includes("<img"),
+      state.text.slice(0, 80),
+    );
+  },
+  {
+    waitFor: ".left .text",
+    settings: {
+      keybindFastLink: { altKey: true, key: PAYLOAD },
+    },
+  },
+);
+
+/* 7. 自动链接物品类型图标（itemCustomTypeList -> ConfigRepository.getItemTypeHTML -> AutoLinkItemOption）：
+      同时覆盖 classID===0（纯文本字形分支）与 classID!==0（FontAwesome 类名分支），
+      确保绝不在 DOMPurify 之前触发 jQuery .html() 执行 XSS，同时合法图标仍正常渲染 */
+await runScenario(
+  "编辑页：itemCustomTypeList / getItemTypeHTML 注入",
+  "https://www.mcmod.cn/item/edit/1.html",
+  prepareEditPageHost,
+  async (page) => {
+    await page.waitForSelector(".mcmodder-option-bar", { timeout: 10000 });
+    await page.evaluate(() => {
+      window.showAutoLinkList();
+    });
+    await page.waitForSelector('.edit-autolink-search input[name="key"]', { timeout: 10000 });
+    await page.fill('.edit-autolink-search input[name="key"]', "烟测物品");
+    await page.click('.edit-autolink-search button[type="submit"]');
+    await page.waitForFunction(
+      () => document.querySelectorAll(".edit-autolink-list .item-type").length === 3,
+      null,
+      { timeout: 10000 },
+    );
+    const state = await page.evaluate(() => {
+      const list = document.querySelector(".edit-autolink-list");
+      const types = Array.from(list?.querySelectorAll(".item-type") ?? []);
+      return {
+        xss: window.__xss,
+        count: types.length,
+        hasPayloadImg: !!list?.querySelector("img[onerror]"),
+        hasSafeFaStar: !!list?.querySelector(".item-type i.fa.fa-star"),
+        hasEscapedText: types.some((el) => (el.textContent ?? "").includes("<img")),
+      };
+    });
+    check("自动链接 getItemTypeHTML：三条候选项均已渲染", state.count === 3, `count=${state.count}`);
+    check("自动链接 getItemTypeHTML：payload 未执行", state.xss === 0, `xss=${state.xss}`);
+    check("自动链接 getItemTypeHTML：未生成 img[onerror]", !state.hasPayloadImg);
+    check("自动链接 getItemTypeHTML：合法自定义图标 fa-star 正常渲染", state.hasSafeFaStar);
+    check(
+      "自动链接 getItemTypeHTML：classID=0 恶意串仅作纯文本渲染",
+      state.hasEscapedText,
+    );
+  },
+  {
+    waitFor: "#editor-frame",
+    settings: {
+      itemRepository: 0,
+      autolinkSourceLocal: true,
+      autolinkSourceOnline: false,
+      itemCustomTypeList: [
+        { classID: 0, typeID: 901, text: "恶意默认型", icon: PAYLOAD, color: "#1b9100" },
+        {
+          classID: 777,
+          typeID: 902,
+          text: "恶意自定义型",
+          icon: '"><img src=x onerror="window.__xss=2">',
+          color: "#c300ff",
+        },
+        { classID: 777, typeID: 903, text: "安全对照组", icon: "fa-star", color: "#ff6600" },
+      ],
+    },
+    extraStore: {
+      mcmodderJsonStorage: JSON.stringify({
+        "smoke.json": [
+          {
+            id: 1001,
+            classID: 0,
+            itemType: 901,
+            name: "烟测物品A",
+            englishName: "SmokeA",
+            smallIcon: "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==",
+          },
+          {
+            id: 1002,
+            classID: 777,
+            itemType: 902,
+            name: "烟测物品B",
+            englishName: "SmokeB",
+            smallIcon: "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==",
+          },
+          {
+            id: 1003,
+            classID: 777,
+            itemType: 903,
+            name: "烟测物品C",
+            englishName: "SmokeC",
+            smallIcon: "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==",
+          },
+        ],
+      }),
+    },
+  },
 );
 
 const failed = results.filter((r) => !r.ok);

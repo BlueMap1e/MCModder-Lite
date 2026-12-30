@@ -42,6 +42,8 @@ export const NON_TRANSFERABLE_KEYS: readonly string[] = [
   "templateList",
   "backgroundPoolDay",
   "backgroundPoolNight",
+  // 宿主 DOM 抓取缓存（浏览模组页时自动累积，非用户手工配置，不随文件迁移）
+  "itemCustomTypeList",
   // 运行态与游标
   "lastRequestTime",
   "nightMode",
@@ -289,6 +291,28 @@ function clampToRange(value: number, range: unknown): number | undefined {
   return value;
 }
 
+/** `KeyboardEvent.key` 名称长度上限（标准键名最长约 20 字符，留足余量） */
+const MAX_KEY_NAME_LENGTH = 32;
+
+/** 校验 `KeyboardEvent.key` 名称：拒绝 HTML 元字符（< > " ' &）、ASCII 控制字符与超长串 */
+function isSafeKeyName(key: string): boolean {
+  if (key.length === 0 || key.length > MAX_KEY_NAME_LENGTH) return false;
+  for (let i = 0; i < key.length; i++) {
+    const code = key.charCodeAt(i);
+    if (code < 0x20 || code === 0x7f) return false;
+    if (
+      code === 0x3c || // <
+      code === 0x3e || // >
+      code === 0x22 || // "
+      code === 0x27 || // '
+      code === 0x26 // &
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
 /** 快捷键绑定：只保留已知字段，且至少要有一个键位/按键码，否则视为无效 */
 function sanitizeKey(incoming: unknown): Record<string, unknown> | null {
   if (!isPlainObject(incoming)) return null;
@@ -296,7 +320,13 @@ function sanitizeKey(incoming: unknown): Record<string, unknown> | null {
   for (const flag of ["ctrlKey", "shiftKey", "altKey", "metaKey"] as const) {
     if (typeof incoming[flag] === "boolean") out[flag] = incoming[flag];
   }
-  if (typeof incoming.key === "string" && incoming.key) out.key = incoming.key;
+  if (incoming.key !== undefined) {
+    if (typeof incoming.key !== "string") return null;
+    if (incoming.key.length > 0) {
+      if (!isSafeKeyName(incoming.key)) return null;
+      out.key = incoming.key;
+    }
+  }
   if (typeof incoming.keyCode === "number" && Number.isFinite(incoming.keyCode)) {
     out.keyCode = incoming.keyCode;
   }

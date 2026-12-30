@@ -10,7 +10,7 @@
  * 运行 `npx tsx --tsconfig tsconfig.test.json scripts/logic-tests/keyboard.ts`。
  */
 
-import { isKeyMatch, keyToRawList, keyToString } from "../../src/util/keyboard.ts";
+import { isKeyMatch, keyToHTML, keyToRawList, keyToString } from "../../src/util/keyboard.ts";
 
 let passed = 0;
 function ok(cond: unknown, name: string, detail = ""): asserts cond {
@@ -81,6 +81,32 @@ function ok(cond: unknown, name: string, detail = ""): asserts cond {
   ok(keyToString({ key: "z", keyCode: 90 }) === "Z", "65..90 仍统一渲染大写字母");
   ok(keyToString({ keyCode: 49 }) === "1", "48..57 仍渲染数字");
   ok(keyToString({ ctrlKey: true, key: " ", keyCode: 32 }).endsWith("Space"), "空格渲染为 Space");
+}
+
+// ── 4. keyToHTML 转义防 XSS（T0-1） ──
+{
+  const normal = keyToHTML({ altKey: true, key: "X", keyCode: 88 });
+  ok(normal.includes("<kbd>X</kbd>"), "常规快捷键正常包裹 <kbd>", normal);
+
+  const xssKey: Key = { altKey: true, key: '<img src=x onerror="window.__xss=1">' };
+  const xssHtml = keyToHTML(xssKey);
+  ok(
+    !xssHtml.includes("<img") && xssHtml.includes("&lt;img"),
+    "keyToHTML 对 XSS payload 中的 < / > 进行转义",
+    xssHtml,
+  );
+  ok(
+    !xssHtml.includes('onerror="') && xssHtml.includes("&quot;"),
+    "keyToHTML 对 XSS payload 中的双引号进行转义",
+    xssHtml,
+  );
+
+  const specials = keyToHTML({ key: `<>&"'` });
+  ok(
+    specials === "<kbd>&lt;&gt;&amp;&quot;&#039;</kbd>",
+    "keyToHTML 完整转义五个 HTML 特殊字符",
+    specials,
+  );
 }
 
 console.log(`\nkeyboard: ${passed} passed`);

@@ -33,7 +33,7 @@ import { installCopyStripThemeColor } from "./init/CopyStripThemeColor";
     }
   };
   const initBbsDarkMode = (settings: any) => {
-    if (!settings.bbsNightMode) {
+    if (settings.bbsNightMode === false) {
       clearScreenCover();
       return;
     }

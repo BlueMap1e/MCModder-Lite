@@ -683,7 +683,7 @@ export class ConfigRepository {
     return matchedTypeList?.length ? matchedTypeList[0] : undefined;
   }
 
-  /** 生成物品类型的图标 HTML（按 `classID`+`itemType` 查找，或直接传入 `ItemType`） */
+  /** 生成物品类型的图标元素（按 `classID`+`itemType` 查找，或直接传入 `ItemType`） */
   getItemTypeHTML(
     ...args:
       [classID: number | undefined, itemType: number | undefined] | [itemType: ItemType | undefined]
@@ -694,10 +694,30 @@ export class ConfigRepository {
     } else {
       itemType = this.getItemTypeData(args[0], args[1]);
     }
-    if (!itemType) return $(`<i class="fa fa-question-circle-o text-danger"></i>`);
-    const iconFont = $(`<span class="iconfont icon">`).css("color", itemType.color);
-    if (itemType.classID === 0) iconFont.html(itemType.icon);
-    else iconFont.html(`<i class="fa ${itemType.icon}"></i>`);
-    return iconFont;
+    if (!itemType) {
+      const fallback = document.createElement("i");
+      fallback.setAttribute("class", "fa fa-question-circle-o text-danger");
+      return $(fallback);
+    }
+    const span = document.createElement("span");
+    span.setAttribute("class", "iconfont icon");
+    if (typeof itemType.color === "string" && itemType.color) {
+      span.style.color = itemType.color;
+    }
+    const rawIcon = typeof itemType.icon === "string" ? itemType.icon : "";
+    if (itemType.classID === 0) {
+      // 默认资料类型（classID === 0）的 icon 为 iconfont 字符（如 "\ue604"），纯文本写入，绝不经 .html() 解析
+      span.textContent = rawIcon;
+    } else {
+      // 自定义资料类型的 icon 为 FontAwesome 类名：逐 token 校验后通过 DOM 属性写入，避免 pre-DOMPurify HTML 解析执行 XSS
+      const iconEl = document.createElement("i");
+      const safeTokens = rawIcon
+        .trim()
+        .split(/\s+/)
+        .filter((token) => /^[a-zA-Z0-9_-]+$/.test(token));
+      iconEl.setAttribute("class", safeTokens.length ? `fa ${safeTokens.join(" ")}` : "fa");
+      span.appendChild(iconEl);
+    }
+    return $(span);
   }
 }

@@ -1,3 +1,4 @@
+import { escapeHTML } from "./data";
 import { isMac } from "./runtime";
 
 /** 生成跨平台 Ctrl 组合键：macOS 用 metaKey，其余用 ctrlKey */
@@ -70,7 +71,7 @@ export function keyToHTML(e: Key) {
           data = "⌘";
       }
     }
-    return `<kbd>${data}</kbd>`;
+    return `<kbd>${escapeHTML(data)}</kbd>`;
   });
   return HTMLList.join("");
 }
