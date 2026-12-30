@@ -11,10 +11,10 @@ A trimmed hard fork of [Mcmodder](https://github.com/Charcoal-Black/Mcmodder) (A
 - **No unrequested scope expansion.** No unrequested full-repo audits or checklist-grinding. Classify deliverables into 「你要求的 / 规格里我替你定的 / 我顺手加的」 — never do the third without asking.
 - **Verify every claim.** Never claim a file edit or fix without showing actual file change or command/probe output in that turn. Commit only upon user approval and report the hash.
 - **Stateful god-SFC guardrail.** The 6 large stateful SFCs (`JsonHelper`, `ImageList`, `VersionHelper`, `GenericTable`, `CenterSettings`, `InputList` — plus any `>600L` Vue SFC) are **do not touch proactively**. When the user asks to fix one, extract pure state logic and add `npm run test:logic` edge-case tests **before** editing the `.vue` file.
-- **Permanent freezes:**
-  - `src/css/matrix/` and `src/css/base*.css`: **aesthetic freeze** (functional breakage fixes only).
+- **Scope guardrails & releases:**
+  - `src/css/matrix/` and `src/css/base*.css`: **no unrequested AI redesigns** — agents do not proactively overhaul aesthetics, while user-requested UI/UX fixes (white blocks, contrast, spacing, site changes) are always fair game.
   - `src/init/admin/` (and unreachable surfaces): **lazy-maintained only** — static gates pass and structurally faithful to upstream; never claim real-page verification; shelve risky changes.
-  - Releases: **low-frequency** (`<=1–2x/month` unless P0 breakage); version bumps and timing are the user's call.
+  - Releases: **user's call** — no cadence cap; version bumps and release timing are entirely up to the user.
 - **Outward submission (wiki forms / 词条提交):** Explicit user go-ahead required; use a plain 1–2 sentence summary (no boilerplate/process narrative). Hold when reach is unclear or action is risky/irreversible; probes fill only, never submit.
 - **Upstream PRs / issues / `gh` actions are never auto-submitted.** You may prepare a fix branch, diff, and draft title/body (`docs/pr-template.md`), then **stop** and present all three plus verification status (harness ≠ 真机). Push, PR, issue, comment, and fork push require explicit per-action user go-ahead; follow-ups on open PRs are passive (zero proactive polling).
 
