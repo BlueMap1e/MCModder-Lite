@@ -112,7 +112,7 @@ export class BackgroundPool {
    * @returns 图片地址；没有可用背景时返回 `null`。
    */
   static resolve(slot: "day" | "night", configs: ConfigRepository): string | null {
-    if (configs.getSettings("backgroundPoolEnabled") === false) return null;
+    if (!BackgroundPool.isEnabled(configs)) return null;
     // 统一模式：夜间整体委托给主池（不是「夜池空再回落」的两段逻辑），
     // 这样同一页的日夜两个 CSS 变量取到同一张图。
     const activeSlot = slot === "night" && !BackgroundPool.isNightSeparate(configs) ? "day" : slot;
@@ -120,6 +120,11 @@ export class BackgroundPool {
       BackgroundPool.pick(activeSlot, BackgroundPool.readMode(configs)) ??
       BackgroundPool.fallback(activeSlot, configs)
     );
+  }
+
+  /** 背景图池是否开启；缺键按关闭处理（默认关），只有显式 true 才启用 */
+  private static isEnabled(configs: ConfigRepository): boolean {
+    return configs.getSettings("backgroundPoolEnabled") === true;
   }
 
   /** 夜间是否使用独立池；缺键按统一处理（默认关） */
@@ -143,7 +148,7 @@ export class BackgroundPool {
 
   /** 页面当前是否有可用背景（按总开关与昼夜模式判断，规则与 {@link resolve} 一致） */
   static anyAvailable(configs: ConfigRepository): boolean {
-    if (configs.getSettings("backgroundPoolEnabled") === false) return false;
+    if (!BackgroundPool.isEnabled(configs)) return false;
     const nightSeparate = BackgroundPool.isNightSeparate(configs);
     return (
       BackgroundPool.cache.day.length > 0 ||

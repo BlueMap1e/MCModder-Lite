@@ -68,7 +68,10 @@ GM_setValue(
   }),
 );
 
-const configs = makeConfigs({ defaultNightBackground: LEGACY_NIGHT });
+const configs = makeConfigs({
+  backgroundPoolEnabled: true,
+  defaultNightBackground: LEGACY_NIGHT,
+});
 BackgroundPool.init(configs);
 
 check(
@@ -96,7 +99,13 @@ check(
   configs.getSettings("backgroundPoolNightSeparate") === true,
 );
 
-// ── 总开关：关闭只暂停，数据与已选缓存都不动 ──
+// ── 总开关：默认关（缺键即关）；关闭只暂停，数据与已选缓存都不动 ──
+const unconfigured = makeConfigs({});
+check(
+  "默认关：缺键时即便池中有图也不生效",
+  BackgroundPool.resolve("day", unconfigured) === null &&
+    BackgroundPool.anyAvailable(unconfigured) === false,
+);
 configs.setSettings("backgroundPoolEnabled", false);
 BackgroundPool.resetPicked();
 check(
@@ -172,7 +181,7 @@ configs.setSettings("defaultNightBackground", LEGACY_NIGHT);
 
 // ── 两个槽都空 → 页面不应有背景 ──
 new BackgroundRepository().clear("day");
-const emptyConfigs = makeConfigs({});
+const emptyConfigs = makeConfigs({ backgroundPoolEnabled: true });
 BackgroundPool.reload();
 check(
   "anyAvailable：两个槽都空且无旧值 → false",

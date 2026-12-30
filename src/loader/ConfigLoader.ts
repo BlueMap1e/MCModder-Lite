@@ -10,9 +10,9 @@ const backgroundPoolLimitText =
   `单张原图不超过 ${Utils.getFormattedSize(BackgroundRepository.MAX_FILE_BYTES)}` +
   `（保存前会按所选画质压缩），最多 ${BackgroundRepository.MAX_COUNT.toLocaleString()} 张。`;
 
-/** 背景图池总开关：缺键按开启处理（默认开），只有显式 false 才暂停 */
+/** 背景图池总开关：缺键按关闭处理（默认关），只有显式 true 才开启 */
 const isBackgroundPoolEnabled = (ctx: ConfigVisibilityContext) =>
-  ctx.configs.getSettings("backgroundPoolEnabled") !== false;
+  ctx.configs.getSettings("backgroundPoolEnabled") === true;
 
 /** 夜间是否使用独立的池；缺键按统一处理（默认关） */
 const isBackgroundPoolNightSeparate = (ctx: ConfigVisibilityContext) =>
@@ -71,7 +71,7 @@ export const settings = [
             description:
               "关闭后暂停使用背景图，图池内容、排序与轮换状态全部保留；页面恢复站点原生背景。",
             type: "checkbox",
-            value: true,
+            value: false,
           },
           {
             id: "backgroundPoolDay",
