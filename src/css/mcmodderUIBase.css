@@ -639,8 +639,7 @@ body .edui-default .edui-editor-toolbarboxinner {
   color: var(--mcmodder-color-accent-dark2);
 }
 .form-control:focus,
-.bootstrap-tagsinput:focus-within,
-.mcmodder-slider-tap.focus {
+.bootstrap-tagsinput:focus-within {
   border-color: var(--mcmodder-color-accent);
   box-shadow: 0 0 0 0.2em var(--mcmodder-color-accent-transparent2);
 }
@@ -1114,7 +1113,9 @@ body .top-main .pulldown .separate-li {
 }
 
 :is(.mcmodder-quiet, #center-setting-frame) .mcmodder-slider-tap.focus {
-  box-shadow: 0 0 0 3px var(--mcmodder-color-background-dark3);
+  box-shadow:
+    0 0 0 2px var(--mcmodder-color-background),
+    0 0 0 3px var(--mcmodder-quiet-state);
 }
 
 /* 空态容器：实线静音边 + 透明底 + 直角几何 + 次级文字色 */

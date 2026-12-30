@@ -975,29 +975,32 @@ a.mcmodder-link-warn {
   width: 250px;
 }
 
-/* quiet：轨道是「槽」，用中性灰阶；主题色只留给滑块（位置/状态）。 */
+/* quiet：轨道是「槽」，用中性灰阶（2px 细线配 16px 热区）；主题色只留给滑块（位置/状态）。 */
 .mcmodder-slider-bar {
   margin: 0 1em;
-  height: 4px;
+  height: 16px;
+  padding: 7px 0;
+  box-sizing: border-box;
   background-color: var(--mcmodder-color-background-dark3);
-  border-radius: 2px;
+  background-clip: content-box;
+  border-radius: 0;
   position: relative;
-  cursor: var(--mcmodder-cursor-hand);
+  cursor: pointer;
   touch-action: none;
   min-width: 180px;
 }
 
 .mcmodder-slider-tap {
-  height: 14px;
-  width: 14px;
+  height: 18px;
+  width: 8px;
   /* 静止态中性（对比度日夜都够），主题色留给 hover/focus——那是状态，不是身份。 */
   background-color: var(--mcmodder-color-text);
-  border-radius: 7px;
+  border-radius: 0;
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
   left: 100%;
-  cursor: grab;
+  cursor: pointer;
   -webkit-user-select: none;
   user-select: none;
   transition:
@@ -1645,10 +1648,9 @@ html:not(.mcmodder-tab-compact) .mcmodder-tab-gui-tip {
 /* Phase 3 ② 成员拆分（原 base.css 2474）：Lite 滑块手柄（SliderInput.vue）归 base-lite；站点悬停高亮大组随迁 base-shared。 */
 .mcmodder-slider-tap:hover,
 .mcmodder-slider-tap.focus {
-  background-color: var(--mcmodder-color-accent);
+  background-color: var(--mcmodder-quiet-state);
   color: var(--mcmodder-color-text);
   text-decoration: none;
-  /* border-color: var(--mcmodder-color-accent-dark1); */
 }
 
 /* 个人中心原生设置项「效果预览」弹层内的截图自适应弹层宽度 */

@@ -166,6 +166,17 @@ export const settings = [
             value: true,
           },
           {
+            id: "radiusRatio",
+            title: "圆角大小比例",
+            description:
+              "仅在关闭「界面皮肤」时控制站点元素与脚本界面的圆角比例（皮肤开启时由全站直角设计统一接管）；设置面板使用固定样式，不受此项影响。",
+            type: "slider",
+            value: 1,
+            range: [0, 1],
+            sub: true,
+            visible: (ctx) => ctx.configs.getSettings("mcmodderUISkin") === false,
+          },
+          {
             id: "centerGithubChart",
             title: "个人中心贡献图 GitHub 风格",
             description:
@@ -183,18 +194,11 @@ export const settings = [
           {
             id: "textShadowAlpha",
             title: "文字阴影透明度",
-            description: "控制夜间模式下的文字阴影透明度，数值越小透明度越高。",
+            description:
+              "控制夜间模式下的文字阴影透明度（仅在页面存在背景图、尤其是亮色背景图时较明显；无背景图的纯色底面上几乎不可察），数值越小透明度越高。",
             type: "slider",
             value: 64,
             range: [0, 255],
-          },
-          {
-            id: "radiusRatio",
-            title: "圆角大小比例",
-            description: "控制站点元素与脚本界面的圆角比例。设置面板使用固定圆角，不受此项影响。",
-            type: "slider",
-            value: 1,
-            range: [0, 1],
           },
         ],
       },
