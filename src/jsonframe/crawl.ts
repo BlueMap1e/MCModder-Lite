@@ -175,12 +175,13 @@ function throwIfBlocked(status: number, $doc: JQuery | null, what: string, url: 
 }
 
 /**
- * STEP 0：打开模组页取名称与条目总数（`.mold.mold-1 .count` = "xxx (N 条)"）。
+ * STEP 0：打开模组页取名称与指定 `typeID` 的条目总数（`.mold.mold-${typeID} .count` = "xxx (N 条)"）。
  * 返回 null = 打不开或无条目（调用方以 warn 收场）。
  */
 async function fetchClassOverview(
   deps: CrawlDeps,
   classID: number,
+  typeID: number,
   logger: Logger,
 ): Promise<{ className: string; classEname: string; maxNumber: number } | null> {
   logger.log(`打开模组页 ${classID}`);
@@ -205,11 +206,21 @@ async function fetchClassOverview(
   logger.log(`打开模组页 ${classID} 完成`);
   const doc = $(resp.responseXML);
   const { className, classEname } = parseClassOverview(doc);
-  const maxNumber =
-    Number.parseInt(doc.find(".mold.mold-1 .count").text()?.split("(")[1]?.split("条)")[0] ?? "") ||
-    0;
+  const maxNumber = parseClassMaxNumber(doc, typeID);
   if (!maxNumber) return null;
   return { className, classEname, maxNumber };
+}
+
+/** 从模组页 DOM 提取指定资料类型的条目总数（`.mold.mold-${typeID} .count` = "xxx (N 条)"） */
+export function parseClassMaxNumber(
+  doc: { find: (selector: string) => { text: () => string } },
+  typeID: number,
+): number {
+  return (
+    Number.parseInt(
+      doc.find(`.mold.mold-${typeID} .count`).text()?.split("(")[1]?.split("条)")[0] ?? "",
+    ) || 0
+  );
 }
 
 /** 模组页名称解析（上游 parseClassDocument 的取用面收窄：爬取链只要名称两个） */
@@ -563,7 +574,7 @@ export async function runModImport(
   const abortNotice = () =>
     logger.warn("任务已终止（用户中止）：未保存文件；已有断点备份保留，同模组同档执行可接跑。");
   // STEP 0: 前置数据收集
-  const overview = await fetchClassOverview(deps, config.classID, logger);
+  const overview = await fetchClassOverview(deps, config.classID, config.typeID, logger);
   if (!overview) {
     logger.warn("未获取到该模组概览，请检查模组 ID 或网络连接。");
     return null;

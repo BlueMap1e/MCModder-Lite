@@ -28,6 +28,9 @@ import {
 } from "../../src/jsonframe/JsonFrameData.ts";
 import { Utils } from "../../src/Utils.ts";
 import { Values } from "../../src/Values.ts";
+import { IDBRepository } from "../../src/jsonframe/repository/IDBRepository.ts";
+import { ItemGMStorageRepository } from "../../src/jsonframe/repository/ItemGMStorageRepository.ts";
+import type { ConfigRepository } from "../../src/config/ConfigRepository.ts";
 
 let passed = 0;
 function ok(cond: unknown, name: string, detail = ""): asserts cond {
@@ -501,6 +504,78 @@ if (!existsSync(CORPUS)) {
     "矿词徽标：href 仍是站内矿词 URL 且引号已转义",
   );
   ok(badge.includes("&quot; onmouseover=&quot;"), "矿词徽标：文本以转义实体显示");
+}
+
+/* ── 6. 仓储内部字段隔离（上游 07a54da）：toPublicData / toStorageRow / readSearchEntries ── */
+{
+  class ExposedIDBHelper extends IDBRepository<Item> {
+    static publicData<R extends object>(row: R) {
+      return IDBRepository.toPublicData(row);
+    }
+    static storageRow<R extends object>(row: R, filename: string) {
+      return IDBRepository.toStorageRow(row, filename);
+    }
+  }
+
+  const rawRow = {
+    id: 5281,
+    name: "锡矿石",
+    _filename: "old.json",
+    _primaryKey: 42,
+  };
+  const pub = ExposedIDBHelper.publicData(rawRow) as Record<string, unknown>;
+  ok(
+    !("_filename" in pub) && !("_primaryKey" in pub) && pub.id === 5281,
+    "IDBRepository.toPublicData：剥除 _filename / _primaryKey",
+  );
+  ok(
+    rawRow._filename === "old.json" && rawRow._primaryKey === 42,
+    "IDBRepository.toPublicData：不修改原始行",
+  );
+
+  // 模拟重命名/复制写入：入参即便携带旧 _primaryKey / _filename，落盘行必须删 _primaryKey 且不改入参
+  const storage = ExposedIDBHelper.storageRow(rawRow, "new.json") as Record<string, unknown>;
+  ok(
+    storage._filename === "new.json" && !("_primaryKey" in storage) && storage.id === 5281,
+    "IDBRepository.toStorageRow：写入行重写 _filename 并剔除 _primaryKey",
+  );
+  ok(
+    rawRow._filename === "old.json" && rawRow._primaryKey === 42,
+    "IDBRepository.toStorageRow：不修改调用方入参",
+  );
+
+  // GM Storage 检索面：readSearchText 不暴露 _primaryKey，readSearchEntries 将主键与物品分离
+  const store: Record<string, Record<string, Item[]>> = {
+    mcmodderJsonStorage: {
+      "test.json": [
+        { id: 101, name: "铁锭" },
+        { id: 102, name: "金锭" },
+      ],
+    },
+  };
+  const fakeConfigs = {
+    getAll: (key: string) => store[key],
+    get: (key: string, file: string) => store[key]?.[file],
+    setAll: (key: string, val: Record<string, Item[]>) => {
+      store[key] = val;
+    },
+  } as unknown as ConfigRepository;
+  const gmRepo = new ItemGMStorageRepository(fakeConfigs);
+  const searchItems = await gmRepo.readSearchText("test.json");
+  ok(
+    searchItems.length === 2 &&
+      searchItems.every((item) => !("_primaryKey" in item) && !("_filename" in item)),
+    "ItemGMStorageRepository.readSearchText：返回干净 Item[] 不含内部键",
+  );
+  const entries = await gmRepo.readSearchEntries("test.json");
+  ok(
+    entries.length === 2 &&
+      entries[0].primaryKey === "test.json/0" &&
+      entries[1].primaryKey === "test.json/1" &&
+      entries[0].item.name === "铁锭" &&
+      !("_primaryKey" in entries[0].item),
+    "ItemGMStorageRepository.readSearchEntries：主键与干净物品分开返回",
+  );
 }
 
 console.log(`jsonframe 数据面逻辑测试：${passed} 断言全通过`);

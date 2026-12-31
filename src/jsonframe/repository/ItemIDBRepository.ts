@@ -192,7 +192,7 @@ export class ItemIDBRepository extends IDBRepository<Item> implements ItemReposi
     const convertChunk = async (indices: number[]) => {
       for (const index of indices) {
         const item = data[index];
-        const row = { ...item, _filename: filename };
+        const row = IDBRepository.toStorageRow(item, filename);
         delete row.smallIcon;
         delete row.largeIcon;
         rows[index] = row;
@@ -290,7 +290,7 @@ export class ItemIDBRepository extends IDBRepository<Item> implements ItemReposi
     const { items, icons } = await this.readTransaction(
       [this.table!, this.iconTable!],
       async () => {
-        const items = await super.read(filename);
+        const items = await super.readRaw(filename);
         const icons = await this.getItemIconsByItems(items);
         return { items, icons };
       },
@@ -298,9 +298,18 @@ export class ItemIDBRepository extends IDBRepository<Item> implements ItemReposi
     return await this.combineItemAndIcons(items, icons, onProgress);
   }
 
-  /** 读取某文件的「检索面」：仅返回主表文字字段（不带图标），供搜索/列表快速读取 */
+  /** 读取某文件的「检索面」：仅返回主表文字字段（不带图标、不含仓储内部字段），供搜索/列表快速读取 */
   async readSearchText(filename: string) {
     return await super.read(filename);
+  }
+
+  /** 读取某文件的「检索面」及其仓储主键，主键与物品数据分开返回 */
+  async readSearchEntries(filename: string) {
+    const rows = await this.readRaw(filename);
+    return rows.map((row) => ({
+      primaryKey: row._primaryKey,
+      item: IDBRepository.toPublicData(row),
+    }));
   }
 
   /**
@@ -373,7 +382,7 @@ export class ItemIDBRepository extends IDBRepository<Item> implements ItemReposi
     items: T,
     icons: IndexedType<ItemIcon>[],
     onProgress?: (progress: number) => void,
-  ) {
+  ): Promise<Item[]> {
     const iconMap = new Map<number, ItemIcon>();
     icons.forEach((icon) => {
       iconMap.set(icon.itemPrimaryKey, icon);
@@ -403,12 +412,12 @@ export class ItemIDBRepository extends IDBRepository<Item> implements ItemReposi
 
     const smallIcons = await convertAll("smallIcon", 0);
     const largeIcons = await convertAll("largeIcon", length);
-    for (let i = 0; i < length; i++) {
-      const item = items[i];
-      item.smallIcon ??= smallIcons[i];
-      item.largeIcon ??= largeIcons[i];
-    }
-    return items;
+    return items.map((item, i) => {
+      const publicItem = IDBRepository.toPublicData(item) as Item;
+      publicItem.smallIcon ??= smallIcons[i];
+      publicItem.largeIcon ??= largeIcons[i];
+      return publicItem;
+    });
   }
 
   /**

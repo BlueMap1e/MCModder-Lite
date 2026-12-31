@@ -13,6 +13,7 @@
 import {
   getImageBlobByItemList,
   mergeRepeatedItemBranch,
+  parseClassMaxNumber,
   readCrawlPacing,
 } from "../../src/jsonframe/crawl.ts";
 import type { ConfigRepository } from "../../src/config/ConfigRepository.ts";
@@ -167,6 +168,27 @@ function makeItem(id: number, overrides: Partial<Item> = {}): Item {
   ok(
     fallback.maxConcurrent === 6 && fallback.minInterval === 750,
     "readCrawlPacing：默认回退 6 / 750",
+  );
+}
+
+// ── 5. parseClassMaxNumber 按 typeID 选择 .mold.mold-${typeID} .count ──
+{
+  const makeMockDoc = (counts: Record<string, string>) => ({
+    find: (selector: string) => ({
+      text: () => counts[selector] ?? "",
+    }),
+  });
+  const doc = makeMockDoc({
+    ".mold.mold-1 .count": "物品/方块 (12 条)",
+    ".mold.mold-2 .count": "实体 (42 条)",
+  });
+  ok(parseClassMaxNumber(doc, 1) === 12, "parseClassMaxNumber：typeID=1 读取 .mold-1");
+  ok(parseClassMaxNumber(doc, 2) === 42, "parseClassMaxNumber：typeID=2 读取 .mold-2");
+  ok(parseClassMaxNumber(doc, 3) === 0, "parseClassMaxNumber：缺失分类返回 0");
+  const onlyType2 = makeMockDoc({ ".mold.mold-2 .count": "实体 (7 条)" });
+  ok(
+    parseClassMaxNumber(onlyType2, 2) === 7,
+    "parseClassMaxNumber：mold-1 缺席时 typeID=2 仍可正确取到 7 条",
   );
 }
 
