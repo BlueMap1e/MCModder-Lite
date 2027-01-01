@@ -285,11 +285,6 @@ body .common-template-frame li {
   border-color: var(--mcmodder-color-background-dark2);
 }
 
-.relation-version-sort-button {
-  margin-left: 5px;
-  cursor: var(--mcmodder-cursor-hand);
-}
-
 .center-setting-block .form-control[type="color"] {
   width: 4em;
   height: 2em;
