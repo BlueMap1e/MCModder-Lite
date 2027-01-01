@@ -67,7 +67,7 @@ export class McmodderEditableTable extends TableUtils {
       // eslint-disable-next-line
       result = Utils.simpleDeepCopy(config) as any;
       if (result.readonly) {
-        if (result) result.type = "text";
+        result.type = "text";
         result.value = ConfigUtils.defaultValue["text"];
       }
       if (result.value === undefined) {

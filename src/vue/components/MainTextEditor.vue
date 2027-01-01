@@ -106,10 +106,6 @@ defineExpose({
   height: 32px;
 }
 
-.mcmodder-editor-header.refresh-text {
-  font-size: 14px;
-}
-
 .mcmodder-editor-container {
   display: flex;
   overflow: auto;
