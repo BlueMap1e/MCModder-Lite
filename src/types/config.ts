@@ -1,4 +1,4 @@
-import type { ItemList, ItemType, RecentlyVisited, RecipeList } from "./models";
+import type { ItemList, ItemType, RecentlyVisited } from "./models";
 import type { RequestQueueBackup } from "./request";
 import type { ScheduleRequestList } from "./schedule";
 import type {
@@ -23,7 +23,6 @@ export interface AppStorage {
   templateList?: Template[];
   mcmodderLogger?: string;
   mcmodderJsonStorage?: Record<string, ItemList>;
-  mcmodderRecipeJsonStorage?: Record<string, RecipeList>;
   classNameIDMap?: Record<string, string>;
   idClassNameMap?: Record<string, string>;
   modExpansions_v2?: Record<string, number[]>;

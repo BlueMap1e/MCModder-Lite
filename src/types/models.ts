@@ -100,22 +100,6 @@ export interface Item {
 }
 export type ItemList = Item[];
 
-/** 合成表配方的槽位内容：单物品 ID 字符串，或同一槽位可接受多物品时的 ID 数组 */
-export type RecipeIngredient = string | string[];
-/** 合成表配方的一行数据（槽位映射 + GUI 绑定）；序列化形态与上游 jsonframe 逐字节一致 */
-export interface Recipe {
-  in_id?: Record<string, RecipeIngredient>;
-  out_id?: Record<string, RecipeIngredient>;
-  in_num?: Record<string, number>;
-  out_num?: Record<string, number>;
-  in_chance?: Record<string, number>;
-  out_chance?: Record<string, number>;
-  power_num?: Record<string, string>;
-  /** 配方所属 GUI 的数字 ID（站点服务器模板标识） */
-  gui_id: string;
-}
-export type RecipeList = Recipe[];
-
 /** 各导出器导出的物品数据，需经 `normalizeExportedItem` 归一化后才能作为 `Item` 使用 */
 export interface UnpurifiedItem extends Omit<Item, "maxStackSize" | "maxDurability"> {
   /** 对应原 maxStackSize（IRR、IconR 的 Forge 移植、LMS、MAEx） */

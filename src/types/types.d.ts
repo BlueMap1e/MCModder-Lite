@@ -62,9 +62,6 @@ type ConfigVisibilityContext = import("./config").ConfigVisibilityContext;
 
 type Item = import("./models").Item;
 type ItemList = import("./models").ItemList;
-type RecipeIngredient = import("./models").RecipeIngredient;
-type Recipe = import("./models").Recipe;
-type RecipeList = import("./models").RecipeList;
 type UnpurifiedItem = import("./models").UnpurifiedItem;
 type ItemIcon = import("./models").ItemIcon;
 type Class = import("./models").Class;
