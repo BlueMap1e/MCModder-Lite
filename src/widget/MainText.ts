@@ -93,7 +93,7 @@ export class MainText {
     },
     {
       regExp: /^\/author\/\d+\.html$/,
-      icon: "author",
+      icon: "user",
       parser: (link) => Utils.abstractIDFromURL(link, "author").toString(),
     },
     {
@@ -129,6 +129,7 @@ export class MainText {
 
   private singleImageLocalizedCheck(img: HTMLImageElement) {
     const src = img.dataset.src ?? img.src;
+    if (!src || src.includes("mcmod.cn")) return;
     this.web
       .createRequest({ url: src, method: "HEAD" }, "图像本地化检测：探测图片体积与类型")
       .then((resp) => {
@@ -149,8 +150,6 @@ export class MainText {
         );
         const size = Number(headers["content-length"]);
         const contentType = headers["content-type"] ?? "?";
-        const isLocalized = src.includes("mcmod.cn");
-        if (isLocalized) return;
         if (size > Values.ueditorFileMaxSize)
           container // editor.options.fileMaxSize
             .append(
