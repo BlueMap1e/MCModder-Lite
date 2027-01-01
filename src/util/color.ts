@@ -83,7 +83,7 @@ export function RGBToColor(rgb: RGB) {
 }
 
 /** 将 RGB/RGBA 对象转为 HSL/HSLA 对象（h 为 0-360 度，s/l 为 0-100） */
-export function RGBToHSL(rgb: RGB): HSL | HSLA {
+function RGBToHSL(rgb: RGB): HSL | HSLA {
   const r = rgb.r / 255;
   const g = rgb.g / 255;
   const b = rgb.b / 255;
@@ -125,7 +125,7 @@ export function RGBToHSL(rgb: RGB): HSL | HSLA {
 }
 
 /** 将 HSL/HSLA 对象转为 RGB/RGBA 对象 */
-export function HSLToRGB(hsl: HSL): RGB | RGBA {
+function HSLToRGB(hsl: HSL): RGB | RGBA {
   const h = hsl.h;
   const s = hsl.s / 100;
   const l = hsl.l / 100;
@@ -181,7 +181,7 @@ export function colorToHSL(color: string | RGB) {
 }
 
 /** 将 HSL 对象转为 `#rrggbb` 字符串 */
-export function HSLToColor(hsl: HSL) {
+function HSLToColor(hsl: HSL) {
   return RGBToColor(HSLToRGB(hsl));
 }
 

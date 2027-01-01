@@ -34,15 +34,6 @@ export function getFormattedChineseTime(t: number) {
   return a + b;
 }
 
-/** 将数字缩写为带 k/M/G/T 单位的字符串 */
-export function getFormattedNumber(n: number) {
-  if (n >= 1e12) return (n / 1e12).toFixed(Number(n % 1e12 !== 0)) + "T";
-  if (n >= 1e9) return (n / 1e9).toFixed(Number(n % 1e9 !== 0)) + "G";
-  if (n >= 1e6) return (n / 1e6).toFixed(Number(n % 1e6 !== 0)) + "M";
-  if (n >= 1e4) return (n / 1e3).toFixed(Number(n % 1e3 !== 0)) + "k";
-  return n.toString();
-}
-
 /** 将字节数格式化为 B/KiB/MiB/GiB，保留两位小数 */
 export function getFormattedSize(size: number | string) {
   size = Number(size) || 0;
@@ -197,7 +188,7 @@ export function getContextLength(e: string) {
 }
 
 /** 比较两个点分版本号：`v1>v2` 返回 1，`v1<v2` 返回 -1，相等返回 0 */
-export function versionCompare(v1: string, v2: string) {
+function versionCompare(v1: string, v2: string) {
   const p1 = v1.split(".").map(Number);
   const p2 = v2.split(".").map(Number);
   for (let i = 0; i < Math.max(p1.length, p2.length); i++) {

@@ -79,7 +79,7 @@ export function removeBase64ImgPrefix(v?: string) {
 }
 
 /** 从 DataURL 中提取 MIME 类型，非 DataURL 返回 undefined */
-export function getBase64MimeType(v?: string) {
+function getBase64MimeType(v?: string) {
   if (v === undefined) return undefined;
   if (!v.startsWith("data:")) return undefined;
   const pos = v?.indexOf(";base64,");

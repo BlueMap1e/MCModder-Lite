@@ -8,11 +8,6 @@ import * as runtime from "./util/runtime";
 import * as ui from "./util/ui";
 import * as url from "./util/url";
 
-export interface ThemeColorSet {
-  tc1: string;
-  tc2: string;
-}
-
 /**
  * 全局工具类：只承载不依赖任何上下文的静态纯函数（DOM 操作、格式化、色彩换算、URL
  * 处理、键位判定等）。不持有实例状态（仅进程级 UA 缓存），禁止实例化或注入 `Mcmodder`
@@ -33,10 +28,7 @@ export class Utils {
   static colorToRGB = color.colorToRGB;
   static parseRGB = color.parseRGB;
   static RGBToColor = color.RGBToColor;
-  static RGBToHSL = color.RGBToHSL;
-  static HSLToRGB = color.HSLToRGB;
   static colorToHSL = color.colorToHSL;
-  static HSLToColor = color.HSLToColor;
   static adjustColorBrightness = color.adjustColorBrightness;
   static reverseColorBrightness = color.reverseColorBrightness;
   static setColorBrightness = color.setColorBrightness;
@@ -62,7 +54,6 @@ export class Utils {
   static safeURL = url.safeURL;
   static URLToAnchor = url.URLToAnchor;
   static textToAnchor = url.textToAnchor;
-  static linkifyTextNodes = url.linkifyTextNodes;
 
   // ─── 数据与编码 ───
   static simpleDeepCopy = data.simpleDeepCopy;
@@ -76,8 +67,6 @@ export class Utils {
   static base642Blob = data.base642Blob;
   static appendBase64ImgPrefix = data.appendBase64ImgPrefix;
   static removeBase64ImgPrefix = data.removeBase64ImgPrefix;
-  static getBase64MimeType = data.getBase64MimeType;
-  static resizeImageNearest = image.resizeImageNearest;
   static resizeImageNearestIfNeeded = image.resizeImageNearestIfNeeded;
   static sleep = data.sleep;
   static randStr = data.randStr;
@@ -92,7 +81,6 @@ export class Utils {
   static getPrecisionFormatter = format.getPrecisionFormatter;
   static getFormattedTime = format.getFormattedTime;
   static getFormattedChineseTime = format.getFormattedChineseTime;
-  static getFormattedNumber = format.getFormattedNumber;
   static getFormattedSize = format.getFormattedSize;
   static getFormattedCodeDecoratedHTML = format.getFormattedCodeDecoratedHTML;
   static getStartTime = format.getStartTime;
@@ -103,7 +91,6 @@ export class Utils {
   static parseUTC8Time = format.parseUTC8Time;
   static clearContextFormatter = format.clearContextFormatter;
   static getContextLength = format.getContextLength;
-  static versionCompare = format.versionCompare;
   static validateVersionForLoaderID = format.validateVersionForLoaderID;
   static validateVersionForLoaderName = format.validateVersionForLoaderName;
   static getClassFullName = format.getClassFullName;
@@ -116,7 +103,6 @@ export class Utils {
   static commonMsg = ui.commonMsg;
   static createModal = ui.createModal;
   static isEditableTarget = ui.isEditableTarget;
-  static hasAdminAccess = ui.hasAdminAccess;
   static hasVerifyOperateAccess = ui.hasVerifyOperateAccess;
   static hasVerifyAccess = ui.hasVerifyAccess;
   static highlight = ui.highlight;

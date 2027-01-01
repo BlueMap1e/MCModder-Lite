@@ -81,7 +81,7 @@ export function isEditableTarget(e: { target?: EventTarget | null } | null | und
 }
 
 /** 当前用户组是否可以进入通用后台 */
-export function hasAdminAccess(permission: Permission) {
+function hasAdminAccess(permission: Permission) {
   return permission === "editor" || permission === "manager" || permission === "admin";
 }
 

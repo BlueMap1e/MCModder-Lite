@@ -20,12 +20,6 @@ function drawImageNearest(source: CanvasImageSource, width: number, height = wid
   return canvas.toDataURL("image/png");
 }
 
-/** 把图片以最近邻方式缩放到指定尺寸，返回 PNG Data URL */
-export async function resizeImageNearest(source: string, width: number, height = width) {
-  const img = await loadImage(source);
-  return drawImageNearest(img, width, height);
-}
-
 /** 图片不是目标尺寸时以最近邻方式缩放为指定边长；已经是目标尺寸则原样返回 */
 export async function resizeImageNearestIfNeeded(source: string, size: number) {
   const img = await loadImage(source);
