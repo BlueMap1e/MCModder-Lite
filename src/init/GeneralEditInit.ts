@@ -83,7 +83,7 @@ export class GeneralEditInit extends Init {
         )
           .insertBefore($(e).parent())
           .val($(e).val())
-          .bind("change", (e) => {
+          .bind("input change", (e) => {
             $(e.target)
               .parent()
               .find(`[data-multi-id=${e.target.id.split("-").slice(-1)[0]}]`)
