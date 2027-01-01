@@ -194,7 +194,7 @@ const onModifySuggestion = shallowRef<InputListOnModifySuggestion>();
 let closeSuppress = false;
 
 /**
- * 由 `InputListPopoverController` 在输入元素获得焦点时调用：切换「当前服务对象」并重建候选读写回调。
+ * 由 `InputListPopoverController` 在点击已登记交互元素切换服务对象时调用：切换「当前服务对象」并重建候选读写回调。
  * 这是本组件唯一的入口——组件自身不观察任何输入框。
  *
  * @param option 当前输入框及其行为选项；`inputNode` 即 `inputListBindElement` 的值

@@ -283,8 +283,7 @@ export interface ConfigParamsBase<T, V, R> {
   range?: R;
   /** 可见性，缺省为始终可见 */
   visible?: (ctx: ConfigVisibilityContext) => boolean | undefined;
-  /** 子选项标记：面板缩进渲染，呈现与紧邻其上父选项的从属层级（仅视觉；逻辑联动走
-   *  visible 与运行时门控）。注册时须紧随父选项。 */
+  /** 子选项历史标记（当前面板不缩进，仅以出现/消失表达层级；逻辑联动走 visible 与运行时门控）。 */
   sub?: boolean;
 }
 

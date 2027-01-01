@@ -356,8 +356,8 @@ const activeFileIndex = ref(0);
 const statusText = ref("");
 const statusIsError = ref(false);
 
-// 存储方式（上游 itemRepository 同构）：IndexedDB 为主容器（图标 Base64 会撑爆
-// GM 配额），脚本存储为兼容回退；键缺省回落 IndexedDB（本规格默认，见设置节）。
+// 存储方式：`itemRepository` 默认 `0` 为脚本存储（GM Storage），选 `1` 时切到
+// IndexedDB（含图标的大文件建议开启以防撑爆 GM 配额）。
 const repo: AppRepository<Item> = props.parent.configRepository.getSettings("itemRepository")
   ? new ItemIDBRepository()
   : new ItemGMStorageRepository(props.parent.configRepository);

@@ -10,7 +10,7 @@ export type TimerDataFormatter = (t: number) => string;
  * （典型用例见 `DropdownMenuInput.vue`：`ref="input"` 负责交互、`ref="valueInput"` 负责输入逻辑）。
  */
 export type InputListBindElement = HTMLInputElement | HTMLTextAreaElement;
-/** 初始化候选列表：在输入框获得焦点时调用，返回本次要使用的候选（可含简写形式） */
+/** 初始化候选列表：在点击切换服务对象时调用，返回本次要使用的候选（可含简写形式） */
 export type InputListOnInitSuggestion = () => InputSimplifiedSuggestion[];
 /** 修改候选列表（新增/删除/改名后回调）：接收变更后的完整列表，返回是否保存成功（失败时列表会回滚提示） */
 export type InputListOnModifySuggestion = (list: InputSuggestion[]) => boolean;

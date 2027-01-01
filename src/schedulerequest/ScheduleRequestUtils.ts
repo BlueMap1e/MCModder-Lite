@@ -30,9 +30,9 @@ type ScheduleRequestTriggerParam =
  * 计划任务调度器：管理「到点该执行什么」的队列，并按优先级依次执行到期任务。
  *
  * # 整体机制
- * 调度器本身**不含任何定时器** —— 它只维护一份持久化的待办列表（`scheduleRequestList`），
- * 由外部每秒调用一次 {@link check} 来轮询「有没有到点的任务」。
- * 轮询由 {@link ScheduleRequestLoader} 用 `setInterval` 挂在页面里。
+ * 维护一份持久化的待办列表（`scheduleRequestList`），由内部 `nextTimer` 按最近一个
+ * 到期任务的时间差排单次 `setTimeout` 调用 {@link check} 执行（由 {@link ScheduleRequestLoader}
+ * 启动调度，不再使用每秒常驻 `setInterval`）。
  *
  * 之所以用「持久化列表 + 按到期时刻排定时器」：用户脚本随时可能被油猴停用、页面随时可能关闭，
  * 任务必须**记住**上次排到什么时候、跨会话续跑，否则「每天自动签到」会随着页面关闭而失效。

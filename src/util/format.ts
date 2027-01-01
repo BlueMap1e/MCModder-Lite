@@ -128,10 +128,10 @@ export function getFormattedCodeDecoratedHTML(str: string) {
   return res.prop("outerHTML");
 }
 
-/** 获取 UTC-8 时区下 0 点的毫秒时间戳，`num` 为相对天数偏移（正数向后，负数向前） */
+/** 获取 UTC+8（北京时间）0 点的毫秒时间戳，`num` 为相对天数偏移（正数向后，负数向前） */
 export function getStartTime(d: number | Date, num = 1) {
   const time = typeof d === "number" ? d : d.getTime();
-  // UTC-8 为固定偏移（无夏令时），先将时间平移到 UTC-8 的本地坐标再按整天取整
+  // UTC+8 为固定偏移（无夏令时），先将时间平移到 UTC+8 的本地坐标再按整天取整
   const offset = 8 * 60 * 60 * 1000;
   const day = 24 * 60 * 60 * 1000;
   return Math.floor((time + offset) / day) * day - offset + day * num;

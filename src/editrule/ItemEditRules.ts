@@ -2,7 +2,7 @@
  * 资料编辑数据（`item_add` / `item_edit`）的快速查错规则。
  *
  * 规则移植自百科原生编辑页的校验脚本，但**不再读取 DOM**：
- * 所有检查都基于已解析好的 {@link McmodClassEditorInnerData}，
+ * 所有检查都基于已解析好的 {@link McmodItemEditorInnerData}，
  * 因此同样适用于审核待审项的场景（见 `AdminVerifyInit.simpleCheck`）。
  *
  * - 每条检查末尾注释中的 `xxx_yyy` 是原生语言包

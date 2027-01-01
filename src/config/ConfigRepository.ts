@@ -87,6 +87,14 @@ export class ConfigRepository {
     triggerRef(this.getStorageRef(item));
   }
 
+  /** 将字符串（逗号分隔）或数组值统一解析为数字数组 */
+  private static parseNumberList(value: unknown): number[] | undefined {
+    if (typeof value === "string") {
+      return value.replaceAll(" ", "").split(",").map(Number);
+    }
+    return (value as (number | string)[] | undefined)?.map(Number);
+  }
+
   /**
    * 整体读取某个存储键的值。
    *
@@ -96,14 +104,6 @@ export class ConfigRepository {
    * @param item 存储键名。
    * @returns 解析后的对象；键不存在时为 undefined。
    */
-  /** 将字符串（逗号分隔）或数组值统一解析为数字数组 */
-  private static parseNumberList(value: unknown): number[] | undefined {
-    if (typeof value === "string") {
-      return value.replaceAll(" ", "").split(",").map(Number);
-    }
-    return (value as (number | string)[] | undefined)?.map(Number);
-  }
-
   getAll<T extends keyof AppStorage>(item: T) {
     const isCacheable = this.buffer.isCacheable(item);
     let data: AppStorage[T] | undefined;

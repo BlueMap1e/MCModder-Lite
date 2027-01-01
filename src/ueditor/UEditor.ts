@@ -21,8 +21,8 @@ import { installPreviewBrushCapture } from "./PreviewBrushCapture";
  * 立刻访问 `editor.iframe` / `editor.document` 很可能拿到 undefined 或半成品节点。
  * 这里用 `setTimeout(0)` 把初始化推迟到当前任务之后，确保 DOM 已就绪。
  *
- * 该回调由 {@link Mcmodder.callEditor} 在观察到 `#edui1_iframeholder` 出现子节点后才触发，
- * 因此整条链路是「DOM 出现 → observer 触发 → 延迟 300ms 构造 → ready 回调 → 再延迟一拍 → init」。
+ * 该回调由 {@link Mcmodder.callEditor} 在观察到 `eduiN_iframeholder` 出现子节点后才触发，
+ * 首次立即同步尝试挂载，未就绪时每 100ms 轮询直至构造，随后经 `ready` 回调再延迟一拍 `setTimeout(0)` 执行 `init`。
  * 各层延迟都是历史踩坑后加的，**请勿随意缩短或去掉**。
  *
  * @see {@link AdvancedUEditor} 在本类之上追加编辑器增强特性。

@@ -44,7 +44,7 @@ export class McmodderEditableTable extends TableUtils {
    *
    * 各初始化形态的处理：
    * - `null`/`undefined` —— 视为「只读」列（`readonly: true`）；
-   * - 数字（`InputType`）—— 直接作为输入类型，默认值取 `ConfigUtils.defaultValue` 中该类型的默认值；
+   * - 字符串（`InputType`）—— 直接作为输入类型，默认值取 `ConfigUtils.defaultValue` 中该类型的默认值；
    * - 其余对象 —— 深拷贝原样返回，再补漏：只读时类型按 TEXT、value 取 TEXT 默认值；
    *   value 缺失时按输入类型补默认值。
    *

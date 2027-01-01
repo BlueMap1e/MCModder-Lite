@@ -580,13 +580,13 @@ export interface McmodTabEditorInnerData {
 
   /**
    * 合成表的**产物数量**，键名必须和产物格的编号严格对应（如 2 号产物的索引必须是 2），
-   * 键值必须可被解析为正整数，代表原料数量。
+   * 键值必须可被解析为正整数，代表产物数量。
    */
   "slot-out-number"?: Record<number, string>;
 
   /**
    * 合成表的**产物出产概率**，键名必须和产物格的编号严格对应（如 2 号产物的索引必须是 2），
-   * 键值必须可被解析为正实数，代表原料消耗概率。
+   * 键值必须可被解析为正实数，代表产物出产概率。
    */
   "slot-out-chance"?: Record<number, string>;
 

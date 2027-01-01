@@ -1541,7 +1541,7 @@ export class AdvancedUEditor extends UEditor {
    * 编辑器 iframe 内的快捷键总入口。
    *
    * 先转交百科侧的快速提交处理（`bindFastSubmit` 由 {@link GeneralEditInit} 按配置装填），
-   * 再叠加本脚本的按键：快速链接面板；PgUp/PgDn 临时折叠展开左侧菜单（松开即恢复）。
+   * 再叠加本脚本的按键：快速链接面板；PgUp/PgDn 临时折叠展开左侧菜单（下一轮事件循环立即恢复）。
    */
   fastSubmitOverride(e: JQueryKeyEventObject) {
     bindFastSubmit(e);

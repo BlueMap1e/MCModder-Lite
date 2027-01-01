@@ -49,7 +49,7 @@ import { installCopyStripThemeColor } from "./init/CopyStripThemeColor";
     }
     // 夜间模式偏好（0 跟随系统 / 1 日间 / 2 夜间）。旧版仅有 adaptableNightMode 布尔开关，
     // 迁移发生前（首次访问 mcmod.cn 主站之前）的存储按旧语义解读，只读不改，
-    // 真正的键值迁移由主站页面的 Mcmodder.main() 完成。
+    // 真正的键值迁移由主站页面的 Mcmodder 构造流程（migrateNightModePreference）完成。
     const resolvePreference = (cfg: any) =>
       cfg.nightModePreference ?? (cfg.adaptableNightMode === false ? (cfg.nightMode ? 2 : 1) : 0);
     const updateClass = (cfg: any) => {

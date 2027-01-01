@@ -132,7 +132,7 @@ export class StyleLoader {
    * 2. 定义基础调色盘（background/text 亮暗两套）、主题调色盘（由主题色 `tc1`/`tc2`
    *    派生 primary/accent/danger/success/warning）、CodeMirror 语法高亮调色盘、
    *    高亮标记色，各自调用 `applyPaletteModifier` 展开成亮色与夜间两套变量；
-   * 3. 定义「其他杂色」的亮/夜两套调色盘（背景透明、文字阴影、链接、态度、
+   * 3. 定义「其他杂色」的亮/夜两套调色盘（背景透明、文字阴影、链接、
    *    加载平台、版本标记、分类状态等固定色板），直接以 `[]` 修饰表产出基础变量；
    * 4. 将上述变量并入 `:root`（亮色）与 `:root.dark`（夜间）两个选择器，
    *    并根据用户配置开关拼接 `base`/`mcmodderUI`/
@@ -613,9 +613,9 @@ export class StyleLoader {
         ${backgroundCss.value.night}
         ${quietNightTokensCss}
       }`,
-      // Phase 2 域拆分：base 桶文件按判决书拼接序组装（N-night 在后 =
-      // 夜间规则以 html.dark 特异性胜出为主，置后是保守方向；计算样式
-      // A/B 差分与 16 页像素对照双验）。规则逐字节迁移，multiset 记账
+      // Phase 2 域拆分：base 桶文件按判决书拼接序组装（baseNightCss 紧随 baseCss、
+      // 位于其余基础文件之前，夜间规则靠 :root.dark / html.dark 特异性胜出为主；
+      // 计算样式 A/B 差分与 16 页像素对照双验）。规则逐字节迁移，multiset 记账
       // PASS（e2e phase2/split-base.cjs）。
       base: baseCss + baseNightCss + baseLiteCss + baseFeaturesCss + baseSharedCss,
       mcmodderUIBase: mcmodderUIBaseCss,

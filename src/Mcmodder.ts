@@ -506,7 +506,7 @@ export class Mcmodder {
     this.isNightMode = nightMode;
     const preference = this.configRepository.getSettings("nightModePreference") ?? 0;
     const icon = $("#mcmodder-night-switch i");
-    // 按钮三态图标：跟随系统（半圆）/ 手动夜间（月亮）/ 手动日间（灯泡）；
+    // 按钮三态图标：跟随系统（半圆）/ 手动夜间（月亮）/ 手动日间（太阳）；
     // .on（金色辉光）仍表示当前生效为日间
     icon.attr(
       "class",
