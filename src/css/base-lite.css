@@ -184,6 +184,101 @@ html:not(.dark) .mcmodder-format-color {
   color: var(--mcmodder-quiet-text-secondary);
 }
 
+.swal2-popup.mcmodder-template-swal {
+  width: min(92vw, 620px);
+  max-width: 92vw;
+}
+
+.swal2-popup.mcmodder-template-swal #swal2-content p.text-muted {
+  color: var(--mcmodder-quiet-text-secondary) !important;
+}
+
+.common-template-frame li:not(.mcmodder-template-add) {
+  text-align: left;
+  padding: 10px 14px;
+}
+
+.common-template-frame li:not(.mcmodder-template-add):not(.mcmodder-template-editing) {
+  padding-right: 122px;
+}
+
+.common-template-frame li:not(.mcmodder-template-add) .title {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+
+.common-template-frame li:not(.mcmodder-template-add) .text {
+  font-size: 12px;
+  color: var(--mcmodder-quiet-text-secondary);
+  margin: 2px 0 0;
+}
+
+.mcmodder-template-actions {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.mcmodder-template-inline-edit {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mcmodder-template-inline-edit .form-control {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.common-template-frame li:hover .mcmodder-template-actions,
+.common-template-frame li:focus-within .mcmodder-template-actions {
+  opacity: 1;
+}
+
+.common-template-frame li.mcmodder-template-editing .mcmodder-template-actions {
+  display: none;
+}
+
+@media (hover: none) {
+  .mcmodder-template-actions {
+    opacity: 1;
+  }
+}
+
+.mcmodder-template-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--mcmodder-quiet-text-secondary);
+  cursor: pointer;
+}
+
+.mcmodder-template-action-btn:hover,
+.mcmodder-template-action-btn:focus-visible {
+  background-color: var(--mcmodder-color-primary-transparent1);
+  color: var(--mcmodder-color-text);
+  outline: none;
+}
+
+.mcmodder-template-action-danger:hover,
+.mcmodder-template-action-danger:focus-visible {
+  color: var(--mcmodder-color-text-danger);
+}
+
 body .common-template-frame li {
   width: 100%;
   position: relative;
@@ -344,8 +439,6 @@ body .common-template-frame li {
 
 .verify-rowlist,
 #mcmodder-mod-search,
-#mcmodder-template-title,
-#mcmodder-template-description,
 #mcmodder-template-newtitle,
 #mcmodder-template-newdescription,
 #mcmodder-history-search,

@@ -150,7 +150,7 @@ export class AdvancedUEditor extends UEditor {
 
   /**
    * 监听百科的 SweetAlert 弹窗：模板面板的 `swal` 弹窗由用户操作触发而非初始化时存在，
-   * 因此只能在弹窗出现的瞬间才 {@link TemplateFrame.init} 模板数据，并在弹窗销毁时清理菜单实例。
+   * 因此只能在弹窗出现的瞬间才 {@link TemplateFrame.init} 模板数据。
    */
   private readonly templateObserver = new MutationObserver((mutationList) => {
     for (const mutation of mutationList) {
@@ -166,11 +166,6 @@ export class AdvancedUEditor extends UEditor {
           $("h2#swal2-title").text() === templateTitle
         ) {
           this.template.init();
-        }
-      }
-      for (const node of Array.from(mutation.removedNodes)) {
-        if (node instanceof HTMLElement && node.classList.contains("swal2-container")) {
-          this.template.dispose();
         }
       }
     }
