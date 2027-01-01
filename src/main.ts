@@ -53,20 +53,7 @@ import { MenuCommandLoader } from "./loader/MenuCommandLoader";
     // 真正的键值迁移由主站页面的 Mcmodder 构造流程（migrateNightModePreference）完成。
     const resolvePreference = (cfg: any) =>
       cfg.nightModePreference ?? (cfg.adaptableNightMode === false ? (cfg.nightMode ? 2 : 1) : 0);
-    const updateClass = (cfg: any) => {
-      const preference = resolvePreference(cfg);
-      const isNight =
-        preference === 2 ||
-        (preference === 0 && window.matchMedia("(prefers-color-scheme: dark)").matches);
-      if (isNight) {
-        document.documentElement.classList.add("dark");
-      } else {
-        document.documentElement.classList.remove("dark");
-      }
-      // 夜↔日切换（含跨标签页）时编辑器 iframe 的注入样式要跟着翻面；
-      // MutationObserver 只监听 childList，类变化不会触发，须在此重同步
-      syncEditorIframes();
-    };
+    const isBbsDark = () => document.documentElement.classList.contains("dark");
     // Discuz 高级发帖的富文本编辑器在 iframe（#e_iframe）里，父页样式进不去，
     // 需要往它的 contentDocument 注入夜间配色。色值须与 bbs.css 的
     // --mcmodder-color-background-dark2 / --mcmodder-color-text 保持一致。
@@ -75,7 +62,7 @@ import { MenuCommandLoader } from "./loader/MenuCommandLoader";
     // 并随 cleanBbsElements（观察者回调）反复重试。
     // 仅夜间注入；日间反向幂等——移除已注入样式（否则日间编辑器残留深色底）。
     const syncEditorIframes = () => {
-      const isNight = document.documentElement.classList.contains("dark");
+      const isNight = isBbsDark();
       document.querySelectorAll("iframe#e_iframe").forEach((frame) => {
         const el = frame as HTMLIFrameElement;
         // 编辑器切换富文本/源码模式会整文档重建 iframe 内容，load 事件逐次重试；
@@ -98,6 +85,103 @@ import { MenuCommandLoader } from "./loader/MenuCommandLoader";
           "body { background-color: #242424 !important; color: #e2e8f0 !important; }";
         (doc.head ?? doc.documentElement).appendChild(style);
       });
+    };
+    // 仅在夜间模式下清扫帖子内写死的纯白行内背景（.yudilistl .mn 与 .ts/#separatorline
+    // 已由 bbs.css 的 !important 静态覆盖治本，不再用 JS 拆样式表或写死内联）。
+    // 日间打开页面时跳过清扫与观察者；若后续日→夜热切换再按需补启动。
+    let darkCleanerStarted = false;
+    let darkCleanerPendingDom = false;
+    const stripInlineWhiteBackgrounds = (within: Element) => {
+      const whites = (
+        within.matches(
+          'tr[style*="background"], td[style*="background"], div[style*="background"], span[style*="background"], table[style*="background"]',
+        )
+          ? [within]
+          : []
+      ).concat(
+        Array.from(
+          within.querySelectorAll(
+            'tr[style*="background"], td[style*="background"], div[style*="background"], span[style*="background"], table[style*="background"]',
+          ),
+        ),
+      );
+      whites.forEach((el) => {
+        const style = (el as HTMLElement).style;
+        const bg = style.background || style.backgroundColor;
+        if (
+          bg &&
+          (bg.includes("#fff") ||
+            bg.includes("rgb(255, 255, 255)") ||
+            bg.includes("#FFF") ||
+            bg.includes("FFFFFF") ||
+            bg.includes("255,255,255"))
+        ) {
+          style.background = "";
+          style.backgroundColor = "";
+        }
+      });
+    };
+    const cleanBbsElements = () => {
+      if (!isBbsDark()) return;
+      syncEditorIframes();
+      if (document.body) stripInlineWhiteBackgrounds(document.body);
+    };
+    const startDarkCleaner = () => {
+      if (darkCleanerStarted || !isBbsDark()) return;
+      darkCleanerStarted = true;
+      cleanBbsElements();
+      setTimeout(cleanBbsElements, 100);
+      setTimeout(cleanBbsElements, 500);
+      setTimeout(cleanBbsElements, 1000);
+      const observer = new MutationObserver((mutationList) => {
+        if (!isBbsDark()) return;
+        syncEditorIframes();
+        for (const mutation of mutationList) {
+          for (const node of mutation.addedNodes) {
+            if (node.nodeType === Node.ELEMENT_NODE) stripInlineWhiteBackgrounds(node as Element);
+          }
+        }
+      });
+      observer.observe(document.body || document.documentElement, {
+        childList: true,
+        subtree: true,
+      });
+    };
+    const ensureDarkCleaner = () => {
+      if (!isBbsDark()) return;
+      if (darkCleanerStarted) {
+        cleanBbsElements();
+        return;
+      }
+      if (document.readyState === "loading") {
+        if (darkCleanerPendingDom) return;
+        darkCleanerPendingDom = true;
+        document.addEventListener(
+          "DOMContentLoaded",
+          () => {
+            darkCleanerPendingDom = false;
+            startDarkCleaner();
+          },
+          { once: true },
+        );
+      } else {
+        startDarkCleaner();
+      }
+    };
+    const updateClass = (cfg: any) => {
+      const preference = resolvePreference(cfg);
+      const isNight =
+        preference === 2 ||
+        (preference === 0 && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      if (isNight) {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+      // 夜↔日切换（含跨标签页）时编辑器 iframe 的注入样式要跟着翻面；
+      // 若从日间热切到夜间，同步补启动白底清扫观察者
+      syncEditorIframes();
+      ensureDarkCleaner();
     };
     updateClass(settings);
     GM_addValueChangeListener(
@@ -131,121 +215,6 @@ import { MenuCommandLoader } from "./loader/MenuCommandLoader";
       });
     } else {
       moveStyleToBottom();
-    }
-    const cleanInlineStyles = () => {
-      const mn = document.querySelector(".yudilistl .mn");
-      if (mn) {
-        (mn as HTMLElement).style.background = "";
-      }
-      try {
-        for (let i = 0; i < document.styleSheets.length; i++) {
-          const sheet = document.styleSheets[i];
-          try {
-            const rules = sheet.cssRules || sheet.rules;
-            if (!rules) continue;
-            for (let j = 0; j < rules.length; j++) {
-              const rule = rules[j] as CSSStyleRule;
-              if (
-                rule.selectorText &&
-                (rule.selectorText.includes(".ts") || rule.selectorText.includes("separatorline"))
-              ) {
-                if (
-                  rule.style.getPropertyPriority("background") === "important" ||
-                  rule.style.getPropertyPriority("background-color") === "important"
-                ) {
-                  rule.style.removeProperty("background");
-                  rule.style.removeProperty("background-color");
-                }
-              }
-            }
-          } catch (e) {}
-        }
-      } catch (e) {}
-      // 白底清扫的两条规则，作用于单个子树：
-      // ② 表头/分隔线单元格强制深底；③ 清除站点内联白底（夜间模式下站方模板
-      // 自带的 inline 白底 CSS 管不到，只能就地清）。self 检查先行：新增节点
-      // 本身就可能就是目标元素，querySelectorAll 只覆盖后代。
-      const processSubtree = (within: Element) => {
-        if (within.matches(".tl .ts th, .tl .ts td, #separatorline th, #separatorline td")) {
-          (within as HTMLElement).style.setProperty(
-            "background",
-            "var(--mcmodder-color-background-dark1)",
-            "important",
-          );
-        }
-        within
-          .querySelectorAll(".tl .ts th, .tl .ts td, #separatorline th, #separatorline td")
-          .forEach((el) => {
-            (el as HTMLElement).style.setProperty(
-              "background",
-              "var(--mcmodder-color-background-dark1)",
-              "important",
-            );
-          });
-        const whites = (
-          within.matches(
-            'tr[style*="background"], td[style*="background"], div[style*="background"], span[style*="background"], table[style*="background"]',
-          )
-            ? [within]
-            : []
-        ).concat(
-          Array.from(
-            within.querySelectorAll(
-              'tr[style*="background"], td[style*="background"], div[style*="background"], span[style*="background"], table[style*="background"]',
-            ),
-          ),
-        );
-        whites.forEach((el) => {
-          const style = (el as HTMLElement).style;
-          const bg = style.background || style.backgroundColor;
-          if (
-            bg &&
-            (bg.includes("#fff") ||
-              bg.includes("rgb(255, 255, 255)") ||
-              bg.includes("#FFF") ||
-              bg.includes("FFFFFF") ||
-              bg.includes("255,255,255"))
-          ) {
-            style.background = "";
-            style.backgroundColor = "";
-          }
-        });
-      };
-      const cleanBbsElements = () => {
-        syncEditorIframes();
-        processSubtree(document.body);
-      };
-      // Discuz 高级发帖的富文本编辑器在 iframe（#e_iframe）里：注入/移除夜间配色
-      // 由 initBbsDarkMode 作用域上的 syncEditorIframes 统一处理（夜间感知、双向幂等）
-      cleanBbsElements();
-      setTimeout(cleanBbsElements, 100);
-      setTimeout(cleanBbsElements, 500);
-      setTimeout(cleanBbsElements, 1000);
-      // 观察者回调按「新增子树」局部处理，不再全文档重扫：childList 观察者本就
-      // 不触发属性变更，既有节点被站点改白从来不在覆盖面内；而任何新出现的目标
-      // 必经某个 addedNodes 进入文档——局部处理覆盖面与全文档扫描等价，成本从
-      // O(全文档)/每批变更 降为 O(新增内容)（全仓观察者纪律：无界回调 + 全文档
-      // 扫描是反模式，此处是最后一个实例）
-      const observer = new MutationObserver((mutationList) => {
-        syncEditorIframes();
-        for (const mutation of mutationList) {
-          for (const node of mutation.addedNodes) {
-            // text 节点没有 matches/querySelectorAll，直接跳过
-            if (node.nodeType === Node.ELEMENT_NODE) processSubtree(node as Element);
-          }
-        }
-      });
-      observer.observe(document.body || document.documentElement, {
-        childList: true,
-        subtree: true,
-      });
-    };
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", cleanInlineStyles, {
-        once: true,
-      });
-    } else {
-      cleanInlineStyles();
     }
     clearScreenCover();
   };

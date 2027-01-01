@@ -861,12 +861,15 @@ html.dark .bml .bm_c {
 }
 
 html.dark .yudilistl .mn {
-  background-color: var(--mcmodder-color-background-dark1);
+  background-color: var(--mcmodder-color-background-dark1) !important;
+  background-image: none !important;
   border: 1px solid var(--mcmodder-color-background-dark3);
 }
 
 html.dark .tl th,
 html.dark .tl td,
+html.dark .tl .ts th,
+html.dark .tl .ts td,
 html.dark .tl tr.ts th,
 html.dark .tl tr.ts td,
 html.dark #separatorline,
@@ -875,8 +878,8 @@ html.dark #separatorline td,
 html.dark tr.ts,
 html.dark tr.ts th,
 html.dark tr.ts td {
-  background-image: none;
-  background-color: var(--mcmodder-color-background-dark1);
+  background-image: none !important;
+  background-color: var(--mcmodder-color-background-dark1) !important;
   color: var(--mcmodder-color-text);
 }
 
@@ -1016,12 +1019,14 @@ html.dark body .xi1 {
   color: var(--mcmodder-color-accent);
 }
 
+html.dark body#nv_forum .tl .ts th,
+html.dark body#nv_forum .tl .ts td,
 html.dark body#nv_forum .tl tr.ts th,
 html.dark body#nv_forum .tl tr.ts td,
 html.dark body#nv_forum #separatorline th,
 html.dark body#nv_forum #separatorline td {
-  background-image: none;
-  background-color: var(--mcmodder-color-background-dark2);
+  background-image: none !important;
+  background-color: var(--mcmodder-color-background-dark2) !important;
   color: var(--mcmodder-color-text);
   border-color: var(--mcmodder-color-background-dark3);
 }
