@@ -283,8 +283,6 @@ export interface ConfigParamsBase<T, V, R> {
   range?: R;
   /** 可见性，缺省为始终可见 */
   visible?: (ctx: ConfigVisibilityContext) => boolean | undefined;
-  /** 子选项历史标记（当前面板不缩进，仅以出现/消失表达层级；逻辑联动走 visible 与运行时门控）。 */
-  sub?: boolean;
 }
 
 /** 复选框类配置项 */

@@ -173,7 +173,6 @@ export const settings = [
             type: "slider",
             value: 1,
             range: [0, 1],
-            sub: true,
             visible: (ctx) => ctx.configs.getSettings("mcmodderUISkin") === false,
           },
           {
@@ -279,8 +278,7 @@ export const settings = [
             type: "slider",
             value: 0,
             range: [0, 80],
-            sub: true,
-            // 子选项：只在本域夜间模式开启时有意义（渐进披露）
+            // 只在本域夜间模式开启时有意义（渐进披露）
             visible: (ctx) => ctx.configs.getSettings("bbsNightMode") !== false,
           },
         ],
@@ -439,7 +437,6 @@ export const settings = [
             title: "选择后自动聚焦数量框",
             description: "向槽位填入物品后自动聚焦对应数量框（仅在紧凑布局下生效）。",
             type: "checkbox",
-            sub: true,
             visible: (ctx) => !!ctx.configs.getSettings("tabCompactLayout"),
           },
           {
@@ -587,7 +584,6 @@ export const settings = [
               1: "Modrinth",
               2: "GitHub",
             },
-            sub: true,
             visible: (ctx) => ctx.configs.getSettings("versionHelper"),
           },
         ],
