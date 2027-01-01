@@ -190,15 +190,6 @@ export const settings = [
             value: 204,
             range: [128, 255],
           },
-          {
-            id: "textShadowAlpha",
-            title: "文字阴影透明度",
-            description:
-              "控制夜间模式下的文字阴影透明度（仅在页面存在背景图、尤其是亮色背景图时较明显；无背景图的纯色底面上几乎不可察），数值越小透明度越高。",
-            type: "slider",
-            value: 64,
-            range: [0, 255],
-          },
         ],
       },
       {

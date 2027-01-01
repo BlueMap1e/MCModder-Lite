@@ -388,12 +388,8 @@ export class StyleLoader {
     ]);
 
     const backgroundAlphaRaw = configs.getSettingsRef("backgroundAlpha", 204);
-    const textShadowAlphaRaw = configs.getSettingsRef("textShadowAlpha", 64);
     const backgroundAlpha = computed(
       () => Utils.clamp(Number(backgroundAlphaRaw.value), 128, 255) / 0xff,
-    );
-    const textShadowAlpha = computed(
-      () => Utils.clamp(Number(textShadowAlphaRaw.value), 0, 255) / 0xff,
     );
     /** 杂色表（亮色）：除「背景透明」外都是固定色板，故只有透明度两个变量在下方按设置叠加 */
     const otherPaletteBase: Palette = {
@@ -535,7 +531,7 @@ export class StyleLoader {
             nightPalette.background,
             backgroundAlpha.value * 0.5,
           ),
-          "text-shadow": Utils.setColorAlpha(nightPalette.background, textShadowAlpha.value),
+          "text-shadow": Utils.setColorAlpha(nightPalette.background, 64 / 0xff),
         },
         [],
       ),

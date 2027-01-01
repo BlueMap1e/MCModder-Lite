@@ -116,7 +116,6 @@ export interface Settings {
   /** 是否覆盖页面自带的背景（默认否：只替换原本没有背景的页面） */
   backgroundOverrideExisting: boolean;
   backgroundAlpha: number;
-  textShadowAlpha: number;
   radiusRatio: number;
   noSubmitWarningDelay: boolean;
   rememberModRelation: boolean;
