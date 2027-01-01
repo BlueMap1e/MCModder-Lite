@@ -12,7 +12,12 @@ import type { Mcmodder } from "../Mcmodder";
  */
 export function installPreviewBrushCapture(parent: Mcmodder) {
   if (parent.configRepository.getSettings("codeBrushLanguages") === false) return;
-  if (!(parent.href.startsWith(parent.hostname) && parent.href.includes("/edit/"))) return;
+  if (!(
+    parent.href.startsWith(parent.hostname) &&
+    (parent.href.includes("/edit/") || parent.href.includes("/add/"))
+  )) {
+    return;
+  }
   document.addEventListener(
     "click",
     (event) => {

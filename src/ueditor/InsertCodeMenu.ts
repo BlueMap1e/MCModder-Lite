@@ -25,9 +25,14 @@ import { Utils } from "../Utils";
  */
 export function extendInsertCodeMenu(parent: Mcmodder) {
   if (parent.configRepository.getSettings("codeBrushLanguages") === false) return;
-  // 仅内容编辑页有带 insertcode 的完整工具栏；center 留言板等精简编辑器没有，
+  // 仅内容编辑/新建页有带 insertcode 的完整工具栏；center 留言板等精简编辑器没有，
   // 不给那些页面留下「轮询超时」的噪音路径
-  if (!(parent.href.startsWith(parent.hostname) && parent.href.includes("/edit/"))) return;
+  if (!(
+    parent.href.startsWith(parent.hostname) &&
+    (parent.href.includes("/edit/") || parent.href.includes("/add/"))
+  )) {
+    return;
+  }
   const loc = document.head ?? document.documentElement;
   if (!loc) {
     console.warn("[MCModder-Lite] 插入代码菜单扩展跳过：找不到注入宿主。");
