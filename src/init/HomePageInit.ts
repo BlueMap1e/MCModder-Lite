@@ -10,19 +10,9 @@ export class HomePageInit extends Init {
   private recentsRendered = false;
 
   canRun() {
-    return (
-      this.parent.href === `${this.parent.hostname}/` ||
-      this.parent.href === `${this.parent.hostname}/v4/`
-    );
+    return this.parent.href === `${this.parent.hostname}/`;
   }
   run() {
-    // v3 QQ快捷登录
-    $(`<a class="qq">
-      <img alt="QQ登录" src="${this.parent.hostname}/plugs/loginConnect/qqConnect/img/Connect_logo_7.png">
-    </a>`)
-      .appendTo(".login")
-      .click(() => Utils.toQzoneLogin());
-
     // 函数覆写以兼容夜间模式
     if (typeof SearchOn != "undefined")
       SearchOn = () => {
@@ -39,8 +29,8 @@ export class HomePageInit extends Init {
     if (this.configs.getSettings("rememberVisitedMods")) {
       this.initRecentlyVisitedMods();
     }
-    // 置顶模组工作台：只在 v3 默认主页做；v4 是遗留路由，不碰。
-    if (!this.parent.isV4 && this.configs.getSettings("pinnedMods")) {
+    // 置顶模组工作台
+    if (this.configs.getSettings("pinnedMods")) {
       $("html").addClass("mcmodder-pinned");
       this.initPinnedMods();
       // 一个委托 handler 同时覆盖最近浏览卡片与置顶面板里的图钉
@@ -54,47 +44,33 @@ export class HomePageInit extends Init {
   }
 
   private initRecentlyVisitedMods() {
-    const v4 = this.parent.isV4;
     const recentlyVisitedMods = this.getRecentList();
     const maxPage = Math.ceil(recentlyVisitedMods.length / 10);
     if (maxPage === 0) return;
     let page = 0;
     this.recentsRendered = false;
-    const container = $(v4 ? ".recent-block" : ".news_block .left");
-    const textContainer = container.find(v4 ? "> .recent-buttons > ul" : ".text");
-    const contentContainer = v4 ? container.children(".recent-chunks") : container;
-    const buttonContainer = v4 ? textContainer.parent() : textContainer;
-    const hoverNode = container.find(v4 ? "" : "> .hover");
-    const titleNode = $(
-      v4
-        ? `<li data-id="recent"><a href="javascript:void(0);">最近浏览</a></li>`
-        : `<li title="最近浏览的MOD" i="recent">最近浏览</li>`,
-    ).insertAfter(textContainer.children("[i=edit], [data-id=updated]"));
-    const moreNode = $(
-      v4
-        ? `<a class="recent-refresh" href="javascript:void(0);"><i class="fa fa-refresh"></i>换一换</a>`
-        : `<a id="recent_more" title="查看更多最近浏览的MOD">更多 &gt;</a>`,
-    )
+    const container = $(".news_block .left");
+    const textContainer = container.find(".text");
+    const hoverNode = container.find("> .hover");
+    const titleNode = $(`<li title="最近浏览的MOD" i="recent">最近浏览</li>`).insertAfter(
+      textContainer.children("[i=edit]"),
+    );
+    const moreNode = $(`<a id="recent_more" title="查看更多最近浏览的MOD">更多 &gt;</a>`)
       .hide()
-      .insertAfter(buttonContainer.children("#edit_more, .refresh"));
-    const contentNode = $(
-      v4
-        ? `<div class="recent-list" data-id="recent">`
-        : `<div id="indexNew_recent" class="blcok_frame">`,
-    )
+      .insertAfter(textContainer.children("#edit_more"));
+    const contentNode = $(`<div id="indexNew_recent" class="blcok_frame">`)
       .hide()
-      .appendTo(contentContainer);
+      .appendTo(container);
     titleNode.click((e) => {
       const target = $(e.currentTarget);
-      const activeClass = v4 ? "active" : "on";
-      if (!target.hasClass(activeClass)) {
-        textContainer.find("li").removeClass(activeClass);
-        target.addClass(activeClass);
+      if (!target.hasClass("on")) {
+        textContainer.find("li").removeClass("on");
+        target.addClass("on");
         setTimeout(() => {
-          contentContainer.children(".recent-list, .blcok_frame").hide();
+          container.children(".blcok_frame").hide();
           contentNode.fadeIn(100);
           hoverNode.stop().animate({ left: 222 }); // 0 -> 73 -> 148 -> 222
-          buttonContainer.children("a").hide();
+          textContainer.children("a").hide();
           if (maxPage > 1) {
             moreNode.show();
           }
@@ -105,11 +81,6 @@ export class HomePageInit extends Init {
         }, 250);
       }
     });
-    if (v4) {
-      textContainer.find("li:not([data-id=recent]) > a").click(() => {
-        moreNode.hide();
-      });
-    }
     moreNode.click(() => {
       page++;
       if (page >= maxPage) page = 0;
@@ -124,12 +95,11 @@ export class HomePageInit extends Init {
     mode: "recents" | "pinned" = "recents",
   ) {
     content.empty();
-    const v4 = this.parent.isV4;
     const length = list.length;
     const maxItem = mode === "pinned" ? length : Math.min(length, (page + 1) * 10);
     const start = mode === "pinned" ? 0 : page * 10;
-    // 图钉只在 v3 出现；置顶面板一律显示（供取消），最近浏览面板在功能开启时显示（供置顶）
-    const showPin = mode === "pinned" || (this.configs.getSettings("pinnedMods") && !v4);
+    // 置顶面板一律显示图钉（供取消），最近浏览面板在功能开启时显示（供置顶）
+    const showPin = mode === "pinned" || this.configs.getSettings("pinnedMods");
     // 最近浏览路径不读置顶列表：置顶数据损坏/形态异常时不能拖垮 recents
     const pinnedIds = showPin ? new Set(this.getPinnedIds()) : new Set<number>();
     for (let i = start; i < maxItem; i++) {
@@ -137,18 +107,8 @@ export class HomePageInit extends Init {
       // 快照可能缺失（设置编辑器按 ID 添加的未访问模组）：名称/封面回退默认值
       const data = this.configs.getAllClass(id) ?? {};
       const link = Utils.getClassURL(id);
-      const card = $(v4 ? '<div class="recent-item">' : '<div class="block">').appendTo(content);
-      const block = v4 ? $('<div class="recent-card">').appendTo(card) : card;
-      if (v4 && id === 1) {
-        $('<span title="Mojang" class="mojang">').appendTo(block);
-      }
-      const cover = $(`<a href=${link} target="_blank">`);
-      if (v4) {
-        const coverContainer = $('<div class="cover">').appendTo(block);
-        cover.appendTo(coverContainer);
-      } else {
-        cover.appendTo(block);
-      }
+      const block = $('<div class="block">').appendTo(content);
+      const cover = $(`<a href=${link} target="_blank">`).appendTo(block);
       const now = Date.now();
       // 资料名与封面都来自站点数据，按不可信文本处理：名称转义、封面先过 safeURL
       const coverSrc = Utils.safeURL(
@@ -162,17 +122,17 @@ export class HomePageInit extends Init {
         mode === "pinned"
           ? ""
           : `
-          <${v4 ? "span" : "div"} class="${v4 ? "secondary" : "info"}">
-            <${v4 ? "span" : "div"} title="最近浏览时间: ${Utils.getFormattedDateTime(new Date(time))}" class="time">
-              <i${v4 ? ' class="fa fa-clock-o"' : ""}></i>
+          <div class="info">
+            <div title="最近浏览时间: ${Utils.getFormattedDateTime(new Date(time))}" class="time">
+              <i></i>
               ${Utils.getFormattedChineseTime(time - now)}
-            </${v4 ? "span" : "div"}>
-          </${v4 ? "span" : "div"}>`;
+            </div>
+          </div>`;
       $(`
-        <div class="${v4 ? "content" : "info"}">
-          <${v4 ? "span" : "div"} class="${v4 ? "primary" : "name"}">
+        <div class="info">
+          <div class="name">
             <a target="_blank" href="${link}">${Utils.escapeHTML(data.name ?? `模组 ${id}`)}</a>
-          </${v4 ? "span" : "div"}>${timeBlock}
+          </div>${timeBlock}
         </div>
       `).appendTo(block);
       if (showPin) {
@@ -255,11 +215,7 @@ export class HomePageInit extends Init {
 
   private canFocusRecents(): boolean {
     if (this.getRecentList().length === 0) return false;
-    return (
-      $(
-        '.news_block .left .text li[i="recent"], .recent-block .recent-buttons li[data-id="recent"]',
-      ).length > 0
-    );
+    return $('.news_block .left .text li[i="recent"]').length > 0;
   }
 
   private canFocusPinned(): boolean {
@@ -268,34 +224,25 @@ export class HomePageInit extends Init {
 
   /** 直接落位「最近浏览」（跳过 250ms 点击动画；首屏未渲染时补渲染） */
   private focusRecentsTab() {
-    const v4 = this.parent.isV4;
-    const container = $(v4 ? ".recent-block" : ".news_block .left");
-    const textContainer = container.find(v4 ? "> .recent-buttons > ul" : ".text");
-    const titleNode = v4
-      ? textContainer.children('[data-id="recent"]')
-      : textContainer.children('li[i="recent"]');
-    const contentNode = v4 ? $('.recent-list[data-id="recent"]') : $("#indexNew_recent");
+    const container = $(".news_block .left");
+    const textContainer = container.find(".text");
+    const titleNode = textContainer.children('li[i="recent"]');
+    const contentNode = $("#indexNew_recent");
     if (!titleNode.length || !contentNode.length) return;
-    const activeClass = v4 ? "active" : "on";
-    textContainer.find("li").removeClass(activeClass);
-    titleNode.addClass(activeClass);
-    const contentContainer = v4 ? container.children(".recent-chunks") : container;
-    contentContainer.children(".recent-list, .blcok_frame").hide();
+    textContainer.find("li").removeClass("on");
+    titleNode.addClass("on");
+    container.children(".blcok_frame").hide();
     const list = this.getRecentList();
     if (!this.recentsRendered || !contentNode.children().length) {
       this.renderRecentlyVisitedMods(contentNode, list, 0);
       this.recentsRendered = true;
     }
     contentNode.show();
-    const buttonContainer = v4 ? textContainer.parent() : textContainer;
-    buttonContainer.children("a").hide();
+    textContainer.children("a").hide();
     if (list.length > 10) {
-      if (v4) buttonContainer.children(".recent-refresh").show();
-      else $("#recent_more").show();
+      $("#recent_more").show();
     }
-    if (!v4) {
-      container.find("> .hover").stop().css({ left: 222 }); // 与点击动画同终点
-    }
+    container.find("> .hover").stop().css({ left: 222 }); // 与点击动画同终点
   }
 
   private getRecentList(): RecentlyVisited[] {

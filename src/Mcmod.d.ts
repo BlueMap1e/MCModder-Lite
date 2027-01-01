@@ -69,7 +69,6 @@ declare global {
   const PublicLangData: any;
   const echarts: any;
 
-  var fuc_topmenu_v4: any;
   var SearchOn: any;
   var comment_nowpage: any;
   var comment_container: any;

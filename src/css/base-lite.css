@@ -1482,26 +1482,6 @@ html:not(.mcmodder-tab-compact) .mcmodder-tab-gui-tip {
   background-color: #55f5;
 }
 
-/* Phase 3 ② 成员拆分（原 base.css 261）：站点文字色大组随迁 base-shared；Lite 自建 AutoLink 标题已迁至 AutoLink.vue。 */
-/* Phase 3 ② 成员拆分（原 base.css 466）：站点 hover 色大组随迁 base-shared；Lite 自建 .recent-refresh（HomePageInit v4）悬停归 base-lite。.item-list-style-setting 经复核为站点元素。 */
-.recent-buttons .recent-refresh:hover {
-  color: var(--mcmodder-color-accent-dark2);
-}
-
-/* Phase 3 ② 成员拆分（原 base.css 470）：.recent-refresh 为 HomePageInit 自建（v4）→ base-lite；.refresh 为站点 v4 元素 → base-shared。 */
-.recent-buttons .recent-refresh {
-  position: absolute;
-  right: 5px;
-  top: 0;
-  line-height: 30px;
-  color: var(--mcmodder-color-button);
-}
-
-/* Phase 3 ② 成员拆分（原 base.css 478，归属同 470）：图标 margin 随各自容器侧。 */
-.recent-buttons .recent-refresh i {
-  margin-right: 5px;
-}
-
 /* Phase 3 ② 成员拆分（原 base.css 663）：#recent_more 为 HomePageInit 植入的轻量入口 → base-lite；#random_refresh/#new_more/#edit_more 站点原生 → base-shared。 */
 .news_block .left .text #recent_more {
   float: right;

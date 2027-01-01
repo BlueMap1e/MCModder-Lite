@@ -1,14 +1,3 @@
-import { Values } from "../Values";
-
-/** 打开 QQ 互联的 OAuth 登录窗口 */
-export function toQzoneLogin() {
-  window.open(
-    `${Values.hostname}/plugs/loginConnect/qqConnect/oauth/index.php`,
-    "TencentLogin",
-    "width=755,height=515,menubar=0,scrollbars=0,resizable=0,status=1,titlebar=0,toolbar=0,location=1",
-  );
-}
-
 /** 弹出统一样式的消息提示（优先使用百科的 `common_msg`，否则回退到 `swal`） */
 export function commonMsg(message: string, isok: boolean = true, title: string = "") {
   const defaultTitle = isok ? "提示" : "错误";

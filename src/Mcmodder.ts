@@ -30,7 +30,6 @@ export class Mcmodder {
   currentUsername: string;
   storageBuffer: StorageBuffer;
   initList: Init[] = [];
-  readonly isV4: boolean;
   readonly isMac: boolean;
   readonly isMobileClient: boolean;
   href: string;
@@ -62,7 +61,6 @@ export class Mcmodder {
   private readonly purgedStyleText = new WeakMap<HTMLStyleElement, string>();
 
   constructor() {
-    this.isV4 = typeof fuc_topmenu_v4 === "function";
     this.isMac = Utils.isMac();
     this.isMobileClient = Utils.isMobileClient();
     const headerUserName = $(".header-user-name a, .name.top-username a, .profilebox").first();
@@ -983,29 +981,6 @@ export class Mcmodder {
         childList: true,
         subtree: true,
       });
-    }
-
-    if (this.isV4) {
-      window.addEventListener(
-        "scroll",
-        Utils.animationThrottle(() => {
-          // 个人目录不会超出屏幕右边界
-          const header = $(".header-user").get(0).getBoundingClientRect();
-          const menuWidth = 400;
-          if (
-            header.x + header.width / 2 + menuWidth / 2 >=
-            window.innerWidth - Values.headerContainerHeight
-          ) {
-            $(".header-panel").addClass("mcmodder-header-panel-fixed");
-          } else {
-            $(".header-panel").removeClass("mcmodder-header-panel-fixed");
-          }
-        }),
-        {
-          passive: true,
-        },
-      );
-      window.dispatchEvent(new Event("resize"));
     }
 
     // 单个 Init 的异常只记日志不中断循环：document-start 时页面 DOM 残缺，

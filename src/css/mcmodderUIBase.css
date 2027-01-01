@@ -372,11 +372,6 @@ body .edui-default .edui-bubble .edui-popup-content {
   right: unset;
   animation: fadeIn ease-out 0.2s both;
 }
-.header-user .header-user-info .header-panel.mcmodder-header-panel-fixed {
-  position: fixed;
-  left: unset;
-  right: 50px;
-}
 .header-panel .header-panel-cover {
   display: none;
   width: 100%;
@@ -415,11 +410,6 @@ body .edui-default .edui-bubble .edui-popup-content {
   }
   body .header-layer .header-layer-block {
     width: 100%;
-  }
-  body .header-user .header-user-info .header-panel.mcmodder-header-panel-fixed {
-    right: 0;
-    width: 100%;
-    padding-top: 0;
   }
   body .header-user .header-user-info .header-panel .header-layer {
     max-height: 75vh;
@@ -902,16 +892,6 @@ div#editor-ueeditor {
 }
 #block-selector label {
   margin-bottom: 0;
-}
-.top-main .info .login a.qq {
-  margin-left: 1em;
-  display: inline-block;
-  width: 63px;
-}
-.top-main .info .login a.qq img {
-  position: absolute;
-  right: 0;
-  top: calc(50% - 13px);
 }
 body .top-main .pulldown .top_content {
   background-color: var(--mcmodder-color-background-transparent);

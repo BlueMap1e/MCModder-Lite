@@ -99,7 +99,6 @@ export class Utils {
   static parseItemFullName = format.parseItemFullName;
 
   // ─── UI / DOM / 权限 ───
-  static toQzoneLogin = ui.toQzoneLogin;
   static commonMsg = ui.commonMsg;
   static createModal = ui.createModal;
   static isEditableTarget = ui.isEditableTarget;

@@ -59,16 +59,13 @@ export class AutoCheckinScheduleRequest extends ScheduleRequestType {
     else
       message = `但是遇到了预料之外的错误，请反馈给脚本作者... (${Values.errorMessage[data.state]})`;
     const isOk = !data.state || data.state === 182 || data.state === 109;
-    if (this.parent.isV4) Utils.commonMsg(`自动签到已执行！${message}`, isOk);
-    else
-      // 使用了 v3 的特殊 swal
-      // eslint-disable-next-line
-      (swal as any)({
-        type: isOk ? "success" : "error",
-        title: "自动签到已执行",
-        text: message,
-        buttons: false,
-        timer: 3e3,
-      });
+    // eslint-disable-next-line
+    (swal as any)({
+      type: isOk ? "success" : "error",
+      title: "自动签到已执行",
+      text: message,
+      buttons: false,
+      timer: 3e3,
+    });
   }
 }
