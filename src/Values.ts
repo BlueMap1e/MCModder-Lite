@@ -314,6 +314,7 @@ export class Values {
     "superscript",
     "subscript",
     "mctitle",
+    "mctemplate",
   ];
   static readonly ueButton2 = [
     "window-maximize",
@@ -343,6 +344,7 @@ export class Values {
     "superscript",
     "subscript",
     "header",
+    "puzzle-piece",
   ];
   /**
    * 站点 UEditor 的接口入口：`action=` 后接动作名。短评工具栏上只暴露了图片上传，
