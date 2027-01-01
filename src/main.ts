@@ -10,6 +10,7 @@ import bbsCss from "./css/bbs.css?raw";
 import { installCodeBrushEarly } from "./init/CodeBrushInit";
 import { installBbsImageAspectFix } from "./init/BbsImageAspectFix";
 import { installCopyStripThemeColor } from "./init/CopyStripThemeColor";
+import { MenuCommandLoader } from "./loader/MenuCommandLoader";
 
 (() => {
   // 代码高亮扩展（YAML/TOML/TS）：必须在求值期注入——/preview/ 等页面的自身
@@ -253,6 +254,7 @@ import { installCopyStripThemeColor } from "./init/CopyStripThemeColor";
   };
   const init = () => {
     if (window.location.hostname === "bbs.mcmod.cn") {
+      MenuCommandLoader.run();
       const bbsSettings = readBbsSettings();
       initBbsDarkMode(bbsSettings);
       // 帖内图片比例修复：纯渲染缺陷纠偏（日夜通用），默认静默启用

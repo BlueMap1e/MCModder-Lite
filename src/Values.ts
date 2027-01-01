@@ -29,8 +29,21 @@ export class Values {
       GM_openInTab(`${Values.hostname}/json/`, { active: true });
     },
     exportLogs: function () {
+      const rawSettings = GM_getValue("mcmodderSettings") ?? "";
+      let safeSettings = rawSettings;
+      if (rawSettings) {
+        try {
+          const parsed = JSON.parse(rawSettings) as Record<string, unknown>;
+          if (parsed && typeof parsed === "object" && "recentlyVisitedMods" in parsed) {
+            delete parsed.recentlyVisitedMods;
+            safeSettings = JSON.stringify(parsed);
+          }
+        } catch {
+          // 非法 JSON 原样输出，便于排查存储损坏
+        }
+      }
       const content =
-        (GM_getValue("mcmodderSettings") ?? "") +
+        safeSettings +
         "\n" +
         (GM_getValue("scheduleRequestList") ?? "") +
         "\n" +
@@ -71,10 +84,37 @@ export class Values {
           "white-space:pre",
         ].join(";"),
       );
+      const actions = document.createElement("div");
+      actions.setAttribute("style", "display:flex;gap:8px;");
+      const copyButton = document.createElement("button");
+      copyButton.type = "button";
+      copyButton.className = "btn btn-primary";
+      copyButton.textContent = "复制全部";
+      copyButton.setAttribute("style", "flex:1;padding:8px 12px;cursor:pointer;");
+      copyButton.addEventListener("click", () => {
+        const markCopied = () => {
+          copyButton.textContent = "已复制";
+          window.setTimeout(() => {
+            if (copyButton.isConnected) copyButton.textContent = "复制全部";
+          }, 1500);
+        };
+        const fallbackCopy = () => {
+          area.focus();
+          area.select();
+          document.execCommand("copy");
+          markCopied();
+        };
+        if (navigator.clipboard?.writeText) {
+          void navigator.clipboard.writeText(content).then(markCopied, fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      });
       const closeButton = document.createElement("button");
       closeButton.type = "button";
       closeButton.className = "btn btn-dark";
       closeButton.textContent = "关闭（Esc）";
+      closeButton.setAttribute("style", "flex:1;padding:8px 12px;cursor:pointer;");
       // 两个关闭入口都走同一条清理路径，避免 Esc 监听器残留
       function closeOverlay() {
         overlay.remove();
@@ -88,7 +128,8 @@ export class Values {
       }
       closeButton.addEventListener("click", closeOverlay);
       document.addEventListener("keydown", onKeyDown, true);
-      overlay.append(tip, area, closeButton);
+      actions.append(copyButton, closeButton);
+      overlay.append(tip, area, actions);
       (document.body ?? document.documentElement).append(overlay);
       area.focus();
       area.select();
