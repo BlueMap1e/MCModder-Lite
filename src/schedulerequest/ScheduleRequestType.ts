@@ -37,9 +37,4 @@ export abstract class ScheduleRequestType {
     this.parent = parent;
     this.configs = parent.configRepository;
   }
-
-  /** 取执行优先级 */
-  getPriority() {
-    return this.priority;
-  }
 }

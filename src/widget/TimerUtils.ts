@@ -1,4 +1,3 @@
-import { ScheduleRequestUtils } from "../schedulerequest/ScheduleRequestUtils";
 import { Utils } from "../Utils";
 
 interface CountdownEntry {
@@ -9,13 +8,7 @@ interface CountdownEntry {
 export class TimerUtils {
   static CLASSNAME = "mcmodder-timer";
 
-  static DATAGETTER_SCHEDULE =
-    (id: keyof ScheduleRequestTypes, user: number | null, list: ScheduleRequestUtils) => () =>
-      list.find(id, user)?.time || 0;
-  static DATAGETTER_CONSTANT = (time: number) => () => time;
-
   // 格式化器包箭头：脱开 Utils 的 this 绑定面（unbound-method），调用语义不变
-  static DATAFORMATTER_EN = (time: number) => Utils.getFormattedTime(time);
   static DATAFORMATTER_ZH = (time: number) => Utils.getFormattedChineseTime(time);
 
   /**
@@ -31,7 +24,7 @@ export class TimerUtils {
   static mountCountdown(
     el: HTMLElement,
     getter: TimerDataGetter,
-    formatter: TimerDataFormatter = this.DATAFORMATTER_EN,
+    formatter: TimerDataFormatter = this.DATAFORMATTER_ZH,
   ) {
     this.countdowns.set(el, { getter, formatter });
     this.ensureTicker();
