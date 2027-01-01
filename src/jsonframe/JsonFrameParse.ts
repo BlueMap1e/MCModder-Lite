@@ -86,16 +86,3 @@ export function parseItemEditorDocument($doc: JQuery): Partial<Item> {
   }
   return res;
 }
-
-/** 从模组资料页（/class/{id}.html）解析模组名与条目计数——上游 parseClassDocument 取用面收窄 */
-export function parseClassDocument($doc: JQuery): {
-  className: string;
-  classEname: string;
-} {
-  const name = $doc.find(".class-title h3");
-  const ename = $doc.find(".class-title h4");
-  return {
-    className: name.text(),
-    classEname: ename.text(),
-  };
-}

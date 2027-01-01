@@ -1,4 +1,4 @@
-import type { InputType, Permission } from "./config";
+import type { InputType } from "./config";
 
 export type TimerDataGetter = () => number;
 export type TimerDataFormatter = (t: number) => string;
@@ -141,19 +141,4 @@ export interface InputValidInfo<T> {
   readonly final?: T;
 }
 
-export interface ConfigOption extends InputOption {
-  readonly title: string;
-  readonly description: string;
-  readonly permission: Permission;
-  readonly suggestion?: InputSimplifiedSuggestion[];
-}
-
 export type TextCompareMode = "diffLines" | "diffWords" | "diffChars";
-
-export type JsDiffResult = {
-  added: boolean;
-  removed: boolean;
-  value: string;
-};
-
-export type JsDiffResultList = JsDiffResult[];

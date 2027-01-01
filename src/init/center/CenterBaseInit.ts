@@ -9,7 +9,4 @@ export abstract class CenterBaseInit {
   get parent() {
     return this.center.parent;
   }
-  get configs() {
-    return this.parent.configRepository;
-  }
 }

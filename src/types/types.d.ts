@@ -4,18 +4,12 @@ type Equal<X, Y> = import("./utility").Equal<X, Y>;
 type KeysOfType<T, P> = import("./utility").KeysOfType<T, P>;
 type KeysOfExactType<T, P> = import("./utility").KeysOfExactType<T, P>;
 type ValueOf<T extends Record<PropertyKey, unknown>> = import("./utility").ValueOf<T>;
-type DeepPartial<T> = import("./utility").DeepPartial<T>;
 type ReverseMap<T extends Record<PropertyKey, PropertyKey>> = import("./utility").ReverseMap<T>;
 type ElementOf<T extends readonly unknown[]> = import("./utility").ElementOf<T>;
 type ArrayToMap<
   T extends ReadonlyArray<Record<PropertyKey, unknown>>,
   K extends keyof ElementOf<T>,
 > = import("./utility").ArrayToMap<T, K>;
-type ArrayToMap2<
-  T extends ReadonlyArray<Record<PropertyKey, unknown>>,
-  K extends keyof ElementOf<T>,
-  K2 extends keyof ElementOf<T>,
-> = import("./utility").ArrayToMap2<T, K, K2>;
 type WithDefault<T, V> = import("./utility").WithDefault<T, V>;
 type WithDefaultKey<
   T extends Record<PropertyKey, unknown>,
@@ -28,7 +22,6 @@ type IndexedType<
   K extends number | string | symbol = number,
 > = import("./utility").IndexedType<T, K>;
 type IDBInsertType<T extends object> = import("./utility").IDBInsertType<T>;
-type MapKeyHandler<V, K> = import("./utility").MapKeyHandler<V, K>;
 
 type RGB = import("./color").RGB;
 type HSL = import("./color").HSL;
@@ -71,7 +64,6 @@ type Item = import("./models").Item;
 type ItemList = import("./models").ItemList;
 type RecipeIngredient = import("./models").RecipeIngredient;
 type Recipe = import("./models").Recipe;
-type SimpleRecipe = import("./models").SimpleRecipe;
 type RecipeList = import("./models").RecipeList;
 type UnpurifiedItem = import("./models").UnpurifiedItem;
 type ItemIcon = import("./models").ItemIcon;
@@ -87,7 +79,6 @@ type AutoLinkAuthorEntry = import("./models").AutoLinkAuthorEntry;
 type AutoLinkOredictEntry = import("./models").AutoLinkOredictEntry;
 type AutoLinkEntry = import("./models").AutoLinkEntry;
 type AutoLinkEntries = import("./models").AutoLinkEntries;
-type ChangedStorage = import("./models").ChangedStorage;
 type ItemType = import("./models").ItemType;
 type ItemCustomTypeList = import("./models").ItemCustomTypeList;
 type Profile = import("./models").Profile;
@@ -100,9 +91,7 @@ type MRGameVersion = import("./models").MRGameVersion;
 type GHRelease = import("./models").GHRelease;
 type GameVersionCompareEntry = import("./models").GameVersionCompareEntry;
 type RecentlyVisited = import("./models").RecentlyVisited;
-type AnimatedTexture = import("./models").AnimatedTexture;
 type ClassRelation = import("./models").ClassRelation;
-type FileDisplay = import("./models").FileDisplay;
 
 type TableAcceptable = import("./table").TableAcceptable;
 type ColumnOption<T> = import("./table").ColumnOption<T>;
@@ -158,18 +147,9 @@ type InputLimit = import("./ui").InputLimit;
 type InputOption = import("./ui").InputOption;
 type TableInputOption = import("./ui").TableInputOption;
 type InputValidInfo<T> = import("./ui").InputValidInfo<T>;
-type ConfigOption = import("./ui").ConfigOption;
 type TextCompareMode = import("./ui").TextCompareMode;
-type JsDiffResult = import("./ui").JsDiffResult;
-type JsDiffResultList = import("./ui").JsDiffResultList;
 
-type JsonFrameToolOnClickCallback = import("./jsonframe").JsonFrameToolOnClickCallback;
-type JsonFrameToolDisplayCondition = import("./jsonframe").JsonFrameToolDisplayCondition;
-type JsonFrameTool = import("./jsonframe").JsonFrameTool;
 type ItemJsonFrameConfig = import("./jsonframe").ItemJsonFrameConfig;
-type ItemJsonFrameApplication = import("./jsonframe").ItemJsonFrameApplication;
-type RecipeJsonFrameGuiBound = import("./jsonframe").RecipeJsonFrameGuiBound;
-type JsonStorage<T extends TableAcceptable> = import("./jsonframe").JsonStorage<T>;
 
 type AppRequest = import("./request").AppRequest;
 type RequestList = import("./request").RequestList;

@@ -1,5 +1,4 @@
 import type { ItemList, ItemType, RecentlyVisited, RecipeList } from "./models";
-import type { JsonFrameTool, RecipeJsonFrameGuiBound } from "./jsonframe";
 import type { RequestQueueBackup } from "./request";
 import type { ScheduleRequestList } from "./schedule";
 import type {
@@ -25,8 +24,6 @@ export interface AppStorage {
   mcmodderLogger?: string;
   mcmodderJsonStorage?: Record<string, ItemList>;
   mcmodderRecipeJsonStorage?: Record<string, RecipeList>;
-  /** 合成表 JSON 管理的 GUI 槽位绑定表：游戏配方类型 ID → 百科 GUI 资料的数字 ID */
-  guiBound?: RecipeJsonFrameGuiBound[];
   classNameIDMap?: Record<string, string>;
   idClassNameMap?: Record<string, string>;
   modExpansions_v2?: Record<string, number[]>;
@@ -422,5 +419,3 @@ export interface ConfigVisibilityContext {
   /** 当前用户组 _（不具有响应性）_ */
   permission: Permission;
 }
-
-export type { JsonFrameTool };

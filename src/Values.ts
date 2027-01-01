@@ -140,26 +140,11 @@ export class Values {
     "smallIcon",
     "largeIcon",
   ];
-  /** 合成表 JSON 管理的默认 GUI 槽位绑定（原版常见合成界面 → 百科 GUI 资料）；消费端随合成表数据层落地 */
-  static readonly defaultGuiBound: RecipeJsonFrameGuiBound[] = [
-    { guiID: "minecraft:crafting", mcmodID: 1 },
-    { guiID: "minecraft:smelting", mcmodID: 2 },
-    { guiID: "minecraft:blasting", mcmodID: 797 },
-    { guiID: "minecraft:smoking", mcmodID: 923 },
-    { guiID: "minecraft:campfire_smoking", mcmodID: 1083 },
-    { guiID: "minecraft:stonecutting", mcmodID: 421 },
-    { guiID: "minecraft:smithing", mcmodID: 1222 }, // TODO 1.19- 使用 ID=404 的 GUI
-    { guiID: "minecraft:brewing", mcmodID: 282 },
-  ];
 
   static readonly assets = {
     mcmod: {
       loading: `${this.hostname}/static/public/images/loading-colourful.gif`,
       emptyItemIcon32x: "https://i.mcmod.cn/item/icon/32x32/0.png",
-      emptyItemIcon128x: "https://i.mcmod.cn/item/icon/128x128/0.png",
-      level: {
-        levelup: "/static/public/sound/task/levelup.ogg",
-      },
     },
     font: {
       link: {
@@ -201,7 +186,6 @@ export class Values {
           "generalParent",
           "OredictList",
         ],
-        mcmodderRecipeData: ["gui_id"],
       },
       keys: {
         mcmodderItemData: [
@@ -225,16 +209,6 @@ export class Values {
           "harvestTools",
           "maxStackSize",
           "maxDurability",
-        ],
-        mcmodderRecipeData: [
-          "in_id",
-          "out_id",
-          "in_num",
-          "out_num",
-          "in_chance",
-          "out_chance",
-          "power_num",
-          "gui_id",
         ],
       },
     },
