@@ -327,10 +327,6 @@ export class HorizontalDraggableFrame {
     return this.parent.getBoundingClientRect().width;
   }
 
-  // private getSelfWidth() {
-  //   return this.instance.getBoundingClientRect().width;
-  // }
-
   /** 左侧面板宽度（px）：分隔条左边缘到父容器左边缘的距离 */
   private getLeftWidth() {
     return this.instance.getBoundingClientRect().left - this.parent.getBoundingClientRect().left;

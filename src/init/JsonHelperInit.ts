@@ -5,8 +5,7 @@ import { Init } from "./Init";
 /**
  * JSON 导入辅助页：`/json`（`/json/` 同）软 404 劫持（站点对未知路径返回完整
  * 页面壳而非错误态，脚本接管 `.center`——上游同款宿主，面包屑改写与噪音 frame
- * 移除亦同）。GUI 依据规格 `Repos\JSON-GUI-SPEC.md`（第 4 步）；数据面 =
- * `src/jsonframe/JsonFrameData.ts`（第 2 步）。
+ * 移除亦同）。GUI 实现见 `JsonHelper.vue`，数据面见 `src/jsonframe/JsonFrameData.ts`。
  *
  * 与上游有两处刻意差异：① URL 短化为 /json（2026-11-29 用户裁定；旧路径
  * /mcmodder/jsonhelper/ 保留为别名，书签与历史探针不断链）；② canRun 只认

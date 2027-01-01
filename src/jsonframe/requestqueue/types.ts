@@ -1,7 +1,7 @@
 /**
  * RequestQueue 族的宿主解耦面（Lite 改造——上游各类直接挂 `parent: Mcmodder` 组合根，
  * 这里收窄成最小上下文 + 可注入计时原语）。算法本体逐行忠实上游
- * （Charcoal-Black/Mcmodder @ `81d9885`，取证见 Repos\CRAWL-DESIGN-DRAFT.md §一）；
+ * （Charcoal-Black/Mcmodder @ `81d9885`）；
  * 解耦的目的：队列调度是纯决策，必须能进 logic tests（scripts/logic-tests/requestqueue.ts
  * 用手动时钟驱动）——仓库 GM 垫片是抛错桩，不容真实 GM / setTimeout 依赖。
  */

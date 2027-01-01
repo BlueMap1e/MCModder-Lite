@@ -26,7 +26,7 @@ export class HomePageInit extends Init {
     // 函数覆写以兼容夜间模式
     if (typeof SearchOn != "undefined")
       SearchOn = () => {
-        // 百科原生发力
+        // 沿用原生点击清空默认提示词的逻辑，并将输入文字色切为当前主题文本色
         // eslint-disable-next-line @typescript-eslint/no-unused-expressions
         ("搜索MOD/资料/教程.." == $(".search_box #key").val().trim() &&
           ($(".search_box #key").val(""),

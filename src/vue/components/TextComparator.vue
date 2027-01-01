@@ -157,10 +157,6 @@ watch(defaultMode, (mode) => {
   currentMode.value = mode;
 });
 
-// const currentModeName = computed(() => {
-//   return modeName[modes[currentMode.value]];
-// })
-
 const modes = {
   0: "diffLines",
   1: "diffWords",

@@ -16,15 +16,10 @@ type DefaultProvider<T extends keyof AppStorage> = () => AppStorage[T];
  */
 export class StorageBuffer {
   /** 可缓存键 → `shallowRef` 的映射（已登记的键必有 ref，但其值可能为 undefined） */
-  readonly storageRef: /* {
-    [T in keyof AppStorage as AppStorage[T] extends Record<string, any> ? T : never]: { [K in keyof AppStorage[T]]: ShallowRef<AppStorage[T][K]> }
-  } & */ {
-    [
-      T in keyof AppStorage /* as AppStorage[T] extends Record<string, any> ? never : T */
-    ]?: ShallowRef<AppStorage[T]>;
+  readonly storageRef: {
+    [T in keyof AppStorage]?: ShallowRef<AppStorage[T]>;
   } = {};
   private readonly isDisabled: Partial<Record<keyof AppStorage, boolean>> = {};
-  // private readonly synchorizedStorages = new Set<string>();
 
   /**
    * 判断某键是否已登记（`isDisabled` 中有记录即视为可缓存）。
@@ -48,9 +43,7 @@ export class StorageBuffer {
    * @param defaultProvider 可选的默认值工厂。
    * @returns this，便于链式调用注册多个键。
    */
-  addCacheableItem<
-    T extends /*Exclude<*/ keyof AppStorage /*, KeysOfType<AppStorage, Record<string, any>>>*/,
-  >(key: T, defaultProvider?: DefaultProvider<T>) {
+  addCacheableItem<T extends keyof AppStorage>(key: T, defaultProvider?: DefaultProvider<T>) {
     let data;
     try {
       const raw = GM_getValue(key);
