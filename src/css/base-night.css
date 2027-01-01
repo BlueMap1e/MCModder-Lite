@@ -17,8 +17,18 @@ html.dark {
   --ck-color-link-default: #6bf;
 }
 
-html[data-theme="dark"] {
-  --color-bg-light: #242a30;
+/* 站方 theme.css 夜间基底收敛：保留 data-theme="dark" 借用新页暗色适配，
+   仅锁死 body 大背景并重映射表面底色根变量到 Lite 中性灰黑，不逐条追细节令牌。 */
+html.dark[data-theme="dark"] {
+  --dark-bg-page: var(--mcmodder-color-background);
+  --dark-bg-surface: var(--mcmodder-color-background-dark1);
+  --dark-bg-muted: var(--mcmodder-color-background-dark1);
+  --dark-bg-subtle: var(--mcmodder-color-background-dark2);
+  --color-bg-light: var(--mcmodder-color-background-dark1);
+}
+
+html.dark[data-theme="dark"] body:not(.view) {
+  background-color: var(--mcmodder-color-background);
 }
 
 html.dark th,
