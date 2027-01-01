@@ -214,9 +214,14 @@ body .center-content.post-list {
   background: transparent;
 }
 
-.center-content.post-list .post-block,
+.center-content.post-list .post-block {
+  border-color: transparent;
+  background-color: transparent;
+}
+
 .center-content.post-list .post-block:hover {
   border-color: transparent;
+  background-color: var(--mcmodder-matrix-surface-hover);
 }
 
 body .center-content.post-list .post-block .cover,
