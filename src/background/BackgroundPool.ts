@@ -262,9 +262,14 @@ export class BackgroundPool {
     const key = `mcmodderBackgroundBag_${slot}`;
     // 图池可能在两次访问之间被增删：先剔除袋里已不存在的 id，否则会误判一轮已结束
     const validIds = new Set(pool.flatMap((row) => (row.id === undefined ? [] : [row.id])));
-    const usedIds = new Set<number>(
-      (JSON.parse(GM_getValue(key) || "[]") as number[]).filter((id) => validIds.has(id)),
-    );
+    let rawBag: unknown;
+    try {
+      rawBag = JSON.parse(GM_getValue(key) || "[]");
+    } catch {
+      rawBag = [];
+    }
+    const bagList = Array.isArray(rawBag) ? (rawBag as number[]) : [];
+    const usedIds = new Set<number>(bagList.filter((id) => validIds.has(id)));
     const remaining = pool.flatMap((row, index) =>
       row.id !== undefined && !usedIds.has(row.id) ? [index] : [],
     );

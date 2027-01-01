@@ -131,7 +131,7 @@ class EditorAlertRegLink extends EditorAlertContextLink {
     const regSearch = text.search(this.regExp);
     const regMatchList = text.match(this.regExp);
     const regMatch = regMatchList ? regMatchList[0] : undefined;
-    if (regSearch && regMatch) {
+    if (regSearch >= 0 && regMatch) {
       this.range!.setStart(element, regSearch);
       this.range!.setEnd(element, regSearch + regMatch.length);
       return true;

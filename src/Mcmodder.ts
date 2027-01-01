@@ -777,9 +777,15 @@ export class Mcmodder {
     // classDataTypesetting（模组页双栏排版，默认关）。旧键 false = 用户正使用
     // 双栏排版 → 写入新键保住其状态；旧键 true / 未写入 → 新键默认关，无变化。
     // 裸读旧键（键已移出 Settings 类型），读取后才交给 prune 清理。
-    const legacySettings = JSON.parse(GM_getValue("mcmodderSettings") || "{}") as {
-      disableClassDataTypesetting?: boolean;
-    };
+    let legacySettings: { disableClassDataTypesetting?: boolean } = {};
+    try {
+      const parsed = JSON.parse(GM_getValue("mcmodderSettings") || "{}");
+      if (parsed && typeof parsed === "object") {
+        legacySettings = parsed as { disableClassDataTypesetting?: boolean };
+      }
+    } catch {
+      // 存储损坏时交由后续 ConfigRepository 默认读法自愈
+    }
     if (legacySettings.disableClassDataTypesetting === false) {
       this.configRepository.setSettings("classDataTypesetting", true);
     }
