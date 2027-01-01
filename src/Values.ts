@@ -13,8 +13,8 @@ import defaultVerifyReasons from "./assets/json/input/VerifyReason.json";
  * - 加载器与版本（~355）：loaderID / loaderSupportVersions
  * - 模组资料域映射（~554）：authorPositionMap / licenseTypeMap / classCategories /
  *   licenseName / siteMap（含各 reversed）
- * - MC 版本与模组属性枚举（~813）：mcVersionMap / modEnvironmentModeMap /
- *   modPlatformMap / modRelationTypeMap / modSourceMap / modStatusMap
+ * - MC 版本与模组属性枚举（~813）：modEnvironmentModeMap / modRelationTypeMap /
+ *   modSourceMap / modStatusMap
  * - 搜索与物品类型（~941）：nonItemTypeList / itemDefaultTypeList /
  *   itemCustomTypeList
  * - 默认模板（~1166）：defaultTemplateList
@@ -860,95 +860,6 @@ export class Values {
   };
 
   // ─── MC 版本与模组属性枚举 ───
-  static readonly mcVersionMap = {
-    "1": "远古版本",
-    "2": "1.2.5",
-    "3": "1.4.7",
-    "4": "1.5.2",
-    "5": "1.6.2",
-    "6": "1.6.4",
-    "7": "1.7.2",
-    "8": "1.7.4",
-    "9": "1.7.5",
-    "10": "1.7.8",
-    "11": "1.7.9",
-    "12": "1.7.10",
-    "13": "1.8",
-    "14": "1.8.8",
-    "15": "1.8.9",
-    "16": "1.9",
-    "17": "1.9.4",
-    "18": "1.10",
-    "19": "1.10.2",
-    "20": "1.11",
-    "21": "1.11.2",
-    "22": "1.3.2",
-    "23": "1.12",
-    "24": "1.12.1",
-    "25": "1.12.2",
-    "26": "1.13",
-    "27": "1.13.2",
-    "28": "1.13.1",
-    "29": "1.14",
-    "30": "1.14.1",
-    "31": "1.14.2",
-    "32": "1.14.3",
-    "33": "1.14.4",
-    "34": "1.10.1",
-    "35": "1.11.1",
-    "36": "1.15",
-    "37": "1.15.1",
-    "38": "1.15.2",
-    "39": "1.16",
-    "40": "1.4.3",
-    "41": "1.16.1",
-    "42": "1.16.2",
-    "43": "1.16.3",
-    "44": "1.16.4",
-    "45": "1.16.5",
-    "46": "1.17",
-    "47": "1.17.1",
-    "48": "1.18",
-    "49": "1.18.1",
-    "50": "1.18.2",
-    "51": "1.4.2",
-    "52": "1.19",
-    "53": "1.19.1",
-    "54": "1.19.2",
-    "55": "1.19.3",
-    "56": "1.20",
-    "57": "1.19.4",
-    "58": "1.20.1",
-    "59": "1.20.2",
-    "60": "1.20.3",
-    "61": "1.20.4",
-    "62": "1.20.5",
-    "63": "1.20.6",
-    "64": "1.21",
-    "65": "1.21.1",
-    "66": "1.21.2",
-    "67": "1.21.3",
-    "68": "1.21.4",
-    "69": "1.21.5",
-    "70": "1.21.6",
-    "71": "1.21.7",
-    "72": "1.21.8",
-    "73": "1.21.9",
-    "74": "1.21.10",
-    "75": "1.21.11",
-    "76": "26.1",
-    "77": "26.1.1",
-    "78": "26.1.2",
-    "79": "26.2",
-    "80": "26.3",
-    "81": "1.5.1",
-    "82": "1.6.1",
-    "83": "1.4.4",
-    "84": "1.4.5",
-    "85": "1.4.6",
-    "86": "26.4",
-  } as const;
-
   static readonly modEnvironmentModeMap = {
     "0": "待考证",
     "1": "需装",
@@ -957,11 +868,6 @@ export class Values {
   } as const;
 
   static readonly reversedModEnvironmentModeMap = this.reverseMap(this.modEnvironmentModeMap);
-
-  static readonly modPlatformMap = {
-    "1": "JAVA版 (JAVA Edition)",
-    "2": "基岩版 (Bedrock Edition)",
-  } as const;
 
   static readonly modRelationTypeMap = {
     "1": "前置",
