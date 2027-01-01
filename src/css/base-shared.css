@@ -1259,7 +1259,10 @@ footer,
 .common-menu-area,
 .rank-head-frame,
 .rank-list-frame,
-.common-center .center > div:not(.right, .logreg-frame, :has(> ins.adsbygoogle)),
+.common-center
+  .center:not(.verify-timeline-frame)
+  > div:not(.right, .logreg-frame, :has(> ins.adsbygoogle)),
+.verify-timeline-frame,
 .author-row > div:not(.dropdown),
 .donate-frame > *:not(hr),
 .center > fieldset,
@@ -1322,6 +1325,10 @@ body > .container > *,
 .table-hover > tbody > tr:hover,
 .table-striped > tbody > tr:nth-of-type(n):hover {
   background-color: var(--mcmodder-color-background-transparent);
+}
+
+.verify-timeline-frame .vtl-submitter {
+  background-color: transparent;
 }
 
 /* Phase 3 ② 成员拆分（原 base.css 2474）：Lite 滑块手柄（SliderInput.vue）归 base-lite；站点悬停高亮大组随迁 base-shared。 */

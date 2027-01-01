@@ -67,7 +67,10 @@
 }
 
 /* --- 通用主块间距与去阴影 --- */
-.common-center .center > div:not(.right, .logreg-frame, :has(> ins.adsbygoogle)),
+.common-center
+  .center:not(.verify-timeline-frame)
+  > div:not(.right, .logreg-frame, :has(> ins.adsbygoogle)),
+.common-center .center.verify-timeline-frame,
 .author-row > div:not(.dropdown),
 .center > fieldset,
 .center > ul:not(.common-item-mold-list),
