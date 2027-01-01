@@ -22,12 +22,6 @@ import { Swiper } from "./widget/Swiper";
 import { sanitizeHTML } from "./vue/composables/useSanitizedHTML";
 import { ConfigRepository } from "./config/ConfigRepository.ts";
 
-interface ScreenAttachedFrameData {
-  node: HTMLElement;
-  parentPosY: number;
-  parentHeight: number;
-}
-
 export class Mcmodder {
   /** 网络访问层（限速请求、请求日志、yxd_token 重试），见 `WebFetchUtils` */
   web: WebFetchUtils;
@@ -41,7 +35,6 @@ export class Mcmodder {
   readonly isMobileClient: boolean;
   href: string;
   ueditorFrame: UEditor[];
-  screenAttachedFrame: ScreenAttachedFrameData[];
   cfgutils: ConfigUtils;
   /** 计划任务调度器（自动签到等；装配见构造器，勿删 ScheduleRequestLoader.run 的调用） */
   scheduleRequestUtils: ScheduleRequestUtils;
@@ -81,8 +74,6 @@ export class Mcmodder {
     MenuCommandLoader.run();
     this.title = this.titleNode.html().replace(" - MC百科|最大的Minecraft中文MOD百科", "");
     this.hostname = Values.hostname;
-
-    this.screenAttachedFrame = [];
 
     this.storageBuffer = new StorageBuffer();
     StorageBufferLoader.run(this.storageBuffer);
@@ -459,17 +450,6 @@ export class Mcmodder {
     } else {
       this.onEditorSetup();
     }
-  }
-
-  updateScreenAttachedFrame(node: HTMLElement) {
-    const parent = node.parentElement;
-    if (!parent) return;
-    this.screenAttachedFrame = this.screenAttachedFrame.filter((e) => e.node != node);
-    this.screenAttachedFrame.push({
-      node: node,
-      parentPosY: Utils.getAbsolutePos(parent).y,
-      parentHeight: parent.getBoundingClientRect().height,
-    });
   }
 
   applyCustomFont(font: number) {
@@ -1050,19 +1030,6 @@ export class Mcmodder {
 
     $(".common-background").remove();
     $("#key").css("color", "var(--mcmodder-color-text)");
-
-    window.addEventListener(
-      "scroll",
-      Utils.throttle(() => {
-        this.screenAttachedFrame.forEach((e) => {
-          e.node.style.top =
-            Math.max(0, window.scrollY - e.parentPosY + Values.headerContainerHeight) + "px";
-        });
-      }, 16),
-      {
-        passive: true,
-      },
-    );
 
     this.updateItemTooltip();
     document.addEventListener("pointerover", (e) => {
