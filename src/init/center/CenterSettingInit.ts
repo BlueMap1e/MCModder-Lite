@@ -53,19 +53,7 @@ export class CenterSettingInit extends CenterBaseInit {
     if (!$('#center-setting-frame a[data-menu-select="9"]').length) {
       $("<li>")
         .html('<a data-menu-select="9" href="javascript:void(0);">脚本设置</a>')
-        .appendTo("#center-setting-frame > div.center-sub-menu > ul")
-        .bind("change", (e) => {
-          const target = $(e.currentTarget);
-          const a = target.attr("data-menu-select");
-          if (a) {
-            const e = target.parent().parent().parent();
-            const t = e.parent().children(".center-main");
-            e.children("ul").find("a").removeClass("active");
-            target.addClass("active");
-            t.children(".center-block").hide();
-            t.children(`.center-block[data-menu-frame='${a}']`).show();
-          }
-        });
+        .appendTo("#center-setting-frame > div.center-sub-menu > ul");
     }
 
     const existingPanel = $(".center-main.setting.menuarea .center-block[data-menu-frame='9']").get(

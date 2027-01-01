@@ -7,8 +7,7 @@ type DefaultProvider<T extends keyof AppStorage> = () => AppStorage[T];
  * 存储缓冲：把指定 GM 存储键包装成 Vue `shallowRef`，供配置仓库做响应式读取，并实现跨标签页同步。
  *
  * # 实现思路
- * - 每个可缓存键在 `storageRef` 中对应一个 `ShallowRef<AppStorage[T]>`；`isDisabled` 记录该键是否
- *   已被 `addCacheableItem` 登记（存在即视为可缓存）。
+ * - 每个已登记的可缓存键在 `storageRef` 中对应一个 `ShallowRef<AppStorage[T]>`（存在即视为可缓存）。
  * - `addCacheableItem(key)` 注册键时：读一次 GM 现值 → 建 ref 包裹（现值缺失时回退到
  *   `defaultProvider`）→ 监听 `GM_addValueChangeListener`，当**其他标签页**（`remote === true`）
  *   写入时把新值解析回 ref（远端删键时写入 undefined）。
@@ -19,10 +18,9 @@ export class StorageBuffer {
   readonly storageRef: {
     [T in keyof AppStorage]?: ShallowRef<AppStorage[T]>;
   } = {};
-  private readonly isDisabled: Partial<Record<keyof AppStorage, boolean>> = {};
 
   /**
-   * 判断某键是否已登记（`isDisabled` 中有记录即视为可缓存）。
+   * 判断某键是否已登记（`storageRef` 中有对应 ref 即视为可缓存）。
    *
    * @param key 存储键名（可为 undefined，返回 false）
    */
@@ -30,7 +28,7 @@ export class StorageBuffer {
     if (key === undefined) {
       return false;
     }
-    return this.isDisabled[key] !== undefined;
+    return this.storageRef[key] !== undefined;
   }
 
   /**
@@ -60,10 +58,8 @@ export class StorageBuffer {
       data ?? defaultProvider?.(),
     ) as ShallowRef<AppStorage[T]>;
 
-    this.isDisabled[key] = false;
-
     GM_addValueChangeListener(key, (_key, _oldValue, newValue, remote) => {
-      if (this.isDisabled[key] || !remote) return;
+      if (!remote) return;
       let value: AppStorage[T] | undefined;
       if (newValue !== undefined) {
         try {

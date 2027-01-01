@@ -191,8 +191,6 @@ class EditorAlertFormLink extends EditorAlertLink {
 }
 
 export class EditorInit extends Init {
-  modName = "";
-  itemName = "";
   links: EditorAlertLink[] = [];
 
   // canRun 恒 false：本类不被 InitLoader 调度，而是由 Mcmodder.editorLoad 直接
@@ -440,12 +438,6 @@ export class EditorInit extends Init {
 
   run() {
     this.init();
-    let commonNav = $(".common-nav > ul");
-    if (commonNav && commonNav.children().length > 4) {
-      commonNav = commonNav.first();
-      this.modName = commonNav.children().eq(4).text().replace("]", "] ");
-      if (commonNav.children().eq(8).length) this.itemName = commonNav.children().eq(8).text();
-    }
     // 完全去掉动画（`unset` / `none`）会让弹窗无法滚动，因此仍保留 0.01s 动画。
     // 移植自上游实测结论，功能性兼容，刻意无开关（审计 B20 定性豁免）。
     Utils.addStyle(".swal2-show {animation: swal2-show .01s; -webkit-animation: swal2-show .01s}");

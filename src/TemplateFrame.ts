@@ -78,10 +78,9 @@ export class TemplateFrame {
         groupLi.each((_, c) => {
           let flag = false;
           const target = $(c);
-          if (!target.find("#mcmodder-template-add").length)
-            s.forEach((d) => {
-              if (!c.textContent.includes(d)) flag = true;
-            });
+          s.forEach((d) => {
+            if (!c.textContent.includes(d)) flag = true;
+          });
           if (flag) {
             target.hide();
           } else {

@@ -75,14 +75,6 @@ export class EditHistoryPageInit extends Init {
   run() {
     const abortKey = { ctrlKey: true, keyCode: 67 };
 
-    // 高亮最新编辑记录
-    const lastView = new URLSearchParams(window.location.search).get("t");
-    if (lastView != null) {
-      $(".history-list-frame li")
-        .filter((_, c) => Date.parse($(c).find(".time").text()?.split(" (")[0]) > Number(lastView))
-        .addClass("mcmodder-mark-gold");
-    }
-
     if (this.configs.getSettings("autoExpandPage")) {
       this.stopExpand = false;
       if ($(".badge-secondary").text() === "最近100条") return;
