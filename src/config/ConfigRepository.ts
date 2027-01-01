@@ -1,11 +1,4 @@
-import {
-  computed,
-  triggerRef,
-  watch,
-  type ComputedRef,
-  type ShallowRef,
-  type WatchCallback,
-} from "vue";
+import { computed, triggerRef, watch, type ShallowRef, type WatchCallback } from "vue";
 import type { Mcmodder } from "../Mcmodder";
 import type { StorageBuffer } from "../StorageBuffer";
 import { GM_getValue, GM_setValue } from "$";
@@ -198,34 +191,6 @@ export class ConfigRepository {
     return ConfigRepository.parseNumberList(config);
   }
 
-  /** 以数字数组读取一个设置项（等价于 `getAsNumberList("mcmodderSettings", key)`） */
-  getSettingsAsNumberList<K extends keyof Settings>(key: K) {
-    return this.getAsNumberList("mcmodderSettings", key);
-  }
-
-  /**
-   * 以 `computed` 数字数组读取某个缓存键下的字段（响应式）。
-   *
-   * @param item 缓存键名。
-   * @param key 字段名。
-   * @returns computed 数字数组；字段缺失时回退为空数组。
-   */
-  getRefAsNumberList<T extends keyof AppStorage, K extends keyof Required<AppStorage>[T]>(
-    item: T,
-    key: K,
-  ) {
-    const ref = this.getStorageRef(item);
-    return computed(() => {
-      const value = (ref.value as Required<AppStorage>[T] | undefined)?.[key];
-      return ConfigRepository.parseNumberList(value) ?? [];
-    });
-  }
-
-  /** 以 computed 数字数组读取一个设置项（等价于 `getRefAsNumberList("mcmodderSettings", key)`） */
-  getSettingsRefAsNumberList<K extends keyof Settings>(key: K) {
-    return this.getRefAsNumberList("mcmodderSettings", key);
-  }
-
   /**
    * 写入某个存储键下的一个字段。
    *
@@ -286,32 +251,6 @@ export class ConfigRepository {
     return keys.length;
   }
 
-  /** 以数字数组写入一个设置项（内部 join 为逗号分隔字符串后存储） */
-  setSettingsAsNumberList<K extends KeysOfType<Settings, string>>(key: K, value: number[]) {
-    return this.setAsNumberList("mcmodderSettings", key, value);
-  }
-
-  /**
-   * 以可读写 `computed` 的形式绑定某个缓存键下的字段。
-   *
-   * @param item 缓存键名。
-   * @param key 字段名。
-   * @param defaultValue 读阶段的回退值；写阶段若赋值为 null/undefined 也会回退到该值。
-   */
-  getWritableRef<
-    T extends KeysOfType<Required<AppStorage>, Record<string, any>>,
-    K extends keyof Required<AppStorage>[T],
-    V = undefined,
-  >(item: T, key: K, defaultValue: V = undefined as V) {
-    const ref = this.getRef(item, key as any) as ComputedRef<
-      Required<AppStorage>[T][K] | undefined
-    >;
-    return computed<Required<AppStorage>[T][K] | V>({
-      get: () => ref.value ?? defaultValue,
-      set: (value) => this.set(item, key, value ?? defaultValue),
-    });
-  }
-
   /**
    * 以可读写 `computed` 的形式绑定一个设置项。
    *
@@ -326,55 +265,6 @@ export class ConfigRepository {
       get: () => ref.value ?? (this.getConfigData(key)?.value as Settings[K]),
       set: (value) => this.setSettings(key, value),
     });
-  }
-
-  /**
-   * 以可读写 `computed` 数字数组绑定某个缓存键下的字段。
-   *
-   * @param item 缓存键名。
-   * @param key 字段名（须为字符串值字段，以符合「逗号分隔」的列表语义）。
-   * @param defaultValue 读阶段的回退数组（默认 `[]`）。
-   */
-  getWritableRefAsNumberList<
-    T extends KeysOfType<Required<AppStorage>, Record<string, any>>,
-    K extends keyof Required<AppStorage>[T],
-  >(item: T, key: K, defaultValue: number[] = []) {
-    const ref = this.getRefAsNumberList(item, key as any);
-    return computed({
-      get: () => ref.value ?? defaultValue,
-      set: (value) => this.setAsNumberList(item, key as any, value ?? defaultValue),
-    });
-  }
-
-  /**
-   * 以可读写 `computed` 数字数组绑定一个设置项。
-   *
-   * @param key 设置项字段名。
-   * @param onGetValue 读阶段对解析结果做二次加工（默认原样返回）。
-   */
-  getSettingsWritableRefAsNumberList<K extends keyof Settings>(
-    key: K,
-    onGetValue: (value: number[]) => number[] = (value) => value,
-  ) {
-    const ref = this.getRefAsNumberList("mcmodderSettings", key);
-    return computed({
-      get: () => onGetValue(ref.value ?? []),
-      set: (value) => this.setAsNumberList("mcmodderSettings", key as any, value),
-    });
-  }
-
-  /**
-   * 以数字数组写入某个字段，内部 join 为逗号分隔字符串后走 `set`。
-   *
-   * @param item 存储键名。
-   * @param key 字段名（类型上约束为字符串值字段）。
-   * @param value 待写入的数字数组。
-   */
-  setAsNumberList<
-    T extends KeysOfType<Required<AppStorage>, object>,
-    K extends KeysOfType<Required<AppStorage>[T], string>,
-  >(item: T, key: K, value: number[]) {
-    return this.set(item, key, value.join(","));
   }
 
   /**
@@ -572,13 +462,6 @@ export class ConfigRepository {
   getProfile<P extends keyof Profile>(key: P, uid = this.parent.currentUID) {
     return this.getRecord<Profile, "userProfile", P>("userProfile", key, uid);
   }
-  /** 读取当前（或指定）用户的完整资料对象。
-   *
-   * @param uid 用户 UID，默认当前用户。
-   */
-  getAllProfile(uid = this.parent.currentUID) {
-    return this.getAllRecord<Profile, "userProfile">("userProfile", uid);
-  }
   /**
    * 写入当前（或指定）用户资料中的一个字段。
    *
@@ -590,31 +473,12 @@ export class ConfigRepository {
     this.setRecord<Profile, "userProfile", P>("userProfile", key, value, uid);
   }
   /**
-   * 读取某个模组记录中的一个字段。
-   *
-   * @param key 字段名。
-   * @param classID 模组 ID。
-   */
-  getClass<P extends keyof Class>(key: P, classID: number) {
-    return this.getRecord<Class, "classData", P>("classData", key, classID);
-  }
-  /**
    * 读取某个模组的完整记录对象。
    *
    * @param classID 模组 ID。
    */
   getAllClass(classID: number) {
     return this.getAllRecord<Class, "classData">("classData", classID);
-  }
-  /**
-   * 写入某个模组记录中的一个字段。
-   *
-   * @param key 字段名。
-   * @param value 新值。
-   * @param classID 模组 ID。
-   */
-  setClass<P extends keyof Class>(key: P, value: Class[P], classID: number) {
-    this.setRecord<Class, "classData", P>("classData", key, value, classID);
   }
   /**
    * 合并写入某个模组的完整记录（自动更新 lastUpdated）。
