@@ -627,12 +627,6 @@ export class StyleLoader {
 
     // 这些开关只给 <html> 加/去标记类，不必重建样式表；改成响应式后与其它
     // 主题类设置一致，改完即时生效
-    const dimCoverAtNight = configs.getSettingsRef("dimCoverAtNight", false);
-    watch(
-      () => !!dimCoverAtNight.value,
-      (on) => htmlNode.toggleClass("mcmodder-config-dim-cover", on),
-      { immediate: true },
-    );
     const hideFooter = configs.getSettingsRef("hideFooter", false);
     watch(
       () => !!hideFooter.value,

@@ -130,11 +130,6 @@ html.mcmodder-ueditor-dialog.dark body #search #searchReset {
   color: var(--mcmodder-color-text);
 }
 
-html.dark.mcmodder-config-dim-cover .cover img:not([src$="none.jpg"]),
-html.dark.mcmodder-config-dim-cover .class-cover-image img {
-  filter: brightness(0.8);
-}
-
 html.dark.mcmodder-has-img-dim .almanacs_main .frame {
   position: relative;
   isolation: isolate;

@@ -218,14 +218,6 @@ export const settings = [
             },
           },
           {
-            id: "dimCoverAtNight",
-            title: "夜间模式调暗封面图",
-            description:
-              "夜间模式下调暗模组/整合包页的封面大图。百科的封面美术图多为白底，深夜直视可能较刺眼。",
-            type: "checkbox",
-            value: true,
-          },
-          {
             id: "nightImageDim",
             title: "夜间图片调暗（主站）",
             description: "降低夜间模式下主站正文与列表图片亮度；0 表示保持原图，修改即时生效。",

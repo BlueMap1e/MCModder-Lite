@@ -67,7 +67,6 @@ export interface Settings {
   customFont: 0 | 1 | 2 | 3;
   /** 夜间模式偏好：0 跟随系统 / 1 固定日间 / 2 固定夜间 */
   nightModePreference: 0 | 1 | 2;
-  dimCoverAtNight: boolean;
   /** 夜间图片调暗强度（主站，%）：0 = 原图亮度；单层设计，无内置基数 */
   nightImageDim: number;
   /** 夜间隐藏站点页面背景（opt-in，默认关）：站点为少数页面配的整页壁纸在夜间会从半透明面板透出 */
