@@ -26,7 +26,7 @@ import addAreaSprite from "../assets/icons/addarea.png?inline";
  * - 每个步骤都会先「原样穿透」一次（不加修饰进入下一步），保证每个名字最终都产出
  *   一个不带修饰的基础变量（如 `--mcmodder-color-primary`）。
  *
- * 亮色变量写入 `:root`，夜间变量写入 `:root.dark`；`base.css` 等全局样式里通过
+ * 亮色变量写入 `:root`，夜间变量写入 `:root.dark`；`base-*.css` 等全局样式里通过
  * `var(--mcmodder-color-*)` 取色，从而随 `<html>` 上的 `dark` 类自动切换。
  */
 export class StyleLoader {
@@ -135,7 +135,7 @@ export class StyleLoader {
    * 3. 定义「其他杂色」的亮/夜两套调色盘（背景透明、文字阴影、链接、
    *    加载平台、版本标记、分类状态等固定色板），直接以 `[]` 修饰表产出基础变量；
    * 4. 将上述变量并入 `:root`（亮色）与 `:root.dark`（夜间）两个选择器，
-   *    并根据用户配置开关拼接 `base`/`mcmodderUI`/
+   *    并根据用户配置开关拼接 `base`/`mcmodderUIBase`/`matrix`/
    *    `splitScreenOnVerify`/`codemirrorCss`/`reducedMotion` 等静态 CSS；
    * 5. 合并结果存入 `parent.css` 并通过 `Utils.addStyle` 注入 `<head>`；
    * 6. 写入 `--mcmodder-ratio-radius` 圆角比例变量，调用 `parent.updateNightMode()`
@@ -652,7 +652,7 @@ export class StyleLoader {
       result.push(styles.mcmodderUIBase);
       // 「界面皮肤」开关（默认开）：装饰层由本开关门控；地基层（功能件/夜间主题/
       // 承重几何）常驻——关闭后只停装饰，站点排版回落到 A-only 安静形态
-      // （2026-12-10 拆层定案；A/D 两文件见 mcmodderUIBase/UIDecor.css）
+      // （2026-12-10 拆层定案；地基层见 mcmodderUIBase.css，装饰层见 src/css/matrix/）
       if (configs.getSettings("mcmodderUISkin")) {
         result.push(styles.mcmodderUIDecor);
       }

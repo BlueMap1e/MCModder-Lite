@@ -1506,7 +1506,7 @@ const editConfigs: EditOptionsInitializer<Item> = {
 </script>
 
 <style lang="css">
-/* 布局类零配色：mcmodder-jf-* 只承载间距/对齐/宽度；颜色继承站点词汇与 base.css
+/* 布局类零配色：mcmodder-jf-* 只承载间距/对齐/宽度；颜色继承站点词汇与 base-night.css
    夜间表（规格 §5.3）。表格行观感逐字继承 VersionHelper 的 #mcmodder-version-menu
    段，实例 id 换为本表。 */
 /* 工作区骨架（2026-12-02 P0）：frame 提供定位上下文（回顶部钮不随内容滚走），
@@ -1523,7 +1523,7 @@ const editConfigs: EditOptionsInitializer<Item> = {
      （auto 布局下 td 的 max-width 被 Firefox 无视，长注册名/徽标链曾撑爆整表） */
   table-layout: fixed;
 }
-/* base.css 给 .mcmodder-table 的 overflow:hidden 会让 Chromium 把 sticky 表头钉在
+/* base-lite.css 给 .mcmodder-table 的 overflow:hidden 会让 Chromium 把 sticky 表头钉在
    表格自身（不随外层滚动框生效，双引擎实测）——JSON 表改为 visible，作用域限定本表 */
 #mcmodder-jf-table table.mcmodder-table {
   overflow: visible;
@@ -1654,7 +1654,7 @@ html.mcmodder-json-page footer {
    jfCellTruncate 持久化，默认开 = 两套列集的既定密度）。截断时长内容裁切显示、完整
    值经双击编辑可见；完整态换行铺开、横向滚动承接。关联列**恒豁免**——截断把跳转
    目标 ID 截掉 = 信息归零（2026-12-01 用户裁定）；矿物词典列本就徽标换行，同样豁免。
-   基线规则显式 normal：base.css 的 UEditor 系表格 nowrap 继承不破完整态 */
+   基线规则显式 normal：base-lite.css / base-shared.css 的表格 nowrap 继承不破完整态 */
 #mcmodder-jf-table tbody td[data-key] > div {
   white-space: normal;
 }
@@ -1991,7 +1991,7 @@ html.dark .mcmodder-jf-crawl {
 }
 /* 夜间输入 = 与弹层同面（transparent 深底）+ dark3 细边：容器语汇是「沉底」而非
    「抬升」（抬升留给按钮/链接——2026-12-01 用户裁定）；三件套与工具页表单夜间
-   规则（base.css 工具页段）同款。聚焦辉光（站点 bootstrap 光晕）压掉，以边框
+   规则（base-features.css 工具页段）同款。聚焦辉光（站点 bootstrap 光晕）压掉，以边框
    主题色示焦。 */
 html.dark .mcmodder-jf-crawl input.form-control {
   background-color: var(--mcmodder-quiet-surface);

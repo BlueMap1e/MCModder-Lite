@@ -5,7 +5,7 @@
  * - 位移、缩放、淡入淡出一类过渡改为瞬时完成（`transition: none`），交互反馈本身保留；
  * - 只负责「换色」的动画（流光描边）停掉后补一个静态主色，避免元素退化成默认配色。
  *
- * 声明一律带 `!important`：目标选择器与 base.css / mcmodderUI.css 完全相同，
+ * 声明一律带 `!important`：目标选择器与 `base-*.css` / `mcmodderUIBase.css` / `matrix/*.css` 完全相同，
  * 单靠源码顺序并不可靠，且 Vue 组件的作用域样式会额外抬高特异性。
  */
 

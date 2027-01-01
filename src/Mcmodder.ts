@@ -574,7 +574,7 @@ export class Mcmodder {
   /**
    * 重算页面背景标记（`html.mcmodder-bg-*`）。
    *
-   * 消费端全部在 base.css：覆盖开 → `mcmodder-bg-override`（`!important` 规则，
+   * 消费端全部在 base-features.css：覆盖开 → `mcmodder-bg-override`（`!important` 规则，
    * 站点壁纸 JS / 其他脚本管理器的后写内联碾不掉）；覆盖关 → 只在 body 本来没有
    * 背景图的页面挂 `mcmodder-bg-plain`（壁纸页与带站点底图的页面让位，保守语义）。
    *
@@ -596,7 +596,7 @@ export class Mcmodder {
     }
   }
 
-  /** 夜间图片调暗（主站）：把用户设定的强度写入根元素变量。base.css 的内容图规则
+  /** 夜间图片调暗（主站）：把用户设定的强度写入根元素变量。base-night.css / base-features.css 的内容图规则
    *  以 `brightness(var(--mcmodder-img-dim, 1))` 链在各自精调值之后，变量缺省 = 1 =
    *  与历史观感一致；0 = 移除变量。仅夜间规则消费该变量，日间不受影响。 */
   applyNightImageDim() {
@@ -613,7 +613,7 @@ export class Mcmodder {
 
   /**
    * 夜间阅读覆盖层（两个 opt-in 开关，默认关）：只在 `<html>` 上切标记类，
-   * 具体规则在 `base.css`（`mcmodder-hide-site-bg` / `mcmodder-normalize-site-colors`）。
+   * 具体规则在 `base-features.css`（`mcmodder-hide-site-bg` / `mcmodder-normalize-site-colors`）。
    *
    * 两条都用 `=== true` 判定：这是默认关的显式 opt-in，TM 沙箱下缺键时不能误开；
    * 规则自带 `html.dark` 前缀，所以日间与「关态」都没有任何样式副作用。
@@ -835,7 +835,7 @@ export class Mcmodder {
         $(e.currentTarget).parent().parent().hide();
       });
 
-    // 屏蔽 AdSense 广告：marker 类驱动 base.css 的隐藏规则（ins 由 CSS 兜底，与加载时序无关）；
+    // 屏蔽 AdSense 广告：marker 类驱动 base-features.css / base-lite.css 的隐藏规则（ins 由 CSS 兜底，与加载时序无关）；
     // 壳容器（只含 script/ins、无正文的 div）由这里一次性标记后随类隐藏
     if (this.configRepository.getSettings("blockAds")) {
       document.documentElement.classList.add("mcmodder-block-ads");
@@ -867,7 +867,7 @@ export class Mcmodder {
     ).addClass("mcmodder-content-block");
     $(".common-nav .line").html('<i class="fa fa-chevron-right" />');
     $(".oredict-ad, .worldgen-list-ad").remove();
-    // 本地背景消费端 = base.css 的 html.mcmodder-bg-* 规则（变量随昼夜分流）。
+    // 本地背景消费端 = base-features.css 的 html.mcmodder-bg-* 规则（变量随昼夜分流）。
     // 标记的挂/摘见 applyBackground；旧实现是 jQuery 一次性内联，站点壁纸 JS 与
     // 其他脚本管理器的后写内联会碾掉它，「覆盖页面自带背景」形同虚设。
     this.applyBackground();

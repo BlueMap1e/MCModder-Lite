@@ -3,7 +3,7 @@
    常驻注入，不受「界面皮肤」开关控制：Lite 自有 UI（.setting-item / .mcmodder-* /
    version-*）、调色板变量驱动的夜间与主题配色面（无 html.dark，变量换值即夜间）、
    marker 自门控特性 CSS、承重几何（头部/编辑器/swiper/毛玻璃）与 A-fix（tooltip 钳制、
-   verify 列宽）。几何装饰与日间换肤在 mcmodderUIDecor.css，由 mcmodderUISkin 门控。 */
+   verify 列宽）。几何装饰与日间换肤在 `src/css/matrix/`，由 mcmodderUISkin 门控。 */
 @keyframes fadeIn {
   from {
     opacity: 0;

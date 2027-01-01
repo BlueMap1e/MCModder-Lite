@@ -315,7 +315,7 @@ function onModeChange(info: InputValidInfo<number>) {
   align-items: center;
   gap: 0.2em;
   font-size: 14px;
-  /* 皮肤层（mcmodderUI.css 后注入）会给整个控件簇加内边距与阴影；这里给 4px
+  /* 皮肤层（src/css/matrix/ 后注入）会给整个控件簇加内边距与阴影；这里给 4px
      对称内边距，让子元素的 hover 底色与阴影不被 overflow-x 裁掉 */
   padding: 4px;
   background: transparent;

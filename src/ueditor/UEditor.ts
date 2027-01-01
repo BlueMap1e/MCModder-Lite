@@ -400,7 +400,7 @@ export class UEditor {
   }
 
   /**
-   * 弹窗文档 `<html>` 上的标记类：`base.css` 据此把弹窗专用规则限定在弹窗 iframe 内。
+   * 弹窗文档 `<html>` 上的标记类：`base-features.css` 据此把弹窗专用规则限定在弹窗 iframe 内。
    * 宿主页与编辑器正文 iframe 没有这个类，规则对它们天然失效，因此不需要单独一份样式表。
    */
   private static readonly dialogDocumentClass = "mcmodder-ueditor-dialog";
@@ -416,7 +416,7 @@ export class UEditor {
    * 宿主页与编辑器正文 iframe 的样式都作用不到这里，弹窗因此在夜间模式下仍是白底黑字。
    * 本方法在弹窗加载后做两件事：给该文档的 `<html>` 加上 {@link dialogDocumentClass}
    * 标记类（并同步夜间状态），再注入 `parent.css` —— 其中既有 `:root` 调色板变量，
-   * 也有 `base.css` 里以该标记类限定的弹窗专用规则。
+   * 也有 `base-features.css` 里以该标记类限定的弹窗专用规则。
    *
    * 用捕获阶段的 `load` 事件而非 MutationObserver：iframe 的 `load` 不冒泡，
    * 但捕获监听可以收到；且弹窗每次打开都会重载 iframe，注入时机天然跟随内容加载，

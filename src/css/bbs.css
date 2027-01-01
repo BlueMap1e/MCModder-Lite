@@ -173,8 +173,8 @@ html.dark #wp.wp.fwp a:hover {
   color: var(--mcmodder-color-text);
 }
 
-/* 首页标语（.ooops）在社群首页同样出现：bbs 域只注入本文件，base.css 里的同名规则
-   在这里不生效，必须保留一份（与 base.css 保持一致）。 */
+/* 首页标语（.ooops）在社群首页同样出现：bbs 域只注入本文件，base-night.css 里的同名规则
+   在这里不生效，必须保留一份（与 base-night.css 保持一致）。 */
 html.dark .ooops .text {
   color: var(--mcmodder-color-accent-dark2);
 }
@@ -1755,8 +1755,8 @@ html.dark ul.reasonselect {
 html.dark ul.reasonselect li:hover {
   color: var(--mcmodder-color-accent);
 }
-/* SweetAlert 操作反馈弹窗(评分成功等):主站夜间早有同款适配(base.css 的
-   .sweet-alert 规则组),但 base.css 不在 bbs 注入,社群域弹窗白壳依旧,夜间
+/* SweetAlert 操作反馈弹窗(评分成功等):主站夜间早有同款适配(base-shared.css 的
+   .sweet-alert 规则组),但主站 base 桶不在 bbs 注入,社群域弹窗白壳依旧,夜间
    浅字压白底(2026-11-19 真机报告「评分成功弹窗白底」)——按主站同款移植 */
 html.dark .sweet-alert {
   background-color: var(--mcmodder-color-background);

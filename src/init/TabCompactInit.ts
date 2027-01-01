@@ -7,7 +7,7 @@ import { Init } from "./Init";
  * 并入 GUI 右侧死区，记忆栏超行内部滚动。实现纪律（见 PROJECT-HISTORY §一/§四
  * 两轮尸检）：纯 CSS 重排 + 加法打标，不移动/销毁/重建任何节点，表单序列化
  * 契约（data-multi-name / slot-text-N）零接触；CSS 全部挂在 html 的
- * mcmodder-tab-compact marker 下（规则本体在 base.css），GUI 服务器模板整块
+ * mcmodder-tab-compact marker 下（规则本体在 base-features.css / base-lite.css），GUI 服务器模板整块
  * 替换后样式按选择器自动重新命中，无需重建。
  *
  * 文字墙隐藏策略：p.tips 用内容指纹匹配后打 mcmodder-wall 类（快照实证部分

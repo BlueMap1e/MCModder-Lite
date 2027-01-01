@@ -7,7 +7,7 @@ import type { PopoverBaseOption } from "../../types/props";
 type PopoverInstance = ComponentExposed<typeof Popover>;
 
 /**
- * 弹出框默认的 z-index（与 `base.css` 里 `.mcmodder-popover` 的取值一致）。
+ * 弹出框默认的 z-index（与 `base-lite.css` 里 `.mcmodder-popover` 的取值一致）。
  *
  * 之所以在这里也写一份：选项（`PopoverBaseOption.zIndex`）可能显式指定别的值，
  * 那时就要盖过样式表里的默认值。
