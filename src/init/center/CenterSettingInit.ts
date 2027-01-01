@@ -7,34 +7,6 @@ let settingsApp: ReturnType<typeof createApp> | null = null;
 
 export class CenterSettingInit extends CenterBaseInit {
   run() {
-    // 事件解绑
-    $(document)
-      .off("change", ".center-setting-block .checkbox")
-      .off("change", ".center-setting-block .form-control")
-      .off("change", ".center-setting-block .selectpicker")
-      .on(
-        "change",
-        ".center-block[data-menu-frame!=9] .center-setting-block .checkbox",
-        function () {
-          const a = $(this).children("input");
-          setSetting(a.attr("data-todo"), a.is(":checked") ? 1 : 0);
-        },
-      )
-      .on(
-        "change",
-        ".center-block[data-menu-frame!=9] .center-setting-block .form-control",
-        function () {
-          setSetting($(this).attr("data-todo"), $(this).val().trim());
-        },
-      )
-      .on(
-        "change",
-        ".center-block[data-menu-frame!=9] .center-setting-block .selectpicker",
-        function () {
-          setSetting($(this).attr("data-todo"), $(this).val());
-        },
-      );
-
     // 原生设置项「效果预览」弹层：统一打标，供夜间反相与图片宽度适配（取代硬编码外链覆盖）
     $(document)
       .off("inserted.bs.popover.mcmodder")
@@ -67,7 +39,13 @@ export class CenterSettingInit extends CenterBaseInit {
       }
       const mcmodderSettingMenu = $(
         '<div class="center-block hidden mcmodder-settings-panel" data-menu-frame="9" style="display: none;">',
-      ).appendTo(menuArea);
+      )
+        // 脚本设置面板借用了站点 .center-setting-block 类名：就地截断 change 冒泡，
+        // 避免触发站点 document 级原生设置委托（替代旧的整站 .off() 接管与裸调 setSetting）
+        .on("change", (e) => {
+          e.stopPropagation();
+        })
+        .appendTo(menuArea);
       settingsApp = createApp(CenterSettings, {
         parent: this.parent,
       });

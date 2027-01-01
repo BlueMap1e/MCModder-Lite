@@ -62,8 +62,6 @@ declare global {
   /* MCMOD */
   function common_msg(title: string, message: string, state: string): void;
 
-  function setSetting(key: string, data: string | number): void;
-
   const baidu: any;
   const editor: any;
   const PublicLangData: any;
