@@ -1,8 +1,7 @@
 import { BackgroundPool } from "../background/BackgroundPool";
 import { Values } from "../Values";
 import { Utils } from "../Utils";
-import { type ChartInstance, chartAccent, chartCssVar, chartNight } from "../chart/night";
-import { CenterCardInit } from "./center/CenterCardInit";
+import { chartAccent, chartCssVar, chartNight, type ChartInstance } from "../chart/night";
 import { CenterSettingInit } from "./center/CenterSettingInit";
 import { Init } from "./Init";
 
@@ -206,14 +205,6 @@ export class CenterInit extends Init {
       isReady: () => $("#center-page-setting").children().length > 1,
       // 设置页每次进入都会重渲染，回调只重绑事件，保持观察
       once: false,
-    });
-    this.watchPage({
-      selector: "#center-page-card",
-      init: () => new CenterCardInit(this).run(),
-      // 占位 loading 已移除且卡片内容已渲染
-      isReady: () =>
-        $("#center-page-card .loading").length === 0 &&
-        $("#center-page-card .center-content.background").length > 0,
     });
     // 快捷获取背景图像
     const bgImg = window
