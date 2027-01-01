@@ -27,8 +27,6 @@ export interface AppStorage {
   mcmodderRecipeJsonStorage?: Record<string, RecipeList>;
   /** 合成表 JSON 管理的 GUI 槽位绑定表：游戏配方类型 ID → 百科 GUI 资料的数字 ID */
   guiBound?: RecipeJsonFrameGuiBound[];
-  latestEditTime?: Record<string, number>;
-  latestComment?: Record<string, number>;
   classNameIDMap?: Record<string, string>;
   idClassNameMap?: Record<string, string>;
   modExpansions_v2?: Record<string, number[]>;

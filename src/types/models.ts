@@ -282,11 +282,6 @@ export interface Profile {
   permission: Permission;
   /** 该数据上次更新的时间戳 */
   lastUpdated?: number;
-
-  /**
-   * 关注模组列表
-   */
-  subscribeModlist?: number[];
 }
 
 export interface VerifyContent {

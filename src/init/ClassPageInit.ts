@@ -28,20 +28,6 @@ export class ClassPageInit extends Init {
     );
   }
 
-  private async syncSubscribeList(modID: number) {
-    await Utils.sleep(1e3);
-    const hasSubscribed = $(".subscribe i.fas").length;
-    let subscribeModlist = this.configs.getProfile("subscribeModlist") ?? [];
-    if (!hasSubscribed && subscribeModlist.includes(modID)) {
-      subscribeModlist = subscribeModlist.filter((e) => e != modID);
-      this.configs.setProfile("subscribeModlist", subscribeModlist);
-      this.configs.set("latestEditTime", modID.toString(), 0);
-    } else if (hasSubscribed && !subscribeModlist.includes(modID)) {
-      subscribeModlist.push(modID);
-      this.configs.setProfile("subscribeModlist", subscribeModlist);
-    }
-  }
-
   /**
    * 夜间模式下的评分雷达图重主题化：站点建图代码把 ECharts 的 backgroundColor 硬编码为
    * "#FFF"、数据多边形为深灰 `#555`、填充为黑色半透明（canvas 绘制，CSS 无法覆盖），
@@ -234,10 +220,6 @@ export class ClassPageInit extends Init {
       syncRelationList("modDependences_v2", modDependences, newDependences);
       syncRelationList("modExpansions_v2", modExpansions, newExpansions);
     }
-
-    // 自动同步关注状态
-    void this.syncSubscribeList(nClassID);
-    $(".subscribe").click(() => void this.syncSubscribeList(nClassID));
 
     // 自动同步自定义资料类型
     // （字符串 → 默认列表的旧键迁移由 Mcmodder.main() 在全部 Init 之前统一做过，此处
