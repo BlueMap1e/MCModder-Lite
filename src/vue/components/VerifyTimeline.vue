@@ -13,6 +13,7 @@
 </template>
 
 <script setup lang="ts">
+/** 仅 `admin/`（`AdminVerifyInit` 审核足迹时间线）消费（不可达面，静态门禁保底）。 */
 import { computed, ref, shallowRef, watchEffect, type Ref, type ShallowRef } from "vue";
 import { Utils } from "../../Utils";
 

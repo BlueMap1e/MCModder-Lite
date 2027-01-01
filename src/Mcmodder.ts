@@ -190,6 +190,7 @@ export class Mcmodder {
   updateItemTooltip() {
     // 鼠标悬浮预览介绍
     if (this.configRepository.getSettings("hoverDescription")) {
+      // 清掉站点原生绑定再重建链接属性，防止与下方悬浮预览事件叠出双层气泡
       $(".common-imglist li, .item-list-type-right span, .relation a").off();
       // 先按 href 子串粗筛：原实现遍历全文档所有 <a>，长页面上是纯浪费
       $('a[href*="/item/"], a[href*="/class/"]')
@@ -211,7 +212,7 @@ export class Mcmodder {
       $(".modlist-block .title a").removeClass("mcmodder-item-link");
       $(".mcmodder-item-link[data-toggle=tooltip]:not([data-html])").each((_, e) => {
         $(e).tooltip("dispose");
-        // 强制序列化终极邪道
+        // 通过 outerHTML 自赋值重造 DOM 节点，彻底剥离站点残留的事件监听与 Bootstrap tooltip 实例，防止双悬浮框叠加
         // eslint-disable-next-line no-self-assign
         e.outerHTML = e.outerHTML;
       });
@@ -425,6 +426,8 @@ export class Mcmodder {
     }
   }
 
+  // 猴子补丁 UEditor 私有 _setup：编辑页编辑器可能经 #editor-frame 异步替换或延迟创建，
+  // 用 _setup 钩子能兜住每次实例化而不受 InitLoader / editor.ready() 时序限制
   private onEditorSetup() {
     if (!editor._setup_old) {
       editor._setup_old = editor._setup;
@@ -1018,6 +1021,7 @@ export class Mcmodder {
       }
     });
 
+    // 模组/资料双栏页右侧高度补偿：等 1s 让左栏异步区块展开后再同步 .col-lg-12.right 最小高度，防止右栏过短导致排版塌陷
     const areaLeft = $(".left");
     const areaRight = $(".class-info-right");
     if (areaLeft.length && areaRight.length) {
@@ -1028,6 +1032,7 @@ export class Mcmodder {
       }, 1e3);
     }
 
+    // 剥离站点自带装饰背景容器节点；与 nightHideSiteBackground（夜间隐藏 body.bgon 背景图）分属不同层
     $(".common-background").remove();
     $("#key").css("color", "var(--mcmodder-color-text)");
 

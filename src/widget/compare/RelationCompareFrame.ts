@@ -1,6 +1,7 @@
 import { Utils } from "../../Utils";
 import { Values } from "../../Values";
 
+/** 仅由后台审核页 `AdminVerifyInit` 消费（不可达面，静态门禁保底）；DOM 结构与返回值契约需保持同步。 */
 /**
  * ```
  * [条件组名称]: {

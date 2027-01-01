@@ -1,5 +1,6 @@
 import { Utils } from "../../Utils";
 
+/** 仅由后台审核页 `AdminVerifyInit` 消费（不可达面，静态门禁保底）；DOM 结构与返回值契约需保持同步。 */
 type PlatformMap = Record<string, Set<string>>;
 type NodeMap = WeakMap<Set<string>, Record<string, HTMLElement>>;
 

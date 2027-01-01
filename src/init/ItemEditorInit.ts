@@ -10,6 +10,7 @@ export class ItemEditorInit extends Init {
     return this.parent.href.includes("/item/edit/") || this.parent.href.includes("/item/add/");
   }
 
+  /** 资料分类 `"6"` 为「状态效果」，百科约定其大小图标尺寸为常规 32/128 的 1.125 倍（36/144） */
   private get sizeFactor() {
     return $(".common-item-mold-list li a[data-category-selected='true']").attr(
       "data-multi-value",

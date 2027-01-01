@@ -56,6 +56,7 @@ export class ItemPageInit extends Init {
     // 矿物词典
     $(".item-dict").each((_, c) => {
       if ($(c).contents().length) {
+        // 站点渲染文本带 6 字符前缀（如「矿物词典: 」），词条间以半角逗号加不间断空格 \u00a0 分隔
         const od = $(c).text().slice(6).split(",\u00a0");
         $(c).html("[矿物词典/物品标签] ");
         od.forEach((e) => {

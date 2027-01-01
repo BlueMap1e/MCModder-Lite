@@ -20,6 +20,8 @@ type LinkMarkReplaceRule = {
  *
  * 「资料链接标注」保留为独立开关（Mek/AE 编辑在用）：所有链接旁就地标注目标
  * ID/URL，版本大跨度核对时实用。上游 MainText 仍带查重实现，对账勿回迁。
+ *
+ * 除普通资料页（`ItemPageInit`）外，后台审核页 `AdminVerifyInit` 亦实例化本类处理待审正文。
  */
 export class MainText {
   private readonly configs: ConfigRepository;

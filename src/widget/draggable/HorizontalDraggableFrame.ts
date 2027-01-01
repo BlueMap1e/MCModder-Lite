@@ -2,6 +2,7 @@ import type { ConfigRepository } from "../../config/ConfigRepository";
 import { Utils } from "../../Utils";
 
 /**
+ * 仅 `admin/`（`AdminVerifyInit` 分屏审核）消费（不可达面，静态门禁保底）。
  * 分屏框的可调参数（构造时传入，全部可选，缺省值见各字段说明）。
  *
  * 这些值都是 **0~1 的比例**（相对 `parent` 的宽度），而非像素。

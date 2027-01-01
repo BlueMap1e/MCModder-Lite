@@ -17,6 +17,7 @@ export function parseItemDocument($doc: JQuery): Partial<Item> {
   const righttable = itemRow.find(".righttable tbody > tr");
   const nav = $doc.find(".common-nav li");
   const classID = Utils.abstractIDFromURL(nav.eq(4).find("a").attr("href") ?? "", "class");
+  // 面包屑第 7 项（eq(6)）固定为资料分类链接（.../item/list/<classID>-<typeID>.html），slice(0, -5) 去 .html
   const itemType = Number(
     (nav.eq(6).find("a").attr("href") ?? "").split(`/item/list/${classID}-`)[1]?.slice(0, -5),
   );
@@ -60,8 +61,8 @@ export function parseItemEditorDocument($doc: JQuery): Partial<Item> {
     classID: Number(headScript[2]?.slice(16, -1)), // var nClassID = '1'
     itemType: itemTypeRaw ? Number(itemTypeRaw) : undefined,
     creativeTabName: headScript[3]?.slice(23, -1), // var strItemTypeName = 'foo'
-    smallIcon: Utils.appendBase64ImgPrefix(headScript[5]?.slice(7, -1)),
-    largeIcon: Utils.appendBase64ImgPrefix(headScript[7]?.slice(7, -1)),
+    smallIcon: Utils.appendBase64ImgPrefix(headScript[5]?.slice(7, -1)), // var sIcon='...'
+    largeIcon: Utils.appendBase64ImgPrefix(headScript[7]?.slice(7, -1)), // var lIcon='...'
     name: inputs.find("[data-multi-id=name]").val() as string | undefined,
     englishName: inputs.find("[data-multi-id=ename]").val() as string | undefined,
     harvestTools: `[${bodyScript

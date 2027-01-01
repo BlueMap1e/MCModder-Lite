@@ -599,7 +599,7 @@ export class Values {
     "5": [">=1.13"],
   } as const;
 
-  // ─── 模组资料域映射 ───
+  // ─── 模组资料域映射（主要供 `admin/` + `editrule/` 消费，部分对照表仅后台可见） ───
   static readonly authorPositionMap = {
     owner: "所有者",
     programmer: "程序",

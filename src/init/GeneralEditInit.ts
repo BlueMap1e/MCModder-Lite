@@ -50,8 +50,8 @@ export class GeneralEditInit extends Init {
         keyCode: 13,
       })
     )
+      // 整函数覆写站点全局 bindFastSubmit 会连带顶掉原生 Ctrl+S / Ctrl+Shift+S，因此需在此一并补回保存与预览快捷键
       bindFastSubmit = (e: MouseEvent) => {
-        // @Override
         if (this.configs.isKeyMatchConfig("keybindFastSubmit", e)) {
           e.preventDefault();
           $("#edit-submit-button").click();

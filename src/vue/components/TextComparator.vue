@@ -55,6 +55,9 @@
 </template>
 
 <script setup lang="ts">
+/**
+ * 文本差异对比组件：主要被后台审核页 `AdminVerifyInit` 消费（暴露方法/状态契约供审核窗挂载刷新）。
+ */
 import {
   computed,
   isRef,
