@@ -187,9 +187,9 @@ export class CenterInit extends Init {
       return true;
     };
     // 一次性初始化在这里就已经完成，无需再挂观察者
-    if (tryInit() && page.once) return;
+    if (tryInit() && page.once !== false) return;
     const observer = new MutationObserver(() => {
-      if (tryInit() && page.once) observer.disconnect();
+      if (tryInit() && page.once !== false) observer.disconnect();
     });
     observer.observe(target, { childList: true, subtree: page.subtree });
   }
@@ -238,8 +238,10 @@ export class CenterInit extends Init {
     }
 
     // 近期编辑记录
-    $("div.bbs-link").append(`
-      <p align="right"><a href="${this.parent.hostname}/verify.html?order=createtime&userid=${this.getPageUID()}" target="_blank">查看近期提交审核列表</a></p>
-    `);
+    if (this.pageUID > 0) {
+      $("div.bbs-link").append(`
+        <p align="right"><a href="${this.parent.hostname}/verify.html?order=createtime&userid=${this.getPageUID()}" target="_blank">查看近期提交审核列表</a></p>
+      `);
+    }
   }
 }
