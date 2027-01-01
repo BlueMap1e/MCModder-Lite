@@ -72,7 +72,6 @@ export function installCodeBrushEarly() {
       (isPreview ? "window.__mcmodderBridgeWait=true;" : "");
     script.textContent = (prelude ? prelude + "\n" : "") + BRUSH_SCRIPT;
     loc.appendChild(script);
-    console.log("[MCModder-Lite] 代码高亮扩展注入（页面上文，求值期）");
     return true;
   };
   if (inject()) {
@@ -195,7 +194,6 @@ const BRUSH_SCRIPT = String.raw`
       for (var k in B) S.brushes[k] = B[k];
       if (late && S.vars && "discoveredBrushes" in S.vars) S.vars.discoveredBrushes = null;
       registered = true;
-      console.log(TAG, "刷子注册完成：Yaml / Toml / Ts" + (late ? "（迟到注册，别名缓存已失效）" : "（定义钩子）"));
       return true;
     } catch (e) {
       console.warn(TAG, "刷子注册失败：", e);
@@ -206,13 +204,10 @@ const BRUSH_SCRIPT = String.raw`
   function catchUp(S) {
     try {
       var pres = document.querySelectorAll("pre[class*='brush']");
-      var n = 0;
       for (var i = 0; i < pres.length; i++) {
         if (!OUR_LANG.test(String(pres[i].className || ""))) continue;
         S.highlight(null, pres[i]);
-        n++;
       }
-      if (n) console.log(TAG, "追补高亮 " + n + " 个代码块");
     } catch (e) {
       console.warn(TAG, "追补失败：", e);
     }
@@ -285,7 +280,6 @@ const BRUSH_SCRIPT = String.raw`
     try {
       var S = window.SyntaxHighlighter;
       if (!S || !S.brushes) return;
-      var n = 0;
       // 形态 1：已被站点批次按 none 消费的容器（常态）
       var containers = document.querySelectorAll(".syntaxhighlighter.none");
       for (var i = 0; i < containers.length; i++) {
@@ -298,7 +292,6 @@ const BRUSH_SCRIPT = String.raw`
         var lang = detectLang(text.join("\n"));
         if (!lang) continue;
         rebuildHighlighted(S, container, text.join("\n"), lang);
-        n++;
       }
       // 形态 2：尚未被消费的裸 pre（防站点批次晚到的兜底）
       var pres = document.querySelectorAll("pre[class*='brush:none']");
@@ -306,9 +299,7 @@ const BRUSH_SCRIPT = String.raw`
         var lang2 = detectLang(pres[k].textContent || "");
         if (!lang2) continue;
         rebuildHighlighted(S, pres[k], pres[k].textContent || "", lang2);
-        n++;
       }
-      if (n) console.log(TAG, "语言自检重着色 " + n + " 个 none 代码块");
     } catch (e) {
       console.warn(TAG, "语言自检失败：", e);
     }
@@ -328,7 +319,6 @@ const BRUSH_SCRIPT = String.raw`
         console.warn(TAG, "预览桥条数不匹配，放弃重着色", containers.length, names.length);
         return;
       }
-      var n = 0;
       for (var i = 0; i < containers.length; i++) {
         var name = names[i];
         var known = S.vars && S.vars.discoveredBrushes && S.vars.discoveredBrushes[name];
@@ -343,9 +333,7 @@ const BRUSH_SCRIPT = String.raw`
         pre.textContent = text.join("\n");
         container.parentNode.replaceChild(pre, container);
         S.highlight(null, pre);
-        n++;
       }
-      if (n) console.log(TAG, "预览桥重着色 " + n + " 个代码块");
     } catch (e) {
       console.warn(TAG, "预览桥失败：", e);
     }
@@ -354,10 +342,7 @@ const BRUSH_SCRIPT = String.raw`
   window.addEventListener("load", function () {
     setTimeout(function () {
       var cur = window.SyntaxHighlighter;
-      if (!cur) {
-        console.warn(TAG, "本页没有 SyntaxHighlighter（站点未加载高亮引擎），跳过");
-        return;
-      }
+      if (!cur) return;
       if (!registered && !register(cur, true)) return;
       // 让站点自己的 load 批次先行：150ms 后只捡剩下来的裸块 + 语言自检（幂等）；
       // 二扫 1200ms 兜底异步渲染的晚到容器

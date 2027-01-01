@@ -34,10 +34,8 @@ declare global {
     customClass?: string;
     showConfirmButton?: boolean;
     showCancelButton?: boolean;
-    showDenyButton?: boolean;
     confirmButtonText?: string;
     cancelButtonText?: string;
-    denyButtonText?: string;
     confirmButtonColor?: string;
     cancelButtonColor?: string;
     allowOutsideClick?: boolean;
@@ -53,7 +51,7 @@ declare global {
       option: SweetAlertOption<T>,
     ): Promise<
       T extends null
-        ? { value: boolean; isConfirmed?: boolean; isDenied?: boolean; dismiss?: unknown }
+        ? { value: boolean; isConfirmed?: boolean; dismiss?: unknown }
         : SweetAlertCallbackState<T>
     >;
     close(): void;
