@@ -450,11 +450,6 @@ export class ClassPageInit extends Init {
     // maintext
     new MainText(this.parent, $(".text-area.common-text"));
 
-    // 广告优化
-    if (this.configs.getSettings("moveAds")) {
-      $(".class-text .comment-ad").insertAfter($(".class-text > *").last());
-    }
-
     // 展开高级信息。挂载锚点 = `.col-lg-6`，由上方双栏排版重建（classDataTypesetting）
     // 的 col-lg-4→6 改写产生——该设置关闭时锚点不存在，insertAfter 空集是 jQuery 静默
     // no-op，按钮永远不出现（2026-12-08 用户真机 + 探针 20094/606 实证，默认态全灭）。

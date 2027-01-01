@@ -288,14 +288,6 @@ export const settings = [
         label: "广告",
         settings: [
           {
-            id: "moveAds",
-            title: "广告优化",
-            description:
-              "将百科的部分广告移动到不影响浏览体验的位置。只挪不删，想彻底移除广告请开启「屏蔽 AdSense 广告」选项，并使用广告拦截器插件。",
-            type: "checkbox",
-            value: true,
-          },
-          {
             id: "blockAds",
             title: "屏蔽 AdSense 广告",
             description:

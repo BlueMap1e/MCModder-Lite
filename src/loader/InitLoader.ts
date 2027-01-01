@@ -9,7 +9,6 @@ import { EditHistoryPageInit } from "../init/EditHistoryPageInit";
 import { HomePageInit } from "../init/HomePageInit";
 import { Init } from "../init/Init";
 import { ItemEditorInit } from "../init/ItemEditorInit";
-import { ItemListInit } from "../init/ItemListInit";
 import { ItemPageInit } from "../init/ItemPageInit";
 import { JsonHelperInit } from "../init/JsonHelperInit";
 import { ModlistInit } from "../init/ModlistInit";
@@ -35,7 +34,6 @@ export class InitLoader {
       new ClassEditorInit(parent),
       new ItemPageInit(parent),
       new PostPageInit(parent),
-      new ItemListInit(parent),
       new OredictPageInit(parent),
       new EditHistoryPageInit(parent),
       new VerifyHistoryInit(parent),

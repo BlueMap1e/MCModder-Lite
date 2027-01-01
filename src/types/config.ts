@@ -44,7 +44,6 @@ export interface AppStorage {
 export interface Settings {
   themeColor1: string;
   themeColor2: string;
-  moveAds: boolean;
   blockAds: boolean;
   inputSuggestions: boolean;
   mcmodderUISkin: boolean;
