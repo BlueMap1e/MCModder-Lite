@@ -157,4 +157,56 @@ function makeHarness(currentUID: number, onRun?: (list: ScheduleRequestUtils) =>
   ok(list().length === 0, "执行后移除");
 }
 
+// ── 6. 老用户残留的已裁撤未知任务键：不崩溃、自动清理、不阻断后续正常任务 ───────
+{
+  const { utils, task, list } = makeHarness(USER_A, (l) =>
+    l.create(Date.now() + 60_000, "autoCheckin", USER_A),
+  );
+  timers.length = 0;
+  (utils as unknown as { configs: { setAll: (k: string, v: unknown) => void } }).configs.setAll(
+    "scheduleRequestList",
+    [
+      {
+        time: Date.now() - 2000,
+        todo: "legacyRemovedTask",
+        userID: USER_A,
+        priority: 0,
+        id: "legacy1",
+      },
+      {
+        time: Date.now() - 1000,
+        todo: "autoCheckin",
+        userID: USER_A,
+        priority: 10,
+        id: "checkin1",
+      },
+    ],
+  );
+  utils.run("legacyRemovedTask" as keyof ScheduleRequestTypes);
+  utils.check();
+  ok(task.ran === 1, "未知任务在前不阻断后续 autoCheckin 执行");
+  const after = list();
+  ok(
+    after.length === 1 && after[0].todo === "autoCheckin",
+    "未知到期任务被自动清掉，仅保留 autoCheckin 新排期",
+    JSON.stringify(after),
+  );
+}
+
+// ── 7. 未到期的已裁撤未知任务键：一并清理且不挂多余定时器 ───────────────────────
+{
+  const { utils, task, seed, list } = makeHarness(USER_A);
+  timers.length = 0;
+  seed({
+    todo: "legacyFutureTask" as keyof ScheduleRequestTypes,
+    userID: USER_A,
+    time: Date.now() + 3_600_000,
+    id: "legacyFuture",
+  });
+  utils.check();
+  ok(task.ran === 0, "未注册的未来任务不执行");
+  ok(list().length === 0, "未到期的未知任务键也被一并清理", JSON.stringify(list()));
+  ok(timers.length === 0, "清理未知任务后列表为空，不再挂定时器");
+}
+
 console.log(`schedulerequest：${passed} 断言全过`);

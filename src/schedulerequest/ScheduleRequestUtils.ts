@@ -214,6 +214,7 @@ export class ScheduleRequestUtils {
     const now = Date.now();
     const todoList = scheduleRequestList.filter(
       (e) =>
+        Boolean(this.requestData[e.todo]) &&
         e.time <= now &&
         (e.userID === undefined || e.userID <= 0 || e.userID === this.parent.currentUID),
     );
@@ -230,13 +231,17 @@ export class ScheduleRequestUtils {
           e.userID !== this.parent.currentUID,
       )
       .map((e) => e.id);
-    const idList = [...todoList.map((e) => e.id), ...staleIdList];
+    // 老用户升级残留的已裁撤任务键（当前版本未注册）：不崩溃且一并清掉
+    const unknownIdList = scheduleRequestList
+      .filter((e) => !this.requestData[e.todo])
+      .map((e) => e.id);
+    const idList = [...todoList.map((e) => e.id), ...staleIdList, ...unknownIdList];
     if (todoList.length) {
       todoList.sort((a, b) => a.priority - b.priority);
       todoList.forEach((e) => this.run(e.todo));
     }
     if (idList.length) {
-      // run() 内部可能已排好下一轮（重新读取再过滤，见 @warning）；他账号到期待办一并清掉
+      // run() 内部可能已排好下一轮（重新读取再过滤，见 @warning）；他账号到期待办与未知任务一并清掉
       scheduleRequestList = this.get().filter((e) => !idList.includes(e.id));
       this.set(scheduleRequestList);
     }
@@ -251,6 +256,6 @@ export class ScheduleRequestUtils {
    * @param todo 任务 id。
    */
   run(todo: keyof ScheduleRequestTypes) {
-    this.requestData[todo]!.run(this);
+    this.requestData[todo]?.run(this);
   }
 }
