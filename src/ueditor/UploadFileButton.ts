@@ -194,6 +194,7 @@ export function addUploadFileButton(ueditor: UEditor) {
       }
       if (result?.state === "SUCCESS" && typeof result.url === "string") {
         link = toAbsoluteUrl(result.url);
+        knownUrls?.add(link);
       } else {
         rejected = true;
         // 服务端返回的原文只进控制台，不给用户看

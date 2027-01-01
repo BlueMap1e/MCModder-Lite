@@ -586,6 +586,7 @@ export class AdvancedUEditor extends UEditor {
               filter: (node) => node.nodeName === "TABLE",
               replacement: (_content, node) => {
                 const rows = [...node.querySelectorAll("tr")];
+                if (!rows.length) return "";
                 const cellsOf = (tr: Element) =>
                   [...tr.querySelectorAll("td, th")].map((cell) =>
                     (cell.textContent ?? "").trim().replace(/\|/g, "\\|").replace(/\r?\n/g, " "),
@@ -773,7 +774,6 @@ export class AdvancedUEditor extends UEditor {
     // 正文转换有损。不做过期检测：html 比对无法归因修改来源，次次弹等于骚扰
     //（警告放按钮、一次性提示，不做入口拦截与逐次过期弹窗）。
     if (!this.isModrinthVer && !this.configs.getSettings("mdOverwriteHintShown")) {
-      this.configs.setSettings("mdOverwriteHintShown", true);
       const ok = await swal
         .fire({
           type: "info",
@@ -785,6 +785,7 @@ export class AdvancedUEditor extends UEditor {
         })
         .then((result) => result.value === true);
       if (!ok) return;
+      this.configs.setSettings("mdOverwriteHintShown", true);
     }
     const inlineCodeConverter = this.configs.getSettings("mdEditorInlineCodeConverter") ?? 0;
     const blockquoteConverter = this.configs.getSettings("mdEditorBlockquoteConverter") ?? 0;
@@ -1133,7 +1134,8 @@ export class AdvancedUEditor extends UEditor {
               temp.setAttribute("data-text", text);
               if (first && /\s/.test(first.data.slice(-1)))
                 temp.setAttribute("data-space-prev", "1");
-              if (last && /\s/.test(last?.data.slice(0))) temp.setAttribute("data-space-next", "1");
+              if (last && /\s/.test(last.data.slice(0, 1)))
+                temp.setAttribute("data-space-next", "1");
               temp.text = number + text;
             }
           }
@@ -1148,14 +1150,17 @@ export class AdvancedUEditor extends UEditor {
     // 空格分隔、可编辑区跳过等原语义一并保留——这些靠宿主域逐节点 spacing() 复刻
     // 不出来（probe-spacing 的 B 组标记两侧空格用例即依赖它）。
     if (!(this.window as any).pangu) Utils.addScript(this.head, panguBrowserSource);
-    (this.window as any).pangu.spacingPage();
-    // 还原无条件执行（审计 U3）：临时标记的替换不分场景，还原也必须不分场景——
-    // 旧实现把还原与编辑态复位一起锁在 isEditable === "true" 里，点击瞬间正文若
-    // 不处于可编辑态（站点只读/锁定形态），mcmodder-tempnode 就永留正文、保存即
-    // 污染。pangu 4.0.7 的 spacingPage 是同步方法（内部为同步 XPath 遍历），注入
-    // 的内联脚本在 appendChild 时同步求值——无需延迟，就地还原并复位编辑态。
-    this.restoreSpacingTempNodes();
-    this.body.contentEditable = isEditable;
+    try {
+      (this.window as any).pangu.spacingPage();
+    } finally {
+      // 还原无条件执行（审计 U3）：临时标记的替换不分场景，还原也必须不分场景——
+      // 旧实现把还原与编辑态复位一起锁在 isEditable === "true" 里，点击瞬间正文若
+      // 不处于可编辑态（站点只读/锁定形态），mcmodder-tempnode 就永留正文、保存即
+      // 污染。pangu 4.0.7 的 spacingPage 是同步方法（内部为同步 XPath 遍历），注入
+      // 的内联脚本在 appendChild 时同步求值——无需延迟，就地还原并复位编辑态。
+      this.restoreSpacingTempNodes();
+      this.body.contentEditable = isEditable;
+    }
     this.saveScene();
   }
 
