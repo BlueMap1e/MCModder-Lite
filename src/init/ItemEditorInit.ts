@@ -105,18 +105,21 @@ export class ItemEditorInit extends Init {
 
     // JSON 快速填充卡（第 6 步前门提交消费端，规格 JSON-GUI-SPEC §15.2）：
     // 只填表单、永不触碰站点保存/提交按钮——发布动作是用户本人（2026-11-30 用户红线）
-    const autofillSlot = $("<div>").insertBefore($(".tab-ul").first());
-    const itemJsonAutofill = createApp(ItemJsonAutofill).mount(
-      autofillSlot.get(0),
-    ) as ComponentExposed<typeof ItemJsonAutofill>;
-
-    // 联动：`?i=` 交互数据（/json 行动作「送入编辑页填充」的跨页交接，上游同构）
+    // 门控：仅在开启「JSON 导入辅助」或从 /json 携带 `?i=` 跳转过来时挂载
     const params = new URLSearchParams(window.location.search);
-    if (params.has("i")) {
-      const interactID = params.get("i");
-      const data = this.parent.configRepository.getInteract(interactID) as string | undefined;
-      if (data) {
-        itemJsonAutofill.loadJSON(data);
+    if (this.configs.getSettings("enableJsonHelper") || params.has("i")) {
+      const autofillSlot = $("<div>").insertBefore($(".tab-ul").first());
+      const itemJsonAutofill = createApp(ItemJsonAutofill).mount(
+        autofillSlot.get(0),
+      ) as ComponentExposed<typeof ItemJsonAutofill>;
+
+      // 联动：`?i=` 交互数据（/json 行动作「送入编辑页填充」的跨页交接，上游同构）
+      if (params.has("i")) {
+        const interactID = params.get("i");
+        const data = this.parent.configRepository.getInteract(interactID) as string | undefined;
+        if (data) {
+          itemJsonAutofill.loadJSON(data);
+        }
       }
     }
   }

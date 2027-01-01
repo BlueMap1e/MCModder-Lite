@@ -853,6 +853,7 @@ export class Mcmodder {
           );
           if (!hasContent) shell.classList.add("mcmodder-ad-shell");
         });
+      $(".oredict-ad, .worldgen-list-ad").remove();
     }
 
     // 自定义物品类型
@@ -867,7 +868,6 @@ export class Mcmodder {
       ".mold, .progress-list, .class-item-type li, .post-block, .tag li, .mcver li a, .tools-list li a, .edit-tools span, .comment-row, .comment-channel-list li a, .class-relation-list .relation li, .center-content.admin-list a, .center-card-block.badges, .center-card-border, .modlist-block, .common-center .maintext .item-give, .common-center .post-row .postname .tool li a",
     ).addClass("mcmodder-content-block");
     $(".common-nav .line").html('<i class="fa fa-chevron-right" />');
-    $(".oredict-ad, .worldgen-list-ad").remove();
     // 本地背景消费端 = base-features.css 的 html.mcmodder-bg-* 规则（变量随昼夜分流）。
     // 标记的挂/摘见 applyBackground；旧实现是 jQuery 一次性内联，站点壁纸 JS 与
     // 其他脚本管理器的后写内联会碾掉它，「覆盖页面自带背景」形同虚设。
