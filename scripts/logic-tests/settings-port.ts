@@ -7,6 +7,7 @@
  */
 import {
   buildSettingsFile,
+  INTERNAL_PREFERENCE_SCHEMA,
   isTransferableKey,
   NON_TRANSFERABLE_KEYS,
   parseSettingsFile,
@@ -57,6 +58,10 @@ const schema: SettingsSchema = {
     "宿主 DOM 抓取缓存 itemCustomTypeList 被排除",
     !isTransferableKey("itemCustomTypeList") &&
       NON_TRANSFERABLE_KEYS.includes("itemCustomTypeList"),
+  );
+  check(
+    "屏幕拖曳坐标 preferredDragPos 被排除（防跨分辨率窗口飘出屏幕）",
+    !isTransferableKey("preferredDragPos") && NON_TRANSFERABLE_KEYS.includes("preferredDragPos"),
   );
   check("普通设置键可迁移", isTransferableKey("enableJsonHelper"));
   check("危险键永远不可迁移", !isTransferableKey("__proto__"));
@@ -296,6 +301,55 @@ const makeFile = (settings: Record<string, unknown>) => ({
   check(
     "无 schema 的内部键按现有类型校验（同型收、异型拒）",
     plan.applied === 1 && plan.patch.jfShowAllColumns === true && plan.rejected.length === 2,
+  );
+}
+
+{
+  // 全新安装（current 为空）+ 仅传面板 schema：13 个内部偏好键仍应正常导入并做类型校验
+  const validPlan = planSettingsImport(
+    makeFile({
+      jfShowAllColumns: true,
+      jfOredictFull: true,
+      jfCellTruncate: false,
+      preferredWiderScreen: true,
+      markdownIt: true,
+      htmlEditor: false,
+      editorVertical: true,
+      editorToolkit: true,
+      autolinkSourceLocal: true,
+      autolinkSourceOnline: false,
+      autolinkStyleSpace: true,
+      preferredAutolinkStyle: 2,
+      themeCustomColors: true,
+    }),
+    asSettings({}),
+    schema,
+  );
+  check(
+    "全新安装下 13 个内部偏好键全部可导入",
+    Object.keys(INTERNAL_PREFERENCE_SCHEMA).length === 13 &&
+      validPlan.applied === 13 &&
+      validPlan.skippedUnknown === 0 &&
+      validPlan.patch.preferredAutolinkStyle === 2,
+  );
+
+  const badPlan = planSettingsImport(
+    makeFile({
+      markdownIt: "yes",
+      preferredAutolinkStyle: 9,
+      preferredDragPos: { x: 100 },
+    }),
+    asSettings({}),
+    schema,
+  );
+  check(
+    "全新安装下坏类型/越界内部偏好与 preferredDragPos 被拒绝",
+    badPlan.applied === 0 &&
+      badPlan.rejected.some((r) => r.key === "markdownIt" && r.reason === "type-mismatch") &&
+      badPlan.rejected.some(
+        (r) => r.key === "preferredAutolinkStyle" && r.reason === "invalid-value",
+      ) &&
+      badPlan.rejected.some((r) => r.key === "preferredDragPos" && r.reason === "excluded"),
   );
 }
 

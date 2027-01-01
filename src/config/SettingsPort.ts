@@ -51,6 +51,7 @@ export const NON_TRANSFERABLE_KEYS: readonly string[] = [
   "recentlyVisitedMods",
   "settingsExpandedSections",
   "diffComparatorCollapsed",
+  "preferredDragPos",
   // 一次性提示标记
   "mdOverwriteHintShown",
 ];
@@ -63,6 +64,28 @@ export interface SettingsSchemaHint {
 }
 
 export type SettingsSchema = Record<string, SettingsSchemaHint>;
+
+/**
+ * 不在设置面板注册、但属于跨设备可迁移用户偏好的 13 个内部键 schema。
+ *
+ * 面板导出的 `settingsSchema` 只覆盖面板可见项；若缺失这份兜底，全新浏览器导入设置
+ * 时会把这 13 个键（编辑器模式、宽窄屏、自动链接偏好等）当成未知键静默丢弃。
+ */
+export const INTERNAL_PREFERENCE_SCHEMA: SettingsSchema = {
+  jfShowAllColumns: { type: "checkbox" },
+  jfOredictFull: { type: "checkbox" },
+  jfCellTruncate: { type: "checkbox" },
+  preferredWiderScreen: { type: "checkbox" },
+  markdownIt: { type: "checkbox" },
+  htmlEditor: { type: "checkbox" },
+  editorVertical: { type: "checkbox" },
+  editorToolkit: { type: "checkbox" },
+  autolinkSourceLocal: { type: "checkbox" },
+  autolinkSourceOnline: { type: "checkbox" },
+  autolinkStyleSpace: { type: "checkbox" },
+  preferredAutolinkStyle: { type: "dropdownMenu", range: { 1: "1", 2: "2" } },
+  themeCustomColors: { type: "checkbox" },
+};
 
 /** 一个键被判不可导入时的原因码（日志/提示文案用） */
 export type RejectReason = "excluded" | "type-mismatch" | "invalid-value" | "unsafe-key";
@@ -179,8 +202,8 @@ export function planSettingsImport(
       rejected.push({ key, reason: "excluded" });
       continue;
     }
-    const hint = schema[key];
-    // 既不在面板 schema、也不在当前存储里 —— 本脚本不认识这个键（旧版遗留/手改文件），忽略
+    const hint = schema[key] ?? INTERNAL_PREFERENCE_SCHEMA[key];
+    // 既不在面板/内部 schema、也不在当前存储里 —— 本脚本不认识这个键（旧版遗留/手改文件），忽略
     if (!hint && !present.has(key)) {
       skippedUnknown++;
       continue;
