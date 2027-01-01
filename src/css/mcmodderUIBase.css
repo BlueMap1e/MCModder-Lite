@@ -841,6 +841,12 @@ body .edui-default .edui-editor-toolbarbox {
   display: inline-block;
   margin-right: 1em;
 }
+/* 编辑页「资料分类」下拉框解除 bootstrap-select 默认 220px 窄宽，按内容自然延展 */
+#item-type-frame > .bootstrap-select {
+  width: auto;
+  min-width: 220px;
+  max-width: 100%;
+}
 .swal2-popup-wider {
   width: 80em;
 }
