@@ -656,9 +656,13 @@ export class StyleLoader {
       if (configs.getSettings("mcmodderUISkin")) {
         result.push(styles.mcmodderUIDecor);
       }
-      // 只在分屏真正可用时注入：移动端 JS 不会挂分屏（enableSplit=false），
+      // 只在后台分屏真正可用时注入：非后台页与移动端 JS 不会挂分屏（enableSplit=false），
       // 这条 CSS 却会隐藏站点原生审核窗，形成「样式生效、功能没挂」的半残状态
-      if (configs.getSettings("splitScreenOnVerify") && !Utils.isMobileClient()) {
+      if (
+        configs.getSettings("splitScreenOnVerify") &&
+        !Utils.isMobileClient() &&
+        parent.href.includes("admin.mcmod.cn")
+      ) {
         result.push(styles.splitScreenOnVerify);
       }
       // 置顶模组工作台：规则挂在 run() 添加的 html 标记类下，这里只决定是否注入
