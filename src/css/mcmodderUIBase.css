@@ -932,6 +932,7 @@ body .arrow {
   background-color: transparent !important;
 }
 #header-search-input,
+.common-fuc-group .action,
 .post_block .title .more a:hover,
 .member-list li.member-row,
 .common-center .post-row .postname .tool {
