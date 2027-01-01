@@ -95,10 +95,10 @@ export class ItemPageInit extends Init {
     // 根据ID快速跳转（仅对 ID 连续录入的模组实用，默认关闭）
     if (this.configs.getSettings("itemIdFlip")) {
       const h = $("span.name > h5").parent().get(0);
-      if (h) {
+      const isTabPage = this.parent.href.includes("/tab/") ? "tab/" : "";
+      const itemId = parseInt(this.parent.href.split("item/" + isTabPage)[1]);
+      if (h && Number.isFinite(itemId) && itemId > 0) {
         const s = $('<span class="small badge-row mcmodder-item-flip">').appendTo(h);
-        const isTabPage = this.parent.href.includes("/tab/") ? "tab/" : "";
-        const itemId = parseInt(this.parent.href.split("item/" + isTabPage)[1]);
         if (itemId > 1)
           s.append(
             `<a href="/item/${isTabPage}${itemId - 1}.html"><i class="fas fa-arrow-left" />${itemId - 1}</a>`,

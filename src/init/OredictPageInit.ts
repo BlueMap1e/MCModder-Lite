@@ -57,7 +57,7 @@ export class OredictPageInit extends Init {
       "resize",
       Utils.animationThrottle(() => {
         const width = sortContainer.get(0).getBoundingClientRect().width;
-        const column = Math.floor(width / 300);
+        const column = Math.max(1, Math.floor(width / 300));
         document.documentElement.style.setProperty("--mcmodder-oredict-column", column.toString());
       }),
       {

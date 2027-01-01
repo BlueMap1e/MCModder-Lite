@@ -10,7 +10,7 @@ export class HomePageInit extends Init {
   private recentsRendered = false;
 
   canRun() {
-    return this.parent.href === `${this.parent.hostname}/`;
+    return this.parent.href.split(/[?#]/)[0] === `${this.parent.hostname}/`;
   }
   run() {
     // 函数覆写以兼容夜间模式
