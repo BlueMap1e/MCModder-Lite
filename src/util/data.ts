@@ -60,7 +60,7 @@ export async function blob2Base64(blob: Blob) {
       if (typeof result === "string") resolve(result);
       else resolve("");
     };
-    reader.onerror = () => reject;
+    reader.onerror = () => reject(reader.error ?? new Error("读取 Blob 失败。"));
     reader.readAsDataURL(blob);
   });
 }

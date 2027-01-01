@@ -37,7 +37,7 @@ export function colorToRGB(color: string): RGB | RGBA {
         r: dec >>> 24,
         g: (dec & 0x00ff0000) >> 16,
         b: (dec & 0x0000ff00) >> 8,
-        a: dec & (0x000000ff / 0xff),
+        a: (dec & 0x000000ff) / 0xff,
       };
     case 4:
     case 5: {
