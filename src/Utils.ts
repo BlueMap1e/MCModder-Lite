@@ -91,7 +91,6 @@ export class Utils {
   static parseUTC8Time = format.parseUTC8Time;
   static clearContextFormatter = format.clearContextFormatter;
   static getContextLength = format.getContextLength;
-  static validateVersionForLoaderID = format.validateVersionForLoaderID;
   static validateVersionForLoaderName = format.validateVersionForLoaderName;
   static getClassFullName = format.getClassFullName;
   static parseClassFullName = format.parseClassFullName;

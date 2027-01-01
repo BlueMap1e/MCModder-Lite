@@ -18,68 +18,6 @@ export class ClassEditorInit extends Init {
     return this.parent.href.includes("/class/add/");
   }
 
-  private hideUnavailableVersion() {
-    let flag = false,
-      flag2 = false;
-    $("#mcversion-frame fieldset").each((_, _e) => {
-      const e = $(_e);
-      if (e.attr("data-mcmodder-huv")) return;
-      e.attr("data-mcmodder-huv", "1");
-      const loaderName = e.find("legend").text().split(":")[0];
-      const loaderID = e.attr("id").split("-")[2];
-      let h = $(),
-        c = $();
-      if (loaderID === "2") {
-        c = $(`<a id="mcmodder-fabric-hidever" class="fold text-muted" style="display: block">
-          <i class="fas fa-chevron-down" style="margin-right: 5px;"></i>
-          展开仅 Legacy Fabric/Babric/Ornithe 等低版本移植加载器支持的版本
-        </a>`)
-          .insertAfter($("#class-data-mcversion-2-29").parent())
-          .click(() => {
-            if (Utils.isNodeHidden(h)) {
-              h.show();
-              c.html(
-                '<i class="fas fa-chevron-up" style="margin-right: 5px;"></i>折叠仅 Legacy Fabric/Babric/Ornithe 支持的版本',
-              );
-            } else {
-              h.hide();
-              c.html(
-                '<i class="fas fa-chevron-down" style="margin-right: 5px;"></i>展开仅 Legacy Fabric/Babric/Ornithe 支持的版本',
-              );
-            }
-          });
-        h = $('<div id="mcmodder-fabric-hiddenver"></div>').hide().insertAfter(c);
-      }
-      e.find(".checkbox").each((_, _f) => {
-        const f = $(_f);
-        // .trim()：站点新增的前置检测控件会给 label 文本带来首尾空白，导致正确的
-        // 版本被误判为不合法（上游 issue 129）
-        const version = f.find("label").text().trim();
-        if (!Utils.validateVersionForLoaderID(version, loaderID)) {
-          if (loaderID != "2") {
-            f.show();
-            if (f.find("input").prop("checked")) {
-              flag = true;
-              f.find("label").removeClass("text-muted");
-              f.addClass("mcmodder-slim-danger").attr({
-                "data-toggle": "tooltip",
-                // data-html=true 时 tooltip 按 HTML 渲染：插值文本先转义
-                "data-html": "true",
-                "data-original-title": `${loaderName} 自身并不支持 ${Utils.escapeHTML(version)}！这可能由先前的编辑者疏忽所致，强烈建议取消勾选此版本。<br>如果你认为这个提示是错误的，请向脚本维护者反馈！`,
-              });
-            } else f.hide();
-          } else {
-            f.appendTo(h);
-            if (f.find("input").prop("checked")) flag2 = true;
-          }
-        }
-      });
-      if (flag2) c.click();
-    });
-    if (flag) Utils.commonMsg("支持的 MC 版本存疑，请检查~", false);
-    this.parent.updateItemTooltip();
-  }
-
   private sortModRelationList(relationGroup: JQuery) {
     const temp = $("<div>");
     const name = relationGroup.prev().find(".relation-version-value").text();
@@ -127,7 +65,6 @@ export class ClassEditorInit extends Init {
   run() {
     if (!this.isClassAddPage()) this.parent.editorLoad();
     setTimeout(() => {
-      this.hideUnavailableVersion();
       $("#relation-frame .relation-version").each((_, _e) => {
         const e = $(_e);
         const last = e.children().last();
@@ -146,10 +83,5 @@ export class ClassEditorInit extends Init {
           });
       });
     }, 1e3);
-    setTimeout(
-      () =>
-        $(document).on("click", "input[data-multi-id=api]", () => this.hideUnavailableVersion()),
-      1e3,
-    );
   }
 }

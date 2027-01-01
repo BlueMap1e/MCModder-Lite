@@ -752,11 +752,6 @@ div#mcmodder-text-result {
   margin-left: 10px;
 }
 
-#mcmodder-fabric-hidever {
-  -webkit-user-select: none;
-  user-select: none;
-}
-
 .mcmodder-localize-check {
   display: inherit;
 }
