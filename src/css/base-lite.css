@@ -178,6 +178,12 @@ html:not(.dark) .mcmodder-format-color {
   line-height: unset;
 }
 
+.mcmodder-template-hint {
+  margin: 6px 0 4px;
+  font-size: 12px;
+  color: var(--mcmodder-quiet-text-secondary);
+}
+
 body .common-template-frame li {
   width: 100%;
   position: relative;

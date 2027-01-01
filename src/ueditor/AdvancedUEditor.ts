@@ -150,20 +150,28 @@ export class AdvancedUEditor extends UEditor {
 
   /**
    * 监听百科的 SweetAlert 弹窗：模板面板的 `swal` 弹窗由用户操作触发而非初始化时存在，
-   * 因此只能在弹窗出现的瞬间才 {@link TemplateFrame.init} 模板数据。
-   *
-   * @warning 判定条件同时校验了弹窗 class 与标题文案（`PublicLangData.editor.template.title`），
-   * 二者缺一不可；改动标题或 swal 的 class 都会让模板面板静默失效。
+   * 因此只能在弹窗出现的瞬间才 {@link TemplateFrame.init} 模板数据，并在弹窗销毁时清理菜单实例。
    */
   private readonly templateObserver = new MutationObserver((mutationList) => {
     for (const mutation of mutationList) {
-      const className = (mutation?.addedNodes[0] as HTMLElement)?.className;
-      if (
-        mutation.type === "childList" &&
-        className === "swal2-container swal2-center swal2-fade swal2-shown" &&
-        $("h2#swal2-title").text() === PublicLangData.editor.template.title
-      ) {
-        this.template.init();
+      if (mutation.type !== "childList") continue;
+      for (const node of Array.from(mutation.addedNodes)) {
+        const templateTitle =
+          typeof PublicLangData !== "undefined" ? PublicLangData?.editor?.template?.title : null;
+        if (
+          node instanceof HTMLElement &&
+          node.classList.contains("swal2-container") &&
+          $(".common-template-frame .group ul").length > 0 &&
+          templateTitle &&
+          $("h2#swal2-title").text() === templateTitle
+        ) {
+          this.template.init();
+        }
+      }
+      for (const node of Array.from(mutation.removedNodes)) {
+        if (node instanceof HTMLElement && node.classList.contains("swal2-container")) {
+          this.template.dispose();
+        }
       }
     }
   });
