@@ -578,6 +578,12 @@ body .top-main .pulldown .arrow {
   color: var(--mcmodder-color-text-primary) !important;
 }
 
+.badge-light[href]:focus,
+.badge-light[href]:hover {
+  background-color: var(--mcmodder-color-accent-transparent1);
+  color: var(--mcmodder-color-text);
+}
+
 .table > tbody > tr > td,
 .table > tbody > tr > th,
 .table > tfoot > tr > td,

@@ -17,6 +17,10 @@ html.dark {
   --ck-color-link-default: #6bf;
 }
 
+html[data-theme="dark"] {
+  --color-bg-light: #242a30;
+}
+
 html.dark th,
 html.dark .common-text table th,
 html.dark .table-bordered:not(.item-list-table) th,
