@@ -6,7 +6,16 @@ import { GM_getValue } from "$";
 
 export const nightMode: boolean = (() => {
   try {
-    return !!JSON.parse(GM_getValue("mcmodderSettings") || "{}").nightMode;
+    const cfg = JSON.parse(GM_getValue("mcmodderSettings") || "{}") as Record<string, unknown>;
+    if (window.location.hostname === "bbs.mcmod.cn" && cfg.bbsNightMode === false) {
+      return false;
+    }
+    const preference =
+      cfg.nightModePreference ?? (cfg.adaptableNightMode === false ? (cfg.nightMode ? 2 : 1) : 0);
+    return (
+      preference === 2 ||
+      (preference === 0 && (window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false))
+    );
   } catch {
     return false;
   }
